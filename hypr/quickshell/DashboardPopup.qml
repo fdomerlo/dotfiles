@@ -216,7 +216,7 @@ PanelWindow {
         { glyph: "󰆍", title: "Scratchpad", subtitle: "Super+Shift+S", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/scratchpad.sh\""] },
         { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'VMs:' \"$HOME/.config/hypr/scripts/vm-menu.sh\""] },
         { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["foot", "--app-id=tui-float", "-e", "lazydocker"] },
-        { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["foot", "--app-id=tui-float", "-e", "yazi"] },
+        { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["foot", "-e", "yazi"] },
         { glyph: "󰒍", title: "devctl doctor", subtitle: "Diagnóstico", actionType: "term-hold", delayMs: 0, termTitle: "devctl doctor", termCmd: "devctl doctor" },
         { glyph: "󰚰", title: "devctl update", subtitle: "Actualizar", actionType: "term-hold", delayMs: 0, termTitle: "devctl update", termCmd: "devctl update" },
         { glyph: "󰃢", title: "devctl clean", subtitle: "Limpieza", actionType: "term-hold", delayMs: 0, termTitle: "devctl clean", termCmd: "devctl clean" }

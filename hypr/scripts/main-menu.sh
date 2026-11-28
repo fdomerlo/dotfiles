@@ -231,7 +231,7 @@ menu_dev() {
         "󰃢 "*) launch_term_hold "devctl clean" "devctl clean" ;;
         "󰍛 "*) launch_bg foot -e btop ;;
         "󰡨 "*) launch_bg "$SCRIPT_DIR/tui-float.sh" lazydocker ;;
-        "󰉋 "*) launch_bg "$SCRIPT_DIR/tui-float.sh" yazi ;;
+        "󰉋 "*) launch_bg foot -e yazi ;;
         "󰁍 "*) return 0 ;;
     esac
     exit 0

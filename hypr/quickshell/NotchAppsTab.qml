@@ -462,12 +462,12 @@ Item {
                 badge: "Dev & IA",
                 glyph: "󰉋",
                 title: "Gestor de archivos TUI (yazi)",
-                subtitle: "Explorar directorios y previsualizar en terminal flotante",
+                subtitle: "Explorar directorios y previsualizar en terminal",
                 keywords: "yazi archivos gestor file manager tui",
                 shortcut: "Super+Y",
                 actionType: "exec",
                 delayMs: 0,
-                cmd: ["foot", "--app-id=tui-float", "-e", "yazi"]
+                cmd: ["foot", "-e", "yazi"]
             }
         ];
     }

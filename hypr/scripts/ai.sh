@@ -56,8 +56,8 @@ notify() {
 die() { notify "IA" "$1"; echo "$1" >&2; exit 1; }
 
 require_foot() {
-    if ! command -v footclient >/dev/null 2>&1 && ! command -v foot >/dev/null 2>&1; then
-        die "No se encontró footclient ni foot para mostrar el resultado."
+    if ! command -v foot >/dev/null 2>&1; then
+        die "No se encontró foot para mostrar el resultado."
     fi
 }
 
@@ -395,9 +395,9 @@ launch_ai_terminal() {
     local title="$1" pct_w="$2" pct_h="$3"
     shift 3
 
-    if ! command -v footclient >/dev/null 2>&1 && ! command -v foot >/dev/null 2>&1; then
-        notify "IA" "No se encontró footclient ni foot para mostrar el resultado."
-        echo "No se encontró footclient ni foot para mostrar el resultado." >&2
+    if ! command -v foot >/dev/null 2>&1; then
+        notify "IA" "No se encontró foot para mostrar el resultado."
+        echo "No se encontró foot para mostrar el resultado." >&2
         return 1
     fi
 
@@ -408,21 +408,11 @@ launch_ai_terminal() {
         common_args+=(--window-size-pixels="$size")
     fi
 
-    local foot_sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/foot-${WAYLAND_DISPLAY:-wayland-1}.sock"
-    if command -v footclient >/dev/null 2>&1 && [ -S "$foot_sock" ]; then
-        if footclient -N -E "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null; then
-            return 0
-        fi
-    fi
-
-    if command -v foot >/dev/null 2>&1; then
-        setsid foot "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null &
-        return 0
-    fi
-
-    notify "IA" "No se pudo abrir la terminal flotante para '$title'."
-    echo "No se pudo abrir la terminal flotante para '$title'." >&2
-    return 1
+    # Se lanza `foot` directo (y no `footclient`) para que cada ventana lea
+    # `foot.ini` al abrirse y respete el modo oscuro/claro activo
+    # (`foot --server` conserva la configuración cargada al iniciar la sesión).
+    setsid foot "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null &
+    return 0
 }
 
 render_markdown() {

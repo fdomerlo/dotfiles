@@ -109,7 +109,7 @@ atajos, menús y una skill con el contexto del repo.
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
 portapapeles, analizar errores, resumir, traducir, capturar ventanas o
 imágenes, revisar el diff del repo Git activo y generar mensajes de commit
-(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `footclient`
+(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `foot`
 flotante (`ai-float`) con salida renderizada en Markdown (`batcat`). Por
 defecto usa `opencode run --archived --standalone` (servidor efímero que muere
 con el proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
