@@ -3305,7 +3305,7 @@ PanelWindow {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             Text {
-                                                text: "󰍛  MEMORIA"
+                                                text: "  MEMORIA"
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 13
                                                 font.weight: Font.Bold

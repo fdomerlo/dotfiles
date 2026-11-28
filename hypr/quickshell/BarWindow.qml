@@ -182,7 +182,7 @@ PanelWindow {
 
     implicitHeight: barH
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: (barStyle === "notch" && notchMode) ? notchH : baseBarH
+    exclusiveZone: notchMode ? notchH : baseBarH
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-bar"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -788,11 +788,11 @@ PanelWindow {
 
                         Row {
                             visible: barWin.cpuTempC >= 0
-                            spacing: 3
+                            spacing: 4
                             anchors.verticalCenter: parent.verticalCenter
 
                             Text {
-                                text: "󰔏"
+                                text: ""
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 color: barWin.isNotchSysHere
@@ -814,11 +814,11 @@ PanelWindow {
                         }
 
                         Row {
-                            spacing: 3
+                            spacing: 4
                             anchors.verticalCenter: parent.verticalCenter
 
                             Text {
-                                text: "󰍛"
+                                text: ""
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 color: barWin.isNotchSysHere
