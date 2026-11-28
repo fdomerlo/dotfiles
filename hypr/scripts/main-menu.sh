@@ -140,7 +140,6 @@ menu_estilo() {
     local -a opts=(
         "󰔎  Elegir modo (actual: $theme)"
         "$(row "󰸉  Alternar modo Oscuro ↔ Claro" "Super+Shift+T")"
-        "󰌾  Estilo de pantalla de bloqueo"
         "$(row "󰸨  Siguiente wallpaper" "Super+W")"
         "$(row "$night_label" "Super+Ctrl+N")"
         "$(row "󰂚  Centro de notificaciones" "Super+N")"
@@ -154,7 +153,6 @@ menu_estilo() {
     case "$choice" in
         "󰔎 "*) "$SCRIPT_DIR/theme-switch.sh" menu ;;
         "󰸉 "*) launch_bg "$SCRIPT_DIR/theme-switch.sh" toggle ;;
-        "󰌾 "*) "$SCRIPT_DIR/lockscreen-switch.sh" menu ;;
         "󰸨 "*) launch_bg "$SCRIPT_DIR/wallpaper.sh" --next ;;
         "󰖔 "*) launch_bg "$SCRIPT_DIR/nightlight-toggle.sh" ;;
         "󰂚 "*) launch_bg ~/.config/hypr/scripts/notifications-toggle.sh ;;

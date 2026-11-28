@@ -189,15 +189,6 @@ Item {
             {
                 kind: "action",
                 badge: "Apariencia",
-                glyph: "󰌾",
-                title: "Estilo de pantalla de bloqueo",
-                subtitle: "Elegir entre Tema (Opción A), SOC Console, Matrix SOC, Minimal o Clásico",
-                keywords: "lockscreen bloqueo hyprlock candado soc matrix estilo apariencia",
-                actionType: "appearance"
-            },
-            {
-                kind: "action",
-                badge: "Apariencia",
                 glyph: "󰸨",
                 title: "Siguiente wallpaper",
                 subtitle: "Rotar fondo de pantalla del tema activo",

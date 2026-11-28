@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
@@ -22,8 +21,6 @@ PanelWindow {
     signal barWorkspaceClicked(int wsId)
 
     property bool revealed: false
-    property string activeLockscreen: "theme"
-    property var lockscreenPresets: ["theme", "minimal-tech", "matrix-soc", "soc-console", "classic"]
 
     function runTheme(mode) {
         const home = Quickshell.env("HOME") || "";
@@ -33,81 +30,6 @@ PanelWindow {
     function nextWallpaper() {
         const home = Quickshell.env("HOME") || "";
         Quickshell.execDetached([home + "/.config/hypr/scripts/wallpaper.sh", "--next"]);
-    }
-
-    function lockscreenTitle(presetId) {
-        switch (String(presetId || "")) {
-            case "theme":        return "Tema · HUD";
-            case "minimal-tech": return "Minimal";
-            case "matrix-soc":   return "Matrix SOC";
-            case "soc-console":  return "SOC Console";
-            case "classic":      return "Clásico";
-            default:             return String(presetId || "Tema");
-        }
-    }
-
-    function lockscreenSub(presetId) {
-        switch (String(presetId || "")) {
-            case "theme":        return "Opción A";
-            case "minimal-tech": return "Candado limpio";
-            case "matrix-soc":   return "Feed + tarjeta";
-            case "soc-console":  return "Telemetría";
-            case "classic":      return "Reloj + clave";
-            default:             return "Preset";
-        }
-    }
-
-    function selectLockscreen(presetId) {
-        const id = String(presetId || "").trim();
-        if (!id)
-            return;
-        appWin.activeLockscreen = id;
-        const home = Quickshell.env("HOME") || "";
-        Quickshell.execDetached([home + "/.config/hypr/scripts/lockscreen-switch.sh", "set", id]);
-    }
-
-    function cycleLockscreen() {
-        const list = appWin.lockscreenPresets;
-        if (!list || list.length === 0)
-            return;
-        const idx = list.indexOf(appWin.activeLockscreen);
-        const nextIdx = (idx === -1) ? 0 : ((idx + 1) % list.length);
-        selectLockscreen(list[nextIdx]);
-    }
-
-    function refreshLockscreen() {
-        if (!lockProbe.running)
-            lockProbe.running = true;
-    }
-
-    Process {
-        id: lockProbe
-        command: [
-            "sh", "-c",
-            "cur=\"$(\"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" current 2>/dev/null | awk '{print $1}')\"; printf 'CUR=%s\\n' \"${cur:-theme}\"; \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" list 2>/dev/null || true"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = String(text || "").trim().split("\n");
-                let cur = "theme";
-                const list = [];
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line)
-                        continue;
-                    if (line.indexOf("CUR=") === 0) {
-                        const v = line.slice(4).trim();
-                        if (v)
-                            cur = v;
-                    } else if (list.indexOf(line) === -1) {
-                        list.push(line);
-                    }
-                }
-                appWin.activeLockscreen = cur;
-                if (list.length > 0)
-                    appWin.lockscreenPresets = list;
-            }
-        }
     }
 
     Timer {
@@ -122,16 +44,13 @@ PanelWindow {
 
     Component.onCompleted: {
         appScope.forceActiveFocus();
-        if (panelOpen) {
-            refreshLockscreen();
+        if (panelOpen)
             revealTimer.restart();
-        }
     }
 
     onPanelOpenChanged: {
         if (panelOpen) {
             appScope.forceActiveFocus();
-            refreshLockscreen();
             revealTimer.restart();
         } else {
             revealTimer.stop();
@@ -176,9 +95,6 @@ PanelWindow {
                 event.accepted = true;
             } else if (event.key === Qt.Key_W) {
                 appWin.nextWallpaper();
-                event.accepted = true;
-            } else if (event.key === Qt.Key_B) {
-                appWin.cycleLockscreen();
                 event.accepted = true;
             }
         }
@@ -641,125 +557,6 @@ PanelWindow {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: appWin.barStyleSelected(modelData.id)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Pantalla de bloqueo (selector inline sin salir a fuzzel)
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Text {
-                                text: "󰌾"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
-                                color: Theme.primary
-                            }
-
-                            Text {
-                                text: "PANTALLA DE BLOQUEO"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 11
-                                font.weight: Font.Bold
-                                font.letterSpacing: 0.6
-                                color: Theme.fgSubtle
-                                Layout.fillWidth: true
-                            }
-
-                            Rectangle {
-                                Layout.preferredHeight: 22
-                                Layout.preferredWidth: activeLockPillTxt.implicitWidth + 14
-                                radius: Theme.radiusFull
-                                color: Theme.primaryContainer
-
-                                Text {
-                                    id: activeLockPillTxt
-                                    anchors.centerIn: parent
-                                    text: appWin.lockscreenTitle(appWin.activeLockscreen)
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 11
-                                    font.weight: Font.DemiBold
-                                    color: Theme.fgOnPrimaryContainer
-                                }
-                            }
-                        }
-
-                        GridLayout {
-                            Layout.fillWidth: true
-                            columns: 2
-                            columnSpacing: 8
-                            rowSpacing: 8
-
-                            Repeater {
-                                model: appWin.lockscreenPresets
-
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    readonly property bool selected: appWin.activeLockscreen === modelData
-
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 48
-                                    radius: Theme.radiusSmall
-                                    color: selected
-                                        ? Theme.primaryContainer
-                                        : (presetM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                                    border.width: selected ? 1 : 0
-                                    border.color: Qt.alpha(Theme.primary, 0.55)
-                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 10
-                                        anchors.rightMargin: 10
-                                        spacing: 6
-
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 1
-
-                                            Text {
-                                                text: appWin.lockscreenTitle(modelData)
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 12
-                                                font.weight: selected ? Font.Bold : Font.DemiBold
-                                                color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
-                                                elide: Text.ElideRight
-                                                Layout.fillWidth: true
-                                            }
-
-                                            Text {
-                                                text: appWin.lockscreenSub(modelData)
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 10
-                                                color: selected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
-                                                opacity: selected ? 0.85 : 1.0
-                                                elide: Text.ElideRight
-                                                Layout.fillWidth: true
-                                            }
-                                        }
-
-                                        Text {
-                                            visible: selected
-                                            text: "󰄬"
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 14
-                                            color: Theme.fgOnPrimaryContainer
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: presetM
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: appWin.selectLockscreen(modelData)
                                     }
                                 }
                             }

@@ -113,12 +113,13 @@ fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
 HYPRLOCK_DEST="$CONFIG_HOME/hypr/hyprlock.conf"
-HYPRLOCK_CUR="$(readlink -f -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
-if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.conf ]] && [ -e "$HYPRLOCK_CUR" ]; then
-    ok "$HYPRLOCK_DEST (preset $(basename "$HYPRLOCK_CUR" .conf) preservado)"
-else
-    link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
+if [ -L "$HYPRLOCK_DEST" ]; then
+    HYPRLOCK_TARGET="$(readlink -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
+    if [[ "$HYPRLOCK_TARGET" == "$HYPR_SRC/lockscreens/"* ]]; then
+        rm -f "$HYPRLOCK_DEST"
+    fi
 fi
+link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
 for f in "$HYPR_SRC"/scripts/*.sh; do
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
