@@ -542,6 +542,7 @@ else
              "$HOME/.config/quickshell/NotificationCard.qml" \
              "$HOME/.config/quickshell/NotificationCenter.qml" \
              "$HOME/.config/quickshell/OsdWindow.qml" \
+             "$HOME/.config/quickshell/WorkspacePreviewPopup.qml" \
              "$HOME/.config/quickshell/local.json"; do
         [ -e "$f" ] || cfg_missing+=("$f")
     done

@@ -62,6 +62,18 @@ ShellRoot {
     property var powerScreen: null
     property bool idleInhibited: false
 
+    // Estado de miniatura de workspace en hover sobre la barra
+    property bool wsPreviewOpen: false
+    property bool wsPreviewMounted: false
+    property int wsPreviewWorkspaceId: -1
+    property var wsPreviewScreen: null
+    property real wsPreviewAnchorX: 0
+    property int wsPreviewPendingWsId: -1
+    property var wsPreviewPendingScreen: null
+    property real wsPreviewPendingAnchorX: 0
+    property bool wsPreviewPillHovered: false
+    property bool wsPreviewPopupHovered: false
+
     readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen
     readonly property var activeModalScreen: {
         if (dashboardOpen)
@@ -200,6 +212,15 @@ ShellRoot {
         }
     }
 
+    onWsPreviewOpenChanged: {
+        if (wsPreviewOpen) {
+            wsPreviewUnmountTimer.stop();
+            wsPreviewMounted = true;
+        } else {
+            wsPreviewUnmountTimer.restart();
+        }
+    }
+
     Timer {
         id: appearanceUnmountTimer
         interval: 300
@@ -271,6 +292,47 @@ ShellRoot {
         onTriggered: {
             if (!root.powerOpen)
                 root.powerMounted = false;
+        }
+    }
+
+    Timer {
+        id: wsPreviewUnmountTimer
+        interval: 260
+        repeat: false
+        onTriggered: {
+            if (!root.wsPreviewOpen) {
+                root.wsPreviewMounted = false;
+                root.wsPreviewWorkspaceId = -1;
+                root.wsPreviewScreen = null;
+            }
+        }
+    }
+
+    Timer {
+        id: wsPreviewOpenTimer
+        interval: 190
+        repeat: false
+        onTriggered: {
+            if (root.wsPreviewPillHovered && root.wsPreviewPendingWsId > 0 && !root.anyModalOpen && !root.overviewOpen) {
+                Hyprland.refreshMonitors();
+                Hyprland.refreshWorkspaces();
+                Hyprland.refreshToplevels();
+                root.wsPreviewScreen = root.wsPreviewPendingScreen;
+                root.wsPreviewWorkspaceId = root.wsPreviewPendingWsId;
+                root.wsPreviewAnchorX = root.wsPreviewPendingAnchorX;
+                root.wsPreviewMounted = true;
+                root.wsPreviewOpen = true;
+            }
+        }
+    }
+
+    Timer {
+        id: wsPreviewCloseTimer
+        interval: 220
+        repeat: false
+        onTriggered: {
+            if (!root.wsPreviewPillHovered && !root.wsPreviewPopupHovered)
+                root.wsPreviewOpen = false;
         }
     }
 
@@ -790,13 +852,60 @@ ShellRoot {
         }
     }
 
+    function handleWorkspacePreviewEntered(scr, wsId, anchorX) {
+        if (anyModalOpen || overviewOpen || wsId <= 0)
+            return;
+        wsPreviewCloseTimer.stop();
+        wsPreviewPillHovered = true;
+        wsPreviewPendingScreen = scr;
+        wsPreviewPendingWsId = wsId;
+        wsPreviewPendingAnchorX = anchorX;
+        if (wsPreviewOpen) {
+            wsPreviewScreen = scr;
+            wsPreviewWorkspaceId = wsId;
+            wsPreviewAnchorX = anchorX;
+        } else {
+            wsPreviewOpenTimer.restart();
+        }
+    }
+
+    function handleWorkspacePreviewExited(scr, wsId) {
+        if (wsId !== wsPreviewPendingWsId && wsId !== wsPreviewWorkspaceId)
+            return;
+        wsPreviewPillHovered = false;
+        wsPreviewPendingWsId = -1;
+        wsPreviewOpenTimer.stop();
+        if (wsPreviewOpen && !wsPreviewPopupHovered)
+            wsPreviewCloseTimer.restart();
+    }
+
+    function handleWorkspacePreviewPopupHover(hovered) {
+        wsPreviewPopupHovered = hovered;
+        if (hovered) {
+            wsPreviewCloseTimer.stop();
+        } else if (wsPreviewOpen && !wsPreviewPillHovered) {
+            wsPreviewCloseTimer.restart();
+        }
+    }
+
+    function closeWorkspacePreview() {
+        wsPreviewOpenTimer.stop();
+        wsPreviewCloseTimer.stop();
+        wsPreviewPillHovered = false;
+        wsPreviewPopupHovered = false;
+        wsPreviewPendingWsId = -1;
+        wsPreviewOpen = false;
+    }
+
     function handleBarBridgeWorkspace(wsId) {
         closeAllMenus();
+        closeWorkspacePreview();
         if (wsId > 0)
             Hyprland.dispatch("workspace " + wsId);
     }
 
     function openNotifCenter(scr) {
+        closeWorkspacePreview();
         notifNowMs = Date.now();
         const next = [];
         for (let i = 0; i < notifEntries.length; i++) {
@@ -850,6 +959,7 @@ ShellRoot {
     }
 
     function openDashboard(scr, tab) {
+        closeWorkspacePreview();
         if (tab !== undefined && tab >= 0 && tab <= 4)
             dashboardTab = tab;
         if (!launcherStateProbe.running)
@@ -886,6 +996,7 @@ ShellRoot {
     }
 
     function openPower(scr) {
+        closeWorkspacePreview();
         powerScreen = scr || resolveFocusedScreen();
         powerOpen = true;
         if (appearanceOpen)
@@ -1052,6 +1163,7 @@ ShellRoot {
     }
 
     function openOverview() {
+        closeWorkspacePreview();
         if (appearanceOpen)
             closeAppearance();
         if (clipboardOpen)
@@ -1094,6 +1206,7 @@ ShellRoot {
     }
 
     function openAppearance(scr) {
+        closeWorkspacePreview();
         appearanceScreen = scr || resolveFocusedScreen();
         appearanceOpen = true;
         if (clipboardOpen)
@@ -1120,6 +1233,7 @@ ShellRoot {
     }
 
     function openClipboard(scr) {
+        closeWorkspacePreview();
         clipboardScreen = scr || resolveFocusedScreen();
         clipboardOpen = true;
         if (appearanceOpen)
@@ -1228,13 +1342,26 @@ ShellRoot {
         if (!raw)
             return;
         const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
+        closeWorkspacePreview();
         closeOverview();
         Hyprland.dispatch("focuswindow address:" + addr);
+    }
+
+    function closeWindow(toplevel) {
+        if (!toplevel)
+            return;
+        const raw = String(toplevel.address || "");
+        if (!raw)
+            return;
+        const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
+        Hyprland.dispatch("closewindow address:" + addr);
+        hyprLayoutTimer.restart();
     }
 
     function switchWorkspace(wsId) {
         if (!wsId || wsId <= 0)
             return;
+        closeWorkspacePreview();
         closeOverview();
         Hyprland.dispatch("workspace " + wsId);
     }
@@ -1547,6 +1674,9 @@ ShellRoot {
             onAppearanceRequested: scr => root.toggleAppearance(scr)
             onPowerRequested: scr => root.togglePower(scr)
             onIdleInhibitToggled: root.idleInhibited = !root.idleInhibited
+            onWorkspacePreviewEntered: (scr, wsId, anchorX) => root.handleWorkspacePreviewEntered(scr, wsId, anchorX)
+            onWorkspacePreviewExited: (scr, wsId) => root.handleWorkspacePreviewExited(scr, wsId)
+            onWorkspacePreviewCleared: scr => root.closeWorkspacePreview()
             Component.onCompleted: root.registerBarWindow(this)
             Component.onDestruction: root.unregisterBarWindow(this)
         }
@@ -1715,6 +1845,24 @@ ShellRoot {
             onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
             onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
             onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
+        }
+    }
+
+    LazyLoader {
+        active: root.wsPreviewMounted
+
+        WorkspacePreviewPopup {
+            screen: root.wsPreviewScreen || root.resolveFocusedScreen()
+            panelOpen: root.wsPreviewOpen
+            workspaceId: root.wsPreviewWorkspaceId
+            anchorX: root.wsPreviewAnchorX
+            barHeight: root.effectiveBarHeight(root.wsPreviewScreen || root.resolveFocusedScreen())
+            layoutTick: root.hyprLayoutTick
+            onHoverChanged: hovered => root.handleWorkspacePreviewPopupHover(hovered)
+            onWorkspaceSelected: wsId => root.switchWorkspace(wsId)
+            onWindowSelected: toplevel => root.focusWindow(toplevel)
+            onWindowCloseRequested: toplevel => root.closeWindow(toplevel)
+            onEmptyOrActiveDetected: root.closeWorkspacePreview()
         }
     }
 

@@ -42,6 +42,9 @@ PanelWindow {
     signal appearanceRequested(var scr)
     signal powerRequested(var scr)
     signal idleInhibitToggled()
+    signal workspacePreviewEntered(var scr, int wsId, real anchorX)
+    signal workspacePreviewExited(var scr, int wsId)
+    signal workspacePreviewCleared(var scr)
 
     readonly property int baseBarH: sysState ? sysState.barHeight : 42
     readonly property int notchTopFrameH: 7
@@ -147,7 +150,15 @@ PanelWindow {
             return false;
         for (let i = 0; i < vals.length; i++) {
             const t = vals[i];
-            if (t && t.workspace && t.workspace.id === wsId)
+            if (!t)
+                continue;
+            const ipc = t.lastIpcObject;
+            if (ipc && (ipc.mapped === false || ipc.hidden === true))
+                continue;
+            const tWsId = (ipc && ipc.workspace && ipc.workspace.id !== undefined)
+                ? Number(ipc.workspace.id)
+                : (t.workspace ? Number(t.workspace.id) : -1);
+            if (tWsId === wsId)
                 return true;
         }
         return false;
@@ -424,6 +435,7 @@ PanelWindow {
                     anchors.fill: parent
                     acceptedButtons: Qt.NoButton
                     onWheel: wheel => {
+                        barWin.workspacePreviewCleared(barWin.screen);
                         if (wheel.angleDelta.y > 0)
                             Hyprland.dispatch("workspace m-1");
                         else if (wheel.angleDelta.y < 0)
@@ -441,6 +453,7 @@ PanelWindow {
                         model: barWin.monitorWorkspaces
 
                         Rectangle {
+                            id: wsPill
                             required property var modelData
                             readonly property bool isActive: Boolean(modelData.active)
                             readonly property bool isUrgent: Boolean(modelData.urgent)
@@ -488,7 +501,27 @@ PanelWindow {
                                 anchors.bottomMargin: -12
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Hyprland.dispatch("workspace " + modelData.id)
+                                onContainsMouseChanged: {
+                                    if (containsMouse) {
+                                        if (!wsPill.isActive && wsPill.hasWins) {
+                                            const pt = wsPill.mapToItem(barFrame, wsPill.width / 2, 0);
+                                            barWin.workspacePreviewEntered(barWin.screen, Number(modelData.id), pt.x);
+                                        } else {
+                                            barWin.workspacePreviewCleared(barWin.screen);
+                                        }
+                                    } else {
+                                        barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
+                                    }
+                                }
+                                onClicked: {
+                                    barWin.workspacePreviewCleared(barWin.screen);
+                                    Hyprland.dispatch("workspace " + modelData.id);
+                                }
+                            }
+
+                            Component.onDestruction: {
+                                if (wsM.containsMouse)
+                                    barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
                             }
                         }
                     }
