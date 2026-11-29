@@ -49,6 +49,7 @@ PanelWindow {
     readonly property int notchH: baseBarH + notchExtraH
     readonly property int barH: notchMode ? notchH : baseBarH
     readonly property int pillH: Math.max(26, baseBarH - 10)
+    readonly property int pillInnerPad: 3
     readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor((notchH - notchTopFrameH) * 0.36))
     readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor((notchH - notchTopFrameH) * 0.44))
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
@@ -404,7 +405,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
             height: barWin.pillH
-            width: wsRow.implicitWidth + 14
+            width: wsRow.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
             color: Theme.surfaceContainer
             border.width: 0
@@ -445,7 +446,7 @@ PanelWindow {
                             readonly property bool isUrgent: Boolean(modelData.urgent)
                             readonly property bool hasWins: barWin.workspaceHasWindows(modelData.id)
 
-                            height: barWin.pillH - 6
+                            height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                             width: isActive
                                 ? Math.max(36, wsLabel.implicitWidth + 18)
                                 : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20)
@@ -505,7 +506,7 @@ PanelWindow {
                 ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
                 : Math.round((barFrame.width - width) / 2)
             height: barWin.pillH
-            width: centerCluster.implicitWidth + 12
+            width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
             color: barWin.isDashboardHere
                 ? Theme.surfaceContainerHigh
@@ -531,7 +532,7 @@ PanelWindow {
                 // Botón Apps / Overview
                 Rectangle {
                     id: appsBtn
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: 34
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -580,7 +581,7 @@ PanelWindow {
                 // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
                 Rectangle {
                     id: aiBtn
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: 34
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -650,7 +651,7 @@ PanelWindow {
                 // Reloj / Dashboard / Media / Sistema
                 Rectangle {
                     id: centerClock
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: clockRow.implicitWidth + 26
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -798,7 +799,7 @@ PanelWindow {
                 Rectangle {
                     id: sysBtn
                     visible: !barWin.sysState || barWin.sysState.showTelemetry
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: sysRow.implicitWidth + 18
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -902,7 +903,7 @@ PanelWindow {
                 ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
                 : (barFrame.width - width - 12)
             height: barWin.pillH
-            width: rightCluster.implicitWidth + 12
+            width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
             color: (barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)
                 ? Theme.surfaceContainerHigh
@@ -930,7 +931,7 @@ PanelWindow {
                 // Popout de Apariencia (clic izq) / Toggle inmediato Claro-Oscuro (clic der)
                 Rectangle {
                     id: themeBtn
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: 34
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -988,7 +989,7 @@ PanelWindow {
                 // Notificaciones (clic izq.: Centro · clic der.: No Molestar)
                 Rectangle {
                     id: notifBtn
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: notifRow.implicitWidth + 20
                     radius: Theme.radiusFull
                     color: "transparent"
@@ -1074,7 +1075,7 @@ PanelWindow {
                 // Botón Power / Cierre de sesión (tinte rojo + texto Off en modo barra; compacto en modo notch)
                 Rectangle {
                     id: pwrBtn
-                    Layout.preferredHeight: Math.max(22, barWin.pillH - 4)
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     Layout.preferredWidth: barWin.notchMode ? 34 : (pwrRow.implicitWidth + 20)
                     radius: Theme.radiusFull
                     color: barWin.isPowerHere
