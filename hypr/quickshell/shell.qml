@@ -1009,7 +1009,7 @@ ShellRoot {
     }
 
     function effectiveBarHeight(scr) {
-        const baseH = systemState ? systemState.barHeight : 40;
+        const baseH = systemState ? systemState.barHeight : 42;
         return isScreenNotchBar(scr) ? (baseH + 6) : baseH;
     }
 

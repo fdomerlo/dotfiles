@@ -61,7 +61,7 @@ Item {
     readonly property string weatherScriptPath: (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/weather.sh"
 
     // Overrides locales opcionales (~/.config/quickshell/local.json)
-    property int barHeight: 40
+    property int barHeight: 42
     property bool showTelemetry: true
     property bool showMedia: true
     property string barStyle: "bar" // "bar" | "notch" | "auto"

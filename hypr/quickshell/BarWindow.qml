@@ -43,13 +43,13 @@ PanelWindow {
     signal powerRequested(var scr)
     signal idleInhibitToggled()
 
-    readonly property int baseBarH: sysState ? sysState.barHeight : 40
+    readonly property int baseBarH: sysState ? sysState.barHeight : 42
     readonly property int notchTopFrameH: 8
     readonly property int notchExtraH: 6
     readonly property int notchH: baseBarH + notchExtraH
     readonly property int barH: notchMode ? notchH : baseBarH
     readonly property int pillH: Math.max(26, baseBarH - 10)
-    readonly property int pillInnerPad: 3
+    readonly property int pillInnerPad: 4
     readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor((notchH - notchTopFrameH) * 0.36))
     readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor((notchH - notchTopFrameH) * 0.44))
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
@@ -667,7 +667,7 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radiusFull
-                        color: Theme.primaryContainer
+                        color: Theme.primary
                         opacity: barWin.isNotchDashHere ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     }
@@ -683,7 +683,7 @@ PanelWindow {
                         width: 8
                         height: 8
                         radius: 4
-                        color: Theme.error
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -692,7 +692,7 @@ PanelWindow {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         font.weight: Font.Medium
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimaryContainer : Theme.fgMuted
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fgMuted
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -700,7 +700,7 @@ PanelWindow {
                         width: 4
                         height: 4
                         radius: 2
-                        color: barWin.isNotchDashHere ? Theme.primary : Theme.outline
+                        color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.outline
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -709,7 +709,7 @@ PanelWindow {
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                         font.weight: Font.Bold
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimaryContainer : Theme.fg
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -719,7 +719,7 @@ PanelWindow {
                         text: "󰅶"
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimaryContainer : Theme.secondary
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.secondary
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -729,7 +729,7 @@ PanelWindow {
                         text: "󰖁"
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
-                        color: Theme.error
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -739,7 +739,7 @@ PanelWindow {
                         text: "󰪎"
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
-                        color: Theme.error
+                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -753,7 +753,7 @@ PanelWindow {
                             text: "󰂃"
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
-                            color: Theme.error
+                            color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -762,7 +762,7 @@ PanelWindow {
                             font.family: Theme.monoFontFamily
                             font.pixelSize: 12
                             font.weight: Font.Bold
-                            color: Theme.error
+                            color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
