@@ -44,12 +44,13 @@ PanelWindow {
     signal idleInhibitToggled()
 
     readonly property int baseBarH: sysState ? sysState.barHeight : 40
+    readonly property int notchTopFrameH: 8
     readonly property int notchExtraH: 6
     readonly property int notchH: baseBarH + notchExtraH
     readonly property int barH: notchMode ? notchH : baseBarH
     readonly property int pillH: Math.max(26, baseBarH - 10)
-    readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor(notchH * 0.36))
-    readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor(notchH * 0.44))
+    readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor((notchH - notchTopFrameH) * 0.36))
+    readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor((notchH - notchTopFrameH) * 0.44))
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
     readonly property int notchInnerPad: 14
     readonly property int notchGroupGap: 8
@@ -220,6 +221,20 @@ PanelWindow {
             height: barWin.barH
         }
 
+        // Marco superior de 8 px que recorre todo el ancho del monitor en modo notch
+        Rectangle {
+            id: notchTopFrame
+            visible: barWin.notchMode
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: barWin.notchTopFrameH
+            color: Theme.surface
+            z: 1
+
+            Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+        }
+
         Item {
             id: notchBody
             anchors.top: parent.top
@@ -263,7 +278,7 @@ PanelWindow {
                     fillColor: "transparent"
                     capStyle: ShapePath.FlatCap
                     startX: barWin.notchHalfB
-                    startY: barWin.notchConcaveSize
+                    startY: barWin.notchTopFrameH + barWin.notchConcaveSize
 
                     PathLine {
                         x: barWin.notchHalfB
@@ -289,34 +304,57 @@ PanelWindow {
                     }
                     PathLine {
                         x: notchBody.width - barWin.notchHalfB
-                        y: barWin.notchConcaveSize
+                        y: barWin.notchTopFrameH + barWin.notchConcaveSize
                     }
                 }
             }
         }
 
         ConcaveCorner {
+            id: leftNotchCorner
             position: "top-right"
             size: barWin.notchConcaveSize
             color: Theme.surface
             borderWidth: Theme.popoutBorderWidth
             borderColor: barWin.notchBorderColor
-            anchors.top: parent.top
+            y: barWin.notchTopFrameH
             anchors.right: notchBody.left
             z: 2
             visible: barWin.notchMode
         }
 
         ConcaveCorner {
+            id: rightNotchCorner
             position: "top-left"
             size: barWin.notchConcaveSize
             color: Theme.surface
             borderWidth: Theme.popoutBorderWidth
             borderColor: barWin.notchBorderColor
-            anchors.top: parent.top
+            y: barWin.notchTopFrameH
             anchors.left: notchBody.right
             z: 2
             visible: barWin.notchMode
+        }
+
+        // Borde inferior sutil del marco superior a ambos lados del notch (empalma con las curvas cóncavas)
+        Rectangle {
+            visible: barWin.notchMode
+            anchors.left: parent.left
+            anchors.right: leftNotchCorner.left
+            y: barWin.notchTopFrameH - Theme.popoutBorderWidth
+            height: Theme.popoutBorderWidth
+            color: barWin.notchBorderColor
+            z: 2
+        }
+
+        Rectangle {
+            visible: barWin.notchMode
+            anchors.left: rightNotchCorner.right
+            anchors.right: parent.right
+            y: barWin.notchTopFrameH - Theme.popoutBorderWidth
+            height: Theme.popoutBorderWidth
+            color: barWin.notchBorderColor
+            z: 2
         }
 
         // Línea inferior sutil que se desvanece cuando un popout se acopla o en modo notch
