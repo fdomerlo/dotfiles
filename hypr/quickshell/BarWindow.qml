@@ -55,7 +55,7 @@ PanelWindow {
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
     readonly property int notchInnerPad: 14
     readonly property int notchGroupGap: 8
-    readonly property color notchBorderColor: (anyDockedOpen || hasPopupsHere)
+    readonly property color notchBorderColor: (anyDockedOpen || (!notchMode && hasPopupsHere))
         ? Theme.popoutBorder
         : Qt.alpha(Theme.outline, Theme.isDark ? 0.32 : 0.38)
     property bool animReady: false

@@ -13,6 +13,7 @@ PanelWindow {
     required property real nowMs
     property int barHeight: 40
     property bool notchMode: false
+    property int notchTopFrameH: 7
 
     signal dismissRequested(int uid)
     signal popupCloseRequested(int uid)
@@ -67,15 +68,15 @@ PanelWindow {
 
     anchors {
         top: true
-        right: !popupWin.notchMode
+        right: true
     }
     margins {
-        top: popupWin.notchMode ? (popupWin.barHeight + 8) : popupWin.barHeight
-        right: popupWin.notchMode ? 0 : (18 - cornerSize)
+        top: popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : popupWin.barHeight
+        right: popupWin.notchMode ? 14 : (18 - cornerSize)
     }
 
-    implicitWidth: cardWidth + cornerSize * 2
-    implicitHeight: Math.min(620, Math.max(320, (popupWin.screen ? popupWin.screen.height : 900) - barHeight - 32))
+    implicitWidth: popupWin.notchMode ? cardWidth : (cardWidth + cornerSize * 2)
+    implicitHeight: Math.min(620, Math.max(320, (popupWin.screen ? popupWin.screen.height : 900) - (popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : barHeight) - 32))
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
