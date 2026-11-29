@@ -68,12 +68,16 @@ estación, no una máquina genérica ni un hardware fijo.
 - Si la tarea consiste en modificar el propio aprovisionamiento dentro de
   `~/.dotfiles`, leer primero `~/.dotfiles/AGENTS.md`.
 
-### 5. Diagnóstico y mantenimiento del entorno
-- Salud integral de la estación: `devctl doctor` o `make -C ~/.dotfiles verify`.
-- Actualización del sistema y herramientas user-space: `devctl update` o
-  `make -C ~/.dotfiles update`.
-- Si una sesión de Hyprland necesita recargar symlinks/configs tras cambios en
-  dotfiles: `make -C ~/.dotfiles refresh`.
+### 5. Diagnóstico y mantenimiento del entorno (`devctl`)
+`devctl` es el centro de mando diario (disponible en `$PATH` desde cualquier
+ruta); `Makefile` queda reservado al aprovisionamiento inicial en `~/.dotfiles`:
+- Salud integral de la estación: `devctl doctor` (o `make -C ~/.dotfiles verify`).
+- Resumen rápido local (sin red): `devctl status`.
+- Actualización del sistema y herramientas user-space: `devctl update`.
+- Traer cambios del repo y recargar sesión Hyprland: `devctl sync` o `devctl refresh`.
+- Limpieza de APT, huérfanos y cachés: `devctl clean` / `devctl clean --deep`.
+- Gestión diaria de tema, perfil hardware, PWAs e IA: `devctl theme`,
+  `devctl profile`, `devctl webapp`, `devctl ai`.
 
 ## Límites no negociables
 

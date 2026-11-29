@@ -427,13 +427,13 @@ Item {
                 kind: "action",
                 badge: "Dev & IA",
                 glyph: "󰃢",
-                title: "Limpieza profunda (devctl clean)",
+                title: "Limpieza profunda (devctl clean --deep)",
                 subtitle: "Limpiar cachés APT, contenedores y huérfanos",
-                keywords: "devctl clean limpiar cache",
+                keywords: "devctl clean deep limpiar cache",
                 actionType: "term-hold",
                 delayMs: 0,
-                termTitle: "devctl clean",
-                termCmd: "devctl clean"
+                termTitle: "devctl clean --deep",
+                termCmd: "devctl clean --deep"
             },
             {
                 kind: "action",

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Herramientas de usuario provistas por stable-backports.
+# Herramientas de usuario provistas por Debian Backports (<codename>-backports).
 # Consumido por scripts/devtools.sh (instalación) y scripts/update.sh (upgrades).
 # ==============================================================================
 

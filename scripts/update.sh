@@ -17,6 +17,8 @@ ZSHRC_REPO="$REPO_DIR/shell/zshrc"
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/downloads.sh
+source "$REPO_DIR/scripts/lib/downloads.sh"
 
 warn() { echo "  ⚠️ $1"; }
 ok()   { echo "  ✔ $1"; }
@@ -126,14 +128,17 @@ if [ -x "$HOME/.local/bin/gh" ]; then
             else
                 TMP_DIR=$(mktemp -d)
                 GH_VER_NUM="${GH_VERSION#v}"
-                if curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VER_NUM}_linux_${GH_ARCH}.tar.gz" -o "$TMP_DIR/gh.tar.gz" 2>/dev/null \
+                GH_ASSET="gh_${GH_VER_NUM}_linux_${GH_ARCH}.tar.gz"
+                if curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/${GH_ASSET}" -o "$TMP_DIR/gh.tar.gz" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/gh.tar.gz" "$GH_ASSET" \
+                        "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VER_NUM}_checksums.txt" \
                     && tar -xzf "$TMP_DIR/gh.tar.gz" -C "$TMP_DIR" --strip-components=1 2>/dev/null \
                     && [ -f "$TMP_DIR/bin/gh" ]; then
                     mv "$TMP_DIR/bin/gh" "$HOME/.local/bin/gh"
                     chmod +x "$HOME/.local/bin/gh"
                     ok "gh actualizado ($GH_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de gh."
+                    warn "no se pudo descargar o verificar actualización de gh."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -189,7 +194,11 @@ if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
                 ok "Yazi ya está al día ($YAZI_VERSION)."
             else
                 TMP_DIR=$(mktemp -d)
-                if curl -fsSL -o "$TMP_DIR/yazi.zip" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/yazi-${YAZI_TARGET}.zip" 2>/dev/null \
+                YAZI_ASSET="yazi-${YAZI_TARGET}.zip"
+                if curl -fsSL -o "$TMP_DIR/yazi.zip" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/yazi.zip" "$YAZI_ASSET" \
+                        "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/checksums.txt" \
+                        "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}.sha256" \
                     && unzip -tq "$TMP_DIR/yazi.zip" >/dev/null 2>&1; then
                     unzip -q "$TMP_DIR/yazi.zip" -d "$TMP_DIR"
                     mv "$TMP_DIR/yazi-${YAZI_TARGET}/yazi" "$HOME/.local/bin/yazi"
@@ -197,7 +206,7 @@ if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
                     chmod +x "$HOME/.local/bin/yazi"
                     ok "Yazi actualizado ($YAZI_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de Yazi."
+                    warn "no se pudo descargar o verificar actualización de Yazi."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -226,13 +235,18 @@ if command -v lazydocker &>/dev/null || [ -f "$HOME/.local/bin/lazydocker" ]; th
                 ok "Lazydocker ya está al día ($LZD_VERSION)."
             else
                 LZD_VER_NUM="${LZD_VERSION#v}"
+                LZD_ASSET="lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz"
                 TMP_DIR=$(mktemp -d)
-                if curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz" | tar -xz -C "$TMP_DIR" 2>/dev/null; then
+                if curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/${LZD_ASSET}" -o "$TMP_DIR/$LZD_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$LZD_ASSET" "$LZD_ASSET" \
+                        "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/checksums.txt" \
+                    && tar -xzf "$TMP_DIR/$LZD_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                    && [ -f "$TMP_DIR/lazydocker" ]; then
                     mv "$TMP_DIR/lazydocker" "$HOME/.local/bin/lazydocker"
                     chmod +x "$HOME/.local/bin/lazydocker"
                     ok "Lazydocker actualizado ($LZD_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de Lazydocker."
+                    warn "no se pudo descargar o verificar actualización de Lazydocker."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -271,7 +285,16 @@ if [ -d "$HOME/.local/share/neovim" ]; then
             ok "Neovim ya está al día ($NVIM_VERSION)."
         else
             TMP_DIR=$(mktemp -d)
-            if curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz" -o "$TMP_DIR/nvim.tar.gz" 2>/dev/null \
+            NVIM_ASSET="nvim-linux-${NVIM_ARCH}.tar.gz"
+            if [ -n "$NVIM_VERSION" ] && [ "$NVIM_VERSION" != "latest" ]; then
+                NVIM_BASE_URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}"
+            else
+                NVIM_BASE_URL="https://github.com/neovim/neovim/releases/latest/download"
+            fi
+            if curl -fsSL "${NVIM_BASE_URL}/${NVIM_ASSET}" -o "$TMP_DIR/nvim.tar.gz" 2>/dev/null \
+                && verify_sha256_url "$TMP_DIR/nvim.tar.gz" "$NVIM_ASSET" \
+                    "${NVIM_BASE_URL}/shasum.txt" \
+                    "${NVIM_BASE_URL}/${NVIM_ASSET}.sha256sum" \
                 && tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$TMP_DIR" 2>/dev/null \
                 && [ -d "$TMP_DIR/nvim-linux-${NVIM_ARCH}" ]; then
                 rm -rf "$HOME/.local/share/neovim"
@@ -279,7 +302,7 @@ if [ -d "$HOME/.local/share/neovim" ]; then
                 ln -sf "$HOME/.local/share/neovim/bin/nvim" "$HOME/.local/bin/nvim"
                 ok "Neovim actualizado en ~/.local/bin/nvim (${NVIM_VERSION:-latest})."
             else
-                warn "no se pudo descargar la última versión de Neovim."
+                warn "no se pudo descargar o verificar la última versión de Neovim."
             fi
             rm -rf "$TMP_DIR"
         fi

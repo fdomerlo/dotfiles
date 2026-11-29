@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/hyprland.sh - Escritorio principal Hyprland para Debian Stable (GNOME como fallback).
 #
-# Instala el stack Hyprland (desde stable-backports) y despliega la
+# Instala el stack Hyprland (desde <codename>-backports) y despliega la
 # configuración del repo en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
@@ -18,6 +18,8 @@ BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
 
 # shellcheck source=scripts/hyprland-packages.sh
 source "$REPO_DIR/scripts/hyprland-packages.sh"
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
 BACKPORTS_PKGS=("${HYPR_BACKPORTS_PKGS[@]}")
 MAIN_PKGS=("${HYPR_MAIN_PKGS[@]}")
 
@@ -58,28 +60,30 @@ sudo -v || die "Se requieren privilegios de sudo para instalar paquetes."
 echo "==> Actualizando índices APT..."
 sudo apt-get update -y
 
-# Detección exacta de Stable: la coma evita confundir 'stable' con 'stable-backports'.
+# Detección exacta de Stable: la coma evita confundir 'stable' con '<codename>-backports'.
 if ! apt-cache policy 2>/dev/null | grep -q 'o=Debian,a=stable,'; then
     die "Este repositorio solo soporta Debian Stable. Sistema detectado: ${PRETTY_NAME:-desconocido}"
 fi
 ok "Debian Stable detectado."
 
-echo "==> Verificando disponibilidad en stable-backports..."
+BACKPORTS_SUITE="$(debian_backports_suite)" || die "No se pudo determinar el codename de Debian en /etc/os-release."
+
+echo "==> Verificando disponibilidad en $BACKPORTS_SUITE..."
 # `apt-cache policy <paquete>` no muestra los campos de release (o=, a=), solo la
 # suite en la tabla de versiones (p. ej. "trixie-backports/main"). Por eso se
 # detecta el origen por el sufijo de backports de esa línea.
 for pkg in "${BACKPORTS_PKGS[@]}"; do
     if ! apt-cache policy "$pkg" 2>/dev/null | grep -q -- '-backports/'; then
-        die "El paquete '$pkg' no está disponible en stable-backports. Revisá los repositorios con 'make verify'."
+        die "El paquete '$pkg' no está disponible en $BACKPORTS_SUITE. Revisá los repositorios con 'devctl doctor'."
     fi
 done
-ok "Stack Hyprland disponible en stable-backports."
+ok "Stack Hyprland disponible en $BACKPORTS_SUITE."
 
 # ------------------------------------------------------------------------------
 # 3. Instalación
 # ------------------------------------------------------------------------------
-echo "==> Instalando Hyprland y componentes (stable-backports)..."
-sudo apt-get install -y -t stable-backports "${BACKPORTS_PKGS[@]}"
+echo "==> Instalando Hyprland y componentes ($BACKPORTS_SUITE)..."
+sudo apt-get install -y -t "$BACKPORTS_SUITE" "${BACKPORTS_PKGS[@]}"
 
 echo "==> Instalando utilidades del escritorio (Stable main)..."
 sudo apt-get install -y "${MAIN_PKGS[@]}"

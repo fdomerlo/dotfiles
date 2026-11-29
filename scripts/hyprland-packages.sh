@@ -11,7 +11,7 @@ _HYPR_PKG_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/lib/packages.sh
 source "$_HYPR_PKG_REPO_DIR/scripts/lib/packages.sh"
 
-# Paquetes que en Debian Stable viven en stable-backports.
+# Paquetes que en Debian Stable viven en <codename>-backports.
 HYPR_BACKPORTS_PKGS=()
 read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-backports.txt" HYPR_BACKPORTS_PKGS
 

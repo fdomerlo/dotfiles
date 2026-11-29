@@ -9,60 +9,71 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host timeshift podman shell devtools tooling devai virt desktop hyprland hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
-	@echo "Opciones de aprovisionamiento (Debian Stable Workstation):"
+	@echo "Aprovisionamiento inicial (Makefile, desde ~/.dotfiles):"
 	@echo "  make install         - Aprovisionamiento completo con Hyprland (GNOME estándar como fallback)"
-	@echo "  make full-install    - Igual que 'make install' más configuración de snapshots Timeshift"
+	@echo "  make full-install    - Igual que 'make install' más Quickemu y configuración de snapshots Timeshift"
 	@echo "  make base-install    - Estación base sin Hyprland (host + podman + shell + devtools + tooling + devai + GNOME estándar)"
-	@echo "  make update          - Actualiza la estación (APT only-upgrade incl. perfil Hyprland + self-updates + flatpak)"
-	@echo "  make refresh         - Re-sincroniza configs/scripts de Hyprland desde el repo y recarga la sesión (tras git pull)"
-	@echo "  make host            - Configura APT (Backports), CLI moderna, AppImage, Flatpak y Podman"
+	@echo "  make host            - Configura APT (Backports), CLI moderna, AppImage, Flatpak y subuid/linger"
+	@echo "  make power           - Configura swapfile >= RAM, hibernación y política de tapa (auto si hay batería en install)"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
 	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, yazi, lazydocker y sincroniza SSH de GitHub"
 	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Wireshark, DBeaver, Bruno, Obsidian, Super Productivity)"
-	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI y Core/IDE"
+	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
 	@echo "  make desktop         - Mantiene GNOME Shell estándar (sin extensiones/extras) y directorios de trabajo"
 	@echo "  make timeshift       - (Opcional) Instala y configura Timeshift sin crear snapshots automáticos iniciales"
 	@echo "  make hyprland        - Instala y configura el escritorio Hyprland (mantiene GNOME como fallback)"
-	@echo "  make hypr-desktop    - Aplica plantilla local de estación desktop en ~/.config/hypr/conf/local.conf (con backup)"
-	@echo "  make hypr-laptop     - Aplica plantilla local de estación notebook en ~/.config/hypr/conf/local.conf (con backup)"
-	@echo "  make verify          - Ejecuta diagnóstico de salud del sistema"
-	@echo "  make clean           - Limpia paquetes residuales de APT y temporales"
-	@echo "  make clean-deep      - Limpieza profunda post-upgrade: purga configs residuales (rc), dependencias, logs y cachés"
+	@echo "  make gitconfig       - Configura identidad Git local (~/.config/git/local.gitconfig)"
+	@echo "  make github-auth     - Autenticación interactiva con GitHub CLI y subida de clave SSH"
+	@echo ""
+	@echo "Operación diaria (recomendado vía 'devctl' desde cualquier directorio; wrappers compatibles):"
+	@echo "  make verify          - Ejecuta diagnóstico de salud (alias de: devctl doctor)"
+	@echo "  make update          - Actualiza la estación (alias de: devctl update)"
+	@echo "  make refresh         - Re-sincroniza configs/scripts de Hyprland y recarga (alias de: devctl refresh)"
+	@echo "  make clean           - Limpia paquetes residuales de APT y temporales (alias de: devctl clean)"
+	@echo "  make clean-deep      - Limpieza profunda post-upgrade (alias de: devctl clean --deep)"
+	@echo "  make hypr-desktop    - Aplica perfil local desktop (alias de: devctl profile desktop)"
+	@echo "  make hypr-laptop     - Aplica perfil local laptop (alias de: devctl profile laptop)"
 
 # Instalación completa con Hyprland como escritorio principal y GNOME estándar como fallback
-install: host podman shell devtools tooling devai desktop hyprland clean
+install: host power-auto podman shell devtools tooling devai desktop hyprland clean
 	@echo -e "\n✅ Instalación finalizada (Hyprland + GNOME fallback). Reinicia la sesión o elige Hyprland en GDM."
 	@echo -e "💡 Tip: Para habilitar respaldos del sistema, ejecuta: make timeshift (o usa 'make full-install')."
 
 # Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman)
-base-install: host podman shell devtools tooling devai desktop clean
+base-install: host power-auto podman shell devtools tooling devai desktop clean
 	@echo -e "\n✅ Instalación base finalizada. Reinicia la sesión gráfica o terminal para aplicar todos los cambios."
 	@echo -e "💡 Tip: Para sumar Hyprland luego: make hyprland | Para respaldos: make timeshift"
 
 # Instalación completa con Hyprland + Timeshift
-full-install: host podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
+full-install: host power-auto podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
 	@echo -e "\n✅ Instalación completa finalizada (Hyprland + Timeshift + GNOME fallback). Elige Hyprland en GDM."
 
-# Actualización idempotente (no reconfigura SSH/gh auth, /opt, chsh ni registros)
+# Actualización idempotente (wrapper compatible de devctl update)
 update:
-	@echo "==> Actualizando estación (APT only-upgrade + user-space)..."
-	bash scripts/update.sh
+	@bash shell/devctl update
 
-# Re-sincronizar configs/scripts de Hyprland y recargar la sesión (sin instalar)
+# Re-sincronizar configs/scripts de Hyprland y recargar la sesión (wrapper compatible de devctl refresh)
 refresh:
-	@echo "==> Refrescando configuración de Hyprland..."
-	bash scripts/hyprland-refresh.sh
+	@bash shell/devctl refresh
 
 # 1. Host (requiere sudo)
 host:
 	@echo "==> Configurando Host..."
 	sudo bash host/setup.sh
+
+# 1a. Energía e hibernación (requiere sudo; automático en install solo si hay batería)
+power:
+	@echo "==> Configurando energía e hibernación..."
+	sudo bash host/power.sh
+
+power-auto:
+	@sudo bash host/power.sh --auto
 
 # 1b. Timeshift opcional posterior (requiere sudo; solo configura, no crea snapshot)
 timeshift:
@@ -186,33 +197,21 @@ hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh
 
-# 7c. Perfiles locales de estación (no versionados; generan respaldo previo)
+# 7c. Perfiles locales de estación (wrappers compatibles de devctl profile)
 hypr-desktop:
-	@echo "==> Aplicando perfil local de estación desktop..."
-	bash hypr/scripts/station-profile.sh apply desktop --force
+	@bash shell/devctl profile desktop
 
 hypr-laptop:
-	@echo "==> Aplicando perfil local de estación notebook..."
-	bash hypr/scripts/station-profile.sh apply laptop --force
+	@bash shell/devctl profile laptop
 
-# 8. Verificación de salud
+# 8. Verificación de salud (wrapper compatible de devctl doctor)
 verify:
-	@echo "==> Verificando instalación..."
-	bash scripts/verify.sh
+	@bash shell/devctl doctor
 
-# 9. Limpieza estándar
+# 9. Limpieza estándar (wrapper compatible de devctl clean)
 clean:
-	@echo "==> Limpiando paquetes residuales..."
-	@if sudo -n true 2>/dev/null; then \
-		sudo apt-get autoremove --purge -y && sudo apt-get clean; \
-	elif [ "$$EUID" -eq 0 ]; then \
-		apt-get autoremove --purge -y && apt-get clean; \
-	else \
-		echo "  (Omitiendo apt-get autoremove: requiere elevación interactiva con sudo)"; \
-	fi
-	rm -rf $(HOME)/.oh-my-zsh.tmp 2>/dev/null || true
+	@bash shell/devctl clean
 
-# 10. Limpieza profunda post-upgrade
+# 10. Limpieza profunda post-upgrade (wrapper compatible de devctl clean --deep)
 clean-deep:
-	@echo "==> Ejecutando limpieza profunda del sistema..."
-	bash scripts/clean-system.sh
+	@bash shell/devctl clean --deep

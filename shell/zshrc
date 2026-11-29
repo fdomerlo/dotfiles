@@ -160,3 +160,50 @@ agy() {
   # Ejecuta agy con el logo original oculto pasando todos los argumentos
   AGY_CLI_HIDE_LOGO=true command agy "$@"
 }
+
+# --- Autocompletado CLI para devctl ---
+if (( $+functions[compdef] )); then
+  _devctl() {
+    local -a subcmds
+    subcmds=(
+      'doctor:Diagnóstico integral del entorno y servicios'
+      'status:Resumen rápido del estado local de la estación'
+      'update:Actualiza APT (only-upgrade), herramientas user-space y Flatpak'
+      'refresh:Re-enlaza configs de Hyprland y recarga la sesión'
+      'sync:git pull --ff-only en ~/.dotfiles y refresco de sesión'
+      'clean:Limpieza estándar o profunda (--deep)'
+      'theme:Cambia o consulta el modo visual (dark / light)'
+      'profile:Detecta o aplica perfil local (desktop / laptop)'
+      'webapp:Gestiona Web Apps/PWAs en Chrome'
+      'ai:Atajos y configuración del asistente IA'
+      'help:Muestra la ayuda de devctl'
+    )
+
+    if (( CURRENT == 2 )); then
+      _describe 'subcomando' subcmds
+      return
+    fi
+
+    case "${words[2]}" in
+      clean)
+        _values 'opción' '--deep[Limpieza profunda: rc, huérfanos, logs y cachés]'
+        ;;
+      refresh|sync)
+        _values 'opción' '--no-reload[Re-enlaza sin recargar Hyprland/Quickshell]'
+        ;;
+      theme)
+        _values 'modo' 'dark' 'light' 'toggle' 'list' 'menu' '--no-reload'
+        ;;
+      profile)
+        _values 'perfil' 'detect' 'auto' 'desktop' 'laptop' 'apply'
+        ;;
+      webapp)
+        _values 'acción' 'install' 'list' 'remove' 'menu'
+        ;;
+      ai)
+        _values 'acción' 'menu' 'open' 'ask' 'explain' 'error' 'summarize' 'translate' 'window' 'image' 'diff' 'commit' 'backend' 'model' 'service'
+        ;;
+    esac
+  }
+  compdef _devctl devctl
+fi

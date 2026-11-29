@@ -8,6 +8,8 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/lo
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
 
 echo "================================================================="
 echo "       Debian Stable Workstation - Verificación de Estado          "
@@ -38,6 +40,26 @@ if [ $syntax_fail -eq 0 ]; then
     check_status 0 "Todos los scripts pasaron 'bash -n' correctamente"
 else
     check_status 1 "Se detectaron errores de sintaxis en scripts"
+fi
+
+echo -n "ShellCheck en scripts del repositorio... "
+if command -v shellcheck >/dev/null 2>&1; then
+    sc_files=()
+    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/devctl; do
+        [ -f "$s" ] && sc_files+=("$s")
+    done
+    if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
+        sc_warn_count=$(shellcheck -S warning -f gcc -x -P "$REPO_DIR" "${sc_files[@]}" 2>/dev/null | wc -l || echo 0)
+        if [ "${sc_warn_count:-0}" -gt 0 ]; then
+            check_status 0 "Sin errores críticos ($sc_warn_count advertencia(s) menores)"
+        else
+            check_status 0 "Sin errores ni advertencias"
+        fi
+    else
+        check_status 1 "Se detectaron errores de shellcheck (ejecutá 'shellcheck -S error -x -P \"$REPO_DIR\" ...')"
+    fi
+else
+    check_optional "shellcheck no instalado (opcional: sudo apt install shellcheck)"
 fi
 
 echo -n "Manifiestos de paquetes (packages/)... "
@@ -73,6 +95,19 @@ else
     check_status 1 "zRAM no detectado en /proc/swaps"
 fi
 
+verify_has_battery() {
+    local ps ptype
+    for ps in /sys/class/power_supply/BAT*; do
+        [ -e "$ps" ] && return 0
+    done
+    for ps in /sys/class/power_supply/*; do
+        [ -d "$ps" ] || continue
+        ptype=$(cat "$ps/type" 2>/dev/null || true)
+        [ "$ptype" = "Battery" ] && return 0
+    done
+    return 1
+}
+
 # 3. Swapfile en disco
 echo -n "Swapfile de respaldo (>= RAM)... "
 if grep -q "swapfile" /proc/swaps && [ -f /swapfile ]; then
@@ -84,10 +119,14 @@ if grep -q "swapfile" /proc/swaps && [ -f /swapfile ]; then
     if [ "$swap_bytes" -ge "$target_bytes" ]; then
         check_status 0 "Swapfile activo ($(( swap_bytes / 1024 / 1024 / 1024 )) GiB >= ${ram_gib} GiB RAM)"
     else
-        check_optional "Swapfile activo ($(( swap_bytes / 1024 / 1024 )) MiB < ${ram_gib} GiB RAM; ejecutá 'make host' para redimensionar)"
+        check_optional "Swapfile activo ($(( swap_bytes / 1024 / 1024 )) MiB < ${ram_gib} GiB RAM; ejecutá 'make power' para redimensionar)"
     fi
 else
-    check_status 1 "Swapfile secundario no activo"
+    if verify_has_battery; then
+        check_optional "Swapfile secundario no activo (notebook: ejecutá 'make power')"
+    else
+        check_optional "No configurado (equipo sin batería; opcional: 'make power')"
+    fi
 fi
 
 # 3b. Hibernación y energía (suspend-then-hibernate)
@@ -109,7 +148,11 @@ if [ -f /etc/systemd/sleep.conf.d/10-workstation-power.conf ] && \
         check_optional "Configurado, pero CanSuspendThenHibernate='${can_sth:-desconocido}' (revisá reboot o tamaño de swapfile)"
     fi
 else
-    check_optional "Falta política de energía del sistema (ejecutá 'make host')"
+    if verify_has_battery; then
+        check_optional "Falta política de energía del sistema (ejecutá 'make power')"
+    else
+        check_optional "No configurado (equipo sin batería; opcional: 'make power')"
+    fi
 fi
 
 # 4. Timeshift (Opcional)
@@ -304,14 +347,18 @@ fi
 
 # 10. Autenticación con GitHub (solo lectura, sin mutar credenciales)
 echo -n "Login GitHub (SSH)... "
-KEY_ARGS=()
-[ -f "$HOME/.ssh/id_ed25519" ] && KEY_ARGS=(-i "$HOME/.ssh/id_ed25519")
-SSH_REPLY=$(ssh -T "${KEY_ARGS[@]}" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 git@github.com 2>&1 || true)
-if grep -q "successfully authenticated" <<<"$SSH_REPLY"; then
-    SSH_USER=$(echo "$SSH_REPLY" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
-    check_status 0 "SSH autenticado como ${SSH_USER:-usuario}"
+if ssh-keygen -F github.com >/dev/null 2>&1; then
+    KEY_ARGS=()
+    [ -f "$HOME/.ssh/id_ed25519" ] && KEY_ARGS=(-i "$HOME/.ssh/id_ed25519")
+    SSH_REPLY=$(ssh -T "${KEY_ARGS[@]}" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 git@github.com 2>&1 || true)
+    if grep -q "successfully authenticated" <<<"$SSH_REPLY"; then
+        SSH_USER=$(echo "$SSH_REPLY" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
+        check_status 0 "SSH autenticado como ${SSH_USER:-usuario}"
+    else
+        check_status 1 "SSH con GitHub no autenticado (revisa ~/.ssh/id_ed25519)"
+    fi
 else
-    check_status 1 "SSH con GitHub no autenticado (revisa ~/.ssh/id_ed25519)"
+    check_optional "Host github.com no registrado en ~/.ssh/known_hosts (ejecutá 'make github-auth')"
 fi
 
 echo -n "Login GitHub (gh CLI)... "
@@ -384,10 +431,15 @@ else
 fi
 
 echo -n "Repositorios oficiales de Debian Stable... "
-EXT_REPOS=()
-[ -f "/etc/apt/sources.list.d/debian-backports.sources" ] && EXT_REPOS+=("Backports")
-if [ "${#EXT_REPOS[@]}" -gt 0 ]; then
-    check_status 0 "Configurados: ${EXT_REPOS[*]}"
+BACKPORTS_SRC="/etc/apt/sources.list.d/debian-backports.sources"
+if [ -f "$BACKPORTS_SRC" ]; then
+    if grep -q '^Suites:[[:space:]]*stable-backports[[:space:]]*$' "$BACKPORTS_SRC"; then
+        TARGET_BP="$(debian_backports_suite 2>/dev/null || echo "<codename>-backports")"
+        check_optional "Backports usa suite móvil 'stable-backports' (ejecutá 'make host' o 'devctl update' para fijar '$TARGET_BP')"
+    else
+        BP_SUITE=$(awk '/^Suites:/ {print $2; exit}' "$BACKPORTS_SRC" 2>/dev/null || true)
+        check_status 0 "Configurado: Backports${BP_SUITE:+ ($BP_SUITE)}"
+    fi
 else
     check_optional "No configurados aún (se añaden en 'make host')"
 fi
@@ -516,7 +568,8 @@ else
         fi
 
         echo -n "Agente SSH y Keyring en sesión... "
-        KEYRING_COUNT=$(pgrep -u "$USER" -f '(^|/)gnome-keyring-daemon([[:space:]]|$)' 2>/dev/null | wc -l || echo 0)
+        KEYRING_COUNT=$(pgrep -u "$USER" -f '(^|/)gnome-keyring-daemon([[:space:]]|$)' 2>/dev/null | wc -l | tr -d ' ' || true)
+        KEYRING_COUNT=${KEYRING_COUNT:-0}
         if [ -n "${SSH_AUTH_SOCK:-}" ] && [ -S "$SSH_AUTH_SOCK" ] && [ "$KEYRING_COUNT" -le 1 ]; then
             check_status 0 "SSH_AUTH_SOCK activo (${SSH_AUTH_SOCK}), keyring=${KEYRING_COUNT}"
         elif [ "$KEYRING_COUNT" -gt 1 ]; then

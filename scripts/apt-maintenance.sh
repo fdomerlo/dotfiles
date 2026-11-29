@@ -27,6 +27,10 @@ set -euo pipefail
 
 SOURCES_D="${APT_SOURCES_D:-/etc/apt/sources.list.d}"
 KEYRINGS_D="${APT_KEYRINGS_D:-/etc/apt/keyrings}"
+APT_MAINT_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# shellcheck source=scripts/lib/debian.sh
+source "$APT_MAINT_REPO_DIR/scripts/lib/debian.sh"
 
 [[ $EUID -eq 0 ]] || { echo "Ejecutar como root: sudo bash scripts/apt-maintenance.sh"; exit 1; }
 
@@ -112,6 +116,14 @@ if [ -f "$BACKPORTS" ] && [ -f "$DEB_KEYRING" ] && grep -q '^Signed-By:[[:space:
     echo "  Completando Signed-By en debian-backports.sources..."
     sed -i "s|^Signed-By:[[:space:]]*$|Signed-By: $DEB_KEYRING|" "$BACKPORTS"
     ok "Signed-By restaurado en backports."
+fi
+if [ -f "$BACKPORTS" ] && grep -q '^Suites:[[:space:]]*stable-backports[[:space:]]*$' "$BACKPORTS"; then
+    BACKPORTS_SUITE="$(debian_backports_suite 2>/dev/null || true)"
+    if [ -n "$BACKPORTS_SUITE" ]; then
+        echo "  Fijando suite de backports a $BACKPORTS_SUITE en debian-backports.sources..."
+        sed -i "s|^Suites:[[:space:]]*stable-backports[[:space:]]*$|Suites: $BACKPORTS_SUITE|" "$BACKPORTS"
+        ok "Suite de backports fijada a $BACKPORTS_SUITE."
+    fi
 fi
 
 FASTTRACK="$SOURCES_D/debian-fasttrack.sources"

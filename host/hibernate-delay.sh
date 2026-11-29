@@ -4,7 +4,7 @@
 #   - Sin corriente (batería): 15 min en suspensión -> hiberna a los 30 min totales
 #   - Con corriente (AC / desktop): 20 min en suspensión -> hiberna a los 40 min totales
 #
-# Instalado en /usr/local/libexec/workstation-hibernate-delay por host/setup.sh
+# Instalado en /usr/local/libexec/workstation-hibernate-delay por host/power.sh
 # y ejecutado como ExecStartPre por systemd-suspend-then-hibernate.service.
 # ==============================================================================
 set -euo pipefail

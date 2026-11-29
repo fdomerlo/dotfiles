@@ -19,10 +19,16 @@ fi
 echo "==> Deshabilitando servicios previos de Docker Rootless si existen..."
 systemctl --user disable --now docker.service docker.socket 2>/dev/null || true
 
-echo "==> Migrando namespaces, almacenamiento y runtime OCI (crun) de Podman..."
+echo "==> Verificando runtime OCI (crun) de Podman..."
+CUR_RUNTIME="$(podman info --format '{{.Host.OCIRuntime.Name}}' 2>/dev/null || true)"
 if command -v crun &> /dev/null; then
-    podman system migrate --new-runtime crun
-else
+    if [ "$CUR_RUNTIME" != "crun" ]; then
+        podman system migrate --new-runtime crun
+        echo "  ✔ Podman migrado al runtime crun."
+    else
+        echo "  ✔ Podman ya usa el runtime crun."
+    fi
+elif [ -z "$CUR_RUNTIME" ]; then
     podman system migrate
 fi
 
@@ -44,9 +50,13 @@ EOF
     echo "  ✔ registries.conf configurado."
 fi
 
-echo "==> Habilitando e iniciando servicio de usuario systemd podman.socket..."
-systemctl --user daemon-reload
-systemctl --user enable --now podman.socket
+echo "==> Verificando servicio de usuario systemd podman.socket..."
+if ! systemctl --user is-enabled --quiet podman.socket 2>/dev/null || ! systemctl --user is-active --quiet podman.socket 2>/dev/null; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now podman.socket
+else
+    echo "  ✔ podman.socket ya está habilitado y activo."
+fi
 
 echo "==> Verificando estado de Podman Rootless..."
 if [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = "true" ]; then

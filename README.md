@@ -38,7 +38,7 @@ make base-install    # Solo estación base + GNOME estándar (sin Hyprland)
 ```bash
 make gitconfig       # Configura user.name / user.email en ~/.config/git/local.gitconfig (sin tocar el repo)
 make github-auth     # Autenticación SSH + GitHub CLI (opcional)
-make verify          # Chequeo integral de estado del sistema
+devctl doctor        # Chequeo integral de estado del sistema (alias: make verify)
 ```
 
 ### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` / `preseed-backup.cfg`)
@@ -63,29 +63,43 @@ Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobr
 
 ---
 
-## 🛠️ Comandos diarios (`Makefile` y `devctl`)
+## 🛠️ Aprovisionamiento inicial (`Makefile`) y operación diaria (`devctl`)
+
+`Makefile` se reserva para el aprovisionamiento inicial (o sumar capas en `~/.dotfiles`), mientras que **`devctl`** funciona desde cualquier directorio como centro de mando diario.
+
+### Operación diaria (`devctl`)
 
 | Comando | Uso |
 | :--- | :--- |
-| `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback |
+| `devctl doctor` | Verifica salud del entorno, enlaces, Podman, ShellCheck y Hyprland (`make verify`) |
+| `devctl status` | Resumen local instantáneo (repo, perfil, tema, Hyprland/Quickshell, Podman e IA) |
+| `devctl update` | Actualiza paquetes APT (`packages/`), herramientas user-space y Flatpaks (`make update`) |
+| `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
+| `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
+| `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
+| `devctl theme [dark\|light\|toggle\|menu]` | Consulta o alterna el modo visual unificado |
+| `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.conf` |
+| `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
+| `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
+
+### Aprovisionamiento inicial (`Makefile`)
+
+| Comando | Uso |
+| :--- | :--- |
+| `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback (`power` automático si hay batería) |
 | `make full-install` | Igual que `make install` más Quickemu y configuración de snapshots Timeshift |
 | `make base-install` | Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman) |
-| `make host` | Configura APT (Backports), CLI moderna, AppImage, Flatpak y Podman |
+| `make host` | Configura APT (Backports fijado a `<codename>-backports`), CLI moderna, AppImage, Flatpak y subuid/linger |
+| `make power` | Configura `/swapfile >= RAM`, hibernación (`resume=`) y política de tapa |
 | `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
-| `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` |
-| `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `yazi`, `lazydocker` y sincroniza SSH de GitHub |
+| `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
+| `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
 | `make tooling` | Instala navegadores, editores y suite sysadmin/productividad (incluye Flatpaks) |
 | `make devai` | Instala OpenCode, Antigravity y las skills globales de la estación |
 | `make virt` | (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon ni autostart |
 | `make desktop` | Mantiene GNOME Shell estándar (sin extensiones) y los directorios de trabajo |
 | `make timeshift` | (Opcional) Instala y configura Timeshift sin snapshots automáticos iniciales |
 | `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
-| `make hypr-desktop` / `make hypr-laptop` | Aplica plantilla local de desktop o notebook en `~/.config/hypr/conf/local.conf` |
-| `make refresh` | Re-enlaza configs/scripts de Hyprland y recarga la sesión activa tras un `git pull` |
-| `make update` / `devctl update` | Actualiza paquetes APT (`packages/`), herramientas user-space y Flatpaks |
-| `make verify` / `devctl doctor` | Verifica salud del entorno, enlaces, Podman y Hyprland |
-| `make clean` / `make clean-deep` | Limpieza estándar o profunda (`rc`, huérfanos, cachés y logs) |
-| `devctl webapp install "<Nombre>" "<URL>"` | Crea una Web App (PWA) aislada en Chrome con icono e integración en Hyprland |
 
 ---
 
@@ -237,8 +251,8 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ├── preseed.cfg       # Instalador desatendido de Debian Stable (workstation)
 ├── preseed-backup.cfg # Instalador desatendido de Debian Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, backports, flatpak, externos)
-├── host/             # Configuración del sistema base y Podman Rootless
-├── scripts/          # Instaladores modulares, actualización (update.sh) y salud (verify.sh)
+├── host/             # setup.sh (sistema base), power.sh (energía/swap), podman.sh y timeshift.sh
+├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
 └── hypr/             # Escritorio Hyprland (conf, quickshell, foot, fuzzel, temas, scripts)

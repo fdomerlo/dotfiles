@@ -23,8 +23,9 @@ asumir un hardware concreto.
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
   estación van en `hypr/conf/local.conf` (gitignored).
-- **Memoria y swap:** `host/setup.sh` dimensiona `/swapfile` según la RAM
-  detectada; el repo no fija tamaños absolutos.
+- **Memoria y swap:** `host/power.sh` (`make power`, aplicado automáticamente en
+  `make install` solo si se detecta batería) dimensiona `/swapfile` según la
+  RAM detectada; el repo no fija tamaños absolutos.
 
 ## Principio rector
 
@@ -41,9 +42,9 @@ idempotencia.
 ```text
 ~/.dotfiles/
 ├── AGENTS.md                 # Reglas de mantenimiento de este repositorio
-├── Makefile                  # Orquestador: install, base-install, full-install,
-│                             # update, refresh, host, podman, shell, devtools,
-│                             # tooling, devai, virt, hyprland, verify, clean(-deep)
+├── Makefile                  # Aprovisionamiento inicial: install, base-install,
+│                             # full-install, host, power, podman, shell, devtools,
+│                             # tooling, devai, virt, hyprland (y wrappers devctl)
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh)
 │   ├── apt-hyprland.txt      # APT del escritorio
@@ -52,16 +53,17 @@ idempotencia.
 │   ├── apt-backports-tools.txt # Herramientas CLI desde backports
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
-├── host/                     # setup.sh (root): APT, backports, zRAM, swap, sleep,
-│                             # Podman rootless, linger, timeshift.sh
+├── host/                     # setup.sh (root): APT, backports, zRAM;
+│                             # power.sh (energía/swap/hibernación), podman.sh,
+│                             # linger, timeshift.sh
 ├── scripts/                  # Instaladores modulares y mantenimiento
 │   ├── devai.sh              # OpenCode, Antigravity y enlace de skills globales
 │   ├── virt.sh               # Quickemu + QEMU/KVM (sin daemon)
-│   ├── verify.sh             # Diagnóstico de salud (make verify)
+│   ├── verify.sh             # Diagnóstico de salud (devctl doctor / make verify)
 │   ├── update.sh             # APT --only-upgrade + self-updates user-space
 │   ├── hyprland.sh           # Instala y enlaza el escritorio
-│   ├── hyprland-refresh.sh   # Re-enlaza configs y recarga la sesión
-│   └── lib/packages.sh       # Lector de manifiestos (read_manifest)
+│   ├── hyprland-refresh.sh   # Re-enlaza configs y recarga la sesión (devctl refresh)
+│   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.conf, conf/, scripts/, quickshell/,
@@ -119,12 +121,18 @@ idempotencia.
 - Ejecutar `make devai` para enlazarla en `~/.config/opencode/skills/` y en las
   rutas globales de Antigravity (`~/.gemini/config/skills/` y perfiles activos).
 
-### Actualizar o diagnosticar
-- `make update` / `devctl update`: APT `--only-upgrade` + herramientas
+### Actualizar o diagnosticar (centro de mando diario: `devctl`)
+- `devctl doctor` (`make verify`): sintaxis, ShellCheck, manifiestos, drivers,
+  symlinks, Podman, skills de IA, keyring y errores de Hyprland.
+- `devctl status`: resumen rápido local (repo, perfil, tema, Hyprland, Podman, IA).
+- `devctl update` (`make update`): APT `--only-upgrade` + herramientas
   user-space + Flatpak.
-- `make verify` / `devctl doctor`: sintaxis, manifiestos, drivers, symlinks,
-  Podman, skills de IA, keyring y errores de Hyprland.
-- `make clean` / `make clean-deep`: limpieza de APT, huérfanos, logs y cachés.
+- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland/Quickshell
+  (`sync` hace `git pull --ff-only` previo).
+- `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
+  huérfanos, logs y cachés.
+- `devctl theme` / `devctl profile` / `devctl webapp` / `devctl ai`: operación
+  cotidiana del escritorio desde cualquier ruta.
 
 ## Convenciones de código
 
