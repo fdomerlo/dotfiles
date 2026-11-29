@@ -44,8 +44,8 @@ PanelWindow {
     signal idleInhibitToggled()
 
     readonly property int baseBarH: sysState ? sysState.barHeight : 42
-    readonly property int notchTopFrameH: 8
-    readonly property int notchExtraH: 6
+    readonly property int notchTopFrameH: 7
+    readonly property int notchExtraH: 4
     readonly property int notchH: baseBarH + notchExtraH
     readonly property int barH: notchMode ? notchH : baseBarH
     readonly property int pillH: Math.max(26, baseBarH - 10)

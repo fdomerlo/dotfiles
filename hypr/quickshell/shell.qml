@@ -1010,7 +1010,7 @@ ShellRoot {
 
     function effectiveBarHeight(scr) {
         const baseH = systemState ? systemState.barHeight : 42;
-        return isScreenNotchBar(scr) ? (baseH + 6) : baseH;
+        return isScreenNotchBar(scr) ? (baseH + 4) : baseH;
     }
 
     function resolvePrimaryScreen() {
