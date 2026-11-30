@@ -49,8 +49,14 @@ if command -v shellcheck >/dev/null 2>&1; then
         [ -f "$s" ] && sc_files+=("$s")
     done
     if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
-        sc_warn_count=$(shellcheck -S warning -f gcc -x -P "$REPO_DIR" "${sc_files[@]}" 2>/dev/null | wc -l || echo 0)
-        if [ "${sc_warn_count:-0}" -gt 0 ]; then
+        # Nota: ShellCheck sale con código 1 cuando hay advertencias y
+        # `pipefail` convierte el pipeline en fallo; el `|| echo 0` agregaba
+        # una segunda línea y rompía la comparación entera. Se sanea a un
+        # único número.
+        sc_warn_count=$(shellcheck -S warning -f gcc -x -P "$REPO_DIR" "${sc_files[@]}" 2>/dev/null | wc -l || true)
+        sc_warn_count="${sc_warn_count//[^0-9]/}"
+        sc_warn_count="${sc_warn_count:-0}"
+        if [ "$sc_warn_count" -gt 0 ]; then
             check_status 0 "Sin errores críticos ($sc_warn_count advertencia(s) menores)"
         else
             check_status 0 "Sin errores ni advertencias"
