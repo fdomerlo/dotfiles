@@ -14,9 +14,46 @@ plugins=(
   zsh-syntax-highlighting
 )
 
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=8"
+
 if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
   source "$ZSH/oh-my-zsh.sh"
 fi
+
+# Corrección de contraste en colored-man-pages (evita amarillo sobre azul 1.03:1)
+if (( ${+less_termcap} )); then
+  less_termcap[md]="${fg_bold[cyan]}"
+  less_termcap[so]=$'\e[7;1m'
+  less_termcap[us]="${fg_bold[green]}"
+fi
+
+# Sincronización liviana de bat y fzf con la polaridad activa (dark / light)
+_DOTFILES_REPO_DIR="${${(%):-%N}:A:h:h}"
+_DOTFILES_CLI_THEME=""
+_dotfiles_sync_cli_theme() {
+  local active_link="" target="dark" mode="dark"
+  if [[ -L "$_DOTFILES_REPO_DIR/hypr/themes/active" ]]; then
+    active_link="$_DOTFILES_REPO_DIR/hypr/themes/active"
+  elif [[ -L "$HOME/.dotfiles/hypr/themes/active" ]]; then
+    active_link="$HOME/.dotfiles/hypr/themes/active"
+  fi
+  if [[ -n "$active_link" ]]; then
+    target="$(readlink "$active_link" 2>/dev/null || printf 'dark')"
+    [[ "$target" == *light* ]] && mode="light"
+  fi
+  [[ "$mode" == "$_DOTFILES_CLI_THEME" ]] && return 0
+  _DOTFILES_CLI_THEME="$mode"
+  if [[ "$mode" == "light" ]]; then
+    export BAT_THEME="GitHub"
+    export FZF_DEFAULT_OPTS="--color=light,fg:#0b1116,bg:-1,hl:#005768,fg+:#ffffff,bg+:#005768,hl+:#ffe082,info:#4d5c68,prompt:#005768,pointer:#a31d39,marker:#0a5c43,spinner:#493894,header:#4d5c68,border:#5b6c7a"
+  else
+    export BAT_THEME="Nord"
+    export FZF_DEFAULT_OPTS="--color=dark,fg:#e8f1f3,bg:-1,hl:#22d3ee,fg+:#ffffff,bg+:#0c3c47,hl+:#74e0ef,info:#8fa3ad,prompt:#22d3ee,pointer:#f38ba8,marker:#7dd3c8,spinner:#b4befe,header:#8fa3ad,border:#536772"
+  fi
+}
+_dotfiles_sync_cli_theme
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _dotfiles_sync_cli_theme
 
 # ---------------------------------------------------------------------------
 # Consolidación de PATH y Toolchains (Deduplicado e Idempotente)

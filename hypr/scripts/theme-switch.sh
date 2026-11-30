@@ -52,6 +52,33 @@ sync_btop_theme() {
     pkill -USR2 -x btop 2>/dev/null || true
 }
 
+sync_mc_theme() {
+    local mode="$1"
+    local mc_skins="${XDG_DATA_HOME:-$HOME/.local/share}/mc/skins"
+    local src="$REPO_DIR/shell/mc/skins/nord.ini"
+    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
+        src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$mc_skins"
+    ln -sfn "$src" "$mc_skins/active.ini"
+}
+
+sync_tmux_theme() {
+    local mode="$1"
+    local tmux_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/tmux"
+    local src="$REPO_DIR/shell/tmux-theme-dark.conf"
+    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
+        src="$REPO_DIR/shell/tmux-theme-light.conf"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$tmux_cfg"
+    ln -sfn "$src" "$tmux_cfg/theme.conf"
+    if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
+        tmux source-file "$tmux_cfg/theme.conf" 2>/dev/null || true
+    fi
+}
+
 list_themes() {
     find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort
 }
@@ -103,6 +130,8 @@ apply_theme() {
 
     ln -sfn "$theme" "$ACTIVE_LINK"
     sync_btop_theme "$theme"
+    sync_mc_theme "$theme"
+    sync_tmux_theme "$theme"
 
     if [ "$reload" = "1" ]; then
         reload_desktop "$theme"

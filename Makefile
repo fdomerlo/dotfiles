@@ -106,6 +106,12 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/gitconfig $(HOME)/.gitconfig
 	ln -sf $(ROOT_DIR)/shell/starship.toml $(HOME)/.config/starship.toml
 	ln -sf $(ROOT_DIR)/shell/tmux.conf $(HOME)/.tmux.conf
+	mkdir -p $(HOME)/.config/tmux
+	@if [ "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" = "light" ]; then \
+		ln -sf $(ROOT_DIR)/shell/tmux-theme-light.conf $(HOME)/.config/tmux/theme.conf; \
+	else \
+		ln -sf $(ROOT_DIR)/shell/tmux-theme-dark.conf $(HOME)/.config/tmux/theme.conf; \
+	fi
 	mkdir -p $(HOME)/.config/atuin
 	ln -sf $(ROOT_DIR)/shell/atuin.toml $(HOME)/.config/atuin/config.toml
 	mkdir -p $(HOME)/.config/btop/themes
@@ -132,6 +138,12 @@ shell:
 	mkdir -p $(HOME)/.config/mc $(HOME)/.local/share/mc/skins
 	ln -sf $(ROOT_DIR)/shell/mc/ini $(HOME)/.config/mc/ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/nord.ini
+	ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/cyber-teal-light.ini
+	@if [ "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" = "light" ]; then \
+		ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/active.ini; \
+	else \
+		ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/active.ini; \
+	fi
 	@# mcedit no necesita su propia entrada en el lanzador: F4 abre el editor interno.
 	mkdir -p $(HOME)/.local/share/applications $(HOME)/.local/share/icons/hicolor/128x128/apps
 	ln -sf $(ROOT_DIR)/shell/mc/mcedit.desktop $(HOME)/.local/share/applications/mcedit.desktop

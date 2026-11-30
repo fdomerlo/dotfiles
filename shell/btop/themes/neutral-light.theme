@@ -2,76 +2,76 @@
 # btop - Tema claro neutro / piedra (Cyber-Teal Material 3)
 #
 # Acompaña el fondo claro de Foot (#f6f8fa) con alto contraste en texto, cajas
-# y gráficas legibles bajo luz diurna.
+# y gráficas legibles bajo luz diurna (todos los gradientes >= 4.8:1).
 # ==============================================================================
 
 # Fondo transparente: usa el fondo activo de la terminal.
 theme[main_bg]=""
 
 # Texto principal
-theme[main_fg]="#171f26"
+theme[main_fg]="#0b1116"
 
 # Títulos de cajas
-theme[title]="#0f171e"
+theme[title]="#0b1116"
 
 # Atajos de teclado resaltados
-theme[hi_fg]="#006c7f"
+theme[hi_fg]="#005768"
 
 # Elemento seleccionado en la lista de procesos
-theme[selected_bg]="#c9ecf3"
-theme[selected_fg]="#00333d"
+theme[selected_bg]="#005768"
+theme[selected_fg]="#ffffff"
 
 # Texto inactivo/deshabilitado
-theme[inactive_fg]="#7a8895"
+theme[inactive_fg]="#4d5c68"
 
 # Gráficos y detalles de procesos
-theme[proc_misc]="#5b4db2"
+theme[proc_misc]="#493894"
 
 # Bordes de cajas
-theme[cpu_box]="#8c9aa7"
-theme[mem_box]="#8c9aa7"
-theme[net_box]="#8c9aa7"
-theme[proc_box]="#8c9aa7"
+theme[cpu_box]="#5b6c7a"
+theme[mem_box]="#5b6c7a"
+theme[net_box]="#5b6c7a"
+theme[proc_box]="#5b6c7a"
 
 # Divisores
-theme[div_line]="#c2cbd4"
+theme[div_line]="#7c8c99"
 
 # Temperatura
-theme[temp_start]="#0f7b5b"
-theme[temp_mid]="#9c6500"
-theme[temp_end]="#c4324f"
+theme[temp_start]="#0a5c43"
+theme[temp_mid]="#7a4c00"
+theme[temp_end]="#a31d39"
 
 # CPU
-theme[cpu_start]="#3c8d9e"
-theme[cpu_mid]="#006c7f"
-theme[cpu_end]="#5b4db2"
+theme[cpu_start]="#075464"
+theme[cpu_mid]="#005768"
+theme[cpu_end]="#493894"
 
 # Memoria libre
-theme[free_start]="#6a9e8b"
+theme[free_start]="#1b6b52"
 theme[free_mid]=""
-theme[free_end]="#0f7b5b"
+theme[free_end]="#0a5c43"
 
 # Memoria en caché
-theme[cached_start]="#7c8ea0"
+theme[cached_start]="#4d5c68"
 theme[cached_mid]=""
-theme[cached_end]="#3c4a56"
+theme[cached_end]="#1f2a33"
 
 # Memoria disponible
-theme[available_start]="#4b8fa0"
+theme[available_start]="#1b4f91"
 theme[available_mid]=""
-theme[available_end]="#006c7f"
+theme[available_end]="#005768"
 
 # Memoria usada
-theme[used_start]="#7c70c4"
-theme[used_mid]="#5b4db2"
-theme[used_end]="#c4324f"
+theme[used_start]="#5945b0"
+theme[used_mid]="#493894"
+theme[used_end]="#a31d39"
 
 # Red: descarga
-theme[download_start]="#3c8d9e"
+theme[download_start]="#1b4f91"
 theme[download_mid]=""
-theme[download_end]="#006c7f"
+theme[download_end]="#005768"
 
 # Red: subida
-theme[upload_start]="#6e63b8"
+theme[upload_start]="#5945b0"
 theme[upload_mid]=""
-theme[upload_end]="#5b4db2"
+theme[upload_end]="#493894"
