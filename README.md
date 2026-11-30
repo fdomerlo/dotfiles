@@ -41,13 +41,13 @@ make github-auth     # Autenticación SSH + GitHub CLI (opcional)
 devctl doctor        # Chequeo integral de estado del sistema (alias: make verify)
 ```
 
-### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` / `preseed-backup.cfg`)
+### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` / `preseed-server.cfg`)
 
 Para aprovisionar una estación nueva con [`preseed.cfg`](preseed.cfg), reemplaza antes en una copia local los placeholders:
 - `<WIFI_SSID>` y `<WIFI_PASSWORD>`
 - `<PASSWORD_HASH_SHA512>` (generado con `openssl passwd -6`)
 
-Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-backup.cfg`](preseed-backup.cfg) (registrado en [`ventoy/ventoy.json`](ventoy/ventoy.json); toma IP inicial por DHCP en la VLAN para luego fijarla) y reemplaza en una copia local `<ADMIN_SUBNET>`, `<PASSWORD_HASH_SHA512>`, `<ADMIN_SSH_PUBKEY>`, `<PROXMOX_HOST>`, `<PROXMOX_USER>` y `<PROXMOX_DUMP_DIR>`.
+Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) (registrado en [`ventoy/ventoy.json`](ventoy/ventoy.json); toma IP inicial por DHCP en la VLAN para luego fijarla) y reemplaza en una copia local `<ADMIN_SUBNET>`, `<PASSWORD_HASH_SHA512>`, `<ADMIN_SSH_PUBKEY>`, `<PROXMOX_HOST>`, `<PROXMOX_USER>` y `<PROXMOX_DUMP_DIR>`.
 
 ---
 
@@ -250,7 +250,7 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ~/.dotfiles/
 ├── Makefile          # Orquestador de instalación, actualización y perfiles
 ├── preseed.cfg       # Instalador desatendido de Debian Stable (workstation)
-├── preseed-backup.cfg # Instalador desatendido de Debian Server (pull-backup Proxmox)
+├── preseed-server.cfg # Instalador desatendido de Debian Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, backports, flatpak, externos)
 ├── host/             # setup.sh (sistema base), power.sh (energía/swap), podman.sh y timeshift.sh
 ├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)

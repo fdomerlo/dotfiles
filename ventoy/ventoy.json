@@ -4,7 +4,7 @@
             "image": "/debian-13.8.0-amd64-netinst.iso",
             "template": [
                 "/preseed.cfg",
-                "/preseed-backup.cfg"
+                "/preseed-server.cfg"
             ]
         }
     ]
