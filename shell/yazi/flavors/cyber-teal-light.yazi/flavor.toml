@@ -1,0 +1,136 @@
+# Yazi - flavor claro (Cyber-Teal Material 3)
+#
+# Paleta de alto contraste sobre fondo claro (#f6f8fa). Todos los textos
+# superan 4.5:1 (WCAG AA); los acentos están pensados para no deslumbrar.
+#
+#   Texto principal #171f26 .... 15.7 : 1
+#   Verde #0b6b4f ............... 6.1 : 1
+#   Ámbar #8a5a00 ............... 5.6 : 1
+#   Teal #006c7f ................ 5.7 : 1
+#   Azul #2563a8 ................ 5.8 : 1
+#   Violeta #51439e ............. 7.5 : 1
+#   Rojo #ba2a46 ................ 5.6 : 1
+
+[mgr]
+cwd            = { fg = "#006c7f", bold = true }
+find_keyword   = { fg = "#8a5a00", bold = true, underline = true }
+find_position  = { fg = "#51439e", bold = true }
+symlink_target = { fg = "#0b6577", italic = true }
+
+# Marcadores de selección: color sólido; el texto que los acompaña es oscuro.
+marker_copied   = { fg = "#0b6b4f", bg = "#0b6b4f" }
+marker_cut      = { fg = "#ba2a46", bg = "#ba2a46" }
+marker_marked   = { fg = "#006c7f", bg = "#006c7f" }
+marker_selected = { fg = "#8a5a00", bg = "#8a5a00" }
+marker_symbol   = "│"
+
+count_copied   = { fg = "#ffffff", bg = "#0b6b4f" }
+count_cut      = { fg = "#ffffff", bg = "#ba2a46" }
+count_selected = { fg = "#ffffff", bg = "#8a5a00" }
+
+border_symbol = "│"
+border_style  = { fg = "#7a8a97" }
+
+[tabs]
+active   = { fg = "#ffffff", bg = "#006c7f", bold = true }
+inactive = { fg = "#3c4a56", bg = "#dfe5eb" }
+
+[mode]
+normal_main = { fg = "#ffffff", bg = "#006c7f", bold = true }
+normal_alt  = { fg = "#006c7f", bg = "#dfe5eb" }
+
+select_main = { fg = "#ffffff", bg = "#ba2a46", bold = true }
+select_alt  = { fg = "#ba2a46", bg = "#fde0e6" }
+
+unset_main = { fg = "#ffffff", bg = "#ba2a46", bold = true }
+unset_alt  = { fg = "#ba2a46", bg = "#fde0e6" }
+
+[indicator]
+parent  = { reversed = true }
+current = { reversed = true, bold = true }
+preview = { underline = true }
+
+[status]
+overall    = { fg = "#171f26", bg = "#e9edf1" }
+perm_sep   = { fg = "#7a8a97" }
+perm_type  = { fg = "#0b6b4f" }
+perm_read  = { fg = "#8a5a00" }
+perm_write = { fg = "#ba2a46" }
+perm_exec  = { fg = "#006c7f" }
+
+progress_label  = { bold = true }
+progress_normal = { fg = "#0b6b4f", bg = "#dfe5eb" }
+progress_error  = { fg = "#ffffff", bg = "#ba2a46" }
+
+[which]
+border    = { fg = "#006c7f" }
+cand      = { fg = "#006c7f" }
+rest      = { fg = "#3c4a56" }
+desc      = { fg = "#51439e" }
+separator = "  "
+separator_style = { fg = "#7a8a97" }
+
+[confirm]
+border  = { fg = "#006c7f" }
+title   = { fg = "#006c7f", bold = true }
+btn_yes = { fg = "#ffffff", bg = "#0b6b4f", bold = true }
+btn_no  = { fg = "#3c4a56", bg = "#dfe5eb" }
+
+[spot]
+border   = { fg = "#006c7f" }
+title    = { fg = "#006c7f", bold = true }
+tbl_col  = { fg = "#0b6577" }
+tbl_cell = { fg = "#8a5a00" }
+
+[notify]
+title_info  = { fg = "#0b6b4f", bold = true }
+title_warn  = { fg = "#8a5a00", bold = true }
+title_error = { fg = "#ba2a46", bold = true }
+
+[pick]
+border   = { fg = "#006c7f" }
+active   = { fg = "#006c7f", bold = true }
+inactive = { fg = "#3c4a56" }
+
+[input]
+border   = { fg = "#006c7f" }
+title    = { fg = "#006c7f", bold = true }
+value    = { fg = "#171f26" }
+selected = { fg = "#ffffff", bg = "#006c7f" }
+
+[cmp]
+border   = { fg = "#006c7f" }
+active   = { fg = "#ffffff", bg = "#006c7f", bold = true }
+inactive = { fg = "#3c4a56" }
+
+[tasks]
+border  = { fg = "#006c7f" }
+title   = { fg = "#006c7f", bold = true }
+hovered = { fg = "#8a5a00", bold = true }
+
+[help]
+border  = { fg = "#006c7f" }
+chord   = { fg = "#006c7f" }
+action  = { fg = "#171f26" }
+hovered = { fg = "#ffffff", bg = "#8a5a00", bold = true }
+
+[filetype]
+rules = [
+    # Imágenes: ámbar oscuro, legible sin dominar la lista.
+    { mime = "**/image/*", fg = "#8a5a00" },
+    # Audio y video: violeta.
+    { mime = "**/{audio,video}/*", fg = "#51439e" },
+    # Comprimidos: naranja tostado.
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#9c4a00" },
+    # Documentos: azul.
+    { mime = "**/application/{pdf,doc,rtf}", fg = "#2563a8" },
+    # Sistema de archivos virtual ausente o caducado.
+    { mime = "vfs/{absent,stale}", fg = "#60707e" },
+    # Enlaces huérfanos y archivos dummy: fondo rojo con texto blanco.
+    { url = "*", is = "orphan", fg = "#ffffff", bg = "#ba2a46" },
+    { url = "*", is = "exec", fg = "#0b6b4f" },
+    { url = "*", is = "dummy", fg = "#ffffff", bg = "#ba2a46" },
+    { url = "*/", is = "dummy", fg = "#ffffff", bg = "#ba2a46" },
+    # Directorios: teal, el acento más reconocible.
+    { url = "*/", fg = "#006c7f" },
+]

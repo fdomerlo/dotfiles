@@ -223,6 +223,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.conf` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Foot, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
 - **`dark` (por defecto):** superficies grafito/pizarra tonales + acento cyan-teal (`#22d3ee`) y wallpaper [`1330479.png`](hypr/themes/dark/wallpapers/1330479.png).
 - **`light`:** superficies hielo/niebla tonales + acento petrol-teal (`#006d80`) y wallpaper [`a_tree_in_the_snow.jpg`](hypr/themes/light/wallpapers/a_tree_in_the_snow.jpg).
+- **Yazi:** flavors `cyber-teal-dark` / `cyber-teal-light`; Yazi detecta el fondo del terminal (OSC 11) y elige la paleta de mayor contraste.
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés separarlas por polaridad, en `~/.config/hypr/wallpapers/dark/` o `light/`. Esas carpetas y las de `hypr/themes/<modo>/wallpapers/` se suman al pool de rotación; rota con `Super+W` (`wallpaper.sh --next`).
 
 ### Personalización local (sin ensuciar Git)
