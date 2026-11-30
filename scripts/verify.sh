@@ -84,13 +84,23 @@ else
     check_status 1 "Faltan o fallaron manifiestos en packages/"
 fi
 
-# 1. Controlador de Gráficos (AMD / Intel)
+# 1. Controlador de Gráficos (AMD / Intel / NVIDIA / nouveau / virtualizados)
 echo -n "Controlador de gráficos (DRM/GPU)... "
-LOADED_GPU=$(lsmod | awk '/^(amdgpu|i915|xe)[[:space:]]/ {print $1}' | head -n1 || true)
+LOADED_GPU=""
+for drv in /sys/class/drm/card[0-9]*/device/driver; do
+    [ -e "$drv" ] || continue
+    name="$(basename "$(readlink -f "$drv")")"
+    case "$name" in
+        amdgpu|i915|xe|nvidia|nouveau|radeon|virtio_gpu|vmwgfx|qxl)
+            LOADED_GPU="$name"
+            break
+            ;;
+    esac
+done
 if [ -n "$LOADED_GPU" ]; then
     check_status 0 "Módulo $LOADED_GPU cargado en el kernel"
 else
-    check_status 1 "Ningún módulo DRM acelerado (amdgpu/i915/xe) detectado"
+    check_status 1 "Ningún módulo DRM acelerado (amdgpu/i915/xe/nvidia/nouveau) detectado"
 fi
 
 # 2. zRAM
