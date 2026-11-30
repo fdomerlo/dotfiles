@@ -150,17 +150,6 @@ function y() {
   rm -f -- "$tmp"
 }
 
-# --- Antigravity CLI (Wrapper con logo personalizado) ---
-agy() {
-  # Muestra tu banner o texto personalizado
-  echo -e "\033[1;34m╔═════════════════════════════════╗\033[0m"
-  echo -e "\033[1;34m║          STEVE AGENT            ║\033[0m"
-  echo -e "\033[1;34m╚═════════════════════════════════╝\033[0m"
-
-  # Ejecuta agy con el logo original oculto pasando todos los argumentos
-  AGY_CLI_HIDE_LOGO=true command agy "$@"
-}
-
 # --- Autocompletado CLI para devctl ---
 if (( $+functions[compdef] )); then
   _devctl() {
