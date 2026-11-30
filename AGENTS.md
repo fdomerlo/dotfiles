@@ -16,7 +16,7 @@ asumir un hardware concreto.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
 - **Shell:** Zsh + Oh My Zsh, Starship, Atuin, Zoxide, fzf, tmux, `devctl`.
-- **Runtimes en user-space:** `uv` (Python), `fnm` (Node), `sdkman` (JVM).
+- **Runtimes en user-space:** `uv` (Python), `fnm` (Node), `sdkman` (JVM), `go` (Go).
 - **Agentes de IA:** OpenCode CLI y Antigravity IDE/CLI.
 - **Virtualización opcional:** Quickemu + QEMU/KVM, sin daemon ni autostart.
 - **Hardware:** heterogéneo entre estaciones. No fijes CPU, RAM ni GPU en

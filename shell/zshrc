@@ -64,9 +64,11 @@ typeset -U path PATH
 
 export FNM_DIR="$HOME/.local/share/fnm"
 export SDKMAN_DIR="$HOME/.sdkman"
+export GOPATH="$HOME/.go"
 
 path=(
   "$HOME/.local/bin"
+  "$HOME/.go/bin"
   "$HOME/Aplicaciones"
   "$HOME/.opencode/bin"
   "$FNM_DIR"

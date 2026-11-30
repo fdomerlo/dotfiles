@@ -230,7 +230,7 @@ fi
 
 # 8. Herramientas CLI críticas
 echo "Disponibilidad de herramientas clave:"
-for cmd in git gh uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker; do
+for cmd in git gh go uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker; do
     echo -n "  -> $cmd: "
     if command -v "$cmd" &>/dev/null || [ -f "$HOME/.local/bin/$cmd" ]; then
         check_status 0 "Presente"

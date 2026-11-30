@@ -106,7 +106,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 2. Managers user-space: gh, uv, fnm, sdkman, yazi, lazydocker
+# 2. Managers user-space: gh, uv, fnm, sdkman, go, yazi, lazydocker
 # ------------------------------------------------------------------------------
 step "Actualizando GitHub CLI (gh user-space)..."
 if [ -x "$HOME/.local/bin/gh" ]; then
@@ -173,6 +173,52 @@ if [ -d "$HOME/.sdkman" ]; then
     ok "sdkman actualizado (candidatos java/node no se tocan)."
 else
     warn "sdkman no instalado (ejecuta 'make devtools')."
+fi
+
+step "Actualizando Go (user-space)..."
+if [ -d "$HOME/.local/share/go" ]; then
+    DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+    if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
+        GO_ARCH="amd64"
+    elif [ "$DET_ARCH" = "arm64" ] || [ "$DET_ARCH" = "aarch64" ]; then
+        GO_ARCH="arm64"
+    else
+        GO_ARCH=""
+    fi
+    if [ -n "$GO_ARCH" ]; then
+        GO_VERSION=$(curl -fsSL "https://go.dev/VERSION?m=text" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)
+        GO_CUR_VER="$("$HOME/.local/share/go/bin/go" version 2>/dev/null | awk '{print $3; exit}' || true)"
+        if [[ "$GO_VERSION" =~ ^go[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            if [ -n "$GO_CUR_VER" ] && [ "$GO_CUR_VER" = "$GO_VERSION" ]; then
+                mkdir -p "$HOME/.local/bin"
+                ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+                [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+                ok "Go ya está al día ($GO_VERSION)."
+            else
+                GO_ASSET="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+                TMP_DIR=$(mktemp -d)
+                if curl -fsSL "https://dl.google.com/go/${GO_ASSET}" -o "$TMP_DIR/$GO_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$GO_ASSET" "$GO_ASSET" \
+                        "https://dl.google.com/go/${GO_ASSET}.sha256" \
+                    && tar -xzf "$TMP_DIR/$GO_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                    && [ -x "$TMP_DIR/go/bin/go" ]; then
+                    rm -rf "$HOME/.local/share/go"
+                    mv "$TMP_DIR/go" "$HOME/.local/share/go"
+                    mkdir -p "$HOME/.local/bin"
+                    ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+                    [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+                    ok "Go actualizado ($GO_VERSION)."
+                else
+                    warn "no se pudo descargar o verificar actualización de Go."
+                fi
+                rm -rf "$TMP_DIR"
+            fi
+        fi
+    fi
+elif command -v go &>/dev/null; then
+    ok "Go gestionado fuera de ~/.local/share/go."
+else
+    warn "go no instalado (ejecuta 'make devtools')."
 fi
 
 step "Actualizando Yazi (Terminal File Manager)..."

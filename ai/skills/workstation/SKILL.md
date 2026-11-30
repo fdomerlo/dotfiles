@@ -23,6 +23,7 @@ estación, no una máquina genérica ni un hardware fijo.
   - Python: **`uv`** (`uv run`, `uv venv`, `uv tool`).
   - Node.js: **`fnm`** (`fnm use`, versiones por proyecto).
   - JVM: **`sdkman`** (`sdk use`).
+  - Go: binario oficial en user-space (`~/.local/share/go`, `~/.local/bin/go`, `GOPATH=~/.go`, `~/.go/bin`, `GOTOOLCHAIN`).
 - **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `fd`
   (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`, `jq`, `btop`, `yazi`,
   `mc`, `gh`, `direnv` y `devctl`.

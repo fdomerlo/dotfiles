@@ -21,7 +21,7 @@ help:
 	@echo "  make power           - Configura swapfile >= RAM, hibernación y política de tapa (auto si hay batería en install)"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
-	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, yazi, lazydocker y sincroniza SSH de GitHub"
+	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, go, yazi, lazydocker y sincroniza SSH de GitHub"
 	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Wireshark, DBeaver, Bruno, Obsidian, Super Productivity)"
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
@@ -172,7 +172,7 @@ shell:
 
 # 4. Herramientas de Desarrollo y GitHub
 devtools:
-	@echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, yazi)..."
+	@echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, yazi)..."
 	bash scripts/devtools.sh
 	bash scripts/setup_gh.sh
 	bash scripts/setup_git.sh

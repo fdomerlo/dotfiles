@@ -11,7 +11,8 @@ done
 BASE_DIR="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 
 # Asegurar binarios user-space y rutas administrativas de Debian desde cualquier $PWD
-export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+export GOPATH="${GOPATH:-$HOME/.go}"
+export PATH="$HOME/.local/bin:$HOME/.go/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH:/usr/local/sbin:/usr/sbin:/sbin"
 
 # shellcheck source=scripts/lib/debian.sh
 source "$BASE_DIR/scripts/lib/debian.sh"

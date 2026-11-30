@@ -18,7 +18,7 @@ source "$REPO_DIR/scripts/lib/downloads.sh"
 export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$PATH"
 
 echo "================================================================="
-echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, yazi, mc, lazydocker)..."
+echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, yazi, mc, lazydocker)..."
 echo "================================================================="
 
 if ! command -v gh &> /dev/null; then
@@ -92,6 +92,51 @@ if [ ! -d "$HOME/.sdkman" ]; then
     fi
 else
     echo "✔ sdkman ya está instalado"
+fi
+
+if ! command -v go &> /dev/null && [ ! -x "$HOME/.local/share/go/bin/go" ] && [ ! -f "$HOME/.local/bin/go" ]; then
+    echo "Instalando Go (tarball oficial user-space)..."
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/share"
+    DET_ARCH=$(dpkg --print-architecture)
+    if [ "$DET_ARCH" = "amd64" ]; then
+        GO_ARCH="amd64"
+    elif [ "$DET_ARCH" = "arm64" ]; then
+        GO_ARCH="arm64"
+    else
+        GO_ARCH=""
+    fi
+
+    if [ -n "$GO_ARCH" ]; then
+        GO_VERSION=$(curl -fsSL "https://go.dev/VERSION?m=text" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)
+        if [[ "$GO_VERSION" =~ ^go[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            GO_ASSET="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+            TMP_DIR=$(mktemp -d)
+            curl -fsSL "https://dl.google.com/go/${GO_ASSET}" -o "$TMP_DIR/$GO_ASSET"
+            verify_sha256_url "$TMP_DIR/$GO_ASSET" "$GO_ASSET" \
+                "https://dl.google.com/go/${GO_ASSET}.sha256" || {
+                rm -rf "$TMP_DIR"
+                exit 1
+            }
+            tar -xzf "$TMP_DIR/$GO_ASSET" -C "$TMP_DIR"
+            rm -rf "$HOME/.local/share/go"
+            mv "$TMP_DIR/go" "$HOME/.local/share/go"
+            ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+            [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+            rm -rf "$TMP_DIR"
+            echo "✔ Go ($GO_VERSION) instalado correctamente en ~/.local/share/go"
+        else
+            echo "⚠️ No se pudo determinar la última versión estable de Go"
+        fi
+    else
+        echo "⚠️ Arquitectura $DET_ARCH no soportada para binario oficial de Go"
+    fi
+else
+    if [ -x "$HOME/.local/share/go/bin/go" ]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+        [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+    fi
+    echo "✔ go ya está instalado"
 fi
 
 if ! command -v yazi &> /dev/null && [ ! -f "$HOME/.local/bin/yazi" ]; then
