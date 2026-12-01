@@ -434,6 +434,15 @@ PanelWindow {
         focusRingH = it.height;
     }
 
+    function focusItemRect(it) {
+        const p = it.mapToItem(dashSurface, 0, 0);
+        return { x: p.x, y: p.y, w: it.width, h: it.height };
+    }
+
+    function intervalOverlap(a0, a1, b0, b1) {
+        return Math.min(a1, b1) - Math.max(a0, b0);
+    }
+
     function moveFocus(dx, dy) {
         if (activeTab === 0)
             return false;
@@ -441,7 +450,8 @@ PanelWindow {
         if (list.length === 0)
             return false;
         if (focusIndex < 0 || focusIndex >= list.length) {
-            focusIndex = 0;
+            // Sin foco previo, la dirección elige el extremo lógico.
+            focusIndex = (dx < 0 || dy < 0) ? list.length - 1 : 0;
             updateFocusRing();
             return true;
         }
@@ -460,7 +470,9 @@ PanelWindow {
             return true;
         }
 
-        const c = focusItemCenter(curItem);
+        const cr = focusItemRect(curItem);
+        const ccx = cr.x + cr.w / 2;
+        const ccy = cr.y + cr.h / 2;
         let best = -1;
         let bestScore = Infinity;
         for (let i = 0; i < list.length; i++) {
@@ -469,18 +481,28 @@ PanelWindow {
             const it = descriptorItem(list[i]);
             if (!it)
                 continue;
-            const p = focusItemCenter(it);
-            const vx = p.x - c.x;
-            const vy = p.y - c.y;
+
+            const r = focusItemRect(it);
+            const vx = (r.x + r.w / 2) - ccx;
+            const vy = (r.y + r.h / 2) - ccy;
             if (dx !== 0 && Math.sign(vx) !== dx)
                 continue;
             if (dy !== 0 && Math.sign(vy) !== dy)
                 continue;
+
             const primary = Math.abs(dx !== 0 ? vx : vy);
-            const secondary = Math.abs(dx !== 0 ? vy : vx);
             if (primary < 2)
                 continue;
-            const score = primary + secondary * 2.5;
+            const secondary = Math.abs(dx !== 0 ? vy : vx);
+
+            // La distancia en el eje de movimiento manda: así nunca se saltea
+            // una fila/columna intermedia. La alineación (misma fila o columna)
+            // y la distancia lateral solo desempatan.
+            const aligned = dx !== 0
+                ? intervalOverlap(cr.y, cr.y + cr.h, r.y, r.y + r.h) > Math.min(cr.h, r.h) * 0.25
+                : intervalOverlap(cr.x, cr.x + cr.w, r.x, r.x + r.w) > Math.min(cr.w, r.w) * 0.25;
+            const score = primary * 1e6 + (aligned ? 0 : 1e5) + secondary;
+
             if (score < bestScore) {
                 bestScore = score;
                 best = i;
@@ -4206,8 +4228,14 @@ PanelWindow {
                                 Keys.onEscapePressed: dashWin.closeRequested()
                                 Keys.onReturnPressed: tabApps.activateSelected()
                                 Keys.onEnterPressed: tabApps.activateSelected()
-                                Keys.onUpPressed: tabApps.moveSelection(-1)
-                                Keys.onDownPressed: tabApps.moveSelection(1)
+                                Keys.onUpPressed: event => {
+                                    event.accepted = true;
+                                    tabApps.moveSelection(-1);
+                                }
+                                Keys.onDownPressed: event => {
+                                    event.accepted = true;
+                                    tabApps.moveSelection(1);
+                                }
                                 Keys.onTabPressed: event => {
                                     event.accepted = true;
                                     dashWin.tabSelected((dashWin.activeTab + 1) % dashWin.tabMeta.length);

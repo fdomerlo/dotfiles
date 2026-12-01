@@ -15,6 +15,9 @@ Item {
 
     property int selectedIndex: 0
     property int desktopVersion: 0
+    // Evita que el hover robado por el scroll de la lista pise la selección
+    // mientras se navega con el teclado.
+    property double lastKeyboardNav: 0
 
     readonly property int resultCount: filteredItems.length
 
@@ -603,6 +606,7 @@ Item {
             selectedIndex = -1;
             return;
         }
+        lastKeyboardNav = Date.now();
         let next = selectedIndex + delta;
         if (next < 0)
             next = count - 1;
@@ -760,7 +764,10 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onEntered: appsRoot.selectedIndex = rowItem.index
+                onEntered: {
+                    if (Date.now() - appsRoot.lastKeyboardNav > 350)
+                        appsRoot.selectedIndex = rowItem.index;
+                }
                 onClicked: appsRoot.activateIndex(rowItem.index)
             }
         }
