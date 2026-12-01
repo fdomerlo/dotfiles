@@ -47,7 +47,7 @@ Para aprovisionar una estación nueva con [`preseed.cfg`](preseed.cfg), reemplaz
 - `<WIFI_SSID>` y `<WIFI_PASSWORD>`
 - `<PASSWORD_HASH_SHA512>` (generado con `openssl passwd -6`)
 
-Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) (registrado en [`ventoy/ventoy.json`](ventoy/ventoy.json); toma IP inicial por DHCP en la VLAN para luego fijarla) y reemplaza en una copia local `<ADMIN_SUBNET>`, `<PASSWORD_HASH_SHA512>`, `<ADMIN_SSH_PUBKEY>`, `<PROXMOX_HOST>`, `<PROXMOX_USER>` y `<PROXMOX_DUMP_DIR>`.
+Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) (registrado en [`ventoy/ventoy.json`](ventoy/ventoy.json); toma IP inicial por DHCP en la VLAN e incluye `sudo set-static-ip.sh` para congelarla como estática) y reemplaza en una copia local `<ADMIN_SUBNET>`, `<PASSWORD_HASH_SHA512>`, `<ADMIN_SSH_PUBKEY>`, `<PROXMOX_HOST>`, `<PROXMOX_USER>` y `<PROXMOX_DUMP_DIR>`.
 
 ---
 
