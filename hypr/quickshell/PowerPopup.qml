@@ -44,15 +44,6 @@ PanelWindow {
             confirm: false
         },
         {
-            id: "hibernate",
-            key: "H",
-            glyph: "󰒲",
-            title: "Hibernar",
-            subtitle: "Guardar en disco",
-            danger: false,
-            confirm: false
-        },
-        {
             id: "logout",
             key: "E",
             glyph: "󰍃",
@@ -102,17 +93,11 @@ PanelWindow {
     }
 
     function triggerAction(actionId) {
-        const home = Quickshell.env("HOME") || "";
         pwrWin.closeRequested();
         if (actionId === "lock") {
             Quickshell.execDetached(["sh", "-c", "pidof hyprlock >/dev/null 2>&1 || exec hyprlock"]);
         } else if (actionId === "suspend") {
-            Quickshell.execDetached([home + "/.config/hypr/scripts/idle-suspend.sh"]);
-        } else if (actionId === "hibernate") {
-            Quickshell.execDetached([
-                "sh", "-c",
-                "systemctl hibernate 2>/dev/null || notify-send -u critical -a 'Sistema' 'Hibernación no disponible' 'Verificá Secure Boot desactivado en UEFI/BIOS, /swapfile >= RAM y make host.'"
-            ]);
+            Quickshell.execDetached(["systemctl", "suspend"]);
         } else if (actionId === "logout") {
             Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
         } else if (actionId === "reboot") {
@@ -199,13 +184,29 @@ PanelWindow {
         }
         Keys.onDownPressed: {
             pwrWin.cancelConfirm();
-            pwrWin.selectedIndex = (pwrWin.selectedIndex < 0) ? 0 : ((pwrWin.selectedIndex + 2) % pwrWin.actions.length);
+            if (pwrWin.selectedIndex < 0)
+                pwrWin.selectedIndex = 0;
+            else if (pwrWin.selectedIndex === 0)
+                pwrWin.selectedIndex = 1;
+            else if (pwrWin.selectedIndex === 1)
+                pwrWin.selectedIndex = 3;
+            else if (pwrWin.selectedIndex === 2)
+                pwrWin.selectedIndex = 4;
+            else
+                pwrWin.selectedIndex = 0;
         }
         Keys.onUpPressed: {
             pwrWin.cancelConfirm();
-            pwrWin.selectedIndex = (pwrWin.selectedIndex < 0)
-                ? (pwrWin.actions.length - 1)
-                : ((pwrWin.selectedIndex - 2 + pwrWin.actions.length) % pwrWin.actions.length);
+            if (pwrWin.selectedIndex < 0)
+                pwrWin.selectedIndex = 4;
+            else if (pwrWin.selectedIndex === 0)
+                pwrWin.selectedIndex = 3;
+            else if (pwrWin.selectedIndex === 1 || pwrWin.selectedIndex === 2)
+                pwrWin.selectedIndex = 0;
+            else if (pwrWin.selectedIndex === 3)
+                pwrWin.selectedIndex = 1;
+            else
+                pwrWin.selectedIndex = 2;
         }
         Keys.onReturnPressed: pwrWin.requestAction(pwrWin.selectedIndex)
         Keys.onEnterPressed: pwrWin.requestAction(pwrWin.selectedIndex)
@@ -213,10 +214,9 @@ PanelWindow {
             const keyMap = {};
             keyMap[Qt.Key_L] = 0;
             keyMap[Qt.Key_S] = 1;
-            keyMap[Qt.Key_H] = 2;
-            keyMap[Qt.Key_E] = 3;
-            keyMap[Qt.Key_R] = 4;
-            keyMap[Qt.Key_P] = 5;
+            keyMap[Qt.Key_E] = 2;
+            keyMap[Qt.Key_R] = 3;
+            keyMap[Qt.Key_P] = 4;
             if (keyMap[event.key] !== undefined) {
                 event.accepted = true;
                 pwrWin.requestAction(keyMap[event.key]);
@@ -453,7 +453,7 @@ PanelWindow {
                         }
                     }
 
-                    // Grilla 2x3 de acciones de energía
+                    // Grilla de acciones de energía (2 columnas)
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 2
@@ -469,6 +469,7 @@ PanelWindow {
                                 required property int index
                                 readonly property bool isConfirming: pwrWin.pendingConfirmId === modelData.id
                                 readonly property bool active: isConfirming || tileMouse.containsMouse || pwrWin.selectedIndex === index
+                                Layout.columnSpan: index === 0 ? 2 : 1
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 64
                                 radius: Theme.radiusMedium

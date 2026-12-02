@@ -86,11 +86,11 @@ Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobr
 
 | Comando | Uso |
 | :--- | :--- |
-| `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback (`power` automático si hay batería) |
+| `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback |
 | `make full-install` | Igual que `make install` más Quickemu y configuración de snapshots Timeshift |
 | `make base-install` | Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman) |
 | `make host` | Configura APT (Backports fijado a `<codename>-backports`), CLI moderna, AppImage, Flatpak y subuid/linger |
-| `make power` | Configura `/swapfile >= RAM`, hibernación (`resume=`) y política de tapa |
+| `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación y limpia residuos previos |
 | `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
 | `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
 | `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
@@ -221,7 +221,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ```
 
 - **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.conf` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Foot, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
-- **`dark` (por defecto):** superficies grafito/pizarra tonales + acento cyan-teal (`#22d3ee`) y wallpaper [`1330479.png`](hypr/themes/dark/wallpapers/1330479.png).
+- **`dark` (por defecto):** superficies grafito/pizarra tonales + acento cyan-teal (`#22d3ee`) y wallpaper [`black-and-white-2560x1440-21293.jpg`](hypr/themes/dark/wallpapers/black-and-white-2560x1440-21293.jpg).
 - **`light`:** superficies hielo/niebla tonales + acento petrol-teal (`#006d80`) y wallpaper [`a_tree_in_the_snow.jpg`](hypr/themes/light/wallpapers/a_tree_in_the_snow.jpg).
 - **Yazi:** flavors `cyber-teal-dark` / `cyber-teal-light`; Yazi detecta el fondo del terminal (OSC 11) y elige la paleta de mayor contraste.
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés separarlas por polaridad, en `~/.config/hypr/wallpapers/dark/` o `light/`. Esas carpetas y las de `hypr/themes/<modo>/wallpapers/` se suman al pool de rotación; rota con `Super+W` (`wallpaper.sh --next`).
@@ -252,7 +252,7 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ├── preseed.cfg       # Instalador desatendido de Debian Stable (workstation)
 ├── preseed-server.cfg # Instalador desatendido de Debian Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, backports, flatpak, externos)
-├── host/             # setup.sh (sistema base), power.sh (energía/swap), podman.sh y timeshift.sh
+├── host/             # setup.sh (sistema base), power.sh (energía sin hibernación), podman.sh y timeshift.sh
 ├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity

@@ -544,8 +544,8 @@ PanelWindow {
 
                                                     ScreencopyView {
                                                         anchors.centerIn: parent
-                                                        captureSource: clientCard.toplevel.wayland
-                                                        live: win.overviewOpen
+                                                        captureSource: (win.overviewOpen && clientCard.toplevel) ? clientCard.toplevel.wayland : null
+                                                        live: false
                                                         paintCursor: false
                                                         constraintSize: Qt.size(Math.max(1, previewBox.width), Math.max(1, previewBox.height))
                                                         readonly property real srcAspect: (sourceSize.width > 0 && sourceSize.height > 0)

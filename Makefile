@@ -18,7 +18,7 @@ help:
 	@echo "  make full-install    - Igual que 'make install' más Quickemu y configuración de snapshots Timeshift"
 	@echo "  make base-install    - Estación base sin Hyprland (host + podman + shell + devtools + tooling + devai + GNOME estándar)"
 	@echo "  make host            - Configura APT (Backports), CLI moderna, AppImage, Flatpak y subuid/linger"
-	@echo "  make power           - Configura swapfile >= RAM, hibernación y política de tapa (auto si hay batería en install)"
+	@echo "  make power           - Configura política de energía (solo suspensión), deshabilita hibernación y limpia residuos"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
 	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, go, yazi, lazydocker y sincroniza SSH de GitHub"
@@ -67,9 +67,9 @@ host:
 	@echo "==> Configurando Host..."
 	sudo bash host/setup.sh
 
-# 1a. Energía e hibernación (requiere sudo; automático en install solo si hay batería)
+# 1a. Energía sin hibernación y limpieza de residuos (requiere sudo)
 power:
-	@echo "==> Configurando energía e hibernación..."
+	@echo "==> Configurando energía (solo suspensión; sin hibernación)..."
 	sudo bash host/power.sh
 
 power-auto:

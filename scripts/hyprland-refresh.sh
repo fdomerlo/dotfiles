@@ -271,6 +271,22 @@ if pgrep -x swayosd-server >/dev/null 2>&1; then
     ok "swayosd-server detenido (reemplazado por Quickshell OSD)."
 fi
 
+# Evitar duplicados systemd --user de hypridle / hyprsunset heredados de Debian.
+if command -v systemctl >/dev/null 2>&1; then
+    for unit in hypridle.service hyprsunset.service; do
+        if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
+            systemctl --user disable --now "$unit" 2>/dev/null || true
+            systemctl --user mask "$unit" 2>/dev/null || true
+        fi
+    done
+fi
+
+# Detener hyprsunset neutro heredado si la luz nocturna no está activa.
+if pgrep -x hyprsunset >/dev/null 2>&1 && [ ! -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr-nightlight.state" ]; then
+    pkill -x hyprsunset 2>/dev/null || true
+    ok "hyprsunset neutro detenido (se inicia bajo demanda)."
+fi
+
 # hypridle: reiniciar para releer hypridle.conf.
 if pgrep -x hypridle >/dev/null 2>&1; then
     pkill -x hypridle 2>/dev/null || true

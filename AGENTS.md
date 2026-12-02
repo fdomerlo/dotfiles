@@ -23,9 +23,9 @@ asumir un hardware concreto.
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
   estación van en `hypr/conf/local.conf` (gitignored).
-- **Memoria y swap:** `host/power.sh` (`make power`, aplicado automáticamente en
-  `make install` solo si se detecta batería) dimensiona `/swapfile` según la
-  RAM detectada; el repo no fija tamaños absolutos.
+- **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`);
+  `host/power.sh` (`make power`) deshabilita la hibernación, limpia residuos
+  previos (`99-hibernate.cfg`) y deja solo suspensión a RAM.
 
 ## Principio rector
 
@@ -54,7 +54,7 @@ idempotencia.
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
 ├── host/                     # setup.sh (root): APT, backports, zRAM;
-│                             # power.sh (energía/swap/hibernación), podman.sh,
+│                             # power.sh (solo suspensión / sin hibernación), podman.sh,
 │                             # linger, timeshift.sh
 ├── scripts/                  # Instaladores modulares y mantenimiento
 │   ├── devai.sh              # OpenCode, Antigravity y enlace de skills globales

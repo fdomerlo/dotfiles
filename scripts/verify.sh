@@ -124,51 +124,31 @@ verify_has_battery() {
     return 1
 }
 
-# 3. Swapfile en disco
-echo -n "Swapfile de respaldo (>= RAM)... "
-if grep -q "swapfile" /proc/swaps && [ -f /swapfile ]; then
-    ram_kib=$(awk '/MemTotal:/ {print $2}' /proc/meminfo)
-    ram_gib=$(( (ram_kib + 1048575) / 1048576 ))
-    [ "$ram_gib" -lt 4 ] && ram_gib=4
-    swap_bytes=$(stat -c%s /swapfile 2>/dev/null || echo 0)
-    target_bytes=$(( ram_gib * 1024 * 1024 * 1024 ))
-    if [ "$swap_bytes" -ge "$target_bytes" ]; then
-        check_status 0 "Swapfile activo ($(( swap_bytes / 1024 / 1024 / 1024 )) GiB >= ${ram_gib} GiB RAM)"
-    else
-        check_optional "Swapfile activo ($(( swap_bytes / 1024 / 1024 )) MiB < ${ram_gib} GiB RAM; ejecutá 'make power' para redimensionar)"
-    fi
-else
-    if verify_has_battery; then
-        check_optional "Swapfile secundario no activo (notebook: ejecutá 'make power')"
-    else
-        check_optional "No configurado (equipo sin batería; opcional: 'make power')"
+# 3. Política de energía (solo suspensión, sin hibernación)
+echo -n "Política de energía (solo suspensión)... "
+sleep_conf="/etc/systemd/sleep.conf.d/10-workstation-power.conf"
+logind_conf="/etc/systemd/logind.conf.d/10-workstation-power.conf"
+power_clean=true
+if [ ! -f "$sleep_conf" ] || ! grep -q '^AllowHibernation=no$' "$sleep_conf" 2>/dev/null; then
+    power_clean=false
+fi
+if [ -e /etc/default/grub.d/99-hibernate.cfg ] || [ -e /usr/local/libexec/workstation-hibernate-delay ]; then
+    power_clean=false
+fi
+if verify_has_battery; then
+    if [ ! -f "$logind_conf" ] || ! grep -q '^HandleLidSwitch=suspend$' "$logind_conf" 2>/dev/null; then
+        power_clean=false
     fi
 fi
 
-# 3b. Hibernación y energía (suspend-then-hibernate)
-echo -n "Energía e hibernación (suspend-then-hibernate)... "
-if [ -f /etc/systemd/sleep.conf.d/10-workstation-power.conf ] && \
-   [ -f /etc/systemd/logind.conf.d/10-workstation-power.conf ] && \
-   [ -x /usr/local/libexec/workstation-hibernate-delay ] && \
-   [ -f /etc/default/grub.d/99-hibernate.cfg ]; then
-    can_sth=$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanSuspendThenHibernate 2>/dev/null | awk -F'"' '{print $2}' || true)
-    if [ "$can_sth" = "yes" ]; then
-        if grep -q 'resume=' /proc/cmdline; then
-            check_status 0 "Hibernación y suspend-then-hibernate operativos"
-        else
-            check_optional "Configurado en disco; reiniciá para activar resume= en el kernel"
-        fi
-    elif [ -r /sys/power/disk ] && grep -q '\[disabled\]' /sys/power/disk 2>/dev/null; then
-        check_optional "Secure Boot activo (kernel lockdown bloquea hibernación; desactivalo en UEFI/BIOS para habilitar 30/40 min)"
+if [ "$power_clean" = true ]; then
+    if grep -q 'resume=' /proc/cmdline 2>/dev/null; then
+        check_optional "Hibernación deshabilitada en disco; reiniciá una vez para retirar resume= del kernel"
     else
-        check_optional "Configurado, pero CanSuspendThenHibernate='${can_sth:-desconocido}' (revisá reboot o tamaño de swapfile)"
+        check_status 0 "Solo suspensión a RAM (hibernación deshabilitada)"
     fi
 else
-    if verify_has_battery; then
-        check_optional "Falta política de energía del sistema (ejecutá 'make power')"
-    else
-        check_optional "No configurado (equipo sin batería; opcional: 'make power')"
-    fi
+    check_optional "Pendiente aplicar política sin hibernación / limpiar residuos (ejecutá 'make power')"
 fi
 
 # 4. Timeshift (Opcional)

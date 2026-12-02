@@ -299,14 +299,15 @@ else
     warn "No se encontró la unidad hyprpolkitagent.service; el agente podría no iniciarse."
 fi
 
-# El paquete Debian habilita waybar.service, que arranca con
-# graphical-session.target (GNOME) y falla en bucle porque GNOME no soporta
-# wlr-layer-shell. Waybar se inicia solo desde autostart.conf en Hyprland,
-# esperando los sockets IPC con scripts/start-waybar.sh.
-if systemctl --user is-enabled waybar.service 2>/dev/null | grep -qv "masked"; then
-    systemctl --user disable --now waybar.service 2>/dev/null || true
-    systemctl --user mask waybar.service 2>/dev/null || true
-fi
+# Debian habilita waybar.service, hypridle.service e hyprsunset.service con
+# graphical-session.target: waybar falla bajo GNOME, y hypridle/hyprsunset
+# duplican o compiten con autostart.conf y nightlight-toggle.sh bajo demanda.
+for unit in waybar.service hypridle.service hyprsunset.service; do
+    if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
+        systemctl --user disable --now "$unit" 2>/dev/null || true
+        systemctl --user mask "$unit" 2>/dev/null || true
+    fi
+done
 
 # ------------------------------------------------------------------------------
 # 7. Resultado y próximos pasos

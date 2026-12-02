@@ -459,8 +459,8 @@ PanelWindow {
 
                         ScreencopyView {
                             anchors.fill: parent
-                            captureSource: miniWin.toplevel ? miniWin.toplevel.wayland : null
-                            live: popupWin.panelOpen
+                            captureSource: (popupWin.panelOpen && miniWin.toplevel) ? miniWin.toplevel.wayland : null
+                            live: false
                             paintCursor: false
                             constraintSize: Qt.size(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)))
                             visible: popupWin.panelOpen && miniWin.toplevel && miniWin.toplevel.wayland !== null
