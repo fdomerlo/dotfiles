@@ -135,6 +135,12 @@ fi
 if [ -e /etc/default/grub.d/99-hibernate.cfg ] || [ -e /usr/local/libexec/workstation-hibernate-delay ]; then
     power_clean=false
 fi
+if [ -f /etc/initramfs-tools/conf.d/resume ] && ! grep -qE '^RESUME=none[[:space:]]*$' /etc/initramfs-tools/conf.d/resume 2>/dev/null; then
+    power_clean=false
+fi
+if grep -qE '^[[:space:]]*[^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]+[^[:space:]]*commit=60' /etc/fstab 2>/dev/null; then
+    power_clean=false
+fi
 if verify_has_battery; then
     if [ ! -f "$logind_conf" ] || ! grep -q '^HandleLidSwitch=suspend$' "$logind_conf" 2>/dev/null; then
         power_clean=false

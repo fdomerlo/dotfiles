@@ -71,6 +71,17 @@ if [ -f "$GRUB_HIBERNATE_CFG" ]; then
     fi
 fi
 
+INITRAMFS_RESUME_CFG="/etc/initramfs-tools/conf.d/resume"
+if [ -d /etc/initramfs-tools/conf.d ] && [ -f "$INITRAMFS_RESUME_CFG" ] && ! grep -qE '^RESUME=none[[:space:]]*$' "$INITRAMFS_RESUME_CFG" 2>/dev/null; then
+    if write_if_changed "$INITRAMFS_RESUME_CFG" "RESUME=none"; then
+        echo "  ✔ Deshabilitado resume en $INITRAMFS_RESUME_CFG (RESUME=none)."
+        if command -v update-initramfs >/dev/null 2>&1; then
+            echo "  -> Regenerando initramfs sin resume..."
+            update-initramfs -u -k all
+        fi
+    fi
+fi
+
 STH_DROPIN_DIR="/etc/systemd/system/systemd-suspend-then-hibernate.service.d"
 STH_DROPIN="${STH_DROPIN_DIR}/10-hibernate-delay.conf"
 if [ -f "$STH_DROPIN" ]; then
@@ -90,6 +101,12 @@ RUNTIME_DELAY_CONF="/run/systemd/sleep.conf.d/50-hibernate-delay.conf"
 if [ -e "$RUNTIME_DELAY_CONF" ]; then
     rm -f "$RUNTIME_DELAY_CONF"
     echo "  ✔ Eliminado $RUNTIME_DELAY_CONF."
+fi
+
+ROOT_FSTYPE=$(findmnt -no FSTYPE / 2>/dev/null || echo "")
+if [ "$ROOT_FSTYPE" = "ext4" ] && grep -qE '^[[:space:]]*[^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]+[^[:space:]]*commit=60' /etc/fstab; then
+    sed -i -E '/^[[:space:]]*[^#[:space:]]+[[:space:]]+\/[[:space:]]+ext4[[:space:]]+/ s/(,commit=60|commit=60,)//g' /etc/fstab
+    echo "  ✔ Eliminado commit=60 de / en /etc/fstab (se restaura el default seguro de ext4)."
 fi
 
 # 3. systemd-logind: cierre de tapa en laptop -> suspend; en desktop limpiar drop-in.
