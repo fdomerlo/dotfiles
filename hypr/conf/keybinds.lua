@@ -176,3 +176,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"),       { locked = true })
+
+-- Indicadores de teclado (no consumen la tecla, activos también en bloqueo)
+hl.bind("Caps_Lock", hl.dsp.exec_cmd(scripts .. "/osd.sh lock caps"), { locked = true, non_consuming = true })
+hl.bind("Num_Lock",  hl.dsp.exec_cmd(scripts .. "/osd.sh lock num"),  { locked = true, non_consuming = true })

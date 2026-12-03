@@ -226,6 +226,27 @@ resolve_agy_model_pref() {
     printf '%s\n' "${val:-hydrogen}"
 }
 
+agy_model_label() {
+    case "$(normalize_agy_model_pref "${1:-}")" in
+        hydrogen)        printf 'Hydrogen (auto)\n' ;;
+        hydrogen-low)    printf 'Hydrogen Low\n' ;;
+        hydrogen-medium) printf 'Hydrogen Med\n' ;;
+        hydrogen-high)   printf 'Hydrogen High\n' ;;
+        default)         printf 'Default (Pro)\n' ;;
+        *)               printf '%s\n' "$1" ;;
+    esac
+}
+
+next_agy_model_pref() {
+    case "$(normalize_agy_model_pref "${1:-}")" in
+        hydrogen)        printf 'hydrogen-low\n' ;;
+        hydrogen-low)    printf 'hydrogen-medium\n' ;;
+        hydrogen-medium) printf 'hydrogen-high\n' ;;
+        hydrogen-high)   printf 'default\n' ;;
+        *)               printf 'hydrogen\n' ;;
+    esac
+}
+
 agy_model_for_mode() {
     local mode="$1" pref
     pref="$(normalize_agy_model_pref "$(resolve_agy_model_pref)")"
@@ -870,7 +891,7 @@ action_backend() {
 }
 
 action_model() {
-    local arg="${1:-status}" pref ask_m err_m next
+    local arg="${1:-status}" pref ask_m err_m next label
     if [ "$arg" = "status" ]; then
         pref="$(normalize_agy_model_pref "$(resolve_agy_model_pref)")"
         ask_m="$(agy_model_for_mode ask)"
@@ -880,10 +901,18 @@ action_model() {
         return 0
     fi
 
-    next="$(normalize_agy_model_pref "$arg")"
+    case "$arg" in
+        next|cycle|toggle)
+            next="$(next_agy_model_pref "$(resolve_agy_model_pref)")"
+            ;;
+        *)
+            next="$(normalize_agy_model_pref "$arg")"
+            ;;
+    esac
     write_local_config_key aiAgyModel "$next"
     signal_waybar_ai
-    notify "IA" "Modelo Antigravity: $next"
+    label="$(agy_model_label "$next")"
+    notify "IA" "Modelo Antigravity: $label"
     printf 'Modelo Antigravity: %s\n' "$next"
 }
 
@@ -949,51 +978,65 @@ menu() {
         return 0
     fi
     command -v fuzzel >/dev/null 2>&1 || die "No se encontró fuzzel."
-    local backend open_label
+
+    local backend backend_label open_label model_label svc_on=0 lines choice
     backend="$(resolve_backend)"
     if [ "$backend" = "agy" ]; then
+        backend_label="Antigravity"
         open_label="󰆍  Abrir Antigravity"
     else
+        backend_label="OpenCode"
         open_label="󰆍  Abrir OpenCode"
     fi
+    model_label="$(agy_model_label "$(resolve_agy_model_pref)")"
+    [ -n "$(service_url || true)" ] && svc_on=1
+
     local -a opts=(
         "󰚩  Preguntar a la IA"
         "$open_label"
-        "󰔡  Cambiar motor IA (actual: $backend)"
-        "󰐊  Encender servicio OpenCode"
-        "󰐥  Apagar servicio OpenCode"
-        "󰒓  Estado del servicio OpenCode"
-        "󰆧  Explicar el portapapeles"
-        "󰆧  Explicar un error del portapapeles"
-        "󰈈  Explicar la ventana activa"
-        "󰋩  Explicar imagen del portapapeles"
-        "󰊄  Resumir el portapapeles"
-        "󰗊  Traducir el portapapeles"
+        "󰆧  Explicar texto (selección / clip)"
+        "󰀪  Explicar error (portapapeles)"
+        "󰈈  Analizar ventana activa"
+        "󰋩  Analizar imagen del portapapeles"
+        "󰊄  Resumir portapapeles"
+        "󰗊  Traducir portapapeles (ES ↔ EN)"
         "󰊢  Revisar cambios Git (repo activo)"
-        "󰊢  Generar mensaje de commit (repo activo)"
-        "󰁍  Volver"
+        "󰜘  Generar mensaje de commit"
+        "󰔡  Cambiar motor IA (actual: $backend_label)"
     )
 
-    local choice
-    choice="$(printf '%s\n' "${opts[@]}" | fuzzel --dmenu --prompt "Menú · IA: " --width 46 -)" || exit 0
+    if [ "$backend" = "agy" ]; then
+        opts+=("󰓅  Modelo Antigravity (actual: $model_label)")
+    fi
+    if [ "$backend" != "agy" ] || [ "$svc_on" -eq 1 ]; then
+        if [ "$svc_on" -eq 1 ]; then
+            opts+=("󰐥  Detener servicio OpenCode")
+        else
+            opts+=("󰐊  Iniciar servicio OpenCode")
+        fi
+    fi
+
+    lines="${#opts[@]}"
+    [ "$lines" -gt 14 ] && lines=14
+
+    choice="$(printf '%s\n' "${opts[@]}" | fuzzel --dmenu --prompt "Menú · IA: " --width 48 --lines "$lines")" || exit 0
     [ -n "$choice" ] || exit 0
 
     case "$choice" in
         "󰚩 "*) action_ask ;;
         "󰆍 "*) action_open ;;
-        "󰔡 "*) action_backend toggle ;;
-        "󰐊 "*) action_service start ;;
-        "󰐥 "*) action_service stop ;;
-        "󰒓 "*) show_service_status ;;
-        "󰆧  Explicar el"*) action_explain ;;
-        "󰆧  Explicar un"*) action_error ;;
-        "󰈈 "*) action_window ;;
+        "󰆧 "*) action_explain ;;
+        "󰀪 "*) action_error ;;
+        "󰈈 "*) sleep 0.18; action_window ;;
         "󰋩 "*) action_image ;;
         "󰊄 "*) action_summarize ;;
         "󰗊 "*) action_translate ;;
-        "󰊢  Revisar"*) action_diff ;;
-        "󰊢  Generar"*) action_commit ;;
-        "󰁍 "*) exit 0 ;;
+        "󰊢 "*) action_diff ;;
+        "󰜘 "*) action_commit ;;
+        "󰔡 "*) action_backend toggle ;;
+        "󰓅 "*) action_model next ;;
+        "󰐥 "*) action_service stop ;;
+        "󰐊 "*) action_service start ;;
     esac
 }
 

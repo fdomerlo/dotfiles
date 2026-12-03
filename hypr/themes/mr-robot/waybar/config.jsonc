@@ -29,7 +29,7 @@
     "custom/ai-service",
     "custom/nightlight",
     "custom/recording",
-    "clock",
+    "custom/clock",
     "tray",
     "custom/power"
   ],
@@ -190,7 +190,8 @@
     "interval": 5,
     "signal": 9,
     "on-click": "~/.config/hypr/scripts/ai.sh menu",
-    "on-click-right": "~/.config/hypr/scripts/ai.sh service toggle",
+    "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
+    "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
     "tooltip": true
   },
 
@@ -214,30 +215,15 @@
     "tooltip": true
   },
 
-  "clock": {
-    "format": "󰃭 {:L%A, %d/%m %H:%M}",
-    "tooltip-format": "{:L%A, %d de %B %H:%M}\n\n<tt><small>{calendar}</small></tt>",
-    "locale": "es_AR.UTF-8",
-    "timezone": "America/Argentina/Buenos_Aires",
+  "custom/clock": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/clock-weather.sh",
+    "return-type": "json",
+    "interval": 15,
+    "signal": 10,
     "on-click": "gnome-calendar",
-    "calendar": {
-      "mode": "month",
-      "mode-mon-col": 3,
-      "weeks-pos": "right",
-      "on-scroll": 1,
-      "format": {
-        "months": "<span color='#4f9fbf'><b>{}</b></span>",
-        "weekdays": "<span color='#8fa6b5'><b>{}</b></span>",
-        "days": "<span color='#c3d2dd'>{}</span>",
-        "weeks": "<span color='#5f7684'>W{}</span>",
-        "today": "<span color='#c83434'><b><u>{}</u></b></span>"
-      }
-    },
-    "actions": {
-      "on-click-right": "mode",
-      "on-scroll-up": "shift_up",
-      "on-scroll-down": "shift_down"
-    }
+    "on-click-right": "sh -c '~/.config/hypr/scripts/weather.sh --force >/dev/null 2>&1 && pkill -RTMIN+10 waybar'",
+    "tooltip": true
   },
 
   "tray": {

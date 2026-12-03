@@ -128,7 +128,7 @@ window#waybar.empty #window {
 #custom-ai-service,
 #custom-nightlight,
 #custom-recording,
-#clock,
+#custom-clock,
 #tray,
 #custom-power {
     background: transparent;
@@ -154,7 +154,7 @@ window#waybar.empty #window {
 #custom-ai-service:hover,
 #custom-nightlight:hover,
 #custom-recording:hover,
-#clock:hover,
+#custom-clock:hover,
 #tray:hover,
 #custom-power:hover {
     background: rgba(46, 116, 145, 0.18);
@@ -313,7 +313,7 @@ window#waybar.empty #window {
     to   { opacity: 0.45; }
 }
 
-#clock {
+#custom-clock {
     color: #eaf2f7;
     font-weight: bold;
 }

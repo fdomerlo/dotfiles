@@ -55,15 +55,66 @@ detach_term_hold() {
         >/dev/null 2>&1 </dev/null
 }
 
+ai_agy_model_label() {
+    case "${1,,}" in
+        hydrogen-low|low|flash-low|gemini-4-hydrogen-low)               printf 'Hydrogen Low\n' ;;
+        hydrogen-medium|hydrogen-med|medium|med|flash-medium|flash-med|gemini-4-hydrogen-medium) printf 'Hydrogen Med\n' ;;
+        hydrogen-high|high|flash-high|gemini-4-hydrogen-high)           printf 'Hydrogen High\n' ;;
+        default|pro)                                                    printf 'Default (Pro)\n' ;;
+        *)                                                              printf 'Hydrogen (auto)\n' ;;
+    esac
+}
+
 list_dev() {
     printf '\0prompt\x1fDev & IA\n'
     printf '\0markup-rows\x1ftrue\n'
-    emit_row "ai-menu"       "󰚩" "Asistente IA (acciones rápidas)"          "Super+Shift+A" "ia ai opencode asistente explicar resumir traducir portapapeles commit"
-    emit_row "ai-open"       "󰆍" "Abrir OpenCode"                           "Super+Shift+I" "opencode agente ia ai terminal code"
+
+    local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/ai-backend.json"
+    local backend="${AI_BACKEND:-}" model="${AI_AGY_MODEL:-}"
+    if [ -f "$cfg" ] && command -v jq >/dev/null 2>&1; then
+        [ -z "$backend" ] && backend="$(jq -r '.aiBackend // empty' "$cfg" 2>/dev/null || true)"
+        [ -z "$model" ] && model="$(jq -r '.aiAgyModel // empty' "$cfg" 2>/dev/null || true)"
+    fi
+
+    local is_agy=0 backend_label="OpenCode" open_title="Abrir OpenCode"
+    case "${backend,,}" in
+        agy|antigravity)
+            is_agy=1
+            backend_label="Antigravity"
+            open_title="Abrir Antigravity"
+            ;;
+    esac
+    local model_label
+    model_label="$(ai_agy_model_label "${model:-hydrogen}")"
+
+    local svc_on=0
+    if pgrep -u "$USER" -f '(^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$)' >/dev/null 2>&1; then
+        svc_on=1
+    fi
+
+    emit_row "ai-ask"        "󰚩" "Preguntar a la IA"                          "Super+Shift+A" "ia ai preguntar ask consulta asistente"
+    emit_row "ai-open"       "󰆍" "$open_title"                                "Super+Shift+I" "opencode antigravity agy agente ia ai terminal code"
+    emit_row "ai-explain"    "󰆧" "IA: Explicar texto (selección / clip)"      "Super+Ctrl+I"  "ia explicar seleccion portapapeles texto"
+    emit_row "ai-error"      "󰀪" "IA: Explicar error (portapapeles)"          ""              "ia explicar error falla traza log portapapeles"
+    emit_row "ai-window"     "󰈈" "IA: Analizar ventana activa"                ""              "ia ventana activa captura screenshot analizar"
+    emit_row "ai-image"      "󰋩" "IA: Analizar imagen del portapapeles"       ""              "ia imagen captura portapapeles analizar"
+    emit_row "ai-summarize"  "󰊄" "IA: Resumir portapapeles"                   ""              "ia resumir texto viñetas portapapeles"
+    emit_row "ai-translate"  "󰗊" "IA: Traducir portapapeles (ES ↔ EN)"        ""              "ia traducir ingles español portapapeles"
+    emit_row "ai-diff"       "󰊢" "IA: Revisar cambios Git (repo activo)"      ""              "ia git diff revisar cambios codigo"
+    emit_row "ai-commit"     "󰜘" "IA: Generar mensaje de commit"              ""              "ia git commit mensaje conventional"
+    emit_row "ai-backend"    "󰔡" "Cambiar motor IA (actual: $backend_label)"  ""              "ia motor backend opencode antigravity cambiar"
+    if [ "$is_agy" -eq 1 ]; then
+        emit_row "ai-model"  "󰓅" "Modelo Antigravity (actual: $model_label)"  ""              "ia modelo hydrogen pro antigravity"
+    fi
+    if [ "$is_agy" -eq 0 ] || [ "$svc_on" -eq 1 ]; then
+        if [ "$svc_on" -eq 1 ]; then
+            emit_row "ai-svc-toggle" "󰐥" "Detener servicio OpenCode"          ""              "opencode servicio service daemon stop detener apagar"
+        else
+            emit_row "ai-svc-toggle" "󰐊" "Iniciar servicio OpenCode"          ""              "opencode servicio service daemon start iniciar encender"
+        fi
+    fi
+
     emit_row "editor"        "󰅩" "Abrir editor (Zed)"                       "Super+C"       "editor zed code vscode nvim codigo abrir"
-    emit_row "ai-start"      "󰐊" "Encender servicio OpenCode"               ""              "opencode servicio service daemon start encender background"
-    emit_row "ai-stop"       "󰐥" "Apagar servicio OpenCode"                 ""              "opencode servicio service daemon stop apagar background"
-    emit_row "ai-status"     "󰒓" "Estado del servicio OpenCode"             ""              "opencode servicio service daemon status estado puerto"
     emit_row "vm-menu"       "󰍹" "Máquinas virtuales (Quickemu)"            ""              "vm virtual machine quickemu quickget qemu windows kvm"
     emit_row "scratchpad"    "󰆍" "Terminal flotante (Scratchpad)"           "Super+Shift+S" "terminal scratchpad flotante kitty consola"
     emit_row "devctl-doctor" "󰒍" "Diagnóstico de estación (devctl doctor)"  ""              "devctl doctor diagnostico chequeo sistema"
@@ -135,11 +186,23 @@ run_action() {
     case "$1" in
         # Dev & IA
         ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Menú · IA:' "$SCRIPTS/ai.sh" menu ;;
+        ai-ask)        detach "$SCRIPTS/ai.sh" ask ;;
         ai-open)       detach "$SCRIPTS/ai.sh" open ;;
-        editor)        detach "$SCRIPTS/editor.sh" ;;
+        ai-explain)    detach "$SCRIPTS/ai.sh" explain ;;
+        ai-error)      detach "$SCRIPTS/ai.sh" error ;;
+        ai-window)     detach_delayed 0.22 "$SCRIPTS/ai.sh" window ;;
+        ai-image)      detach "$SCRIPTS/ai.sh" image ;;
+        ai-summarize)  detach "$SCRIPTS/ai.sh" summarize ;;
+        ai-translate)  detach "$SCRIPTS/ai.sh" translate ;;
+        ai-diff)       detach "$SCRIPTS/ai.sh" diff ;;
+        ai-commit)     detach "$SCRIPTS/ai.sh" commit ;;
+        ai-backend)    detach "$SCRIPTS/ai.sh" backend toggle ;;
+        ai-model)      detach "$SCRIPTS/ai.sh" model next ;;
+        ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;
         ai-start)      detach "$SCRIPTS/ai.sh" service start ;;
         ai-stop)       detach "$SCRIPTS/ai.sh" service stop ;;
         ai-status)     detach "$SCRIPTS/ai.sh" service status ;;
+        editor)        detach "$SCRIPTS/editor.sh" ;;
         vm-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'VMs:' "$SCRIPTS/vm-menu.sh" ;;
         scratchpad)    detach "$SCRIPTS/scratchpad.sh" ;;
         devctl-doctor) detach_term_hold "devctl doctor" "devctl doctor" ;;

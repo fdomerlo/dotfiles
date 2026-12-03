@@ -118,7 +118,7 @@ y la integración con el escritorio es una capa de curaduría: atajos, menús y 
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`opencode mini --standalone`) |
 | Pipes en Zsh | `git diff \| ai commit` o `cmd \| ai explain` |
-| Encender/apagar servicio de fondo | `oc-on`, `oc-off`, `oc-st` (o clic derecho en el indicador IA de Waybar / `Dev & IA`) |
+| Encender/apagar servicio de fondo | `oc-on`, `oc-off`, `oc-st` (o desde `Menú · IA` / `Dev & IA`) |
 | Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ...` |
 
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
@@ -131,12 +131,13 @@ con el proceso); solo reutiliza `opencode service` cuando ya está encendido, si
 auto-iniciarlo, y rutea el modelo por tarea salvo override con `AI_MODEL`.
 
 Así, el servicio de fondo de OpenCode queda **apagado** por defecto. El
-indicador `󰚩 IA` de Waybar está siempre visible: atenuado cuando el servicio
-está apagado y en verde cuando corre. El clic derecho alterna encendido/apagado
-(`ai.sh service toggle`) y el clic izquierdo abre el menú IA; también se
-enciende bajo demanda con `oc-on`, `ai.sh service start` o desde `Dev & IA`.
-`oc-off` lo apaga. Los alias `c`, `cc` y `cm` pasan `--standalone` para no
-levantar el servicio accidentalmente.
+indicador `󰚩 IA` de Waybar está siempre visible: atenuado cuando trabaja en
+modo independiente y en verde cuando el servicio corre. El clic izquierdo abre
+el menú IA (`ai.sh menu`), el clic medio abre la TUI (`ai.sh open`) y el clic
+derecho lanza una pregunta rápida (`ai.sh ask`); el servicio se controla bajo
+demanda con `oc-on`/`oc-off`, `ai.sh service` o desde el propio menú IA. Los
+alias `c`, `cc` y `cm` pasan `--standalone` para no levantar el servicio
+accidentalmente.
 
 `make devai` enlaza `ai/opencode/opencode.json` en `~/.config/opencode/opencode.json`
 para fijar la configuración base entre estaciones, junto con cada skill en

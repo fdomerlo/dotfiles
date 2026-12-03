@@ -119,7 +119,7 @@ window#waybar.empty #window {
 #custom-ai-service,
 #custom-nightlight,
 #custom-recording,
-#clock,
+#custom-clock,
 #tray,
 #custom-power {
     background: transparent;
@@ -142,7 +142,7 @@ window#waybar.empty #window {
 #custom-vpn:hover,
 #bluetooth:hover,
 #custom-notification:hover,
-#clock:hover,
+#custom-clock:hover,
 #tray:hover {
     background: rgba(0, 122, 145, 0.14);
     border-left-color: transparent;
@@ -276,7 +276,7 @@ window#waybar.empty #window {
     to   { opacity: 0.45; }
 }
 
-#clock {
+#custom-clock {
     color: #162328;
     font-weight: bold;
 }
