@@ -76,9 +76,9 @@ case "$CHOSEN" in
         notify-send -a "NetworkManager" -i network-vpn "VPN" "Conectando a $vpn_name..."
         if nmcli connection up "$vpn_name" >/dev/null 2>&1; then
             notify-send -a "NetworkManager" -i network-vpn "VPN Conectada" "Conexión establecida con $vpn_name."
-        elif command -v foot >/dev/null 2>&1; then
+        elif command -v kitty >/dev/null 2>&1; then
             # Si la VPN requiere contraseña o 2FA interactivo, solicitar en terminal.
-            if foot -T "VPN: $vpn_name" nmcli --ask connection up "$vpn_name"; then
+            if kitty --title "VPN: $vpn_name" -- nmcli --ask connection up "$vpn_name"; then
                 notify-send -a "NetworkManager" -i network-vpn "VPN Conectada" "Conexión establecida con $vpn_name."
             else
                 notify-send -a "NetworkManager" -u critical -i dialog-error "Error VPN" "No se pudo conectar a $vpn_name. Revisa tus credenciales o conexión."

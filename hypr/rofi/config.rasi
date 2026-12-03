@@ -6,7 +6,7 @@
 configuration {
     modes: "todo:~/.config/hypr/scripts/rofi-all.sh,apps:~/.config/hypr/scripts/rofi-apps.sh,dev:~/.config/hypr/scripts/rofi-dev.sh,capturar:~/.config/hypr/scripts/rofi-capturar.sh,estilo:~/.config/hypr/scripts/rofi-estilo.sh,sistema:~/.config/hypr/scripts/rofi-sistema.sh,ventanas:~/.config/hypr/scripts/rofi-windows.sh";
     show-icons: false;
-    terminal: "foot";
+    terminal: "kitty";
     disable-history: false;
     sort: true;
     sorting-method: "fzf";

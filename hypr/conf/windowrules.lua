@@ -76,10 +76,10 @@ hl.window_rule({
     float = true,
 })
 
--- TUIs modales flotantes y centradas (lazydocker, yazi dedicado).
--- btop queda fuera a propósito: es un dashboard y se lee mejor tileado
--- (se lanza sin --app-id, así hereda la clase «foot» y entra en tiling).
--- El tamaño lo aplica tui-float.sh con --window-size-pixels; size queda como fallback.
+-- TUIs modales flotantes y centradas (lazydocker, diagnósticos de devctl).
+-- btop y yazi quedan fuera a propósito para operar en tiling junto a otras ventanas
+-- (btop hereda «kitty» y yazi usa «--class=yazi», sin entrar en modal-tui-float).
+-- El tamaño lo aplica tui-float.sh con -o initial_window_width/height; size queda como fallback.
 hl.window_rule({
     name       = "modal-tui-float",
     match      = { class = "^(tui-float)$" },
@@ -89,7 +89,7 @@ hl.window_rule({
     dim_around = true,
 })
 
--- Ventanas modales de IA (hypr/scripts/ai.sh con footclient --app-id=ai-float).
+-- Ventanas modales de IA (hypr/scripts/ai.sh con kitty --class=ai-float).
 hl.window_rule({
     name       = "modal-ai-float",
     match      = { class = "^(ai-float)$" },

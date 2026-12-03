@@ -2,8 +2,8 @@
 Name=Neovim
 GenericName=Text Editor
 Comment=Edit text files in terminal
-TryExec=foot
-Exec=sh -c 'PATH="$HOME/.local/bin:$PATH" exec foot -e nvim "$@"' -- %F
+TryExec=kitty
+Exec=sh -c 'PATH="$HOME/.local/bin:$PATH" exec kitty -- nvim "$@"' -- %F
 Icon=nvim
 Terminal=false
 Type=Application

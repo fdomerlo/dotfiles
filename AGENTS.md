@@ -13,7 +13,7 @@ El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
 - **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con Waybar,
-  Rofi 2.0 (Wayland nativo), Fuzzel, SwayNC, SwayOSD y Foot. **GNOME estándar**
+  Rofi 2.0 (Wayland nativo), Fuzzel, SwayNC, SwayOSD y Kitty. **GNOME estándar**
   queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
@@ -51,7 +51,7 @@ idempotencia.
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (desde Testing main)
-│   ├── apt-hyprland.txt      # Utilidades del escritorio (waybar, rofi, fuzzel, swaync, swayosd, foot)
+│   ├── apt-hyprland.txt      # Utilidades del escritorio (waybar, rofi, fuzzel, swaync, swayosd, kitty)
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
@@ -69,7 +69,7 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, rofi/,
-│                             # waybar/, foot/, fuzzel/, swaync/, swayosd/, themes/
+│                             # waybar/, kitty/, fuzzel/, swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```

@@ -45,7 +45,9 @@
   "ext/workspaces": {
     "format": "[{name}]",
     "on-click": "activate",
-    "sort-by-id": true,
+    "sort-by-coordinates": true,
+    "sort-by-name": false,
+    "sort-by-id": false,
     "all-outputs": false,
     "ignore-hidden": true
   },
@@ -72,7 +74,7 @@
     "exec": "~/.config/hypr/scripts/sysmon-status.sh",
     "return-type": "json",
     "interval": 2,
-    "on-click": "foot -e btop",
+    "on-click": "kitty -- btop",
     "tooltip": true
   },
 

@@ -55,9 +55,9 @@ notify() {
 
 die() { notify "IA" "$1"; echo "$1" >&2; exit 1; }
 
-require_foot() {
-    if ! command -v foot >/dev/null 2>&1; then
-        die "No se encontró foot para mostrar el resultado."
+require_terminal() {
+    if ! command -v kitty >/dev/null 2>&1; then
+        die "No se encontró kitty para mostrar el resultado."
     fi
 }
 
@@ -395,23 +395,26 @@ launch_ai_terminal() {
     local title="$1" pct_w="$2" pct_h="$3"
     shift 3
 
-    if ! command -v foot >/dev/null 2>&1; then
-        notify "IA" "No se encontró foot para mostrar el resultado."
-        echo "No se encontró foot para mostrar el resultado." >&2
+    if ! command -v kitty >/dev/null 2>&1; then
+        notify "IA" "No se encontró kitty para mostrar el resultado."
+        echo "No se encontró kitty para mostrar el resultado." >&2
         return 1
     fi
 
-    local size
+    local size w h
     size="$(monitor_window_size "$pct_w" "$pct_h" || true)"
-    local -a common_args=(--app-id=ai-float --title="$title")
+    local -a common_args=(--class=ai-float --title="$title")
     if [ -n "$size" ]; then
-        common_args+=(--window-size-pixels="$size")
+        w="${size%x*}"
+        h="${size#*x}"
+        common_args+=(
+            -o remember_window_size=no
+            -o "initial_window_width=$w"
+            -o "initial_window_height=$h"
+        )
     fi
 
-    # Se lanza `foot` directo (y no `footclient`) para que cada ventana lea
-    # `foot.ini` al abrirse y respete el modo oscuro/claro activo
-    # (`foot --server` conserva la configuración cargada al iniciar la sesión).
-    setsid foot "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null &
+    setsid kitty "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null &
     return 0
 }
 
@@ -644,7 +647,7 @@ $stdin_text"
         return 0
     fi
 
-    require_foot
+    require_terminal
     local prompt_file
     prompt_file="$(mktemp "${TMPDIR:-/tmp}/ai-prompt.XXXXXX")"
 
@@ -712,7 +715,7 @@ action_translate() {
 }
 
 action_window() {
-    require_foot
+    require_terminal
     command -v grim >/dev/null 2>&1 || die "grim no está instalado (make hyprland)."
     command -v hyprctl >/dev/null 2>&1 || die "hyprctl no está disponible."
     command -v jq >/dev/null 2>&1 || die "jq no está instalado."
@@ -734,7 +737,7 @@ action_window() {
 }
 
 action_image() {
-    require_foot
+    require_terminal
     command -v wl-paste >/dev/null 2>&1 || die "wl-paste no está disponible."
 
     local mime ext image

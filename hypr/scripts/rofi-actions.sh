@@ -50,7 +50,7 @@ detach_delayed() {
 
 detach_term_hold() {
     local title="$1" cmd="$2"
-    setsid -f foot --app-id=tui-float --title="$title" -e bash -lc \
+    setsid -f kitty --class=tui-float --title="$title" -- bash -lc \
         "$cmd; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
         >/dev/null 2>&1 </dev/null
 }
@@ -65,7 +65,7 @@ list_dev() {
     emit_row "ai-stop"       "󰐥" "Apagar servicio OpenCode"                 ""              "opencode servicio service daemon stop apagar background"
     emit_row "ai-status"     "󰒓" "Estado del servicio OpenCode"             ""              "opencode servicio service daemon status estado puerto"
     emit_row "vm-menu"       "󰍹" "Máquinas virtuales (Quickemu)"            ""              "vm virtual machine quickemu quickget qemu windows kvm"
-    emit_row "scratchpad"    "󰆍" "Terminal flotante (Scratchpad)"           "Super+Shift+S" "terminal scratchpad flotante foot consola"
+    emit_row "scratchpad"    "󰆍" "Terminal flotante (Scratchpad)"           "Super+Shift+S" "terminal scratchpad flotante kitty consola"
     emit_row "devctl-doctor" "󰒍" "Diagnóstico de estación (devctl doctor)"  ""              "devctl doctor diagnostico chequeo sistema"
     emit_row "devctl-update" "󰚰" "Actualizar estación (devctl update)"      ""              "devctl update actualizar upgrade"
     emit_row "devctl-clean"  "󰃢" "Limpieza profunda (devctl clean)"         ""              "devctl clean limpiar cache"
@@ -145,9 +145,9 @@ run_action() {
         devctl-doctor) detach_term_hold "devctl doctor" "devctl doctor" ;;
         devctl-update) detach_term_hold "devctl update" "devctl update" ;;
         devctl-clean)  detach_term_hold "devctl clean"  "devctl clean" ;;
-        btop)          detach foot --app-id=tui-float -e btop ;;
+        btop)          detach kitty --class=tui-float -- btop ;;
         lazydocker)    detach "$SCRIPTS/tui-float.sh" lazydocker ;;
-        yazi)          detach "$SCRIPTS/tui-float.sh" yazi ;;
+        yazi)          detach kitty --class=yazi --title=Yazi -- yazi ;;
 
         # Capturar
         shot-region)   detach_delayed 0.22 "$SCRIPTS/screenshot-region.sh" ;;

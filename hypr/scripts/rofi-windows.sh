@@ -68,7 +68,7 @@ pango_escape() {
 glyph_for_class() {
     case "${1,,}" in
         *firefox*|*chrome*|*chromium*|*brave*|*vivaldi*|*epiphany*|*zen*) printf '󰖟' ;;
-        *foot*|*kitty*|*alacritty*|*wezterm*|*tmux*|*terminal*|*tui-float*) printf '󰆍' ;;
+        *kitty*|*alacritty*|*wezterm*|*tmux*|*terminal*|*tui-float*) printf '󰆍' ;;
         *zed*|*code*|*codium*|*nvim*|*neovim*|*antigravity*|*cursor*|*sublime*) printf '󰅩' ;;
         *dbeaver*|*bruno*|*postman*|*insomnia*|*pgadmin*) printf '󰆼' ;;
         *wireshark*|*remmina*|*rustdesk*|*nm-connection*) printf '󰤨' ;;

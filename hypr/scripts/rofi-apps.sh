@@ -7,7 +7,7 @@
 # - Caché en $XDG_RUNTIME_DIR invalidada automáticamente por mtime de carpetas
 #   .desktop (~15 ms en aperturas posteriores).
 # - Ordena por uso reciente (MRU en ~/.cache/rofi-apps-mru.json) + alfabético.
-# - Lanza apps vía `gio launch` (o `foot -e` si Terminal=true).
+# - Lanza apps vía `gio launch` (o `kitty --` si Terminal=true).
 # ==============================================================================
 set -euo pipefail
 
@@ -32,14 +32,14 @@ RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 
 CACHE_FILE = RUNTIME_DIR / "rofi-apps-cache.json"
 MRU_FILE = XDG_CACHE_HOME / "rofi-apps-mru.json"
-TERMINAL_BIN = "foot"
+TERMINAL_BIN = "kitty"
 
 # Mapeo de glifos Nerd Font monocromos por identidad de app (prioridad alta)
 APP_GLYPH_HINTS = [
     # Navegadores y web
     (("firefox", "chromium", "chrome", "brave", "vivaldi", "epiphany", "zen-browser", "qutebrowser", "webapp"), "󰖟"),
     # Terminales
-    (("foot", "kitty", "alacritty", "wezterm", "kgx", "gnome-terminal", "xterm", "tmux"), "󰆍"),
+    (("kitty", "alacritty", "wezterm", "kgx", "gnome-terminal", "xterm", "tmux"), "󰆍"),
     # Editores / IDEs / IA dev
     (("zed", "vscode", "code", "codium", "nvim", "neovim", "vim", "antigravity", "opencode", "cursor", "sublime", "geany", "helix"), "󰅩"),
     # Bases de datos / APIs
@@ -154,7 +154,7 @@ def launch_desktop(desktop_path: str) -> None:
         cmd = strip_field_codes(exec_line)
         if cmd:
             subprocess.Popen(
-                [TERMINAL_BIN, "-e", *cmd],
+                [TERMINAL_BIN, "--", *cmd],
                 stdin=devnull,
                 stdout=devnull,
                 stderr=devnull,

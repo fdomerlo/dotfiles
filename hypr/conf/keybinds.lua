@@ -6,7 +6,7 @@ local mod = "SUPER"
 local home = os.getenv("HOME") or ""
 local scripts = home .. "/.config/hypr/scripts"
 
-local terminal    = "foot"
+local terminal    = "kitty"
 local launcher    = scripts .. "/launcher-toggle.sh"
 local menuToggle  = scripts .. "/toggle-menu.sh"
 local fileManager = "nautilus"
@@ -15,7 +15,7 @@ local editor      = scripts .. "/editor.sh"
 
 -- Aplicaciones principales
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
-hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -e tmux new-session -A -s main"))
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -- tmux new-session -A -s main"))
 
 -- Un solo toque de Super (o Super+D / Super+Space) abre el Centro Unificado (Rofi 2.0).
 hl.bind("Super_L", hl.dsp.exec_cmd(launcher), { release = true })
@@ -26,7 +26,7 @@ hl.bind(mod .. " + Space", hl.dsp.exec_cmd(launcher))
 hl.bind(mod .. " + A", hl.dsp.exec_cmd(scripts .. "/overview-toggle.sh"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd(fileManager))
-hl.bind(mod .. " + Y", hl.dsp.exec_cmd(scripts .. "/tui-float.sh yazi"))
+hl.bind(mod .. " + Y", hl.dsp.exec_cmd(terminal .. " --class=yazi --title=Yazi -- yazi"))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd(editor))

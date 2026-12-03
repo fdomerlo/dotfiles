@@ -3,7 +3,7 @@
 # Lanza el editor de código predeterminado.
 #
 # Prioridad: $DOTFILES_EDITOR (permite comandos con argumentos), Zed, VS Code y
-# Neovim en Foot como último respaldo. Sin argumentos abre el editor vacío; con
+# Neovim en Kitty como último respaldo. Sin argumentos abre el editor vacío; con
 # rutas las abre como workspace.
 #
 # Uso:
@@ -26,8 +26,8 @@ if command -v code >/dev/null 2>&1; then
     exec code "$@"
 fi
 
-if command -v nvim >/dev/null 2>&1 && command -v foot >/dev/null 2>&1; then
-    exec foot -e nvim "$@"
+if command -v nvim >/dev/null 2>&1 && command -v kitty >/dev/null 2>&1; then
+    exec kitty -- nvim "$@"
 fi
 
 exit 1

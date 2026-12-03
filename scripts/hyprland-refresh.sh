@@ -132,8 +132,8 @@ done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/foot/*; do
-    link_file "$f" "$CONFIG_HOME/foot/$(basename "$f")"
+for f in "$HYPR_SRC"/kitty/*; do
+    link_file "$f" "$CONFIG_HOME/kitty/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
@@ -185,7 +185,7 @@ prune_stale_links() {
         warn "eliminado symlink heredado de Hyprland 0.55: $CONFIG_HOME/hypr/hyprland.conf"
     fi
     for dir in "$CONFIG_HOME/hypr" "$CONFIG_HOME/hypr/conf" "$CONFIG_HOME/hypr/scripts" \
-               "$CONFIG_HOME/waybar" "$CONFIG_HOME/rofi" "$CONFIG_HOME/fuzzel" "$CONFIG_HOME/foot" \
+               "$CONFIG_HOME/waybar" "$CONFIG_HOME/rofi" "$CONFIG_HOME/fuzzel" \
                "$CONFIG_HOME/swappy" "$CONFIG_HOME/wofi" "$CONFIG_HOME/kitty" \
                "$CONFIG_HOME/mako" "$CONFIG_HOME/swaync" "$CONFIG_HOME/swayosd" \
                "$CONFIG_HOME/quickshell" \
@@ -287,6 +287,12 @@ if pgrep -x hypridle >/dev/null 2>&1; then
     ok "hypridle reiniciado."
 fi
 
+# Kitty: recargar kitty.conf en vivo si hay instancias abiertas.
+if pgrep -x kitty >/dev/null 2>&1; then
+    pkill -USR1 -x kitty 2>/dev/null || true
+    ok "kitty recargado (kitty.conf)."
+fi
+
 # Mostrar errores de configuración si los hay.
 config_errors="$(hyprctl configerrors 2>/dev/null || true)"
 if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no errors|config ok'; then
@@ -294,4 +300,4 @@ if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no 
 fi
 
 echo "✔ Configuración y sesión refrescadas."
-echo "  Nota: hyprlock, foot, rofi y fuzzel toman los cambios en su próxima apertura."
+echo "  Nota: hyprlock, rofi y fuzzel toman los cambios en su próxima apertura."

@@ -58,7 +58,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `foot`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
@@ -124,7 +124,7 @@ y la integración con el escritorio es una capa de curaduría: atajos, menús y 
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
 portapapeles, analizar errores, resumir, traducir, capturar ventanas o
 imágenes, revisar el diff del repo Git activo y generar mensajes de commit
-(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `foot`
+(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `kitty`
 flotante (`ai-float`) con salida renderizada en Markdown (`batcat`). Por
 defecto usa `opencode run --archived --standalone` (servidor efímero que muere
 con el proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
@@ -190,9 +190,9 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Super` / `Super+D` / `Super+Space` | **Centro Unificado (Rofi 2.0)** (`Apps`, `Dev & IA`, `Capturar`, `Estilo`, `Sistema`, `Ventanas` — cambia de pestaña con `Tab` / `Shift+Tab`) |
 | `Super+A` | **Selector rápido de ventanas** (Rofi 2.0 + `hyprctl`, búsqueda fuzzy por workspace, clase y título) |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
-| `Super+Return` / `Super+Shift+Return` | Terminal (`foot`) / terminal con sesión `tmux` persistente |
+| `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
 | `Super+B` / `Super+E` / `Super+Y` | Navegador predeterminado (`firefox`) / archivos (`nautilus`) / `yazi` TUI |
-| `Super+C` | Editor de código predeterminado (`zed`, con respaldo `code` y `nvim` en Foot) |
+| `Super+C` | Editor de código predeterminado (`zed`, con respaldo `code` y `nvim` en Kitty) |
 | `Super+Shift+S` / `Super+Ctrl+S` | Mostrar/ocultar terminal flotante (scratchpad) / enviar ventana al scratchpad |
 | `Super+Q` / `Super+F` / `Super+M` / `Super+S` | Cerrar / pantalla completa / maximizar / alternar flotante |
 | `Super+Shift+C` / `Super+Ctrl+Tab` | Calculadora / alternar con la última ventana |
@@ -231,7 +231,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 Hyprland no modifica tu sesión GNOME: basta con elegir **GNOME** en GDM. Si además quieres quitar los symlinks del escritorio Hyprland:
 
 ```bash
-find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/foot ~/.config/swappy ~/.config/swaync ~/.config/swayosd ~/.config/fontconfig/conf.d \
+find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/kitty ~/.config/swappy ~/.config/swaync ~/.config/swayosd ~/.config/fontconfig/conf.d \
   -maxdepth 2 -type l -lname '*/.dotfiles/hypr/*' -delete 2>/dev/null || true
 ```
 
@@ -249,5 +249,5 @@ find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/f
 ├── scripts/          # Instaladores modulares, actualización (update.sh), salud (verify.sh) y scripts/lib/
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
-└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, rofi, waybar, foot, fuzzel, swaync, swayosd, temas, scripts)
+└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, rofi, waybar, kitty, fuzzel, swaync, swayosd, temas, scripts)
 ```

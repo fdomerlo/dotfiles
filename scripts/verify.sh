@@ -532,7 +532,7 @@ else
              "$HOME/.config/rofi/config.rasi" \
              "$HOME/.config/rofi/theme.rasi" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
-             "$HOME/.config/foot/foot.ini" \
+             "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
              "$HOME/.config/swaync/config.json" \
              "$HOME/.config/swaync/style.css" \

@@ -191,8 +191,8 @@ done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/foot/*; do
-    link_file "$f" "$CONFIG_HOME/foot/$(basename "$f")"
+for f in "$HYPR_SRC"/kitty/*; do
+    link_file "$f" "$CONFIG_HOME/kitty/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
@@ -305,7 +305,7 @@ Próximos pasos:
 
 Atajos y gestos principales:
   Super                abrir/cerrar lanzador     Super+A       ventanas y workspaces (Rofi)
-  Super+Return         terminal (foot)           Super+L       bloquear (hyprlock)
+  Super+Return         terminal (kitty)          Super+L       bloquear (hyprlock)
   Super+Shift+Return   terminal con tmux         Super+Q       cerrar ventana
   Alt+Tab              cambiar de ventana        Super+N       notificaciones (swaync)
   Super+Shift+S        scratchpad (terminal)     Super+F1      cheatsheet de atajos

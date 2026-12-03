@@ -95,7 +95,9 @@ reload_desktop() {
     sleep 0.4
     setsid "$HYPR_DIR/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
 
-    # Rofi, fuzzel, foot e hyprlock leen su tema en la próxima apertura (sin daemon).
+    # Rofi, fuzzel e hyprlock leen su tema en la próxima apertura (sin daemon).
+    # Kitty recarga kitty.conf en vivo con SIGUSR1.
+    pkill -USR1 -x kitty 2>/dev/null || true
 
     # swaync relee el CSS del tema activo.
     swaync-client -rs >/dev/null 2>&1 || true
@@ -127,7 +129,7 @@ apply_theme() {
     # Verificar que el tema tenga todos los archivos esperados.
     local missing=()
     local f
-    for f in appearance.lua hyprlock.conf foot/foot.ini fuzzel/fuzzel.ini \
+    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
              rofi/theme.rasi swaync/style.css swayosd/style.css \
              waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
