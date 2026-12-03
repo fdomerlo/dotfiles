@@ -14,9 +14,46 @@ plugins=(
   zsh-syntax-highlighting
 )
 
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=8"
+
 if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
   source "$ZSH/oh-my-zsh.sh"
 fi
+
+# Corrección de contraste en colored-man-pages (evita amarillo sobre azul 1.03:1)
+if (( ${+less_termcap} )); then
+  less_termcap[md]="${fg_bold[cyan]}"
+  less_termcap[so]=$'\e[7;1m'
+  less_termcap[us]="${fg_bold[green]}"
+fi
+
+# Sincronización liviana de bat y fzf con la polaridad activa (dark / light)
+_DOTFILES_REPO_DIR="${${(%):-%N}:A:h:h}"
+_DOTFILES_CLI_THEME=""
+_dotfiles_sync_cli_theme() {
+  local active_link="" target="dark" mode="dark"
+  if [[ -L "$_DOTFILES_REPO_DIR/hypr/themes/active" ]]; then
+    active_link="$_DOTFILES_REPO_DIR/hypr/themes/active"
+  elif [[ -L "$HOME/.dotfiles/hypr/themes/active" ]]; then
+    active_link="$HOME/.dotfiles/hypr/themes/active"
+  fi
+  if [[ -n "$active_link" ]]; then
+    target="$(readlink "$active_link" 2>/dev/null || printf 'dark')"
+    [[ "$target" == *light* ]] && mode="light"
+  fi
+  [[ "$mode" == "$_DOTFILES_CLI_THEME" ]] && return 0
+  _DOTFILES_CLI_THEME="$mode"
+  if [[ "$mode" == "light" ]]; then
+    export BAT_THEME="GitHub"
+    export FZF_DEFAULT_OPTS="--color=light,fg:#0b1116,bg:-1,hl:#005768,fg+:#ffffff,bg+:#005768,hl+:#ffe082,info:#4d5c68,prompt:#005768,pointer:#a31d39,marker:#0a5c43,spinner:#493894,header:#4d5c68,border:#5b6c7a"
+  else
+    export BAT_THEME="Nord"
+    export FZF_DEFAULT_OPTS="--color=dark,fg:#e8f1f3,bg:-1,hl:#22d3ee,fg+:#ffffff,bg+:#0c3c47,hl+:#74e0ef,info:#8fa3ad,prompt:#22d3ee,pointer:#f38ba8,marker:#7dd3c8,spinner:#b4befe,header:#8fa3ad,border:#536772"
+  fi
+}
+_dotfiles_sync_cli_theme
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _dotfiles_sync_cli_theme
 
 # ---------------------------------------------------------------------------
 # Consolidación de PATH y Toolchains (Deduplicado e Idempotente)
@@ -27,9 +64,11 @@ typeset -U path PATH
 
 export FNM_DIR="$HOME/.local/share/fnm"
 export SDKMAN_DIR="$HOME/.sdkman"
+export GOPATH="$HOME/.go"
 
 path=(
   "$HOME/.local/bin"
+  "$HOME/.go/bin"
   "$HOME/Aplicaciones"
   "$HOME/.opencode/bin"
   "$FNM_DIR"
@@ -150,13 +189,49 @@ function y() {
   rm -f -- "$tmp"
 }
 
-# --- Antigravity CLI (Wrapper con logo personalizado) ---
-agy() {
-  # Muestra tu banner o texto personalizado
-  echo -e "\033[1;34m╔═════════════════════════════════╗\033[0m"
-  echo -e "\033[1;34m║          STEVE AGENT            ║\033[0m"
-  echo -e "\033[1;34m╚═════════════════════════════════╝\033[0m"
+# --- Autocompletado CLI para devctl ---
+if (( $+functions[compdef] )); then
+  _devctl() {
+    local -a subcmds
+    subcmds=(
+      'doctor:Diagnóstico integral del entorno y servicios'
+      'status:Resumen rápido del estado local de la estación'
+      'update:Actualiza APT (only-upgrade), herramientas user-space y Flatpak'
+      'refresh:Re-enlaza configs de Hyprland y recarga la sesión'
+      'sync:git pull --ff-only en ~/.dotfiles y refresco de sesión'
+      'clean:Limpieza estándar o profunda (--deep)'
+      'theme:Cambia o consulta el modo visual (dark / light)'
+      'profile:Detecta o aplica perfil local (desktop / laptop)'
+      'webapp:Gestiona Web Apps/PWAs en Chrome'
+      'ai:Atajos y configuración del asistente IA'
+      'help:Muestra la ayuda de devctl'
+    )
 
-  # Ejecuta agy con el logo original oculto pasando todos los argumentos
-  AGY_CLI_HIDE_LOGO=true command agy "$@"
-}
+    if (( CURRENT == 2 )); then
+      _describe 'subcomando' subcmds
+      return
+    fi
+
+    case "${words[2]}" in
+      clean)
+        _values 'opción' '--deep[Limpieza profunda: rc, huérfanos, logs y cachés]'
+        ;;
+      refresh|sync)
+        _values 'opción' '--no-reload[Re-enlaza sin recargar Hyprland/Quickshell]'
+        ;;
+      theme)
+        _values 'modo' 'dark' 'light' 'toggle' 'list' 'menu' '--no-reload'
+        ;;
+      profile)
+        _values 'perfil' 'detect' 'auto' 'desktop' 'laptop' 'apply'
+        ;;
+      webapp)
+        _values 'acción' 'install' 'list' 'remove' 'menu'
+        ;;
+      ai)
+        _values 'acción' 'menu' 'open' 'ask' 'explain' 'error' 'summarize' 'translate' 'window' 'image' 'diff' 'commit' 'backend' 'model' 'service'
+        ;;
+    esac
+  }
+  compdef _devctl devctl
+fi

@@ -1,7 +1,8 @@
 # Midnight Commander - configuración base
 #
-# `make shell` enlaza este archivo en ~/.config/mc/ini y el skin Nord en
-# ~/.local/share/mc/skins/nord.ini.
+# `make shell` enlaza este archivo en ~/.config/mc/ini y los skins en
+# ~/.local/share/mc/skins/; `theme-switch.sh` apunta `active.ini` al skin
+# claro (`cyber-teal-light.ini`) u oscuro (`nord.ini`) según el tema activo.
 #
 # auto_save_setup=false evita que mc reescriba este archivo al salir (es un
 # symlink al repo). Si querés que recuerde cambios hechos desde la interfaz,
@@ -11,7 +12,7 @@
 # F3 ver, F5 copiar, F6 mover, F8 borrar, F10 salir.
 
 [Midnight-Commander]
-skin=nord
+skin=active
 auto_save_setup=false
 use_internal_edit=true
 

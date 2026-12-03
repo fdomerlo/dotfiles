@@ -3,6 +3,10 @@
         {
             "image": "/debian-testing-amd64-netinst.iso",
             "template": "/preseed.cfg"
+        },
+        {
+            "image": "/debian-13.8.0-amd64-netinst.iso",
+            "template": "/preseed-server.cfg"
         }
     ]
 }

@@ -2,7 +2,7 @@
 # btop - Tema neutro (acero / grises)
 #
 # Paleta monocromática de bajo contraste cromático para no competir con los
-# temas de Hyprland (cyber-teal / cyber-teal-light). El fondo queda transparente para
+# temas de Hyprland (mr-robot / cyber-teal). El fondo queda transparente para
 # heredar el color de la terminal activa.
 # ==============================================================================
 
@@ -19,23 +19,23 @@ theme[title]="#e6e9ec"
 theme[hi_fg]="#9fb4c4"
 
 # Elemento seleccionado en la lista de procesos
-theme[selected_bg]="#2f3940"
-theme[selected_fg]="#ffffff"
+theme[selected_bg]="#0c3c47"
+theme[selected_fg]="#e8f1f3"
 
 # Texto inactivo/deshabilitado
-theme[inactive_fg]="#6b7378"
+theme[inactive_fg]="#7e919e"
 
 # Gráficos y detalles de procesos
 theme[proc_misc]="#9fb4c4"
 
 # Bordes de cajas
-theme[cpu_box]="#4a545a"
-theme[mem_box]="#4a545a"
-theme[net_box]="#4a545a"
-theme[proc_box]="#4a545a"
+theme[cpu_box]="#566873"
+theme[mem_box]="#566873"
+theme[net_box]="#566873"
+theme[proc_box]="#566873"
 
 # Divisores
-theme[div_line]="#3a4247"
+theme[div_line]="#485862"
 
 # Temperatura
 theme[temp_start]="#7f8c94"

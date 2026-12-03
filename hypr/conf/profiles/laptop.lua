@@ -15,7 +15,7 @@ hl.monitor({
 -- hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "auto-right", scale = 1 })
 
 -- Cierre de tapa: bloquea de inmediato; systemd-logind (/etc/systemd/logind.conf.d/)
--- ejecuta suspend-then-hibernate al cerrar la tapa (con fallback a suspend).
+-- ejecuta suspend al cerrar la tapa.
 hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("pidof hyprlock || hyprlock --immediate"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "enable" }),                        { locked = true })
 

@@ -8,9 +8,11 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/lo
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
 
 echo "================================================================="
-echo "       Debian Forky Workstation - Verificación de Estado         "
+echo "       Debian Testing Workstation - Verificación de Estado         "
 echo "================================================================="
 
 check_status() {
@@ -40,9 +42,31 @@ else
     check_status 1 "Se detectaron errores de sintaxis en scripts"
 fi
 
+echo -n "ShellCheck en scripts del repositorio... "
+if command -v shellcheck >/dev/null 2>&1; then
+    sc_files=()
+    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/devctl; do
+        [ -f "$s" ] && sc_files+=("$s")
+    done
+    if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
+        sc_warn_count=$(shellcheck -S warning -f gcc -x -P "$REPO_DIR" "${sc_files[@]}" 2>/dev/null | wc -l || true)
+        sc_warn_count="${sc_warn_count//[^0-9]/}"
+        sc_warn_count="${sc_warn_count:-0}"
+        if [ "$sc_warn_count" -gt 0 ]; then
+            check_status 0 "Sin errores críticos ($sc_warn_count advertencia(s) menores)"
+        else
+            check_status 0 "Sin errores ni advertencias"
+        fi
+    else
+        check_status 1 "Se detectaron errores de shellcheck (ejecutá 'shellcheck -S error -x -P \"$REPO_DIR\" ...')"
+    fi
+else
+    check_optional "shellcheck no instalado (opcional: sudo apt install shellcheck)"
+fi
+
 echo -n "Manifiestos de paquetes (packages/)... "
 manifest_fail=0
-for m in apt-base.txt apt-optional.txt apt-backports.txt apt-backports-tools.txt apt-hyprland.txt flatpak.txt external.txt; do
+for m in apt-base.txt apt-optional.txt apt-hyprland-core.txt apt-hyprland.txt flatpak.txt external.txt; do
     mpath="$REPO_DIR/packages/$m"
     _tmp_items=()
     if ! read_manifest "$mpath" _tmp_items 2>/dev/null || [ "${#_tmp_items[@]}" -eq 0 ]; then
@@ -51,18 +75,28 @@ for m in apt-base.txt apt-optional.txt apt-backports.txt apt-backports-tools.txt
     fi
 done
 if [ $manifest_fail -eq 0 ]; then
-    check_status 0 "7 manifiestos válidos en packages/"
+    check_status 0 "6 manifiestos válidos en packages/"
 else
     check_status 1 "Faltan o fallaron manifiestos en packages/"
 fi
 
-# 1. Controlador de Gráficos (AMD / Intel)
+# 1. Controlador de Gráficos (AMD / Intel / NVIDIA / nouveau / virtualizados)
 echo -n "Controlador de gráficos (DRM/GPU)... "
-LOADED_GPU=$(lsmod | awk '/^(amdgpu|i915|xe)[[:space:]]/ {print $1}' | head -n1 || true)
+LOADED_GPU=""
+for drv in /sys/class/drm/card[0-9]*/device/driver; do
+    [ -e "$drv" ] || continue
+    name="$(basename "$(readlink -f "$drv")")"
+    case "$name" in
+        amdgpu|i915|xe|nvidia|nouveau|radeon|virtio_gpu|vmwgfx|qxl)
+            LOADED_GPU="$name"
+            break
+            ;;
+    esac
+done
 if [ -n "$LOADED_GPU" ]; then
     check_status 0 "Módulo $LOADED_GPU cargado en el kernel"
 else
-    check_status 1 "Ningún módulo DRM acelerado (amdgpu/i915/xe) detectado"
+    check_status 1 "Ningún módulo DRM acelerado (amdgpu/i915/xe/nvidia/nouveau) detectado"
 fi
 
 # 2. zRAM
@@ -73,43 +107,50 @@ else
     check_status 1 "zRAM no detectado en /proc/swaps"
 fi
 
-# 3. Swapfile en disco
-echo -n "Swapfile de respaldo (>= RAM)... "
-if grep -q "swapfile" /proc/swaps && [ -f /swapfile ]; then
-    ram_kib=$(awk '/MemTotal:/ {print $2}' /proc/meminfo)
-    ram_gib=$(( (ram_kib + 1048575) / 1048576 ))
-    [ "$ram_gib" -lt 4 ] && ram_gib=4
-    swap_bytes=$(stat -c%s /swapfile 2>/dev/null || echo 0)
-    target_bytes=$(( ram_gib * 1024 * 1024 * 1024 ))
-    if [ "$swap_bytes" -ge "$target_bytes" ]; then
-        check_status 0 "Swapfile activo ($(( swap_bytes / 1024 / 1024 / 1024 )) GiB >= ${ram_gib} GiB RAM)"
-    else
-        check_optional "Swapfile activo ($(( swap_bytes / 1024 / 1024 )) MiB < ${ram_gib} GiB RAM; ejecutá 'make host' para redimensionar)"
+verify_has_battery() {
+    local ps ptype
+    for ps in /sys/class/power_supply/BAT*; do
+        [ -e "$ps" ] && return 0
+    done
+    for ps in /sys/class/power_supply/*; do
+        [ -d "$ps" ] || continue
+        ptype=$(cat "$ps/type" 2>/dev/null || true)
+        [ "$ptype" = "Battery" ] && return 0
+    done
+    return 1
+}
+
+# 3. Política de energía (solo suspensión, sin hibernación)
+echo -n "Política de energía (solo suspensión)... "
+sleep_conf="/etc/systemd/sleep.conf.d/10-workstation-power.conf"
+logind_conf="/etc/systemd/logind.conf.d/10-workstation-power.conf"
+power_clean=true
+if [ ! -f "$sleep_conf" ] || ! grep -q '^AllowHibernation=no$' "$sleep_conf" 2>/dev/null; then
+    power_clean=false
+fi
+if [ -e /etc/default/grub.d/99-hibernate.cfg ] || [ -e /usr/local/libexec/workstation-hibernate-delay ]; then
+    power_clean=false
+fi
+if [ -f /etc/initramfs-tools/conf.d/resume ] && ! grep -qE '^RESUME=none[[:space:]]*$' /etc/initramfs-tools/conf.d/resume 2>/dev/null; then
+    power_clean=false
+fi
+if grep -qE '^[[:space:]]*[^#[:space:]]+[[:space:]]+/[[:space:]]+ext4[[:space:]]+[^[:space:]]*commit=60' /etc/fstab 2>/dev/null; then
+    power_clean=false
+fi
+if verify_has_battery; then
+    if [ ! -f "$logind_conf" ] || ! grep -q '^HandleLidSwitch=suspend$' "$logind_conf" 2>/dev/null; then
+        power_clean=false
     fi
-else
-    check_status 1 "Swapfile secundario no activo"
 fi
 
-# 3b. Hibernación y energía (suspend-then-hibernate)
-echo -n "Energía e hibernación (suspend-then-hibernate)... "
-if [ -f /etc/systemd/sleep.conf.d/10-workstation-power.conf ] && \
-   [ -f /etc/systemd/logind.conf.d/10-workstation-power.conf ] && \
-   [ -x /usr/local/libexec/workstation-hibernate-delay ] && \
-   [ -f /etc/default/grub.d/99-hibernate.cfg ]; then
-    can_sth=$(busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanSuspendThenHibernate 2>/dev/null | awk -F'"' '{print $2}' || true)
-    if [ "$can_sth" = "yes" ]; then
-        if grep -q 'resume=' /proc/cmdline; then
-            check_status 0 "Hibernación y suspend-then-hibernate operativos"
-        else
-            check_optional "Configurado en disco; reiniciá para activar resume= en el kernel"
-        fi
-    elif [ -r /sys/power/disk ] && grep -q '\[disabled\]' /sys/power/disk 2>/dev/null; then
-        check_optional "Secure Boot activo (kernel lockdown bloquea hibernación; desactivalo en UEFI/BIOS para habilitar 30/40 min)"
+if [ "$power_clean" = true ]; then
+    if grep -q 'resume=' /proc/cmdline 2>/dev/null; then
+        check_optional "Hibernación deshabilitada en disco; reiniciá una vez para retirar resume= del kernel"
     else
-        check_optional "Configurado, pero CanSuspendThenHibernate='${can_sth:-desconocido}' (revisá reboot o tamaño de swapfile)"
+        check_status 0 "Solo suspensión a RAM (hibernación deshabilitada)"
     fi
 else
-    check_optional "Falta política de energía del sistema (ejecutá 'make host')"
+    check_optional "Pendiente aplicar política sin hibernación / limpiar residuos (ejecutá 'make power')"
 fi
 
 # 4. Timeshift (Opcional)
@@ -171,7 +212,7 @@ fi
 
 # 8. Herramientas CLI críticas
 echo "Disponibilidad de herramientas clave:"
-for cmd in git gh uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker; do
+for cmd in git gh go uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker; do
     echo -n "  -> $cmd: "
     if command -v "$cmd" &>/dev/null || [ -f "$HOME/.local/bin/$cmd" ]; then
         check_status 0 "Presente"
@@ -304,14 +345,18 @@ fi
 
 # 10. Autenticación con GitHub (solo lectura, sin mutar credenciales)
 echo -n "Login GitHub (SSH)... "
-KEY_ARGS=()
-[ -f "$HOME/.ssh/id_ed25519" ] && KEY_ARGS=(-i "$HOME/.ssh/id_ed25519")
-SSH_REPLY=$(ssh -T "${KEY_ARGS[@]}" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 git@github.com 2>&1 || true)
-if grep -q "successfully authenticated" <<<"$SSH_REPLY"; then
-    SSH_USER=$(echo "$SSH_REPLY" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
-    check_status 0 "SSH autenticado como ${SSH_USER:-usuario}"
+if ssh-keygen -F github.com >/dev/null 2>&1; then
+    KEY_ARGS=()
+    [ -f "$HOME/.ssh/id_ed25519" ] && KEY_ARGS=(-i "$HOME/.ssh/id_ed25519")
+    SSH_REPLY=$(ssh -T "${KEY_ARGS[@]}" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5 git@github.com 2>&1 || true)
+    if grep -q "successfully authenticated" <<<"$SSH_REPLY"; then
+        SSH_USER=$(echo "$SSH_REPLY" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
+        check_status 0 "SSH autenticado como ${SSH_USER:-usuario}"
+    else
+        check_status 1 "SSH con GitHub no autenticado (revisa ~/.ssh/id_ed25519)"
+    fi
 else
-    check_status 1 "SSH con GitHub no autenticado (revisa ~/.ssh/id_ed25519)"
+    check_optional "Host github.com no registrado en ~/.ssh/known_hosts (ejecutá 'make github-auth')"
 fi
 
 echo -n "Login GitHub (gh CLI)... "
@@ -383,22 +428,24 @@ else
     check_optional "No creado aún ($APPIMAGE_DIR)"
 fi
 
-echo -n "Repositorios oficiales de Debian... "
-APT_POLICY="$(apt-cache policy 2>/dev/null || true)"
-if grep -qE 'o=Debian,a=testing,|o=Debian,.*,n=forky,' <<<"$APT_POLICY"; then
+echo -n "Repositorios oficiales de Debian Testing... "
+if debian_is_testing; then
     if [ -f "/etc/apt/sources.list.d/debian-backports.sources" ]; then
-        check_optional "Debian Forky (testing) activo, pero persiste debian-backports.sources (ejecutá 'make host')"
+        check_optional "Debian Testing activo, pero persiste debian-backports.sources (ejecutá 'make host')"
+    elif ! debian_sources_tracks_testing; then
+        check_optional "Debian Testing activo, pero las fuentes fijan un codename en vez de 'Suites: testing'"
     else
-        check_status 0 "Debian Forky (testing/main) configurado"
-    fi
-elif grep -q 'o=Debian,a=stable,' <<<"$APT_POLICY"; then
-    if [ -f "/etc/apt/sources.list.d/debian-backports.sources" ]; then
-        check_status 0 "Debian Stable + Backports configurados"
-    else
-        check_optional "Debian Stable sin Backports (se añaden en 'make host')"
+        check_status 0 "Debian Testing (rolling) configurado"
     fi
 else
-    check_optional "Suite Debian no reconocida en apt-cache policy"
+    check_optional "No se detectó Debian Testing en apt-cache policy"
+fi
+
+echo -n "Protección contra bugs críticos en Testing (apt-listbugs)... "
+if dpkg -s apt-listbugs &>/dev/null; then
+    check_status 0 "apt-listbugs instalado"
+else
+    check_optional "apt-listbugs no instalado (ejecutá 'make host')"
 fi
 
 if [ -f "/etc/apt/sources.list.d/debian-fasttrack.sources" ]; then
@@ -476,9 +523,11 @@ else
              "$HOME/.config/hypr/conf/plugins.lua" \
              "$HOME/.config/hypr/conf/local.lua" \
              "$HOME/.config/hypr/conf/webapps.lua" \
+             "$HOME/.config/hypr/conf/appearance.lua" \
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \
              "$HOME/.config/waybar/config.jsonc" \
+             "$HOME/.config/waybar/style.css" \
              "$HOME/.config/waybar/local.jsonc" \
              "$HOME/.config/rofi/config.rasi" \
              "$HOME/.config/rofi/theme.rasi" \
@@ -486,6 +535,7 @@ else
              "$HOME/.config/foot/foot.ini" \
              "$HOME/.config/swappy/config" \
              "$HOME/.config/swaync/config.json" \
+             "$HOME/.config/swaync/style.css" \
              "$HOME/.config/swayosd/style.css" \
              "$HOME/.config/swayosd/config.toml"; do
         [ -e "$f" ] || cfg_missing+=("$f")
@@ -505,8 +555,16 @@ else
             check_status 1 "hyprctl reportó errores: $HYPR_ERRORS"
         fi
 
+        echo -n "Componentes residentes (Waybar / SwayNC)... "
+        if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
+            check_status 0 "Waybar y SwayNC activos"
+        else
+            check_optional "Waybar o SwayNC no detectados en sesión (ejecutá 'make refresh')"
+        fi
+
         echo -n "Agente SSH y Keyring en sesión... "
-        KEYRING_COUNT=$(pgrep -u "$USER" -f '(^|/)gnome-keyring-daemon([[:space:]]|$)' 2>/dev/null | wc -l || echo 0)
+        KEYRING_COUNT=$(pgrep -u "$USER" -f '(^|/)gnome-keyring-daemon([[:space:]]|$)' 2>/dev/null | wc -l | tr -d ' ' || true)
+        KEYRING_COUNT=${KEYRING_COUNT:-0}
         if [ -n "${SSH_AUTH_SOCK:-}" ] && [ -S "$SSH_AUTH_SOCK" ] && [ "$KEYRING_COUNT" -le 1 ]; then
             check_status 0 "SSH_AUTH_SOCK activo (${SSH_AUTH_SOCK}), keyring=${KEYRING_COUNT}"
         elif [ "$KEYRING_COUNT" -gt 1 ]; then

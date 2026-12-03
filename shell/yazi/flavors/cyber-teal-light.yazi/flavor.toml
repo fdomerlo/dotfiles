@@ -1,0 +1,188 @@
+# Yazi - flavor claro (Cyber-Teal Material 3)
+#
+# Paleta de alto contraste sobre fondo claro (#f6f8fa). Todos los acentos
+# superan 5:1–8:1 (AA/AAA) y las superficies mantienen separación nítida.
+#
+#   Texto principal #0b1116 .... 17.8 : 1
+#   Texto secundario #1f2a33 ... 13.7 : 1
+#   Atenuado #4d5c68 ............ 6.5 : 1
+#   Bordes #5b6c7a .............. 5.1 : 1
+#   Teal #005768 ................ 7.7 : 1
+#   Verde #0a5c43 ............... 7.5 : 1
+#   Ámbar #7a4c00 ............... 6.9 : 1
+#   Óxido #8c3d00 ............... 7.1 : 1
+#   Azul #1b4f91 ................ 7.7 : 1
+#   Violeta #493894 ............. 8.7 : 1
+#   Rojo #a31d39 ................ 7.1 : 1
+
+[app]
+overall = { fg = "#0b1116", bg = "#f6f8fa" }
+
+[mgr]
+cwd            = { fg = "#005768", bold = true }
+find_keyword   = { fg = "#7a4c00", bold = true, underline = true }
+find_position  = { fg = "#493894", bold = true }
+symlink_target = { fg = "#075464", italic = true }
+
+# Marcadores de selección: color sólido; el contador usa tinta blanca.
+marker_copied   = { fg = "#0a5c43", bg = "#0a5c43" }
+marker_cut      = { fg = "#a31d39", bg = "#a31d39" }
+marker_marked   = { fg = "#005768", bg = "#005768" }
+marker_selected = { fg = "#7a4c00", bg = "#7a4c00" }
+marker_symbol   = "│"
+
+count_copied   = { fg = "#ffffff", bg = "#0a5c43" }
+count_cut      = { fg = "#ffffff", bg = "#a31d39" }
+count_selected = { fg = "#ffffff", bg = "#7a4c00" }
+
+border_symbol = "│"
+border_style  = { fg = "#5b6c7a" }
+
+[tabs]
+active   = { fg = "#ffffff", bg = "#005768", bold = true }
+inactive = { fg = "#1f2a33", bg = "#d5e0e8" }
+
+[mode]
+normal_main = { fg = "#ffffff", bg = "#005768", bold = true }
+normal_alt  = { fg = "#004654", bg = "#cfe3ea", bold = true }
+
+select_main = { fg = "#ffffff", bg = "#a31d39", bold = true }
+select_alt  = { fg = "#7d1229", bg = "#f7d4dc", bold = true }
+
+unset_main = { fg = "#ffffff", bg = "#a31d39", bold = true }
+unset_alt  = { fg = "#7d1229", bg = "#f7d4dc", bold = true }
+
+[indicator]
+parent  = { fg = "#0b1116", bg = "#d5e0e8", bold = true }
+current = { fg = "#ffffff", bg = "#005768", bold = true }
+preview = { bg = "#d5e0e8", underline = true }
+
+[status]
+overall    = { fg = "#0b1116", bg = "#e4ebf0" }
+perm_sep   = { fg = "#4d5c68" }
+perm_type  = { fg = "#0a5c43" }
+perm_read  = { fg = "#7a4c00" }
+perm_write = { fg = "#a31d39" }
+perm_exec  = { fg = "#005768" }
+
+progress_label  = { fg = "#0b1116", bold = true }
+progress_normal = { fg = "#0a5c43", bg = "#d5e0e8" }
+progress_error  = { fg = "#ffffff", bg = "#a31d39" }
+
+[which]
+border          = { fg = "#005768" }
+mask            = { bg = "#e4ebf0" }
+cand            = { fg = "#005768", bold = true }
+rest            = { fg = "#1f2a33" }
+desc            = { fg = "#493894" }
+separator       = "  "
+separator_style = { fg = "#4d5c68" }
+
+[confirm]
+border  = { fg = "#005768" }
+title   = { fg = "#005768", bold = true }
+body    = { fg = "#0b1116" }
+list    = { fg = "#1f2a33" }
+btn_yes = { fg = "#ffffff", bg = "#0a5c43", bold = true }
+btn_no  = { fg = "#0b1116", bg = "#d5e0e8" }
+
+[spot]
+border   = { fg = "#005768" }
+title    = { fg = "#005768", bold = true }
+tbl_col  = { fg = "#075464", bold = true }
+tbl_cell = { fg = "#ffffff", bg = "#005768", bold = true }
+
+[notify]
+title_info  = { fg = "#0a5c43", bold = true }
+title_warn  = { fg = "#7a4c00", bold = true }
+title_error = { fg = "#a31d39", bold = true }
+
+[pick]
+border   = { fg = "#005768" }
+active   = { fg = "#ffffff", bg = "#005768", bold = true }
+inactive = { fg = "#1f2a33" }
+
+[input]
+border   = { fg = "#005768" }
+title    = { fg = "#005768", bold = true }
+value    = { fg = "#0b1116" }
+selected = { fg = "#ffffff", bg = "#005768" }
+
+[cmp]
+border   = { fg = "#005768" }
+active   = { fg = "#ffffff", bg = "#005768", bold = true }
+inactive = { fg = "#1f2a33" }
+
+[tasks]
+border  = { fg = "#005768" }
+title   = { fg = "#005768", bold = true }
+hovered = { fg = "#ffffff", bg = "#005768", bold = true }
+
+[help]
+border  = { fg = "#005768" }
+chord   = { fg = "#005768", bold = true }
+action  = { fg = "#0b1116" }
+hovered = { fg = "#ffffff", bg = "#005768", bold = true }
+
+[filetype]
+rules = [
+    # Imágenes: ámbar oscuro, legible sin dominar la lista.
+    { mime = "**/image/*", fg = "#7a4c00" },
+    # Audio y video: violeta.
+    { mime = "**/{audio,video}/*", fg = "#493894" },
+    # Comprimidos: óxido.
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#8c3d00" },
+    # Documentos: azul profundo.
+    { mime = "**/application/{pdf,doc,rtf}", fg = "#1b4f91" },
+    # Sistema de archivos virtual ausente o caducado.
+    { mime = "vfs/{absent,stale}", fg = "#4d5c68" },
+    # Enlaces huérfanos y archivos dummy: fondo rojo con texto blanco.
+    { url = "*", is = "orphan", fg = "#ffffff", bg = "#a31d39" },
+    { url = "*", is = "exec", fg = "#0a5c43" },
+    { url = "*", is = "dummy", fg = "#ffffff", bg = "#a31d39" },
+    { url = "*/", is = "dummy", fg = "#ffffff", bg = "#a31d39" },
+    # Directorios: teal, el acento más reconocible.
+    { url = "*/", fg = "#005768" },
+]
+
+[icon]
+# Refuerza íconos nativos claros (< 3:1 sobre #f6f8fa) sin reemplazar toda la tabla.
+prepend_dirs = [
+    { name = ".config", text = "", fg = "#8c3d00" },
+    { name = ".git", text = "", fg = "#005768" },
+    { name = ".github", text = "", fg = "#1b4f91" },
+    { name = ".npm", text = "", fg = "#1b4f91" },
+    { name = "Desktop", text = "", fg = "#005768" },
+    { name = "Development", text = "", fg = "#005768" },
+    { name = "Documents", text = "", fg = "#005768" },
+    { name = "Downloads", text = "", fg = "#005768" },
+    { name = "Library", text = "", fg = "#005768" },
+    { name = "Movies", text = "", fg = "#005768" },
+    { name = "Music", text = "", fg = "#005768" },
+    { name = "Pictures", text = "", fg = "#005768" },
+    { name = "Public", text = "", fg = "#005768" },
+    { name = "Videos", text = "", fg = "#005768" },
+]
+prepend_files = [
+    { name = ".babelrc", text = "", fg = "#7a4c00" },
+    { name = ".bash_profile", text = "", fg = "#0a5c43" },
+    { name = ".bashrc", text = "", fg = "#0a5c43" },
+    { name = ".zshrc", text = "", fg = "#0a5c43" },
+    { name = ".zprofile", text = "", fg = "#0a5c43" },
+    { name = ".zshenv", text = "", fg = "#0a5c43" },
+    { name = "package.json", text = "", fg = "#a31d39" },
+    { name = "package-lock.json", text = "", fg = "#4d5c68" },
+    { name = "tsconfig.json", text = "", fg = "#1b4f91" },
+]
+prepend_exts = [
+    { name = "sh", text = "", fg = "#0a5c43" },
+    { name = "bash", text = "", fg = "#0a5c43" },
+    { name = "zsh", text = "", fg = "#0a5c43" },
+    { name = "json", text = "", fg = "#7a4c00" },
+    { name = "js", text = "", fg = "#7a4c00" },
+    { name = "mjs", text = "", fg = "#7a4c00" },
+    { name = "cjs", text = "", fg = "#7a4c00" },
+    { name = "txt", text = "󰈙", fg = "#4d5c68" },
+    { name = "log", text = "󰌱", fg = "#4d5c68" },
+    { name = "lock", text = "", fg = "#4d5c68" },
+]

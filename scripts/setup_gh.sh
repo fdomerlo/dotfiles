@@ -77,7 +77,7 @@ ensure_git_identity() {
 
 # 3. Comprobar si la autenticación SSH con GitHub ya está activa y funcionando
 echo "Verificando conexión SSH existente con GitHub..."
-SSH_CHECK=$(ssh -T -i "$KEY_PATH" -o StrictHostKeyChecking=no -o ConnectTimeout=5 git@github.com 2>&1 || true)
+SSH_CHECK=$(ssh -T -i "$KEY_PATH" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 git@github.com 2>&1 || true)
 
 if [[ "$MODE" != "--auth" && "$MODE" != "auth" ]] && echo "$SSH_CHECK" | grep -q "successfully authenticated"; then
     echo "✔ Conexión SSH con GitHub ya autenticada y operativa."
@@ -157,7 +157,7 @@ fi
 
 # 8. Probar la conexión SSH de forma robusta
 echo "Probando conexión con GitHub..."
-SSH_CHECK=$(ssh -T -i "$KEY_PATH" -o StrictHostKeyChecking=no -o ConnectTimeout=5 git@github.com 2>&1 || true)
+SSH_CHECK=$(ssh -T -i "$KEY_PATH" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 git@github.com 2>&1 || true)
 
 if echo "$SSH_CHECK" | grep -q "successfully authenticated"; then
     echo "================================================================="

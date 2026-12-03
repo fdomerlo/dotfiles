@@ -1,12 +1,12 @@
 ---
 name: Workstation Debian
-description: Perfil operativo de esta estación de trabajo Debian Forky (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman, Hyprland 0.57 Lua/Wayland + Rofi 2.0). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
+description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go, Hyprland 0.57 Lua/Wayland + Rofi 2.0 + Waybar). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
 ---
 
-# Workstation Debian Forky
+# Workstation Debian Testing
 
 Estación de trabajo orientada a **ingeniería de sistemas, desarrollo asistido
-por IA y DevOps** sobre **Debian Testing (`forky`)**, aprovisionada de forma
+por IA y DevOps** sobre **Debian Testing (rolling)**, aprovisionada de forma
 declarativa e idempotente desde `~/.dotfiles`.
 
 El mismo aprovisionamiento se despliega en **varias estaciones** con hardware
@@ -23,12 +23,13 @@ estación, no una máquina genérica ni un hardware fijo.
   - Python: **`uv`** (`uv run`, `uv venv`, `uv tool`).
   - Node.js: **`fnm`** (`fnm use`, versiones por proyecto).
   - JVM: **`sdkman`** (`sdk use`).
-- **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `fd`
-  (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`, `jq`, `btop`, `yazi`,
-  `mc`, `gh`, `direnv` y `devctl`.
-- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con `foot`, `rofi`
-  2.0 (Wayland nativo, 0 MB en reposo), `fuzzel`, `waybar` y portapapeles
-  `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
+  - Go: binario oficial en user-space (`~/.local/share/go`, `~/.local/bin/go`, `GOPATH=~/.go`, `~/.go/bin`, `GOTOOLCHAIN`).
+- **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
+  (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
+  `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
+- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con `waybar`, `rofi`
+  2.0 (Wayland nativo, 0 MB en reposo), `fuzzel`, `swaync`, `swayosd`, `foot` y
+  portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)
@@ -47,9 +48,9 @@ estación, no una máquina genérica ni un hardware fijo.
   - Cuidar mapeo de UIDs y permisos en bind mounts rootless.
 
 ### 2. Runtimes y dependencias de proyectos
-- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`) antes que
-  instalar librerías globales con `pip`, `npm -g` o paquetes `python3-*` del
-  sistema.
+- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`, Go user-space)
+  antes que instalar librerías globales con `pip`, `npm -g` o paquetes
+  `python3-*` del sistema.
 - En Debian, no romper el Python del sistema ni sugerir `--break-system-packages`.
 
 ### 3. Hardware y recursos reales
@@ -68,13 +69,18 @@ estación, no una máquina genérica ni un hardware fijo.
 - Si la tarea consiste en modificar el propio aprovisionamiento dentro de
   `~/.dotfiles`, leer primero `~/.dotfiles/AGENTS.md`.
 
-### 5. Diagnóstico y mantenimiento del entorno
-- Salud integral de la estación: `devctl doctor` o `make -C ~/.dotfiles verify`.
-- Actualización del sistema y herramientas user-space: `devctl update` o
-  `make -C ~/.dotfiles update` (en Debian Forky, si hay paquetes retenidos por
-  transiciones, aplicar `sudo apt full-upgrade` manualmente tras revisar `apt-listbugs`).
-- Si una sesión de Hyprland necesita recargar symlinks/configs tras cambios en
-  dotfiles: `make -C ~/.dotfiles refresh`.
+### 5. Diagnóstico y mantenimiento del entorno (`devctl`)
+`devctl` es el centro de mando diario (disponible en `$PATH` desde cualquier
+ruta); `Makefile` queda reservado al aprovisionamiento inicial en `~/.dotfiles`:
+- Salud integral de la estación: `devctl doctor` (o `make -C ~/.dotfiles verify`).
+- Resumen rápido local (sin red): `devctl status`.
+- Actualización del sistema y herramientas user-space: `devctl update` (en
+  Debian Testing, si quedan paquetes retenidos por transiciones, aplicar
+  `sudo apt full-upgrade` manualmente tras revisar `apt-listbugs`).
+- Traer cambios del repo y recargar sesión Hyprland: `devctl sync` o `devctl refresh`.
+- Limpieza de APT, huérfanos y cachés: `devctl clean` / `devctl clean --deep`.
+- Gestión diaria de tema, perfil hardware, PWAs e IA: `devctl theme`,
+  `devctl profile`, `devctl webapp`, `devctl ai`.
 
 ## Límites no negociables
 

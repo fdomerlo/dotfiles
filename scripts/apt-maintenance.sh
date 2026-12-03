@@ -11,23 +11,26 @@
 #      deshabilita sus servicios. Este repo es podman-only.
 #   2. Deduplica fuentes de terceros: si existe .sources (DEB822),
 #      elimina el legacy .list duplicado (VS Code, Google Chrome y legacy).
-#   3. Gestiona repositorios oficiales de Debian (Forky/testing y Stable):
-#      - En Forky/testing, elimina debian-backports.sources heredado de Stable.
-#      - En Stable, completa Signed-By en backports si quedó vacío.
-#      - Elimina el archivo legacy de FastTrack (repo discontinuado en estos dotfiles).
+#   3. Limpia repositorios legacy no aplicables en Debian Testing:
+#      - Elimina debian-backports.sources heredado de Debian Stable.
+#      - Elimina debian-fasttrack.sources (repo discontinuado en estos dotfiles).
 #   4. Moderniza repositorios tradicionales (.list) al formato estándar DEB822
 #      (.sources) vía `apt modernize-sources` si está disponible en la versión de APT.
 #   5. Purgado de configuraciones residuales (paquetes desinstalados en estado 'rc' de dpkg).
 #   6. Repara estados interrumpidos: dpkg --configure -a, apt-get install -f -y,
 #      autoremove --purge y clean.
 # Reporta sin tocar: fuentes de terceros desconocidas, keyrings referenciados
-# ausentes y respaldos *.bak/*.save (decisión manual del operador).
+# ausentes, respaldos *.bak/*.save y fuentes que fijen un codename en lugar de 'testing'.
 #
-# Hooks de test: APT_SOURCES_D, APT_KEYRINGS_D (por defecto rutas del sistema).
+# Hooks de test: APT_SOURCES_D, APT_KEYRINGS_D, APT_SOURCES_LIST (por defecto rutas del sistema).
 set -euo pipefail
 
 SOURCES_D="${APT_SOURCES_D:-/etc/apt/sources.list.d}"
 KEYRINGS_D="${APT_KEYRINGS_D:-/etc/apt/keyrings}"
+APT_MAINT_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# shellcheck source=scripts/lib/debian.sh
+source "$APT_MAINT_REPO_DIR/scripts/lib/debian.sh"
 
 [[ $EUID -eq 0 ]] || { echo "Ejecutar como root: sudo bash scripts/apt-maintenance.sh"; exit 1; }
 
@@ -35,19 +38,13 @@ warn() { echo "  ⚠️ $1"; }
 ok()   { echo "  ✔ $1"; }
 
 echo "================================================================="
-echo "==> Higiene APT (Debian Forky, podman-only, DEB822, idempotente)"
+echo "==> Higiene APT (Debian Testing rolling, podman-only, DEB822)"
 echo "================================================================="
 
-# Preflight informativo: detecta Forky (testing) o Stable sin abortar.
-IS_TESTING=0
-if command -v apt-cache &>/dev/null; then
-    APT_POLICY="$(apt-cache policy 2>/dev/null || true)"
-    if grep -qE 'o=Debian,a=testing,|o=Debian,.*,n=forky,' <<<"$APT_POLICY"; then
-        IS_TESTING=1
-    elif ! grep -q 'o=Debian,a=stable,' <<<"$APT_POLICY"; then
-        echo "  ⚠️ No se detectó archive Debian 'testing'/'forky' ni 'stable'."
-        echo "     Revisá /etc/apt/sources.list.d/; continúo igualmente."
-    fi
+# Preflight informativo: este repositorio asume Debian Testing rolling y no aborta.
+if ! debian_is_testing; then
+    echo "  ⚠️ No se detectó el archive 'testing' de Debian."
+    echo "     Este aprovisionamiento asume Debian Testing (rolling); continúo igualmente."
 fi
 
 # ------------------------------------------------------------------------------
@@ -108,18 +105,13 @@ if [ -f "$SOURCES_D/brave-browser-release.sources" ] && [ -f "$SOURCES_D/brave-b
 fi
 
 # ------------------------------------------------------------------------------
-# 3. Repositorios oficiales de Debian
+# 3. Limpieza de fuentes heredadas no aplicables en Debian Testing
 # ------------------------------------------------------------------------------
 BACKPORTS="$SOURCES_D/debian-backports.sources"
-DEB_KEYRING="/usr/share/keyrings/debian-archive-keyring.gpg"
-if [ "$IS_TESTING" -eq 1 ] && [ -f "$BACKPORTS" ]; then
-    echo "  Eliminando debian-backports.sources (no aplica en Forky/testing)..."
+if [ -f "$BACKPORTS" ]; then
+    echo "  Eliminando debian-backports.sources (no aplica en Debian Testing)..."
     rm -f "$BACKPORTS"
-    ok "debian-backports.sources eliminado."
-elif [ -f "$BACKPORTS" ] && [ -f "$DEB_KEYRING" ] && grep -q '^Signed-By:[[:space:]]*$' "$BACKPORTS"; then
-    echo "  Completando Signed-By en debian-backports.sources..."
-    sed -i "s|^Signed-By:[[:space:]]*$|Signed-By: $DEB_KEYRING|" "$BACKPORTS"
-    ok "Signed-By restaurado en backports."
+    ok "Backports heredado eliminado."
 fi
 
 FASTTRACK="$SOURCES_D/debian-fasttrack.sources"
@@ -177,6 +169,9 @@ ok "Estado reparado y caché limpia."
 # 7. Auditoría informativa (solo lectura, sin cambios)
 # ------------------------------------------------------------------------------
 echo "==> Auditoría de fuentes (informativa)..."
+if debian_is_testing && ! debian_sources_tracks_testing; then
+    warn "Las fuentes Debian activas fijan un codename en lugar de 'Suites: testing' (riesgo de congelarse al próximo Stable)."
+fi
 echo "  Fuentes de terceros activas:"
 grep -rhE '^(deb[[:space:]]|URIs:)' "$SOURCES_D" --include='*.list' --include='*.sources' 2>/dev/null \
     | grep -v 'debian\.org\|security\.debian\.org' || echo "    (ninguna además de Debian)"

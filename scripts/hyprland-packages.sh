@@ -3,7 +3,7 @@
 # Lista canónica de paquetes y binarios del escritorio Hyprland.
 # Fuente única compartida por scripts/hyprland.sh, scripts/update.sh,
 # scripts/verify.sh y shell/devctl para evitar divergencias.
-# Los listados APT se leen desde packages/apt-backports.txt y
+# Los listados APT se leen desde packages/apt-hyprland-core.txt y
 # packages/apt-hyprland.txt.
 # ==============================================================================
 
@@ -11,11 +11,11 @@ _HYPR_PKG_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=scripts/lib/packages.sh
 source "$_HYPR_PKG_REPO_DIR/scripts/lib/packages.sh"
 
-# Paquetes núcleo del stack Hyprland (main en Forky; stable-backports en Stable).
-HYPR_BACKPORTS_PKGS=()
-read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-backports.txt" HYPR_BACKPORTS_PKGS
+# Paquetes núcleo del stack Hyprland (Debian Testing main).
+HYPR_CORE_PKGS=()
+read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland-core.txt" HYPR_CORE_PKGS
 
-# Utilidades y soporte del escritorio en main.
+# Utilidades y soporte del escritorio en Testing main.
 HYPR_MAIN_PKGS=()
 read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland.txt" HYPR_MAIN_PKGS
 

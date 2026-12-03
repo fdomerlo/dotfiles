@@ -17,6 +17,10 @@ ZSHRC_REPO="$REPO_DIR/shell/zshrc"
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
+# shellcheck source=scripts/lib/downloads.sh
+source "$REPO_DIR/scripts/lib/downloads.sh"
 
 warn() { echo "  ⚠️ $1"; }
 ok()   { echo "  ✔ $1"; }
@@ -61,10 +65,8 @@ if command -v apt-get &>/dev/null; then
 
     BASE_APT_PKGS=()
     OPT_APT_PKGS=()
-    BACKPORTS_TOOLS_PKGS=()
     read_manifest "$REPO_DIR/packages/apt-base.txt" BASE_APT_PKGS
     read_manifest "$REPO_DIR/packages/apt-optional.txt" OPT_APT_PKGS
-    read_manifest "$REPO_DIR/packages/apt-backports-tools.txt" BACKPORTS_TOOLS_PKGS
 
     # Paquetes del escritorio Hyprland: compartidos con scripts/hyprland.sh.
     # shellcheck source=scripts/hyprland-packages.sh
@@ -73,8 +75,7 @@ if command -v apt-get &>/dev/null; then
     CANDIDATES=(
         "${BASE_APT_PKGS[@]}"
         "${OPT_APT_PKGS[@]}"
-        "${BACKPORTS_TOOLS_PKGS[@]}"
-        "${HYPR_BACKPORTS_PKGS[@]}"
+        "${HYPR_CORE_PKGS[@]}"
         "${HYPR_MAIN_PKGS[@]}"
     )
 
@@ -100,11 +101,11 @@ if command -v apt-get &>/dev/null; then
         ok "APT: nada que actualizar (ningún gestionado instalado)."
     fi
 
-    # En Forky/testing las transiciones de librerías pueden retener paquetes; avisar sin forzar full-upgrade.
-    if apt-cache policy 2>/dev/null | grep -qE 'o=Debian,a=testing,|o=Debian,.*,n=forky,'; then
-        pending_upg=$(apt list --upgradable 2>/dev/null | grep -c '/' || true)
+    # En Testing las transiciones de librerías pueden retener paquetes; avisar sin forzar full-upgrade.
+    if debian_is_testing; then
+        pending_upg=$(LC_ALL=C apt list --upgradable 2>/dev/null | grep -c '/' || true)
         if [ "${pending_upg:-0}" -gt 0 ]; then
-            warn "Quedan ${pending_upg} paquete(s) APT actualizables/retenidos en Forky (revisá manualmente con 'sudo apt full-upgrade')."
+            warn "Quedan ${pending_upg} paquete(s) APT actualizables/retenidos en Testing (revisá con 'sudo apt full-upgrade'; apt-listbugs validará bugs críticos)."
         fi
     fi
 else
@@ -112,7 +113,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 2. Managers user-space: gh, uv, fnm, sdkman, yazi, lazydocker
+# 2. Managers user-space: gh, uv, fnm, sdkman, go, yazi, lazydocker
 # ------------------------------------------------------------------------------
 step "Actualizando GitHub CLI (gh user-space)..."
 if [ -x "$HOME/.local/bin/gh" ]; then
@@ -134,14 +135,17 @@ if [ -x "$HOME/.local/bin/gh" ]; then
             else
                 TMP_DIR=$(mktemp -d)
                 GH_VER_NUM="${GH_VERSION#v}"
-                if curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VER_NUM}_linux_${GH_ARCH}.tar.gz" -o "$TMP_DIR/gh.tar.gz" 2>/dev/null \
+                GH_ASSET="gh_${GH_VER_NUM}_linux_${GH_ARCH}.tar.gz"
+                if curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/${GH_ASSET}" -o "$TMP_DIR/gh.tar.gz" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/gh.tar.gz" "$GH_ASSET" \
+                        "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${GH_VER_NUM}_checksums.txt" \
                     && tar -xzf "$TMP_DIR/gh.tar.gz" -C "$TMP_DIR" --strip-components=1 2>/dev/null \
                     && [ -f "$TMP_DIR/bin/gh" ]; then
                     mv "$TMP_DIR/bin/gh" "$HOME/.local/bin/gh"
                     chmod +x "$HOME/.local/bin/gh"
                     ok "gh actualizado ($GH_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de gh."
+                    warn "no se pudo descargar o verificar actualización de gh."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -178,6 +182,52 @@ else
     warn "sdkman no instalado (ejecuta 'make devtools')."
 fi
 
+step "Actualizando Go (user-space)..."
+if [ -d "$HOME/.local/share/go" ]; then
+    DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+    if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
+        GO_ARCH="amd64"
+    elif [ "$DET_ARCH" = "arm64" ] || [ "$DET_ARCH" = "aarch64" ]; then
+        GO_ARCH="arm64"
+    else
+        GO_ARCH=""
+    fi
+    if [ -n "$GO_ARCH" ]; then
+        GO_VERSION=$(curl -fsSL "https://go.dev/VERSION?m=text" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)
+        GO_CUR_VER="$("$HOME/.local/share/go/bin/go" version 2>/dev/null | awk '{print $3; exit}' || true)"
+        if [[ "$GO_VERSION" =~ ^go[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            if [ -n "$GO_CUR_VER" ] && [ "$GO_CUR_VER" = "$GO_VERSION" ]; then
+                mkdir -p "$HOME/.local/bin"
+                ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+                [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+                ok "Go ya está al día ($GO_VERSION)."
+            else
+                GO_ASSET="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+                TMP_DIR=$(mktemp -d)
+                if curl -fsSL "https://dl.google.com/go/${GO_ASSET}" -o "$TMP_DIR/$GO_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$GO_ASSET" "$GO_ASSET" \
+                        "https://dl.google.com/go/${GO_ASSET}.sha256" \
+                    && tar -xzf "$TMP_DIR/$GO_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                    && [ -x "$TMP_DIR/go/bin/go" ]; then
+                    rm -rf "$HOME/.local/share/go"
+                    mv "$TMP_DIR/go" "$HOME/.local/share/go"
+                    mkdir -p "$HOME/.local/bin"
+                    ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+                    [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+                    ok "Go actualizado ($GO_VERSION)."
+                else
+                    warn "no se pudo descargar o verificar actualización de Go."
+                fi
+                rm -rf "$TMP_DIR"
+            fi
+        fi
+    fi
+elif command -v go &>/dev/null; then
+    ok "Go gestionado fuera de ~/.local/share/go."
+else
+    warn "go no instalado (ejecuta 'make devtools')."
+fi
+
 step "Actualizando Yazi (Terminal File Manager)..."
 if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
     DET_ARCH=$(dpkg --print-architecture)
@@ -197,7 +247,11 @@ if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
                 ok "Yazi ya está al día ($YAZI_VERSION)."
             else
                 TMP_DIR=$(mktemp -d)
-                if curl -fsSL -o "$TMP_DIR/yazi.zip" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/yazi-${YAZI_TARGET}.zip" 2>/dev/null \
+                YAZI_ASSET="yazi-${YAZI_TARGET}.zip"
+                if curl -fsSL -o "$TMP_DIR/yazi.zip" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/yazi.zip" "$YAZI_ASSET" \
+                        "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/checksums.txt" \
+                        "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}.sha256" \
                     && unzip -tq "$TMP_DIR/yazi.zip" >/dev/null 2>&1; then
                     unzip -q "$TMP_DIR/yazi.zip" -d "$TMP_DIR"
                     mv "$TMP_DIR/yazi-${YAZI_TARGET}/yazi" "$HOME/.local/bin/yazi"
@@ -205,7 +259,7 @@ if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
                     chmod +x "$HOME/.local/bin/yazi"
                     ok "Yazi actualizado ($YAZI_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de Yazi."
+                    warn "no se pudo descargar o verificar actualización de Yazi."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -234,13 +288,18 @@ if command -v lazydocker &>/dev/null || [ -f "$HOME/.local/bin/lazydocker" ]; th
                 ok "Lazydocker ya está al día ($LZD_VERSION)."
             else
                 LZD_VER_NUM="${LZD_VERSION#v}"
+                LZD_ASSET="lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz"
                 TMP_DIR=$(mktemp -d)
-                if curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz" | tar -xz -C "$TMP_DIR" 2>/dev/null; then
+                if curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/${LZD_ASSET}" -o "$TMP_DIR/$LZD_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$LZD_ASSET" "$LZD_ASSET" \
+                        "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/checksums.txt" \
+                    && tar -xzf "$TMP_DIR/$LZD_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                    && [ -f "$TMP_DIR/lazydocker" ]; then
                     mv "$TMP_DIR/lazydocker" "$HOME/.local/bin/lazydocker"
                     chmod +x "$HOME/.local/bin/lazydocker"
                     ok "Lazydocker actualizado ($LZD_VERSION)."
                 else
-                    warn "no se pudo descargar actualización de Lazydocker."
+                    warn "no se pudo descargar o verificar actualización de Lazydocker."
                 fi
                 rm -rf "$TMP_DIR"
             fi
@@ -279,7 +338,16 @@ if [ -d "$HOME/.local/share/neovim" ]; then
             ok "Neovim ya está al día ($NVIM_VERSION)."
         else
             TMP_DIR=$(mktemp -d)
-            if curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz" -o "$TMP_DIR/nvim.tar.gz" 2>/dev/null \
+            NVIM_ASSET="nvim-linux-${NVIM_ARCH}.tar.gz"
+            if [ -n "$NVIM_VERSION" ] && [ "$NVIM_VERSION" != "latest" ]; then
+                NVIM_BASE_URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}"
+            else
+                NVIM_BASE_URL="https://github.com/neovim/neovim/releases/latest/download"
+            fi
+            if curl -fsSL "${NVIM_BASE_URL}/${NVIM_ASSET}" -o "$TMP_DIR/nvim.tar.gz" 2>/dev/null \
+                && verify_sha256_url "$TMP_DIR/nvim.tar.gz" "$NVIM_ASSET" \
+                    "${NVIM_BASE_URL}/shasum.txt" \
+                    "${NVIM_BASE_URL}/${NVIM_ASSET}.sha256sum" \
                 && tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$TMP_DIR" 2>/dev/null \
                 && [ -d "$TMP_DIR/nvim-linux-${NVIM_ARCH}" ]; then
                 rm -rf "$HOME/.local/share/neovim"
@@ -287,7 +355,7 @@ if [ -d "$HOME/.local/share/neovim" ]; then
                 ln -sf "$HOME/.local/share/neovim/bin/nvim" "$HOME/.local/bin/nvim"
                 ok "Neovim actualizado en ~/.local/bin/nvim (${NVIM_VERSION:-latest})."
             else
-                warn "no se pudo descargar la última versión de Neovim."
+                warn "no se pudo descargar o verificar la última versión de Neovim."
             fi
             rm -rf "$TMP_DIR"
         fi
@@ -326,10 +394,7 @@ else
 fi
 
 step "Convergencia Antigravity (/opt + CLI)..."
-# setup_agy.sh es idempotente: si el tarball de Descargas es más nuevo que
-# /opt re-extrae; si no, solo verifica symlink/.desktop/CLI. Barato y seguro.
 bash "$SCRIPT_DIR/setup_agy.sh" || warn "setup_agy.sh falló."
-# Forzar CLI a última versión aunque ya existiera (setup_agy solo instala si falta).
 if command -v agy &>/dev/null || [ -f "$HOME/.local/bin/agy" ]; then
     run_with_zshrc_guard install_antigravity_cli || warn "no se pudo actualizar Antigravity CLI."
     [ -f "$HOME/.local/bin/agy" ] && ln -sf "$HOME/.local/bin/agy" "$HOME/.local/bin/antigravity-cli"

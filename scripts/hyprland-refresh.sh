@@ -236,16 +236,25 @@ if [ -x "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" ]; then
 fi
 
 # Waybar: reiniciar para releer config.jsonc y style.css.
+if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
+    qs kill >/dev/null 2>&1 || true
+    pkill -x qs 2>/dev/null || true
+    ok "Quickshell detenido (reemplazado por Waybar + SwayNC + Rofi)."
+fi
+
 pkill -x waybar 2>/dev/null || true
 sleep 0.3
 setsid "$CONFIG_HOME/hypr/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
 ok "Waybar reiniciado."
 
-# Notificaciones: recargar config y CSS de swaync.
+# Notificaciones: recargar o iniciar swaync.
 if pgrep -x swaync >/dev/null 2>&1 && command -v swaync-client >/dev/null 2>&1; then
     swaync-client -R >/dev/null 2>&1 || true
     swaync-client -rs >/dev/null 2>&1 || true
     ok "swaync recargado (config + CSS)."
+elif command -v swaync >/dev/null 2>&1; then
+    setsid swaync >/dev/null 2>&1 </dev/null &
+    ok "swaync iniciado."
 fi
 
 # SwayOSD: solo lee style.css al arrancar; reiniciar solo si estaba activo.

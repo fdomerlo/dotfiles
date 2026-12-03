@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland.
+# Intercambiador de temas de Hyprland (4 temas: cyber-teal, cyber-teal-light,
+# mr-robot y mr-robot-light).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,
@@ -20,12 +21,60 @@ set -euo pipefail
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 HYPR_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_DIR="$(cd "$HYPR_DIR/.." && pwd)"
 THEMES_DIR="$HYPR_DIR/themes"
 ACTIVE_LINK="$THEMES_DIR/active"
 
 die() {
     printf 'Error: %s\n' "$*" >&2
     exit 1
+}
+
+polarity_for_theme() {
+    case "$1" in
+        *light*) printf 'light' ;;
+        *)       printf 'dark' ;;
+    esac
+}
+
+sync_btop_theme() {
+    local mode="$1"
+    local btop_themes="${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes"
+    local src="$REPO_DIR/shell/btop/themes/neutral.theme"
+    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
+        src="$REPO_DIR/shell/btop/themes/neutral-light.theme"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$btop_themes"
+    ln -sfn "$src" "$btop_themes/neutral.theme"
+    pkill -USR2 -x btop 2>/dev/null || true
+}
+
+sync_mc_theme() {
+    local mode="$1"
+    local mc_skins="${XDG_DATA_HOME:-$HOME/.local/share}/mc/skins"
+    local src="$REPO_DIR/shell/mc/skins/nord.ini"
+    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
+        src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$mc_skins"
+    ln -sfn "$src" "$mc_skins/active.ini"
+}
+
+sync_tmux_theme() {
+    local mode="$1"
+    local tmux_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/tmux"
+    local src="$REPO_DIR/shell/tmux-theme-dark.conf"
+    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
+        src="$REPO_DIR/shell/tmux-theme-light.conf"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$tmux_cfg"
+    ln -sfn "$src" "$tmux_cfg/theme.conf"
+    if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
+        tmux source-file "$tmux_cfg/theme.conf" 2>/dev/null || true
+    fi
 }
 
 list_themes() {
@@ -71,6 +120,7 @@ reload_desktop() {
 apply_theme() {
     local theme="$1" reload="${2:-1}"
     local theme_dir="$THEMES_DIR/$theme"
+    local mode
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
@@ -87,6 +137,10 @@ apply_theme() {
     fi
 
     ln -sfn "$theme" "$ACTIVE_LINK"
+    mode="$(polarity_for_theme "$theme")"
+    sync_btop_theme "$mode"
+    sync_mc_theme "$mode"
+    sync_tmux_theme "$mode"
 
     if [ "$reload" = "1" ]; then
         reload_desktop "$theme"

@@ -12,6 +12,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/downloads.sh
+source "$REPO_DIR/scripts/lib/downloads.sh"
 
 echo "================================================================="
 echo "==> Instalando navegadores y editores (Firefox, Chrome, VS Code, Zed, Neovim)..."
@@ -85,7 +87,21 @@ if ! command -v nvim &> /dev/null && [ ! -f "$HOME/.local/bin/nvim" ]; then
     if [ -n "$NVIM_ARCH" ]; then
         mkdir -p "$HOME/.local/share" "$HOME/.local/bin"
         TMP_DIR=$(mktemp -d)
-        curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz" -o "$TMP_DIR/nvim.tar.gz"
+        NVIM_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/neovim/neovim/releases/latest 2>/dev/null || echo "")
+        NVIM_VERSION="${NVIM_LATEST_URL##*/}"
+        NVIM_ASSET="nvim-linux-${NVIM_ARCH}.tar.gz"
+        if [ -n "$NVIM_VERSION" ] && [ "$NVIM_VERSION" != "latest" ]; then
+            NVIM_BASE_URL="https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}"
+        else
+            NVIM_BASE_URL="https://github.com/neovim/neovim/releases/latest/download"
+        fi
+        curl -fsSL "${NVIM_BASE_URL}/${NVIM_ASSET}" -o "$TMP_DIR/nvim.tar.gz"
+        verify_sha256_url "$TMP_DIR/nvim.tar.gz" "$NVIM_ASSET" \
+            "${NVIM_BASE_URL}/shasum.txt" \
+            "${NVIM_BASE_URL}/${NVIM_ASSET}.sha256sum" || {
+            rm -rf "$TMP_DIR"
+            exit 1
+        }
         tar -xzf "$TMP_DIR/nvim.tar.gz" -C "$TMP_DIR"
         rm -rf "$HOME/.local/share/neovim"
         mv "$TMP_DIR/nvim-linux-${NVIM_ARCH}" "$HOME/.local/share/neovim"

@@ -8,6 +8,9 @@
 timeshift
 cron
 
+# Calidad de scripts (opcional, usado por devctl doctor / verify.sh)
+shellcheck
+
 # Fallback Neovim APT / Runtime FUSE2 dinámico / Audio base
 neovim
 libfuse2t64

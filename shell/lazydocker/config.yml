@@ -12,9 +12,11 @@ gui:
       - cyan
       - bold
     inactiveBorderColor:
-      - white
+      - default
     optionsTextColor:
       - cyan
+    selectedLineBgColor:
+      - reverse
   returnImmediately: true
   wrapMainPanel: true
 

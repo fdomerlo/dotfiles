@@ -1,12 +1,14 @@
 ![status](https://img.shields.io/badge/status-active-success)
-![platform](https://img.shields.io/badge/platform-Debian%20Forky%20(Testing)-red)
+![platform](https://img.shields.io/badge/platform-Debian%20Testing%20(rolling)-red)
 ![shell](https://img.shields.io/badge/shell-zsh-green)
 ![podman](https://img.shields.io/badge/podman-rootless-purple)
 ![apps](https://img.shields.io/badge/apps-Flatpak%20%7C%20AppImage-blue)
 
 # Debian Workstation — Hyprland & Dev Environment
 
-Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e IA sobre **Debian Testing (`forky`)**. Incluye **Hyprland 0.57+ (Lua) como escritorio principal** (con **GNOME estándar** como fallback limpio en GDM), **Rofi 2.0** nativo en Wayland, contenedores **Podman Rootless**, shell productiva y runtimes aislados en user-space.
+Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e IA sobre **Debian Testing (rolling)**. Incluye **Hyprland 0.57+ (Lua) como escritorio principal** (con **GNOME estándar** como fallback limpio en GDM), **Rofi 2.0** nativo en Wayland, contenedores **Podman Rootless**, shell productiva y runtimes aislados en user-space.
+
+> El perfil de servidor ([`preseed-server.cfg`](preseed-server.cfg)) permanece independiente y fijado a **Debian Stable**.
 
 ![Tiling en Hyprland con Zed, btop y Bruno](assets/hyprland-tiling.png)
 
@@ -16,18 +18,18 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 ## ⚡ Quick Start
 
-### 1. Instalar sobre Debian Testing (`forky`) existente
+### 1. Instalar sobre Debian Testing existente
 
 ```bash
 sudo apt update && sudo apt install -y git make
-git clone -b forky https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
+git clone -b testing https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 
 # Instalación estándar (estación completa + Hyprland, GNOME como fallback)
 make install
 
 # Otras variantes:
-make full-install    # Estación completa + Hyprland + snapshots Timeshift
+make full-install    # Estación completa + Hyprland + Quickemu + snapshots Timeshift
 make base-install    # Solo estación base + GNOME estándar (sin Hyprland)
 ```
 
@@ -38,14 +40,17 @@ make base-install    # Solo estación base + GNOME estándar (sin Hyprland)
 ```bash
 make gitconfig       # Configura user.name / user.email en ~/.config/git/local.gitconfig (sin tocar el repo)
 make github-auth     # Autenticación SSH + GitHub CLI (opcional)
-make verify          # Chequeo integral de estado del sistema
+devctl doctor        # Chequeo integral de estado del sistema (alias: make verify)
 ```
 
-### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` + Ventoy)
+### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` / `preseed-server.cfg`)
 
-Para aprovisionar un equipo nuevo sobre **Debian Testing (`forky`)** usando la ISO oficial `debian-testing-amd64-netinst.iso` (con [`ventoy/ventoy.json`](ventoy/ventoy.json) y [`preseed.cfg`](preseed.cfg)), reemplaza antes en una copia local los placeholders (para migrar una estación existente en Trixie, ver [`docs/trixie-to-forky-runbook.md`](docs/trixie-to-forky-runbook.md)):
+Para aprovisionar una estación nueva sobre **Debian Testing (rolling)** usando la ISO oficial `debian-testing-amd64-netinst.iso` (con [`ventoy/ventoy.json`](ventoy/ventoy.json) y [`preseed.cfg`](preseed.cfg)), reemplaza antes en una copia local los placeholders (para migrar una estación existente en Debian Stable, ver [`docs/stable-to-testing-runbook.md`](docs/stable-to-testing-runbook.md)):
 - `<WIFI_SSID>` y `<WIFI_PASSWORD>`
+- `<TU_NOMBRE_COMPLETO>` y `<TU_USUARIO>`
 - `<PASSWORD_HASH_SHA512>` (generado con `openssl passwd -6`)
+
+Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) junto con `debian-13.8.0-amd64-netinst.iso` en [`ventoy/ventoy.json`](ventoy/ventoy.json).
 
 ---
 
@@ -54,43 +59,62 @@ Para aprovisionar un equipo nuevo sobre **Debian Testing (`forky`)** usando la I
 | Capa | Herramientas principales |
 | :--- | :--- |
 | **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `foot`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
-| **Sistema & Contenedores** | Debian Testing (`forky/main`) + `apt-listbugs`, `zRAM` (`zstd`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
-| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
-| **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)) |
+| **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
+| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
+| **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
 | **Navegadores, Editores & IA** | Firefox (Flatpak, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Wireshark, Obsidian, LibreOffice |
 
 ---
 
-## 🛠️ Comandos diarios (`Makefile` y `devctl`)
+## 🛠️ Aprovisionamiento inicial (`Makefile`) y operación diaria (`devctl`)
+
+`Makefile` se reserva para el aprovisionamiento inicial (o sumar capas en `~/.dotfiles`), mientras que **`devctl`** funciona desde cualquier directorio como centro de mando diario.
+
+### Operación diaria (`devctl`)
+
+| Comando | Uso |
+| :--- | :--- |
+| `devctl doctor` | Verifica salud del entorno, enlaces, Podman, ShellCheck y Hyprland (`make verify`) |
+| `devctl status` | Resumen local instantáneo (repo, perfil, tema, Hyprland, Podman e IA) |
+| `devctl update` | Actualiza paquetes APT (`packages/`), herramientas user-space y Flatpaks (`make update`) |
+| `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
+| `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
+| `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`) |
+| `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
+| `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
+| `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
+
+### Aprovisionamiento inicial (`Makefile`)
 
 | Comando | Uso |
 | :--- | :--- |
 | `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback |
-| `make full-install` | Igual que `make install` más configuración de snapshots Timeshift |
+| `make full-install` | Igual que `make install` más Quickemu y configuración de snapshots Timeshift |
 | `make base-install` | Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman) |
-| `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
-| `make hypr-desktop` / `make hypr-laptop` | Aplica plantilla local de desktop o notebook en `~/.config/hypr/conf/local.lua` |
-| `make refresh` | Re-enlaza configs/scripts de Hyprland y recarga la sesión activa tras un `git pull` |
-| `make devai` | Instala OpenCode, Antigravity y la skill de contexto de la estación |
+| `make host` | Configura APT (Debian Testing rolling), CLI moderna, AppImage, Flatpak y subuid/linger |
+| `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación y limpia residuos previos |
+| `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
+| `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
+| `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `go`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
+| `make tooling` | Instala navegadores, editores y suite sysadmin/productividad (incluye Flatpaks) |
+| `make devai` | Instala OpenCode, Antigravity y las skills globales de la estación |
 | `make virt` | (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon ni autostart |
-| `make update` / `devctl update` | Actualiza paquetes APT (`packages/`), herramientas user-space y Flatpaks |
-| `make verify` / `devctl doctor` | Verifica salud del entorno, enlaces, Podman y Hyprland |
-| `make clean` / `make clean-deep` | Limpieza estándar o profunda (`rc`, huérfanos, cachés y logs) |
-| `devctl webapp install "<Nombre>" "<URL>"` | Crea una Web App (PWA) aislada en Chrome con icono e integración en Hyprland |
+| `make desktop` | Mantiene GNOME Shell estándar (sin extensiones) y los directorios de trabajo |
+| `make timeshift` | (Opcional) Instala y configura Timeshift sin snapshots automáticos iniciales |
+| `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
 
 ---
 
-## 🤖 IA integrada (OpenCode)
+## 🤖 IA integrada (OpenCode / Antigravity)
 
-La estación **no ejecuta modelos locales**. OpenCode consume modelos cloud
-(OpenCode Zen/Console, Google AI Studio u otro proveedor conectado con
-`/connect`) y la integración con el escritorio es una capa de curaduría:
-atajos, menús y una skill con el contexto del repo.
+La estación **no ejecuta modelos locales**. OpenCode y Antigravity consumen modelos cloud
+y la integración con el escritorio es una capa de curaduría: atajos, menús y una skill con el contexto del repo.
 
 | Acción | Cómo |
 | :--- | :--- |
 | Menú de acciones IA | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
-| Abrir TUI de OpenCode | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre el menú) |
+| Abrir TUI de OpenCode / Antigravity | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre el menú) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`opencode mini --standalone`) |
 | Pipes en Zsh | `git diff \| ai commit` o `cmd \| ai explain` |
@@ -100,7 +124,7 @@ atajos, menús y una skill con el contexto del repo.
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
 portapapeles, analizar errores, resumir, traducir, capturar ventanas o
 imágenes, revisar el diff del repo Git activo y generar mensajes de commit
-(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `footclient`
+(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `foot`
 flotante (`ai-float`) con salida renderizada en Markdown (`batcat`). Por
 defecto usa `opencode run --archived --standalone` (servidor efímero que muere
 con el proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
@@ -192,6 +216,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **`cyber-teal-light`:** contraparte diurna de `cyber-teal` con la misma geometría, barra flotante unificada translúcida, tipografía `Inter` y acento petrol-teal de alto contraste sobre superficies hielo/niebla. GTK/libadwaita (`prefer-light` + acento `teal`) acompañan el modo claro, con wallpaper por defecto [`glacier-mist.jpg`](hypr/themes/cyber-teal-light/wallpapers/glacier-mist.jpg).
 - **`mr-robot`:** estilo terminal plano con bordes acero, Smart Gaps sin márgenes con una sola ventana, tipografía `JetBrains Mono` y wallpaper por defecto [`cyber-tower.jpg`](hypr/themes/mr-robot/wallpapers/cyber-tower.jpg).
 - **`mr-robot-light`:** contraparte diurna táctica de `mr-robot` con la misma geometría cortante (`0–2 px`, sin blur ni sombras), Smart Gaps, `JetBrains Mono`, HUD Waybar oscuro semiopaco sobre apps claras y paleta fría de papel técnico/acero con alertas carmesí. GTK/libadwaita (`prefer-light` + acento `slate`) acompañan el modo claro, con wallpaper por defecto [`concrete-mist.jpg`](hypr/themes/mr-robot-light/wallpapers/concrete-mist.jpg).
+- **Sincronización CLI/TUI:** al alternar a un tema `*light*`, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
 
 ### Personalización local (sin ensuciar Git)
@@ -206,7 +231,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 Hyprland no modifica tu sesión GNOME: basta con elegir **GNOME** en GDM. Si además quieres quitar los symlinks del escritorio Hyprland:
 
 ```bash
-find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/foot ~/.config/swappy ~/.config/swaync ~/.config/fontconfig/conf.d \
+find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/foot ~/.config/swappy ~/.config/swaync ~/.config/swayosd ~/.config/fontconfig/conf.d \
   -maxdepth 2 -type l -lname '*/.dotfiles/hypr/*' -delete 2>/dev/null || true
 ```
 
@@ -217,11 +242,12 @@ find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/f
 ```text
 ~/.dotfiles/
 ├── Makefile          # Orquestador de instalación, actualización y perfiles
-├── preseed.cfg       # Instalador desatendido de Debian Forky
+├── preseed.cfg       # Instalador desatendido de Debian Testing rolling (workstation)
+├── preseed-server.cfg # Instalador desatendido de Debian Stable Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, flatpak, externos)
-├── host/             # Configuración del sistema base y Podman Rootless
-├── scripts/          # Instaladores modulares, actualización (update.sh) y salud (verify.sh)
+├── host/             # setup.sh (sistema base), power.sh (energía sin hibernación), podman.sh y timeshift.sh
+├── scripts/          # Instaladores modulares, actualización (update.sh), salud (verify.sh) y scripts/lib/
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
-└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, rofi, waybar, foot, fuzzel, swaync, temas, scripts)
+└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, rofi, waybar, foot, fuzzel, swaync, swayosd, temas, scripts)
 ```

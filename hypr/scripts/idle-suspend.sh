@@ -1,14 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Suspensión automática con escalado a hibernación (systemd suspend-then-hibernate).
+# Suspensión automática a RAM por inactividad (sin hibernación).
 #
 # Uso:
 #   idle-suspend.sh                # Suspende siempre (corriente o batería)
 #   idle-suspend.sh --battery-only # Solo suspende si está funcionando con batería
-#
-# Si el kernel aún no permite hibernar (p. ej. Secure Boot activo con lockdown
-# o swap/resume sin configurar), cae de forma segura a `systemctl suspend`
-# para no dejar el equipo encendido indefinidamente.
 # ==============================================================================
 set -euo pipefail
 
@@ -52,17 +48,6 @@ if [ "${1:-}" = "--battery-only" ]; then
     if ! is_on_battery; then
         exit 0
     fi
-fi
-
-can_sth=""
-if command -v busctl >/dev/null 2>&1; then
-    can_sth=$(busctl call org.freedesktop.login1 /org/freedesktop/login1 \
-        org.freedesktop.login1.Manager CanSuspendThenHibernate 2>/dev/null \
-        | awk -F'"' '{print $2}' || true)
-fi
-
-if [ "$can_sth" = "yes" ]; then
-    exec systemctl suspend-then-hibernate
 fi
 
 exec systemctl suspend

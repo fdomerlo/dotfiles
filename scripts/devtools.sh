@@ -10,11 +10,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/downloads.sh
+source "$REPO_DIR/scripts/lib/downloads.sh"
 
 export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$PATH"
 
 echo "================================================================="
-echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, yazi, mc, lazydocker)..."
+echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, yazi, mc, lazydocker)..."
 echo "================================================================="
 
 if ! command -v gh &> /dev/null; then
@@ -39,10 +41,16 @@ if ! command -v gh &> /dev/null; then
     # Quitarle la 'v' inicial para que coincida con el nombre de las carpetas internas
     VERSION_NUM="${GH_VERSION#v}"
     
-    # 4. Descargar, extraer el binario usando llaves de protección y guardarlo
+    # 4. Descargar a disco, verificar SHA256 y extraer el binario
     TMP_DIR=$(mktemp -d)
-    # Usamos la URL estructurada real que requiere la versión y la arquitectura explícitas
-    curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${VERSION_NUM}_linux_${ARCH}.tar.gz" | tar -xz -C "$TMP_DIR" --strip-components=1
+    GH_ASSET="gh_${VERSION_NUM}_linux_${ARCH}.tar.gz"
+    curl -fsSL "https://github.com/cli/cli/releases/download/${GH_VERSION}/${GH_ASSET}" -o "$TMP_DIR/$GH_ASSET"
+    verify_sha256_url "$TMP_DIR/$GH_ASSET" "$GH_ASSET" \
+        "https://github.com/cli/cli/releases/download/${GH_VERSION}/gh_${VERSION_NUM}_checksums.txt" || {
+        rm -rf "$TMP_DIR"
+        exit 1
+    }
+    tar -xzf "$TMP_DIR/$GH_ASSET" -C "$TMP_DIR" --strip-components=1
     
     mv "$TMP_DIR/bin/gh" "$HOME/.local/bin/gh"
     chmod +x "$HOME/.local/bin/gh"
@@ -84,6 +92,51 @@ else
     echo "✔ sdkman ya está instalado"
 fi
 
+if ! command -v go &> /dev/null && [ ! -x "$HOME/.local/share/go/bin/go" ] && [ ! -f "$HOME/.local/bin/go" ]; then
+    echo "Instalando Go (tarball oficial user-space)..."
+    mkdir -p "$HOME/.local/bin" "$HOME/.local/share"
+    DET_ARCH=$(dpkg --print-architecture)
+    if [ "$DET_ARCH" = "amd64" ]; then
+        GO_ARCH="amd64"
+    elif [ "$DET_ARCH" = "arm64" ]; then
+        GO_ARCH="arm64"
+    else
+        GO_ARCH=""
+    fi
+
+    if [ -n "$GO_ARCH" ]; then
+        GO_VERSION=$(curl -fsSL "https://go.dev/VERSION?m=text" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)
+        if [[ "$GO_VERSION" =~ ^go[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            GO_ASSET="${GO_VERSION}.linux-${GO_ARCH}.tar.gz"
+            TMP_DIR=$(mktemp -d)
+            curl -fsSL "https://dl.google.com/go/${GO_ASSET}" -o "$TMP_DIR/$GO_ASSET"
+            verify_sha256_url "$TMP_DIR/$GO_ASSET" "$GO_ASSET" \
+                "https://dl.google.com/go/${GO_ASSET}.sha256" || {
+                rm -rf "$TMP_DIR"
+                exit 1
+            }
+            tar -xzf "$TMP_DIR/$GO_ASSET" -C "$TMP_DIR"
+            rm -rf "$HOME/.local/share/go"
+            mv "$TMP_DIR/go" "$HOME/.local/share/go"
+            ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+            [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+            rm -rf "$TMP_DIR"
+            echo "✔ Go ($GO_VERSION) instalado correctamente en ~/.local/share/go"
+        else
+            echo "⚠️ No se pudo determinar la última versión estable de Go"
+        fi
+    else
+        echo "⚠️ Arquitectura $DET_ARCH no soportada para binario oficial de Go"
+    fi
+else
+    if [ -x "$HOME/.local/share/go/bin/go" ]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$HOME/.local/share/go/bin/go" "$HOME/.local/bin/go"
+        [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
+    fi
+    echo "✔ go ya está instalado"
+fi
+
 if ! command -v yazi &> /dev/null && [ ! -f "$HOME/.local/bin/yazi" ]; then
     echo "Instalando Yazi (Terminal File Manager)..."
     mkdir -p "$HOME/.local/bin"
@@ -99,9 +152,16 @@ if ! command -v yazi &> /dev/null && [ ! -f "$HOME/.local/bin/yazi" ]; then
     if [ -n "$YAZI_TARGET" ]; then
         YAZI_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/sxyazi/yazi/releases/latest)
         YAZI_VERSION="${YAZI_LATEST_URL##*/}"
+        YAZI_ASSET="yazi-${YAZI_TARGET}.zip"
         TMP_DIR=$(mktemp -d)
-        curl -fsSL -o "$TMP_DIR/yazi.zip" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/yazi-${YAZI_TARGET}.zip"
-        unzip -q "$TMP_DIR/yazi.zip" -d "$TMP_DIR"
+        curl -fsSL -o "$TMP_DIR/$YAZI_ASSET" "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}"
+        verify_sha256_url "$TMP_DIR/$YAZI_ASSET" "$YAZI_ASSET" \
+            "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/checksums.txt" \
+            "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/${YAZI_ASSET}.sha256" || {
+            rm -rf "$TMP_DIR"
+            exit 1
+        }
+        unzip -q "$TMP_DIR/$YAZI_ASSET" -d "$TMP_DIR"
         mv "$TMP_DIR/yazi-${YAZI_TARGET}/yazi" "$HOME/.local/bin/yazi"
         if [ -f "$TMP_DIR/yazi-${YAZI_TARGET}/ya" ]; then
             mv "$TMP_DIR/yazi-${YAZI_TARGET}/ya" "$HOME/.local/bin/ya"
@@ -132,8 +192,6 @@ if ! command -v 7z &> /dev/null && ! command -v 7zz &> /dev/null; then
     YAZI_DEPS+=(7zip)
 fi
 if [ ${#YAZI_DEPS[@]} -gt 0 ]; then
-    # Con sudo cacheado instala sin preguntar; si hay terminal interactiva lo
-    # deja pedir la contraseña. Solo se omite en ejecuciones desatendidas.
     if sudo -n true 2>/dev/null || [ -t 0 ]; then
         echo "Instalando dependencias de Yazi: ${YAZI_DEPS[*]}..."
         sudo apt-get install -y "${YAZI_DEPS[@]}"
@@ -144,27 +202,16 @@ else
     echo "✔ dependencias de previews de Yazi ya están instaladas"
 fi
 
-# Herramientas de usuario (main en Forky/testing; stable-backports en Stable).
-BACKPORTS_TOOLS_PKGS=()
-read_manifest "$REPO_DIR/packages/apt-backports-tools.txt" BACKPORTS_TOOLS_PKGS
-MISSING_BACKPORTS_TOOLS=()
-for pkg in "${BACKPORTS_TOOLS_PKGS[@]}"; do
-    dpkg -s "$pkg" &> /dev/null || MISSING_BACKPORTS_TOOLS+=("$pkg")
-done
-if [ ${#MISSING_BACKPORTS_TOOLS[@]} -gt 0 ]; then
-    USE_BACKPORTS_FLAG=()
-    if apt-cache policy 2>/dev/null | grep -q 'o=Debian,a=stable,' && \
-       ! apt-cache policy 2>/dev/null | grep -qE 'o=Debian,a=testing,|o=Debian,.*,n=forky,'; then
-        USE_BACKPORTS_FLAG=(-t stable-backports)
-    fi
+# ripgrep-all (rga): en Debian Testing vive directo en main.
+if ! dpkg -s ripgrep-all &> /dev/null; then
     if sudo -n true 2>/dev/null || [ -t 0 ]; then
-        echo "Instalando herramientas adicionales (${USE_BACKPORTS_FLAG[*]:-main}): ${MISSING_BACKPORTS_TOOLS[*]}..."
-        sudo apt-get install -y "${USE_BACKPORTS_FLAG[@]}" "${MISSING_BACKPORTS_TOOLS[@]}"
+        echo "Instalando ripgrep-all (rga)..."
+        sudo apt-get install -y ripgrep-all
     else
-        echo "  (Pendiente: sudo apt install ${USE_BACKPORTS_FLAG[*]} ${MISSING_BACKPORTS_TOOLS[*]})"
+        echo "  (Pendiente: sudo apt install ripgrep-all o ejecutar 'make host')"
     fi
 else
-    echo "✔ herramientas adicionales ya están instaladas (rga)"
+    echo "✔ ripgrep-all (rga) ya está instalado"
 fi
 
 # Midnight Commander: alternativa TUI a Yazi, con skin Nord propio.
@@ -196,8 +243,15 @@ if ! command -v lazydocker &> /dev/null && [ ! -f "$HOME/.local/bin/lazydocker" 
         LZD_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/jesseduffield/lazydocker/releases/latest)
         LZD_VERSION="${LZD_LATEST_URL##*/}"
         LZD_VER_NUM="${LZD_VERSION#v}"
+        LZD_ASSET="lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz"
         TMP_DIR=$(mktemp -d)
-        curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/lazydocker_${LZD_VER_NUM}_Linux_${LZD_ARCH}.tar.gz" | tar -xz -C "$TMP_DIR"
+        curl -fsSL "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/${LZD_ASSET}" -o "$TMP_DIR/$LZD_ASSET"
+        verify_sha256_url "$TMP_DIR/$LZD_ASSET" "$LZD_ASSET" \
+            "https://github.com/jesseduffield/lazydocker/releases/download/${LZD_VERSION}/checksums.txt" || {
+            rm -rf "$TMP_DIR"
+            exit 1
+        }
+        tar -xzf "$TMP_DIR/$LZD_ASSET" -C "$TMP_DIR"
         mv "$TMP_DIR/lazydocker" "$HOME/.local/bin/lazydocker"
         chmod +x "$HOME/.local/bin/lazydocker"
         rm -rf "$TMP_DIR"

@@ -10,247 +10,239 @@ while [ -h "$SOURCE" ]; do
 done
 BASE_DIR="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
 
-# Asegurar presencia de rutas administrativas de Debian (swapon, zramctl, etc.)
-export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+# Asegurar binarios user-space y rutas administrativas de Debian desde cualquier $PWD
+export GOPATH="${GOPATH:-$HOME/.go}"
+export PATH="$HOME/.local/bin:$HOME/.go/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+
+# shellcheck source=scripts/lib/debian.sh
+source "$BASE_DIR/scripts/lib/debian.sh"
 
 log() { echo -e "\n==> $1"; }
 
 require() {
-  command -v "$1" >/dev/null || { echo "Missing: $1"; exit 1; }
+  command -v "$1" >/dev/null || { echo "Missing: $1" >&2; exit 1; }
+}
+
+usage() {
+  cat <<'EOF'
+devctl - Centro de mando diario (Debian Testing Workstation)
+
+Mantenimiento y diagnóstico:
+  devctl doctor                     Diagnóstico integral del sistema y enlaces
+  devctl status                     Resumen rápido del estado local (sin red)
+  devctl update                     Actualiza APT (--only-upgrade), user-space y Flatpak
+  devctl refresh [--no-reload]      Re-enlaza configs de Hyprland y recarga la sesión
+  devctl sync [--no-reload]         git pull --ff-only en ~/.dotfiles y refresco
+  devctl clean [--deep]             Limpieza estándar (o profunda con --deep)
+
+Escritorio, perfiles e IA:
+  devctl theme [tema|toggle|menu]   Consulta o cambia tema (cyber-teal / light / mr-robot / light)
+  devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
+  devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
+  devctl ai [subcomando...]         Asistente IA (menu, open, ask, diff, backend, service...)
+EOF
 }
 
 # --------------------------------------------------
-# ACTUALIZACIÓN
+# DIAGNÓSTICO Y ESTADO
 # --------------------------------------------------
 
-update() {
+doctor() {
+  bash "$BASE_DIR/scripts/verify.sh" "$@"
+}
+
+status_cmd() {
+  local branch commit dirty dirty_label codename suite
+  local profile local_lua_state theme_mode
+  local hypr_state ui_state podman_state ai_backend oc_service
+
+  if command -v git >/dev/null 2>&1 && git -C "$BASE_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    branch="$(git -C "$BASE_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "desconocida")"
+    commit="$(git -C "$BASE_DIR" rev-parse --short HEAD 2>/dev/null || echo "?")"
+    dirty="$(git -C "$BASE_DIR" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    if [ "$dirty" -eq 0 ]; then
+      dirty_label="limpio"
+    else
+      dirty_label="$dirty cambio(s) sin commitear"
+    fi
+  else
+    branch="n/a"
+    commit="n/a"
+    dirty_label="sin git"
+  fi
+
+  codename="$(debian_codename 2>/dev/null || echo "desconocido")"
+  suite="$(debian_suite 2>/dev/null || echo "desconocida")"
+  profile="$(bash "$BASE_DIR/hypr/scripts/station-profile.sh" detect 2>/dev/null || echo "desconocido")"
+  if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/conf/local.lua" ]; then
+    local_lua_state="local.lua presente"
+  else
+    local_lua_state="sin local.lua"
+  fi
+
+  theme_mode="$(bash "$BASE_DIR/hypr/scripts/theme-switch.sh" 2>/dev/null || echo "desconocido")"
+
+  if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    hypr_state="sesión activa"
+  else
+    hypr_state="inactivo"
+  fi
+  if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
+    ui_state="Waybar + SwayNC activos"
+  elif pgrep -x waybar >/dev/null 2>&1; then
+    ui_state="Waybar activo (SwayNC inactivo)"
+  else
+    ui_state="Waybar/SwayNC inactivos"
+  fi
+
+  if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]; then
+    podman_state="socket activo"
+  elif command -v podman >/dev/null 2>&1; then
+    podman_state="instalado (socket inactivo)"
+  else
+    podman_state="no instalado"
+  fi
+
+  ai_backend="$(bash "$BASE_DIR/hypr/scripts/ai.sh" backend status 2>/dev/null | sed 's/^Motor activo: //' || echo "desconocido")"
+  if pgrep -u "${USER:-$(id -un)}" -f '(^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$)' >/dev/null 2>&1; then
+    oc_service="servicio activo"
+  else
+    oc_service="standalone (servicio apagado)"
+  fi
+
+  echo "================================================================="
+  echo "  devctl status — Estado local de la estación"
+  echo "================================================================="
+  printf '  %-14s %s (%s · %s)\n' "Repo:" "$BASE_DIR" "$branch@$commit" "$dirty_label"
+  printf '  %-14s Debian %s (%s · %s · %s)\n' "Sistema:" "$suite" "$codename" "$(uname -r)" "$(uname -m)"
+  printf '  %-14s %s (%s)\n' "Perfil:" "$profile" "$local_lua_state"
+  printf '  %-14s %s\n' "Tema:" "$theme_mode"
+  printf '  %-14s %s · %s\n' "Escritorio:" "$hypr_state" "$ui_state"
+  printf '  %-14s %s\n' "Podman:" "$podman_state"
+  printf '  %-14s %s · OpenCode: %s\n' "IA:" "$ai_backend" "$oc_service"
+}
+
+# --------------------------------------------------
+# MANTENIMIENTO DIARIO
+# --------------------------------------------------
+
+update_cmd() {
   log "Actualizando estación (idempotente, sin tocar SSH)..."
   bash "$BASE_DIR/scripts/update.sh"
 }
 
-# --------------------------------------------------
-# LIMPIEZA PROFUNDA
-# --------------------------------------------------
+refresh_cmd() {
+  bash "$BASE_DIR/scripts/hyprland-refresh.sh" "$@"
+}
 
-clean_deep() {
-  log "Ejecutando limpieza profunda post-upgrade..."
-  bash "$BASE_DIR/scripts/clean-system.sh"
+sync_cmd() {
+  case "${1:-}" in
+    ""|--no-reload) ;;
+    -h|--help)
+      echo "Uso: devctl sync [--no-reload]"
+      return 0
+      ;;
+    *)
+      echo "Uso: devctl sync [--no-reload]" >&2
+      return 2
+      ;;
+  esac
+
+  require git
+  log "Sincronizando repositorio ($BASE_DIR)..."
+  if ! git -C "$BASE_DIR" diff --quiet || ! git -C "$BASE_DIR" diff --cached --quiet; then
+    echo "✘ Hay cambios locales sin commitear en archivos rastreados de $BASE_DIR." >&2
+    echo "  Guardá o descartá esos cambios antes de ejecutar 'devctl sync'." >&2
+    return 1
+  fi
+  git -C "$BASE_DIR" pull --ff-only
+  bash "$BASE_DIR/scripts/hyprland-refresh.sh" "$@"
+}
+
+clean_cmd() {
+  local deep=0
+  case "${1:-}" in
+    "") ;;
+    --deep|deep) deep=1 ;;
+    -h|--help)
+      echo "Uso: devctl clean [--deep]"
+      return 0
+      ;;
+    *)
+      echo "Uso: devctl clean [--deep]" >&2
+      return 2
+      ;;
+  esac
+
+  if [ "$deep" -eq 1 ]; then
+    log "Ejecutando limpieza profunda post-upgrade..."
+    bash "$BASE_DIR/scripts/clean-system.sh"
+    return 0
+  fi
+
+  log "Limpiando paquetes residuales..."
+  if [ "$EUID" -eq 0 ]; then
+    apt-get autoremove --purge -y && apt-get clean
+  elif sudo -n true 2>/dev/null; then
+    sudo apt-get autoremove --purge -y && sudo apt-get clean
+  elif [ -t 0 ] && sudo -v 2>/dev/null; then
+    sudo apt-get autoremove --purge -y && sudo apt-get clean
+  else
+    echo "  (Omitiendo apt-get autoremove: requiere elevación con sudo)"
+  fi
+  rm -rf "$HOME/.oh-my-zsh.tmp" 2>/dev/null || true
+  echo "✔ Limpieza estándar completada."
 }
 
 # --------------------------------------------------
-# WEB APPS (PWAs)
+# ESCRITORIO, PERFILES, WEBAPPS E IA
 # --------------------------------------------------
 
-webapp() {
-  local script="$BASE_DIR/hypr/scripts/webapp-install.sh"
-  [ -x "$script" ] || [ -f "$script" ] || { echo "No se encontró $script"; exit 1; }
+theme_cmd() {
+  local script="$BASE_DIR/hypr/scripts/theme-switch.sh"
+  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
   bash "$script" "$@"
 }
 
-# --------------------------------------------------
-# DIAGNÓSTICO
-# --------------------------------------------------
+profile_cmd() {
+  local script="$BASE_DIR/hypr/scripts/station-profile.sh"
+  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
 
-doctor() {
-  local debian_codename
-  debian_codename=$(grep -oP '(?<=VERSION_CODENAME=).*' /etc/os-release 2>/dev/null || echo "")
+  case "${1:-detect}" in
+    detect)
+      bash "$script" detect
+      ;;
+    desktop|laptop)
+      bash "$script" apply "$1" --force
+      ;;
+    auto)
+      shift
+      bash "$script" apply auto "$@"
+      ;;
+    apply)
+      shift
+      bash "$script" apply "$@"
+      ;;
+    -h|--help)
+      bash "$script" --help
+      ;;
+    *)
+      echo "Uso: devctl profile {detect|auto [--force]|desktop|laptop|apply ...}" >&2
+      return 2
+      ;;
+  esac
+}
 
-  log "Ejecutando diagnóstico del entorno Debian..."
+webapp_cmd() {
+  local script="$BASE_DIR/hypr/scripts/webapp-install.sh"
+  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
+  bash "$script" "$@"
+}
 
-  check() {
-    if command -v "$1" >/dev/null || [ -f "$HOME/.local/bin/$1" ]; then
-      echo -e "  \033[32m✔\033[0m $1"
-    else
-      echo -e "  \033[31m✘\033[0m $1"
-    fi
-  }
-
-  check_opt() {
-    if command -v "$1" >/dev/null || [ -f "$HOME/.local/bin/$1" ]; then
-      echo -e "  \033[32m✔\033[0m $1"
-    else
-      echo -e "  \033[33m○\033[0m $1 (opcional)"
-    fi
-  }
-
-  echo "Sistema Base:"
-  echo -e "  \033[32m✔\033[0m Debian${debian_codename:+ $debian_codename} ($(uname -r), $(uname -m))"
-
-  echo ""
-  echo "Herramientas del Host:"
-  check git
-  check gh
-  check zsh
-  check uv
-  check fnm
-  check code
-  check zed
-  check opencode
-  check antigravity
-  check_opt google-chrome
-  check_opt agy
-  check_opt lazydocker
-  check_opt remmina
-  check_opt wireshark
-  check_opt zathura
-  check_opt imv
-  check_opt timeshift
-
-  echo ""
-  echo "Tríada CLI Moderna:"
-  check_opt rg
-  check_opt fdfind
-  check_opt fzf
-  check_opt batcat
-  check_opt btop
-  check_opt direnv
-  check_opt wl-copy
-
-  echo ""
-  echo "Podman Rootless:"
-  if command -v podman &>/dev/null; then
-    echo -e "  \033[32m✔\033[0m Binario podman presente ($(podman --version))"
-    if [ "$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" = "true" ] || [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]; then
-      echo -e "  \033[32m✔\033[0m Podman Rootless activo y operativo"
-    else
-      echo -e "  \033[31m✘\033[0m Podman no se está ejecutando en modo Rootless"
-    fi
-  else
-    echo -e "  \033[31m✘\033[0m podman no instalado"
-  fi
-
-  if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]; then
-    echo -e "  \033[32m✔\033[0m Socket Podman/Docker activo (${XDG_RUNTIME_DIR}/podman/podman.sock)"
-  fi
-
-  echo ""
-  echo "GitHub (solo lectura):"
-  KEY_ARGS=()
-  [ -f "$HOME/.ssh/id_ed25519" ] && KEY_ARGS=(-i "$HOME/.ssh/id_ed25519")
-  SSH_REPLY=$(ssh -T "${KEY_ARGS[@]}" -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 git@github.com 2>&1 || true)
-  if grep -q "successfully authenticated" <<<"$SSH_REPLY"; then
-    SSH_USER=$(echo "$SSH_REPLY" | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
-    echo -e "  \033[32m✔\033[0m SSH autenticado como ${SSH_USER:-usuario}"
-  else
-    echo -e "  \033[31m✘\033[0m SSH con GitHub no autenticado"
-  fi
-  if [ -n "${SSH_AUTH_SOCK:-}" ] && [ -S "$SSH_AUTH_SOCK" ]; then
-    echo -e "  \033[32m✔\033[0m SSH_AUTH_SOCK activo ($SSH_AUTH_SOCK)"
-  else
-    echo -e "  \033[33m○\033[0m SSH_AUTH_SOCK inactivo (${SSH_AUTH_SOCK:-unset})"
-  fi
-  # `gh auth status` puede devolver 0 con un token muerto; validar contra la API.
-  GH_USER=""
-  if command -v gh &>/dev/null; then
-    GH_USER=$(gh api user --jq '.login' 2>/dev/null || true)
-  fi
-  if [[ "$GH_USER" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$ ]]; then
-    echo -e "  \033[32m✔\033[0m gh autenticado como $GH_USER"
-  else
-    echo -e "  \033[31m✘\033[0m gh sin sesión válida (gh auth login -h github.com -p ssh -w)"
-  fi
-
-  echo ""
-  echo "Entorno y Escritorio:"
-  if [ -d "${XDG_PROJECTS_DIR:-$HOME/Proyectos}" ]; then
-    echo -e "  \033[32m✔\033[0m Directorio de proyectos: ${XDG_PROJECTS_DIR:-$HOME/Proyectos}"
-  else
-    echo -e "  \033[31m✘\033[0m Directorio de proyectos (${XDG_PROJECTS_DIR:-$HOME/Proyectos}) no encontrado"
-  fi
-  if [ -d "${XDG_APPLICATIONS_DIR:-$HOME/Aplicaciones}" ]; then
-    echo -e "  \033[32m✔\033[0m Directorio de aplicaciones portables: ${XDG_APPLICATIONS_DIR:-$HOME/Aplicaciones}"
-  else
-    echo -e "  \033[33m○\033[0m Directorio de aplicaciones portables (${XDG_APPLICATIONS_DIR:-$HOME/Aplicaciones}) no creado"
-  fi
-  if command -v flatpak &>/dev/null && flatpak remotes 2>/dev/null | grep -q "flathub"; then
-    echo -e "  \033[32m✔\033[0m Flatpak con Flathub activo"
-  elif command -v flatpak &>/dev/null; then
-    echo -e "  \033[33m○\033[0m Flatpak instalado (Flathub no configurado)"
-  else
-    echo -e "  \033[31m✘\033[0m Flatpak no instalado"
-  fi
-  if dpkg -s libfuse2t64 &>/dev/null || dpkg -s libfuse2 &>/dev/null || [ -e /usr/lib/x86_64-linux-gnu/libfuse.so.2 ]; then
-    echo -e "  \033[32m✔\033[0m Soporte AppImage FUSE presente"
-  else
-    echo -e "  \033[33m○\033[0m Biblioteca FUSE 2 no detectada (opcional para AppImages)"
-  fi
-
-  echo ""
-  echo "Hyprland:"
-  if command -v Hyprland &>/dev/null; then
-    if [ -r "$BASE_DIR/scripts/hyprland-packages.sh" ]; then
-      # shellcheck source=scripts/hyprland-packages.sh
-      source "$BASE_DIR/scripts/hyprland-packages.sh"
-      for cmd in "${HYPR_REQUIRED_BINS[@]}"; do
-        [ "$cmd" = "Hyprland" ] && continue
-        check "$cmd"
-      done
-    else
-      for cmd in hyprctl hypridle hyprlock hyprpicker hyprsunset waybar rofi fuzzel foot swappy wf-recorder; do
-        check "$cmd"
-      done
-    fi
-    if [ -x /usr/libexec/hyprpolkitagent ]; then
-      echo -e "  \033[32m✔\033[0m hyprpolkitagent"
-    else
-      echo -e "  \033[31m✘\033[0m hyprpolkitagent"
-    fi
-    if [ -f /usr/share/wayland-sessions/hyprland.desktop ]; then
-      echo -e "  \033[32m✔\033[0m Sesión disponible en GDM"
-    else
-      echo -e "  \033[31m✘\033[0m Sesión hyprland.desktop no encontrada"
-    fi
-    if [ -f /usr/share/xdg-desktop-portal/portals/hyprland.portal ]; then
-      echo -e "  \033[32m✔\033[0m Portal xdg-desktop-portal-hyprland"
-    else
-      echo -e "  \033[31m✘\033[0m Portal xdg-desktop-portal-hyprland no encontrado"
-    fi
-    if [ -e "$HOME/.config/hypr/hyprland.lua" ] && [ -e "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" ]; then
-      echo -e "  \033[32m✔\033[0m Configuración y portales desplegados en ~/.config"
-    else
-      echo -e "  \033[33m○\033[0m Configuración/portales incompletos (ejecuta 'make hyprland')"
-    fi
-    if [ -d /usr/share/icons/Bibata-Modern-Classic ] || [ -d "$HOME/.local/share/icons/Bibata-Modern-Classic" ]; then
-      echo -e "  \033[32m✔\033[0m Cursor Bibata-Modern-Classic"
-    else
-      echo -e "  \033[33m○\033[0m Cursor Bibata-Modern-Classic pendiente ('sudo apt-get install -y bibata-cursor-theme')"
-    fi
-    local fc_fonts
-    fc_fonts="$(fc-list : family 2>/dev/null || true)"
-    if grep -iqE '(^|,)Inter(,|$)' <<<"$fc_fonts" \
-        && grep -iqE '(^|,)Atkinson Hyperlegible(,|$)' <<<"$fc_fonts" \
-        && grep -iqE '(^|,)JetBrains Mono(,|$)' <<<"$fc_fonts"; then
-      echo -e "  \033[32m✔\033[0m Tipografías Debian (Inter / Atkinson Hyperlegible / JetBrains Mono)"
-    else
-      echo -e "  \033[33m○\033[0m Faltan tipografías Debian Hyprland ('sudo apt-get install -y fonts-inter fonts-atkinson-hyperlegible fonts-jetbrains-mono')"
-    fi
-  else
-    echo -e "  \033[33m○\033[0m Hyprland no instalado (base-install; agrega con: make hyprland)"
-  fi
-
-  echo ""
-  echo "Memoria y Swap:"
-  if command -v swapon &>/dev/null; then
-    swapon --show || echo "No hay swap activo"
-  elif [ -x /usr/sbin/swapon ]; then
-    /usr/sbin/swapon --show || echo "No hay swap activo"
-  elif [ -r /proc/swaps ] && [ "$(wc -l < /proc/swaps)" -gt 1 ]; then
-    cat /proc/swaps
-  else
-    echo "No hay swap activo"
-  fi
-
-  echo ""
-  echo "Estado de zRAM:"
-  if command -v zramctl &>/dev/null; then
-    zramctl || echo "zRAM inactivo"
-  elif [ -x /usr/sbin/zramctl ]; then
-    /usr/sbin/zramctl || echo "zRAM inactivo"
-  elif grep -q "zram" /proc/swaps 2>/dev/null; then
-    grep "zram" /proc/swaps
-  else
-    echo "No se detectó dispositivo zRAM"
-  fi
+ai_cmd() {
+  local script="$BASE_DIR/hypr/scripts/ai.sh"
+  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
+  bash "$script" "$@"
 }
 
 # --------------------------------------------------
@@ -258,24 +250,53 @@ doctor() {
 # --------------------------------------------------
 
 case "${1:-}" in
-doctor) doctor ;;
-
-update) update ;;
-
-clean) clean_deep ;;
-
-webapp)
-  shift
-  webapp "$@"
-  ;;
-
-*)
-  echo "devctl - Workstation CLI para Debian"
-  echo ""
-  echo "Uso:"
-  echo "  devctl doctor                # Diagnóstico del entorno y servicios"
-  echo "  devctl update                # Actualiza estación (APT only-upgrade + user-space)"
-  echo "  devctl clean                 # Limpieza profunda post-upgrade (purga rc, huérfanos, logs)"
-  echo "  devctl webapp <subcomando>   # Gestiona Web Apps/PWAs (install, list, remove, menu)"
-  ;;
+  doctor)
+    shift
+    doctor "$@"
+    ;;
+  status)
+    shift
+    status_cmd "$@"
+    ;;
+  update)
+    shift
+    update_cmd "$@"
+    ;;
+  refresh)
+    shift
+    refresh_cmd "$@"
+    ;;
+  sync)
+    shift
+    sync_cmd "$@"
+    ;;
+  clean)
+    shift
+    clean_cmd "$@"
+    ;;
+  theme)
+    shift
+    theme_cmd "$@"
+    ;;
+  profile)
+    shift
+    profile_cmd "$@"
+    ;;
+  webapp)
+    shift
+    webapp_cmd "$@"
+    ;;
+  ai)
+    shift
+    ai_cmd "$@"
+    ;;
+  help|-h|--help|"")
+    usage
+    ;;
+  *)
+    echo "Subcomando desconocido: $1" >&2
+    echo "" >&2
+    usage >&2
+    exit 2
+    ;;
 esac

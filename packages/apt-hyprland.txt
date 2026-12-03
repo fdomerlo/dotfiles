@@ -1,5 +1,5 @@
 # ==============================================================================
-# Paquetes APT del escritorio Hyprland disponibles en Debian main.
+# Paquetes APT del escritorio Hyprland disponibles en Debian Testing main.
 # Consumido por scripts/hyprland-packages.sh, scripts/hyprland.sh y update.sh.
 # ==============================================================================
 

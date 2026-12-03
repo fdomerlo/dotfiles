@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# scripts/hyprland.sh - Escritorio principal Hyprland para Debian Forky (GNOME como fallback).
+# scripts/hyprland.sh - Escritorio principal Hyprland para Debian Testing (GNOME como fallback).
 #
-# Instala el stack Hyprland (desde main en Forky/Testing, o stable-backports en
-# Stable) y despliega la configuración del repo en ~/.config con symlinks idempotentes.
+# Instala el stack Hyprland desde Debian Testing main (Hyprland 0.57+ Lua +
+# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD) y despliega la configuración
+# del repo en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
 # Uso:
@@ -18,19 +19,19 @@ BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
 
 # shellcheck source=scripts/hyprland-packages.sh
 source "$REPO_DIR/scripts/hyprland-packages.sh"
-BACKPORTS_PKGS=("${HYPR_BACKPORTS_PKGS[@]}")
-MAIN_PKGS=("${HYPR_MAIN_PKGS[@]}")
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
 
 die() { echo -e "\n\033[31m✘ $*\033[0m" >&2; exit 1; }
 ok()  { echo -e "  \033[32m✔\033[0m $*"; }
 warn(){ echo -e "  \033[33m⚠\033[0m $*"; }
 
 echo "================================================================="
-echo "==> Escritorio Hyprland (Debian Forky / Stable)"
+echo "==> Escritorio Hyprland (Debian Testing rolling)"
 echo "================================================================="
 
 # ------------------------------------------------------------------------------
-# 1. Preflight: usuario, sudo y Debian
+# 1. Preflight: usuario, sudo y Debian Testing
 # ------------------------------------------------------------------------------
 if [ "$EUID" -eq 0 ]; then
     die "No ejecutes este script como root. Usá: make hyprland"
@@ -39,7 +40,6 @@ fi
 command -v sudo >/dev/null 2>&1 || die "sudo no está disponible."
 command -v apt-get >/dev/null 2>&1 || die "apt-get no está disponible (¿es Debian?)."
 
-# Gate inicial por os-release; la suite exacta se valida después de apt-get update.
 # shellcheck disable=SC1091
 [ -r /etc/os-release ] || die "No se pudo leer /etc/os-release."
 . /etc/os-release
@@ -48,59 +48,34 @@ command -v apt-get >/dev/null 2>&1 || die "apt-get no está disponible (¿es Deb
 sudo -v || die "Se requieren privilegios de sudo para instalar paquetes."
 
 # ------------------------------------------------------------------------------
-# 2. Repositorios y disponibilidad
+# 2. Repositorios y disponibilidad en Debian Testing
 # ------------------------------------------------------------------------------
 echo "==> Actualizando índices APT..."
 sudo apt-get update -y
 
-POLICY="$(apt-cache policy 2>/dev/null || true)"
-DEBIAN_SUITE=""
-if grep -qE 'o=Debian,a=testing,|o=Debian,.*n=forky' <<<"$POLICY"; then
-    DEBIAN_SUITE="forky"
-    ok "Debian Testing/Forky detectado (instalación directa desde main)."
-    if [ -f "$BACKPORTS_FILE" ]; then
-        warn "Existe $BACKPORTS_FILE en Forky (ejecutá 'make host' para limpiarlo)."
-    fi
-elif grep -q 'o=Debian,a=stable,' <<<"$POLICY"; then
-    DEBIAN_SUITE="stable"
-    if [ ! -f "$BACKPORTS_FILE" ]; then
-        die "No existe $BACKPORTS_FILE. Ejecutá 'make host' antes de instalar Hyprland en Stable."
-    fi
-    ok "Debian Stable + stable-backports detectado."
-else
-    die "Suite Debian no soportada (se espera Forky/Testing o Stable). Sistema detectado: ${PRETTY_NAME:-desconocido}"
+if ! debian_is_testing; then
+    die "Esta rama requiere Debian Testing (rolling). Sistema detectado: ${PRETTY_NAME:-desconocido}"
 fi
+ok "Debian Testing detectado (instalación directa desde main)."
+
+if [ -f "$BACKPORTS_FILE" ]; then
+    warn "Existe $BACKPORTS_FILE heredado (ejecutá 'make host' para limpiarlo)."
+fi
+
+echo "==> Verificando disponibilidad del stack Hyprland en Testing main..."
+for pkg in "${HYPR_CORE_PKGS[@]}"; do
+    cand="$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null | awk '/^[[:space:]]*Candidate:/ { print $2; exit }')"
+    if [ -z "$cand" ] || [ "$cand" = "(none)" ]; then
+        die "El paquete '$pkg' no tiene candidato en Testing. Revisá los repositorios con 'devctl doctor'."
+    fi
+done
+ok "Stack Hyprland disponible en Testing main."
 
 # ------------------------------------------------------------------------------
 # 3. Instalación
 # ------------------------------------------------------------------------------
-if [ "$DEBIAN_SUITE" = "forky" ]; then
-    echo "==> Verificando disponibilidad del stack Hyprland en Forky main..."
-    for pkg in "${BACKPORTS_PKGS[@]}"; do
-        cand="$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null | awk '/^[[:space:]]*Candidate:/ { print $2; exit }')"
-        if [ -z "$cand" ] || [ "$cand" = "(none)" ]; then
-            die "El paquete '$pkg' no tiene candidato en Forky. Revisá los repositorios con 'make verify'."
-        fi
-    done
-    ok "Stack Hyprland disponible en Forky main."
-
-    echo "==> Instalando Hyprland y utilidades del escritorio (Forky main)..."
-    sudo apt-get install -y "${BACKPORTS_PKGS[@]}" "${MAIN_PKGS[@]}"
-else
-    echo "==> Verificando disponibilidad en stable-backports..."
-    for pkg in "${BACKPORTS_PKGS[@]}"; do
-        if ! apt-cache policy "$pkg" 2>/dev/null | grep -q -- '-backports/'; then
-            die "El paquete '$pkg' no está disponible en stable-backports. Revisá los repositorios con 'make verify'."
-        fi
-    done
-    ok "Stack Hyprland disponible en stable-backports."
-
-    echo "==> Instalando Hyprland y componentes (stable-backports)..."
-    sudo apt-get install -y -t stable-backports "${BACKPORTS_PKGS[@]}"
-
-    echo "==> Instalando utilidades del escritorio (Stable main)..."
-    sudo apt-get install -y "${MAIN_PKGS[@]}"
-fi
+echo "==> Instalando Hyprland y utilidades del escritorio (Testing main)..."
+sudo apt-get install -y "${HYPR_CORE_PKGS[@]}" "${HYPR_MAIN_PKGS[@]}"
 
 # ------------------------------------------------------------------------------
 # 4. Verificación de binarios y archivos de sesión
@@ -143,9 +118,6 @@ link_file() {
     ok "$dest"
 }
 
-# Los paths clásicos son symlinks a hypr/themes/active/…; asegurar un tema
-# válido antes de desplegar para que readlink -f no encuentre enlaces rotos
-# (por ejemplo, en un clon nuevo o después de un git clean).
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
@@ -253,7 +225,6 @@ for gtk_ver in gtk-3.0 gtk-4.0; do
     settings="$CONFIG_HOME/$gtk_ver/settings.ini"
     [ -f "$settings" ] || printf '[Settings]\n' >"$settings"
     set_gtk_setting "$settings" gtk-theme-name Adwaita
-    # El modo claro/oscuro lo resuelve session-gsettings.sh segun el tema activo.
     set_gtk_setting "$settings" gtk-font-name "Inter 11"
     set_gtk_setting "$settings" gtk-cursor-theme-name Bibata-Modern-Classic
     set_gtk_setting "$settings" gtk-cursor-theme-size 24
@@ -292,22 +263,20 @@ fi
 # ------------------------------------------------------------------------------
 # 6. Agente polkit de usuario y servicios systemd
 # ------------------------------------------------------------------------------
-# No se habilita globalmente: el servicio se inicia solo desde autostart.lua
-# dentro de la sesión Hyprland, para no interferir con el agente de GNOME.
 if [ -f /usr/lib/systemd/user/hyprpolkitagent.service ]; then
     ok "hyprpolkitagent disponible (se inicia desde autostart.lua en Hyprland)."
 else
     warn "No se encontró la unidad hyprpolkitagent.service; el agente podría no iniciarse."
 fi
 
-# El paquete Debian habilita waybar.service, que arranca con
-# graphical-session.target (GNOME) y falla en bucle porque GNOME no soporta
-# wlr-layer-shell. Waybar se inicia solo desde autostart.lua en Hyprland,
-# esperando los sockets IPC con scripts/start-waybar.sh.
-if systemctl --user is-enabled waybar.service 2>/dev/null | grep -qv "masked"; then
-    systemctl --user disable --now waybar.service 2>/dev/null || true
-    systemctl --user mask waybar.service 2>/dev/null || true
-fi
+# El paquete Debian habilita waybar.service, hypridle.service e hyprsunset.service
+# con graphical-session.target; se enmascaran para iniciarlos solo desde autostart.lua.
+for unit in waybar.service hypridle.service hyprsunset.service; do
+    if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
+        systemctl --user disable --now "$unit" 2>/dev/null || true
+        systemctl --user mask "$unit" 2>/dev/null || true
+    fi
+done
 
 # ------------------------------------------------------------------------------
 # 7. Resultado y próximos pasos
@@ -321,12 +290,12 @@ cat <<EOF
 Próximos pasos:
   1. Cerrá sesión y elegí la sesión "Hyprland" en GDM.
   2. Para volver a GNOME, elegí "GNOME" (o "GNOME on Xorg") en GDM.
-  3. Verificá el estado con: make verify
+  3. Verificá el estado con: devctl doctor
   4. Wallpaper opcional: colocá una imagen en
      $CONFIG_HOME/hypr/wallpapers/default.png
      y recargá con $CONFIG_HOME/hypr/scripts/wallpaper.sh
   5. Overrides locales por equipo: editá $LOCAL_LUA
-     (o aplicá perfil base con 'make hypr-desktop' / 'make hypr-laptop')
+     (o aplicá perfil base con 'devctl profile desktop' / 'devctl profile laptop')
 
 Atajos y gestos principales:
   Super                abrir/cerrar lanzador     Super+A       ventanas y workspaces (Rofi)
