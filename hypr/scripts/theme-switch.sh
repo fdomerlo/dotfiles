@@ -130,7 +130,7 @@ apply_theme() {
     local missing=()
     local f
     for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
-             rofi/theme.rasi swaync/style.css swayosd/style.css \
+             rofi/theme.rasi rofi/powermenu.rasi swaync/style.css swayosd/style.css \
              waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done

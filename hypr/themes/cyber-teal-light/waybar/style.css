@@ -4,7 +4,7 @@
 
 * {
     font-family: "Inter", "Symbols Nerd Font", "Font Awesome 6 Free", "FontAwesome", sans-serif;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     min-height: 0;
     border: none;
@@ -25,7 +25,7 @@ window#waybar > box {
 
 #custom-launcher {
     font-family: "JetBrains Mono", "Inter", sans-serif;
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #007a91;
     padding: 0 10px;
@@ -173,7 +173,7 @@ window#waybar.empty #window {
 
 #idle_inhibitor {
     color: #5c737a;
-    font-size: 14px;
+    font-size: 15.5px;
 }
 
 #idle_inhibitor.activated {
@@ -217,7 +217,7 @@ window#waybar.empty #window {
 
 #custom-notification {
     color: #5c737a;
-    font-size: 14px;
+    font-size: 15.5px;
 }
 
 #custom-notification.notification {
@@ -298,7 +298,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #c4324b;
     padding: 0 11px;
-    font-size: 14px;
+    font-size: 15.5px;
 }
 
 #custom-power:hover {
@@ -319,5 +319,5 @@ tooltip {
 tooltip label {
     color: #162328;
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: 13.5px;
 }

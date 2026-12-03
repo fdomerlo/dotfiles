@@ -241,7 +241,7 @@ run_action() {
         hypr-reload)
             detach bash -c "if hyprctl reload >/dev/null 2>&1; then notify-send -a Hyprland 'Hyprland' 'Configuración recargada'; else notify-send -u critical -a Hyprland 'Hyprland' 'Error al recargar configuración'; fi"
             ;;
-        powermenu)     detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Sistema:' "$SCRIPTS/powermenu.sh" ;;
+        powermenu)     detach_delayed 0.09 "$SCRIPTS/powermenu.sh" ;;
     esac
 }
 

@@ -7,7 +7,7 @@
 
 * {
     font-family: "JetBrains Mono", "Symbols Nerd Font", "Font Awesome 6 Free", "FontAwesome", sans-serif;
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 500;
     min-height: 0;
     border: none;
@@ -27,7 +27,7 @@ window#waybar > box {
 /* --- Modulos Izquierda --- */
 
 #custom-launcher {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: bold;
     color: #6db8d6;
     padding: 0 10px;
@@ -54,13 +54,18 @@ window#waybar > box {
 }
 
 #workspaces button {
-    padding: 0 7px;
+    padding: 0 6px;
     margin: 0 1px;
+    font-size: 12px;
     color: #7c95a3;
     background: transparent;
     border-radius: 0;
     border-bottom: 2px solid transparent;
     transition: all 0.12s ease;
+}
+
+#workspaces button label {
+    font-size: 12px;
 }
 
 #workspaces button:hover {
@@ -190,7 +195,7 @@ window#waybar.empty #window {
 #idle_inhibitor {
     color: #6e8796;
     padding: 0 10px;
-    font-size: 13.5px;
+    font-size: 15px;
     transition: all 0.12s ease;
 }
 
@@ -255,7 +260,7 @@ window#waybar.empty #window {
 #custom-notification {
     color: #9bb2bf;
     padding: 0 10px;
-    font-size: 13.5px;
+    font-size: 15px;
     transition: all 0.12s ease;
 }
 
@@ -316,6 +321,7 @@ window#waybar.empty #window {
 
 #custom-clock {
     color: #f2f7fa;
+    font-size: 14px;
     font-weight: bold;
 }
 
@@ -335,7 +341,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #9bb2bf;
     padding: 0 10px;
-    font-size: 13.5px;
+    font-size: 15px;
     transition: all 0.12s ease;
 }
 
@@ -355,5 +361,5 @@ tooltip {
 tooltip label {
     color: #dce7ee;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 13px;
 }

@@ -235,6 +235,6 @@
     "format": "󰐥",
     "tooltip": true,
     "tooltip-format": "Menú del sistema (Super + X)",
-    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Sistema:' ~/.config/hypr/scripts/powermenu.sh"
+    "on-click": "~/.config/hypr/scripts/powermenu.sh"
   }
 }

@@ -531,6 +531,7 @@ else
              "$HOME/.config/waybar/local.jsonc" \
              "$HOME/.config/rofi/config.rasi" \
              "$HOME/.config/rofi/theme.rasi" \
+             "$HOME/.config/rofi/powermenu.rasi" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
              "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \

@@ -1,0 +1,128 @@
+/* ==============================================================================
+ * Rofi 2.0 - Powermenu Cyber-Teal Light (Modo Diurno, tarjetas horizontales)
+ * ============================================================================== */
+
+* {
+    bg:            #f2f6f7e0;
+    msg-bg:        #e4ecef99;
+    card-bg:       #ffffff99;
+    card-border:   #007a9133;
+    fg:            #162328ff;
+    fg-muted:      #5c737aff;
+    accent:        #007a91ff;
+    sel-fg:        #f7fbfcff;
+    border-col:    #007a9188;
+
+    warn:          #a66300ff;
+    warn-bg:       #d977061a;
+    warn-border:   #b56b0066;
+    warn-sel:      #c77700ff;
+    warn-sel-fg:   #f7fbfcff;
+
+    danger:        #c4324bff;
+    danger-bg:     #c4324b1a;
+    danger-border: #c4324b66;
+    danger-sel:    #c4324bff;
+    danger-sel-fg: #f7fbfcff;
+
+    font: "Inter 10.5";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 720px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @border-col;
+    border-radius: 14px;
+}
+
+mainbox {
+    padding: 22px 24px;
+    spacing: 16px;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 10px 14px;
+    background-color: @msg-bg;
+    border-radius: 9px;
+}
+
+textbox {
+    text-color: @fg;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 1;
+    columns: 5;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 12px;
+}
+
+element {
+    padding: 22px 8px;
+    border: 1px solid;
+    border-radius: 10px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border-color: @card-border;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @accent;
+    border-color: @accent;
+    text-color: @sel-fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @warn-bg;
+    border-color: @warn-border;
+    text-color: @warn;
+}
+
+element selected.active {
+    background-color: @warn-sel;
+    border-color: @warn-sel;
+    text-color: @warn-sel-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @danger-bg;
+    border-color: @danger-border;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger-sel;
+    border-color: @danger-sel;
+    text-color: @danger-sel-fg;
+}
+
+element-text {
+    font: "Inter 46";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
