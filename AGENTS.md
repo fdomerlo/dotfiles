@@ -25,9 +25,10 @@ asumir un hardware concreto.
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
   estación van en `hypr/conf/local.lua` (gitignored).
-- **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`);
+- **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`,
+  `pri=100`) respaldado por un `/swapfile` colchón acotado (`2–4 GiB`, `pri=10`);
   `host/power.sh` (`make power`) deshabilita la hibernación, limpia residuos
-  previos (`99-hibernate.cfg`) y deja solo suspensión a RAM.
+  previos (`99-hibernate.cfg`) y ajusta `/swapfile` dejando solo suspensión a RAM.
 
 ## Principio rector
 
