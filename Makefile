@@ -1,5 +1,5 @@
 # ==============================================================================
-# Debian Stable Workstation - Dev Environment Setup
+# Debian Testing (rolling) Workstation - Dev Environment Setup (Quickshell)
 # ==============================================================================
 
 SHELL := /bin/bash
@@ -17,7 +17,7 @@ help:
 	@echo "  make install         - Aprovisionamiento completo con Hyprland (GNOME estándar como fallback)"
 	@echo "  make full-install    - Igual que 'make install' más Quickemu y configuración de snapshots Timeshift"
 	@echo "  make base-install    - Estación base sin Hyprland (host + podman + shell + devtools + tooling + devai + GNOME estándar)"
-	@echo "  make host            - Configura APT (Backports), CLI moderna, AppImage, Flatpak y subuid/linger"
+	@echo "  make host            - Configura APT (Debian Testing), CLI moderna, AppImage, Flatpak y subuid/linger"
 	@echo "  make power           - Configura política de energía (solo suspensión), deshabilita hibernación y limpia residuos"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
@@ -207,7 +207,7 @@ desktop:
 	@echo "==> Manteniendo escritorio GNOME estándar y directorios de trabajo..."
 	bash scripts/desktop.sh
 
-# 7b. Escritorio principal Hyprland (mantiene GNOME estándar como fallback; solo Debian Stable)
+# 7b. Escritorio principal Hyprland (mantiene GNOME estándar como fallback; Debian Testing)
 hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh

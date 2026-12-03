@@ -1,13 +1,13 @@
 ---
 name: Workstation Debian
-description: Perfil operativo de esta estación de trabajo Debian Stable (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman, Hyprland/Wayland). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
+description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go, Hyprland 0.57 Lua/Wayland + Quickshell). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
 ---
 
-# Workstation Debian Stable
+# Workstation Debian Testing (Quickshell)
 
 Estación de trabajo orientada a **ingeniería de sistemas, desarrollo asistido
-por IA y DevOps** sobre **Debian Stable (`trixie`)**, aprovisionada de forma
-declarativa e idempotente desde `~/.dotfiles`.
+por IA y DevOps** sobre **Debian Testing (rolling)**, aprovisionada de forma
+declarativa e idempotente desde `~/.dotfiles` (rama `testing-quickshell`).
 
 El mismo aprovisionamiento se despliega en **varias estaciones** con hardware
 distinto. Las recomendaciones y comandos deben respetar la arquitectura de esta
@@ -24,12 +24,12 @@ estación, no una máquina genérica ni un hardware fijo.
   - Node.js: **`fnm`** (`fnm use`, versiones por proyecto).
   - JVM: **`sdkman`** (`sdk use`).
   - Go: binario oficial en user-space (`~/.local/share/go`, `~/.local/bin/go`, `GOPATH=~/.go`, `~/.go/bin`, `GOTOOLCHAIN`).
-- **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `fd`
-  (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`, `jq`, `btop`, `yazi`,
-  `mc`, `gh`, `direnv` y `devctl`.
-- **Escritorio:** Hyprland (Wayland) con `quickshell` (barra superior,
-  notificaciones, OSD, lanzador y overview), `foot`, `fuzzel` y portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como
-  fallback en GDM.
+- **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
+  (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
+  `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
+- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con `quickshell`
+  (barra superior, notificaciones, OSD, lanzador y overview), `foot`, `fuzzel`
+  y portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)
@@ -48,10 +48,10 @@ estación, no una máquina genérica ni un hardware fijo.
   - Cuidar mapeo de UIDs y permisos en bind mounts rootless.
 
 ### 2. Runtimes y dependencias de proyectos
-- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`) antes que
-  instalar librerías globales con `pip`, `npm -g` o paquetes `python3-*` del
-  sistema.
-- En Debian Stable, no romper el Python del sistema ni sugerir `--break-system-packages`.
+- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`, Go user-space)
+  antes que instalar librerías globales con `pip`, `npm -g` o paquetes
+  `python3-*` del sistema.
+- En Debian, no romper el Python del sistema ni sugerir `--break-system-packages`.
 
 ### 3. Hardware y recursos reales
 - **Medir antes de dimensionar.** No asumir cantidad de CPUs, RAM, GPU ni disco:
@@ -74,7 +74,9 @@ estación, no una máquina genérica ni un hardware fijo.
 ruta); `Makefile` queda reservado al aprovisionamiento inicial en `~/.dotfiles`:
 - Salud integral de la estación: `devctl doctor` (o `make -C ~/.dotfiles verify`).
 - Resumen rápido local (sin red): `devctl status`.
-- Actualización del sistema y herramientas user-space: `devctl update`.
+- Actualización del sistema y herramientas user-space: `devctl update` (en
+  Debian Testing, si quedan paquetes retenidos por transiciones, aplicar
+  `sudo apt full-upgrade` manualmente tras revisar `apt-listbugs`).
 - Traer cambios del repo y recargar sesión Hyprland: `devctl sync` o `devctl refresh`.
 - Limpieza de APT, huérfanos y cachés: `devctl clean` / `devctl clean --deep`.
 - Gestión diaria de tema, perfil hardware, PWAs e IA: `devctl theme`,

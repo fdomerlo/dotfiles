@@ -1,5 +1,5 @@
 # ==============================================================================
-# Paquetes APT del escritorio Hyprland provistos por Debian Backports (<codename>-backports).
+# Paquetes APT núcleo del escritorio Hyprland (Debian Testing main).
 # Consumido por scripts/hyprland-packages.sh, scripts/hyprland.sh y update.sh.
 # ==============================================================================
 

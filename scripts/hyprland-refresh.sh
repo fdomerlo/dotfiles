@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Refresca la configuración de Hyprland desde el repo, sin instalar paquetes.
+# Refresca la configuración de Hyprland + Quickshell desde el repo, sin instalar paquetes.
 #
 # Re-enlaza los mismos destinos que scripts/hyprland.sh en ~/.config, elimina
 # symlinks rotos que apunten al repo y, si hay una sesión Hyprland activa,
@@ -28,13 +28,15 @@ ok()  { echo "  ✔ $*"; }
 warn(){ echo "  ⚠ $*"; }
 
 # Si el perfil nunca se instaló acá, no crear configs sueltas en ~/.config.
-if ! command -v hyprctl >/dev/null 2>&1 && [ ! -e "$CONFIG_HOME/hypr/hyprland.conf" ]; then
+if ! command -v hyprctl >/dev/null 2>&1 \
+    && [ ! -e "$CONFIG_HOME/hypr/hyprland.lua" ] \
+    && [ ! -e "$CONFIG_HOME/hypr/hyprland.conf" ]; then
     echo "Hyprland no está instalado en este equipo; nada que refrescar."
     exit 0
 fi
 
 echo "================================================================="
-echo "==> Refrescando configuración de Hyprland"
+echo "==> Refrescando configuración de Hyprland + Quickshell"
 echo "================================================================="
 
 # El tema activo es estado runtime (gitignored); asegurar que exista.
@@ -70,45 +72,45 @@ link_file() {
     ok "$dest"
 }
 
-link_file "$HYPR_SRC/hyprland.conf" "$CONFIG_HOME/hypr/hyprland.conf"
-for f in "$HYPR_SRC"/conf/*.conf; do
+link_file "$HYPR_SRC/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.lua"
+for f in "$HYPR_SRC"/conf/*.lua; do
     base_f="$(basename "$f")"
-    [ "$base_f" = "local.conf" ] || [ "$base_f" = "webapps.conf" ] || [ "$base_f" = "smart-gaps.conf" ] && continue
+    [ "$base_f" = "local.lua" ] || [ "$base_f" = "webapps.lua" ] || [ "$base_f" = "smart-gaps.lua" ] && continue
     link_file "$f" "$CONFIG_HOME/hypr/conf/$base_f"
 done
 
-LOCAL_CONF="$CONFIG_HOME/hypr/conf/local.conf"
-if [ ! -e "$LOCAL_CONF" ] && [ ! -L "$LOCAL_CONF" ]; then
+LOCAL_LUA="$CONFIG_HOME/hypr/conf/local.lua"
+if [ ! -e "$LOCAL_LUA" ] && [ ! -L "$LOCAL_LUA" ]; then
     if [ -x "$HYPR_SRC/scripts/station-profile.sh" ]; then
         bash "$HYPR_SRC/scripts/station-profile.sh" apply auto
     else
-        mkdir -p "$(dirname "$LOCAL_CONF")"
-        cat >"$LOCAL_CONF" <<'EOF'
-# ==============================================================================
-# Overrides locales por máquina (no versionado).
-# Se carga al final de hyprland.conf; sirve para monitores, sensibilidad o
-# variables específicas de este equipo sin ensuciar el repositorio.
-# ==============================================================================
+        mkdir -p "$(dirname "$LOCAL_LUA")"
+        cat >"$LOCAL_LUA" <<'EOF'
+-- ==============================================================================
+-- Overrides locales por máquina (no versionado).
+-- Se carga al final de hyprland.lua; sirve para monitores, sensibilidad o
+-- variables específicas de este equipo sin ensuciar el repositorio.
+-- ==============================================================================
 EOF
-        ok "$LOCAL_CONF (plantilla local)"
+        ok "$LOCAL_LUA (plantilla local)"
     fi
 fi
 
-WEBAPPS_CONF="$CONFIG_HOME/hypr/conf/webapps.conf"
-if [ ! -e "$WEBAPPS_CONF" ] && [ ! -L "$WEBAPPS_CONF" ]; then
-    mkdir -p "$(dirname "$WEBAPPS_CONF")"
-    cat >"$WEBAPPS_CONF" <<'EOF'
-# ==============================================================================
-# Reglas de Web Apps (PWAs) generadas localmente por webapp-install.sh.
-# No versionado; incluido al final de hypr/conf/windowrules.conf.
-# ==============================================================================
+WEBAPPS_LUA="$CONFIG_HOME/hypr/conf/webapps.lua"
+if [ ! -e "$WEBAPPS_LUA" ] && [ ! -L "$WEBAPPS_LUA" ]; then
+    mkdir -p "$(dirname "$WEBAPPS_LUA")"
+    cat >"$WEBAPPS_LUA" <<'EOF'
+-- ==============================================================================
+-- Reglas de Web Apps (PWAs) generadas localmente por webapp-install.sh.
+-- No versionado; cargado al final de hypr/conf/windowrules.lua.
+-- ==============================================================================
 EOF
-    ok "$WEBAPPS_CONF (semilla vacía)"
+    ok "$WEBAPPS_LUA (semilla vacía)"
 fi
 
 if [ -f "$HYPR_SRC/scripts/smart-gaps-sync.sh" ]; then
     bash "$HYPR_SRC/scripts/smart-gaps-sync.sh" --no-reload
-    ok "$CONFIG_HOME/hypr/conf/smart-gaps.conf"
+    ok "$CONFIG_HOME/hypr/conf/smart-gaps.lua"
 fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
@@ -180,17 +182,17 @@ for gtk_ver in gtk-3.0 gtk-4.0; do
     settings="$CONFIG_HOME/$gtk_ver/settings.ini"
     [ -f "$settings" ] || printf '[Settings]\n' >"$settings"
     set_gtk_setting "$settings" gtk-theme-name Adwaita
-    # El modo claro/oscuro lo resuelve session-gsettings.sh segun el tema activo.
     set_gtk_setting "$settings" gtk-font-name "Inter 11"
     set_gtk_setting "$settings" gtk-cursor-theme-name Bibata-Modern-Classic
     set_gtk_setting "$settings" gtk-cursor-theme-size 24
 done
 
-# Eliminar symlinks rotos que apunten al repo (scripts/configs retirados).
+# Eliminar symlinks rotos que apunten al repo (scripts/configs retirados,
+# incluidos los antiguos *.conf de Hyprland 0.55).
 prune_stale_links() {
     local dir link
     for dir in "$CONFIG_HOME/hypr" "$CONFIG_HOME/hypr/conf" "$CONFIG_HOME/hypr/scripts" \
-               "$CONFIG_HOME/waybar" "$CONFIG_HOME/fuzzel" "$CONFIG_HOME/foot" \
+               "$CONFIG_HOME/waybar" "$CONFIG_HOME/rofi" "$CONFIG_HOME/fuzzel" "$CONFIG_HOME/foot" \
                "$CONFIG_HOME/swappy" "$CONFIG_HOME/wofi" "$CONFIG_HOME/kitty" \
                "$CONFIG_HOME/mako" "$CONFIG_HOME/swaync" "$CONFIG_HOME/swayosd" \
                "$CONFIG_HOME/quickshell" \
@@ -211,8 +213,6 @@ fi
 
 # Recargar solo si hay una sesión Hyprland activa.
 if ! command -v hyprctl >/dev/null 2>&1 || ! hyprctl version >/dev/null 2>&1; then
-    # En GNOME no hay Hyprland que recargar, pero el portal debe releer la
-    # configuración si se migró portals.conf -> hyprland-portals.conf.
     if printf '%s' "${XDG_CURRENT_DESKTOP:-}" | grep -qi 'gnome' && command -v systemctl >/dev/null 2>&1; then
         systemctl --user restart xdg-desktop-portal.service 2>/dev/null \
             && ok "xdg-desktop-portal reiniciado para la sesión GNOME."
@@ -233,7 +233,7 @@ if [ -d /usr/share/icons/Bibata-Modern-Classic ] || [ -d "$HOME/.local/share/ico
 fi
 
 # Workspaces dinámicos: asegurar que el watcher esté activo y re-aplicar
-# antes de reiniciar Waybar para que los workspaces persistentes existan.
+# antes de reiniciar Quickshell para que los workspaces persistentes existan.
 if [ -x "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" ]; then
     if ! pgrep -f "workspaces-init.sh.*--watch" >/dev/null 2>&1; then
         setsid "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" --watch >/dev/null 2>&1 </dev/null &

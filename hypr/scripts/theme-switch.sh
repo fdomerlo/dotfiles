@@ -2,7 +2,7 @@
 # ==============================================================================
 # Conmutador de modo claro / oscuro (Tema único Cyber-Teal Material 3).
 #
-# La estructura base vive unificada en hypr/conf/appearance.conf y
+# La estructura base vive unificada en hypr/conf/appearance.lua y
 # hypr/quickshell/Theme.qml. Solo las paletas por polaridad (dark / light) viven
 # en hypr/themes/<modo>/, enlazadas vía hypr/themes/active.
 #
@@ -91,7 +91,7 @@ current_theme() {
 reload_desktop() {
     local mode="$1"
 
-    # Hyprland recarga colores de bordes, sombras y blur desde colors.conf.
+    # Hyprland recarga colores de bordes, sombras y blur desde colors.lua.
     hyprctl reload >/dev/null 2>&1 || true
 
     # Quickshell: cambio en caliente sin reiniciar (ColorAnimation Material 3).
@@ -121,7 +121,7 @@ apply_theme() {
 
     local missing=()
     local f
-    for f in colors.conf hyprlock.conf foot/foot.ini fuzzel/fuzzel.ini; do
+    for f in colors.lua hyprlock.conf foot/foot.ini fuzzel/fuzzel.ini; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
     if [ "${#missing[@]}" -gt 0 ]; then

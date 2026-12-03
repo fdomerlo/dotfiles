@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# scripts/hyprland.sh - Escritorio principal Hyprland para Debian Stable (GNOME como fallback).
+# scripts/hyprland.sh - Escritorio principal Hyprland + Quickshell para Debian Testing (GNOME como fallback).
 #
-# Instala el stack Hyprland (desde <codename>-backports) y despliega la
-# configuración del repo en ~/.config con symlinks idempotentes.
+# Instala el stack Hyprland + Quickshell desde Debian Testing main y despliega
+# la configuración del repo (Hyprland 0.57+ Lua) en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
 # Uso:
@@ -20,19 +20,17 @@ BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
 source "$REPO_DIR/scripts/hyprland-packages.sh"
 # shellcheck source=scripts/lib/debian.sh
 source "$REPO_DIR/scripts/lib/debian.sh"
-BACKPORTS_PKGS=("${HYPR_BACKPORTS_PKGS[@]}")
-MAIN_PKGS=("${HYPR_MAIN_PKGS[@]}")
 
 die() { echo -e "\n\033[31m✘ $*\033[0m" >&2; exit 1; }
 ok()  { echo -e "  \033[32m✔\033[0m $*"; }
 warn(){ echo -e "  \033[33m⚠\033[0m $*"; }
 
 echo "================================================================="
-echo "==> Escritorio Hyprland (Debian Stable)"
+echo "==> Escritorio Hyprland + Quickshell (Debian Testing rolling)"
 echo "================================================================="
 
 # ------------------------------------------------------------------------------
-# 1. Preflight: usuario, sudo y Debian Stable
+# 1. Preflight: usuario, sudo y Debian Testing
 # ------------------------------------------------------------------------------
 if [ "$EUID" -eq 0 ]; then
     die "No ejecutes este script como root. Usá: make hyprland"
@@ -41,52 +39,42 @@ fi
 command -v sudo >/dev/null 2>&1 || die "sudo no está disponible."
 command -v apt-get >/dev/null 2>&1 || die "apt-get no está disponible (¿es Debian?)."
 
-# Gate inicial por os-release; la suite exacta se valida después de apt-get update.
 # shellcheck disable=SC1091
 [ -r /etc/os-release ] || die "No se pudo leer /etc/os-release."
 . /etc/os-release
-[ "${ID:-}" = "debian" ] || die "Este repositorio solo soporta Debian Stable. Sistema detectado: ${PRETTY_NAME:-desconocido}"
-
-if [ ! -f "$BACKPORTS_FILE" ]; then
-    die "No existe $BACKPORTS_FILE. Ejecutá 'make host' antes de instalar Hyprland."
-fi
-ok "Backports de Stable configurados."
+[ "${ID:-}" = "debian" ] || die "Este repositorio solo soporta Debian. Sistema detectado: ${PRETTY_NAME:-desconocido}"
 
 sudo -v || die "Se requieren privilegios de sudo para instalar paquetes."
 
 # ------------------------------------------------------------------------------
-# 2. Repositorios y disponibilidad
+# 2. Repositorios y disponibilidad en Debian Testing
 # ------------------------------------------------------------------------------
 echo "==> Actualizando índices APT..."
 sudo apt-get update -y
 
-# Detección exacta de Stable: la coma evita confundir 'stable' con '<codename>-backports'.
-if ! apt-cache policy 2>/dev/null | grep -q 'o=Debian,a=stable,'; then
-    die "Este repositorio solo soporta Debian Stable. Sistema detectado: ${PRETTY_NAME:-desconocido}"
+if ! debian_is_testing; then
+    die "Esta rama requiere Debian Testing (rolling). Sistema detectado: ${PRETTY_NAME:-desconocido}"
 fi
-ok "Debian Stable detectado."
+ok "Debian Testing detectado (instalación directa desde main)."
 
-BACKPORTS_SUITE="$(debian_backports_suite)" || die "No se pudo determinar el codename de Debian en /etc/os-release."
+if [ -f "$BACKPORTS_FILE" ]; then
+    warn "Existe $BACKPORTS_FILE heredado (ejecutá 'make host' para limpiarlo)."
+fi
 
-echo "==> Verificando disponibilidad en $BACKPORTS_SUITE..."
-# `apt-cache policy <paquete>` no muestra los campos de release (o=, a=), solo la
-# suite en la tabla de versiones (p. ej. "trixie-backports/main"). Por eso se
-# detecta el origen por el sufijo de backports de esa línea.
-for pkg in "${BACKPORTS_PKGS[@]}"; do
-    if ! apt-cache policy "$pkg" 2>/dev/null | grep -q -- '-backports/'; then
-        die "El paquete '$pkg' no está disponible en $BACKPORTS_SUITE. Revisá los repositorios con 'devctl doctor'."
+echo "==> Verificando disponibilidad del stack Hyprland + Quickshell en Testing main..."
+for pkg in "${HYPR_CORE_PKGS[@]}"; do
+    cand="$(LC_ALL=C apt-cache policy "$pkg" 2>/dev/null | awk '/^[[:space:]]*Candidate:/ { print $2; exit }')"
+    if [ -z "$cand" ] || [ "$cand" = "(none)" ]; then
+        die "El paquete '$pkg' no tiene candidato en Testing. Revisá los repositorios con 'devctl doctor'."
     fi
 done
-ok "Stack Hyprland disponible en $BACKPORTS_SUITE."
+ok "Stack Hyprland + Quickshell disponible en Testing main."
 
 # ------------------------------------------------------------------------------
 # 3. Instalación
 # ------------------------------------------------------------------------------
-echo "==> Instalando Hyprland y componentes ($BACKPORTS_SUITE)..."
-sudo apt-get install -y -t "$BACKPORTS_SUITE" "${BACKPORTS_PKGS[@]}"
-
-echo "==> Instalando utilidades del escritorio (Stable main)..."
-sudo apt-get install -y "${MAIN_PKGS[@]}"
+echo "==> Instalando Hyprland, Quickshell y utilidades del escritorio (Testing main)..."
+sudo apt-get install -y "${HYPR_CORE_PKGS[@]}" "${HYPR_MAIN_PKGS[@]}"
 
 # ------------------------------------------------------------------------------
 # 4. Verificación de binarios y archivos de sesión
@@ -129,11 +117,6 @@ link_file() {
     ok "$dest"
 }
 
-link_file "$HYPR_SRC/hyprland.conf" "$CONFIG_HOME/hypr/hyprland.conf"
-
-# Los paths clásicos son symlinks a hypr/themes/active/…; asegurar un tema
-# válido antes de desplegar para que readlink -f no encuentre enlaces rotos
-# (por ejemplo, en un clon nuevo o después de un git clean).
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
@@ -146,44 +129,46 @@ if [ ! -d "$ACTIVE_THEME_LINK" ]; then
     warn "Modo de tema migrado/inicializado a '$default_mode'."
 fi
 
-for f in "$HYPR_SRC"/conf/*.conf; do
+link_file "$HYPR_SRC/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.lua"
+
+for f in "$HYPR_SRC"/conf/*.lua; do
     base_f="$(basename "$f")"
-    [ "$base_f" = "local.conf" ] || [ "$base_f" = "webapps.conf" ] || [ "$base_f" = "smart-gaps.conf" ] && continue
+    [ "$base_f" = "local.lua" ] || [ "$base_f" = "webapps.lua" ] || [ "$base_f" = "smart-gaps.lua" ] && continue
     link_file "$f" "$CONFIG_HOME/hypr/conf/$base_f"
 done
 
-LOCAL_CONF="$CONFIG_HOME/hypr/conf/local.conf"
-if [ ! -e "$LOCAL_CONF" ] && [ ! -L "$LOCAL_CONF" ]; then
+LOCAL_LUA="$CONFIG_HOME/hypr/conf/local.lua"
+if [ ! -e "$LOCAL_LUA" ] && [ ! -L "$LOCAL_LUA" ]; then
     if [ -x "$HYPR_SRC/scripts/station-profile.sh" ]; then
         bash "$HYPR_SRC/scripts/station-profile.sh" apply auto
     else
-        mkdir -p "$(dirname "$LOCAL_CONF")"
-        cat >"$LOCAL_CONF" <<'EOF'
-# ==============================================================================
-# Overrides locales por máquina (no versionado).
-# Se carga al final de hyprland.conf; sirve para monitores, sensibilidad o
-# variables específicas de este equipo sin ensuciar el repositorio.
-# ==============================================================================
+        mkdir -p "$(dirname "$LOCAL_LUA")"
+        cat >"$LOCAL_LUA" <<'EOF'
+-- ==============================================================================
+-- Overrides locales por máquina (no versionado).
+-- Se carga al final de hyprland.lua; sirve para monitores, sensibilidad o
+-- variables específicas de este equipo sin ensuciar el repositorio.
+-- ==============================================================================
 EOF
-        ok "$LOCAL_CONF (plantilla local)"
+        ok "$LOCAL_LUA (plantilla local)"
     fi
 fi
 
-WEBAPPS_CONF="$CONFIG_HOME/hypr/conf/webapps.conf"
-if [ ! -e "$WEBAPPS_CONF" ] && [ ! -L "$WEBAPPS_CONF" ]; then
-    mkdir -p "$(dirname "$WEBAPPS_CONF")"
-    cat >"$WEBAPPS_CONF" <<'EOF'
-# ==============================================================================
-# Reglas de Web Apps (PWAs) generadas localmente por webapp-install.sh.
-# No versionado; incluido al final de hypr/conf/windowrules.conf.
-# ==============================================================================
+WEBAPPS_LUA="$CONFIG_HOME/hypr/conf/webapps.lua"
+if [ ! -e "$WEBAPPS_LUA" ] && [ ! -L "$WEBAPPS_LUA" ]; then
+    mkdir -p "$(dirname "$WEBAPPS_LUA")"
+    cat >"$WEBAPPS_LUA" <<'EOF'
+-- ==============================================================================
+-- Reglas de Web Apps (PWAs) generadas localmente por webapp-install.sh.
+-- No versionado; cargado al final de hypr/conf/windowrules.lua.
+-- ==============================================================================
 EOF
-    ok "$WEBAPPS_CONF (semilla vacía)"
+    ok "$WEBAPPS_LUA (semilla vacía)"
 fi
 
 if [ -f "$HYPR_SRC/scripts/smart-gaps-sync.sh" ]; then
     bash "$HYPR_SRC/scripts/smart-gaps-sync.sh" --no-reload
-    ok "$CONFIG_HOME/hypr/conf/smart-gaps.conf"
+    ok "$CONFIG_HOME/hypr/conf/smart-gaps.lua"
 fi
 
 for f in "$HYPR_SRC"/hypridle.conf "$HYPR_SRC"/hyprlock.conf; do
@@ -252,7 +237,6 @@ for gtk_ver in gtk-3.0 gtk-4.0; do
     settings="$CONFIG_HOME/$gtk_ver/settings.ini"
     [ -f "$settings" ] || printf '[Settings]\n' >"$settings"
     set_gtk_setting "$settings" gtk-theme-name Adwaita
-    # El modo claro/oscuro lo resuelve session-gsettings.sh segun el tema activo.
     set_gtk_setting "$settings" gtk-font-name "Inter 11"
     set_gtk_setting "$settings" gtk-cursor-theme-name Bibata-Modern-Classic
     set_gtk_setting "$settings" gtk-cursor-theme-size 24
@@ -266,14 +250,12 @@ fi
 # Refrescar caché de fontconfig tras desplegar las reglas del perfil
 command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1 || true
 
-# Nerd Fonts (solo glifos/iconos): style.css de Waybar y main-menu.sh usan
-# "Symbols Nerd Font" para sus iconos. Debian no empaqueta Nerd Fonts, así que
-# se descarga el paquete oficial de símbolos si no está instalado (no es fuente de texto).
+# Nerd Fonts (solo glifos/iconos): los menús usan "Symbols Nerd Font".
 NERD_FONT_DIR="$HOME/.local/share/fonts"
 if fc-list : family 2>/dev/null | grep -qi "Symbols Nerd Font"; then
     ok "Symbols Nerd Font ya está instalada."
 else
-    echo "==> Instalando Symbols Nerd Font (glifos de Waybar)..."
+    echo "==> Instalando Symbols Nerd Font..."
     NERD_TMP="$(mktemp -d)"
     if curl -fsSL -o "$NERD_TMP/symbols.zip" \
             https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip \
@@ -283,7 +265,7 @@ else
         fc-cache -f "$NERD_FONT_DIR" >/dev/null 2>&1 || true
         ok "Symbols Nerd Font instalada en $NERD_FONT_DIR"
     else
-        warn "No se pudo descargar Symbols Nerd Font; los iconos de Waybar se verán como cuadros."
+        warn "No se pudo descargar Symbols Nerd Font; algunos iconos se verán como cuadros."
     fi
     rm -rf "$NERD_TMP"
 fi
@@ -291,17 +273,12 @@ fi
 # ------------------------------------------------------------------------------
 # 6. Agente polkit de usuario y servicios systemd
 # ------------------------------------------------------------------------------
-# No se habilita globalmente: el servicio se inicia solo desde autostart.conf
-# dentro de la sesión Hyprland, para no interferir con el agente de GNOME.
 if [ -f /usr/lib/systemd/user/hyprpolkitagent.service ]; then
-    ok "hyprpolkitagent disponible (se inicia desde autostart.conf en Hyprland)."
+    ok "hyprpolkitagent disponible (se inicia desde autostart.lua en Hyprland)."
 else
     warn "No se encontró la unidad hyprpolkitagent.service; el agente podría no iniciarse."
 fi
 
-# Debian habilita waybar.service, hypridle.service e hyprsunset.service con
-# graphical-session.target: waybar falla bajo GNOME, y hypridle/hyprsunset
-# duplican o compiten con autostart.conf y nightlight-toggle.sh bajo demanda.
 for unit in waybar.service hypridle.service hyprsunset.service; do
     if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
         systemctl --user disable --now "$unit" 2>/dev/null || true
@@ -314,19 +291,19 @@ done
 # ------------------------------------------------------------------------------
 echo
 echo "================================================================="
-echo "✔ Escritorio Hyprland instalado y configurado (GNOME disponible como fallback en GDM)."
+echo "✔ Escritorio Hyprland + Quickshell instalado (GNOME disponible como fallback en GDM)."
 echo "================================================================="
 cat <<EOF
 
 Próximos pasos:
   1. Cerrá sesión y elegí la sesión "Hyprland" en GDM.
   2. Para volver a GNOME, elegí "GNOME" (o "GNOME on Xorg") en GDM.
-  3. Verificá el estado con: make verify
+  3. Verificá el estado con: devctl doctor
   4. Wallpaper opcional: colocá una imagen en
      $CONFIG_HOME/hypr/wallpapers/default.png
      y recargá con $CONFIG_HOME/hypr/scripts/wallpaper.sh
-  5. Overrides locales por equipo: editá $LOCAL_CONF
-     (o aplicá perfil base con 'make hypr-desktop' / 'make hypr-laptop')
+  5. Overrides locales por equipo: editá $LOCAL_LUA
+     (o aplicá perfil base con 'devctl profile desktop' / 'devctl profile laptop')
 
 Atajos y gestos principales:
   Super                abrir/cerrar lanzador     Super+A       overview (Quickshell)

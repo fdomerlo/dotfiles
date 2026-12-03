@@ -99,7 +99,7 @@ PanelWindow {
         } else if (actionId === "suspend") {
             Quickshell.execDetached(["systemctl", "suspend"]);
         } else if (actionId === "logout") {
-            Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.exit()"]);
         } else if (actionId === "reboot") {
             Quickshell.execDetached(["systemctl", "reboot"]);
         } else if (actionId === "shutdown") {

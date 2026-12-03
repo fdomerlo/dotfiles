@@ -12,7 +12,7 @@ source "$REPO_DIR/scripts/lib/packages.sh"
 source "$REPO_DIR/scripts/lib/debian.sh"
 
 echo "================================================================="
-echo "       Debian Stable Workstation - Verificación de Estado          "
+echo "  Debian Testing Workstation (Quickshell) - Verificación Estado  "
 echo "================================================================="
 
 check_status() {
@@ -70,7 +70,7 @@ fi
 
 echo -n "Manifiestos de paquetes (packages/)... "
 manifest_fail=0
-for m in apt-base.txt apt-optional.txt apt-backports.txt apt-backports-tools.txt apt-hyprland.txt flatpak.txt external.txt; do
+for m in apt-base.txt apt-optional.txt apt-hyprland-core.txt apt-hyprland.txt flatpak.txt external.txt; do
     mpath="$REPO_DIR/packages/$m"
     _tmp_items=()
     if ! read_manifest "$mpath" _tmp_items 2>/dev/null || [ "${#_tmp_items[@]}" -eq 0 ]; then
@@ -79,7 +79,7 @@ for m in apt-base.txt apt-optional.txt apt-backports.txt apt-backports-tools.txt
     fi
 done
 if [ $manifest_fail -eq 0 ]; then
-    check_status 0 "7 manifiestos válidos en packages/"
+    check_status 0 "6 manifiestos válidos en packages/"
 else
     check_status 1 "Faltan o fallaron manifiestos en packages/"
 fi
@@ -432,18 +432,24 @@ else
     check_optional "No creado aún ($APPIMAGE_DIR)"
 fi
 
-echo -n "Repositorios oficiales de Debian Stable... "
-BACKPORTS_SRC="/etc/apt/sources.list.d/debian-backports.sources"
-if [ -f "$BACKPORTS_SRC" ]; then
-    if grep -q '^Suites:[[:space:]]*stable-backports[[:space:]]*$' "$BACKPORTS_SRC"; then
-        TARGET_BP="$(debian_backports_suite 2>/dev/null || echo "<codename>-backports")"
-        check_optional "Backports usa suite móvil 'stable-backports' (ejecutá 'make host' o 'devctl update' para fijar '$TARGET_BP')"
+echo -n "Repositorios oficiales de Debian Testing... "
+if debian_is_testing; then
+    if [ -f "/etc/apt/sources.list.d/debian-backports.sources" ]; then
+        check_optional "Debian Testing activo, pero persiste debian-backports.sources (ejecutá 'make host')"
+    elif ! debian_sources_tracks_testing; then
+        check_optional "Debian Testing activo, pero las fuentes fijan un codename en vez de 'Suites: testing'"
     else
-        BP_SUITE=$(awk '/^Suites:/ {print $2; exit}' "$BACKPORTS_SRC" 2>/dev/null || true)
-        check_status 0 "Configurado: Backports${BP_SUITE:+ ($BP_SUITE)}"
+        check_status 0 "Debian Testing (rolling) configurado"
     fi
 else
-    check_optional "No configurados aún (se añaden en 'make host')"
+    check_optional "No se detectó Debian Testing en apt-cache policy"
+fi
+
+echo -n "Protección contra bugs críticos en Testing (apt-listbugs)... "
+if dpkg -s apt-listbugs &>/dev/null; then
+    check_status 0 "apt-listbugs instalado"
+else
+    check_optional "apt-listbugs no instalado (ejecutá 'make host')"
 fi
 
 if [ -f "/etc/apt/sources.list.d/debian-fasttrack.sources" ]; then
@@ -515,20 +521,20 @@ else
 
     echo -n "Configuración de Hyprland desplegada... "
     cfg_missing=()
-    for f in "$HOME/.config/hypr/hyprland.conf" \
+    for f in "$HOME/.config/hypr/hyprland.lua" \
              "$HOME/.config/hypr/hypridle.conf" \
              "$HOME/.config/hypr/scripts/idle-suspend.sh" \
-             "$HOME/.config/hypr/conf/plugins.conf" \
-             "$HOME/.config/hypr/conf/local.conf" \
-             "$HOME/.config/hypr/conf/webapps.conf" \
-             "$HOME/.config/hypr/conf/smart-gaps.conf" \
+             "$HOME/.config/hypr/conf/plugins.lua" \
+             "$HOME/.config/hypr/conf/local.lua" \
+             "$HOME/.config/hypr/conf/webapps.lua" \
+             "$HOME/.config/hypr/conf/smart-gaps.lua" \
              "$HOME/.config/hypr/scripts/smart-gaps-sync.sh" \
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
              "$HOME/.config/foot/foot.ini" \
              "$HOME/.config/swappy/config" \
-             "$HOME/.config/hypr/conf/colors.conf" \
+             "$HOME/.config/hypr/conf/colors.lua" \
              "$HOME/.config/quickshell/shell.qml" \
              "$HOME/.config/quickshell/Theme.qml" \
              "$HOME/.config/quickshell/ConcaveCorner.qml" \

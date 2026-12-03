@@ -1,18 +1,20 @@
-# AGENTS.md — ~/.dotfiles (Workstation Debian Stable)
+# AGENTS.md — ~/.dotfiles (Workstation Debian Testing · Quickshell)
 
-Instrucciones para agentes de IA al trabajar **dentro del repositorio `~/.dotfiles`**.
+Instrucciones para agentes de IA al trabajar **dentro del repositorio `~/.dotfiles`** (rama `testing-quickshell`, variante de pruebas con Quickshell).
 El contexto operativo general de la estación para cualquier proyecto vive separado en
 `ai/skills/workstation/SKILL.md`.
 
 ## Qué es este repositorio
 
 Aprovisionamiento idempotente de **estaciones de trabajo** de ingeniería de
-sistemas, desarrollo asistido con IA y DevOps sobre **Debian Stable (`trixie`)**.
+sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
+(el perfil de servidor [`preseed-server.cfg`](preseed-server.cfg) permanece en **Debian Stable**).
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland (Wayland) con Quickshell (barra superior,
-  notificaciones, OSD, calendario, lanzador y overview), Fuzzel y Foot. **GNOME estándar** queda como fallback en GDM, sin extensiones.
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con Quickshell
+  (barra superior, notificaciones, OSD, calendario, lanzador y overview), Fuzzel
+  y Foot. **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
 - **Shell:** Zsh + Oh My Zsh, Starship, Atuin, Zoxide, fzf, tmux, `devctl`.
@@ -22,7 +24,7 @@ asumir un hardware concreto.
 - **Hardware:** heterogéneo entre estaciones. No fijes CPU, RAM ni GPU en
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
-  estación van en `hypr/conf/local.conf` (gitignored).
+  estación van en `hypr/conf/local.lua` (gitignored).
 - **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`);
   `host/power.sh` (`make power`) deshabilita la hibernación, limpia residuos
   previos (`99-hibernate.cfg`) y deja solo suspensión a RAM.
@@ -46,14 +48,13 @@ idempotencia.
 │                             # full-install, host, power, podman, shell, devtools,
 │                             # tooling, devai, virt, hyprland (y wrappers devctl)
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
-│   ├── apt-base.txt          # APT base (host/setup.sh)
-│   ├── apt-hyprland.txt      # APT del escritorio
+│   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
+│   ├── apt-hyprland-core.txt # Núcleo Hyprland + Quickshell (desde Testing main)
+│   ├── apt-hyprland.txt      # Utilidades del escritorio
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
-│   ├── apt-backports.txt     # APT desde backports
-│   ├── apt-backports-tools.txt # Herramientas CLI desde backports
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
-├── host/                     # setup.sh (root): APT, backports, zRAM;
+├── host/                     # setup.sh (root): APT Testing, zRAM;
 │                             # power.sh (solo suspensión / sin hibernación), podman.sh,
 │                             # linger, timeshift.sh
 ├── scripts/                  # Instaladores modulares y mantenimiento
@@ -66,8 +67,8 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.conf, conf/, scripts/, quickshell/,
-│                             # foot/, fuzzel/, themes/
+├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
+│                             # foot/, fuzzel/, themes/{dark,light}/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
@@ -91,8 +92,12 @@ idempotencia.
 7. **Secretos fuera del repo:** `~/.config/opencode/service.json`,
    `~/.config/opencode/auth.json`, `~/.pi/agent/auth.json`, credenciales de
    `~/.gemini/`, `.env*`.
-8. **Configs locales por máquina** van fuera de Git (`hypr/conf/local.conf`,
+8. **Configs locales por máquina** van fuera de Git (`hypr/conf/local.lua`,
+   `hypr/conf/webapps.lua`, `hypr/conf/smart-gaps.lua`,
    `~/.config/quickshell/local.json`, `~/.config/git/local.gitconfig`).
+9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
+   (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
+   servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
 
 ## Flujos típicos
 
@@ -110,9 +115,9 @@ idempotencia.
 - Lógica compartida: `scripts/lib/` o `shell/devctl`.
 
 ### Cambiar un atajo o el menú
-- Atajos: `hypr/conf/keybinds.conf` (usar `$mod` = Super).
+- Atajos: `hypr/conf/keybinds.lua` (usar `mod = "SUPER"` y API `hl.bind` / `hl.dsp.*`).
 - Menú maestro: `hypr/scripts/main-menu.sh` (Fuzzel dmenu).
-- Lanzador unificado: `hypr/quickshell/LauncherWindow.qml` (categoría `dev`).
+- Lanzador unificado: `hypr/quickshell/NotchAppsTab.qml` / `DashboardPopup.qml`.
 - Después: `make refresh` (re-enlaza y recarga Hyprland/Quickshell).
 
 ### Agregar una skill global de IA
@@ -123,10 +128,11 @@ idempotencia.
 
 ### Actualizar o diagnosticar (centro de mando diario: `devctl`)
 - `devctl doctor` (`make verify`): sintaxis, ShellCheck, manifiestos, drivers,
-  symlinks, Podman, skills de IA, keyring y errores de Hyprland.
+  symlinks, Podman, skills de IA, keyring, Quickshell IPC y errores de Hyprland.
 - `devctl status`: resumen rápido local (repo, perfil, tema, Hyprland, Podman, IA).
 - `devctl update` (`make update`): APT `--only-upgrade` + herramientas
-  user-space + Flatpak.
+  user-space + Flatpak (en Testing avisa si quedan paquetes retenidos para
+  `sudo apt full-upgrade` manual revisado por `apt-listbugs`).
 - `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland/Quickshell
   (`sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
@@ -142,7 +148,8 @@ idempotencia.
 - Mensajes en español, con `ok()` / `warn()` / `step()` cuando el script ya los
   define.
 - Rutas relativas al repo con `SCRIPT_DIR` y `REPO_DIR`; nunca asumir `$PWD`.
-- En `hypr/scripts/`, usar `notify-send` y `fuzzel` como en `main-menu.sh`.
+- En `hypr/scripts/`, usar `notify-send` y `fuzzel` como en `main-menu.sh`; usar
+  `LC_ALL=C` cuando se parsea salida de `apt-cache policy`.
 - Los prompts de Fuzzel que deban cerrarse con `Super+Alt+Space` incluyen la
   palabra `Menú`.
 

@@ -1,12 +1,14 @@
 ![status](https://img.shields.io/badge/status-active-success)
-![platform](https://img.shields.io/badge/platform-Debian%20Stable-red)
+![platform](https://img.shields.io/badge/platform-Debian%20Testing%20(rolling)-red)
 ![shell](https://img.shields.io/badge/shell-zsh-green)
 ![podman](https://img.shields.io/badge/podman-rootless-purple)
 ![apps](https://img.shields.io/badge/apps-Flatpak%20%7C%20AppImage-blue)
 
 # Debian Workstation — Hyprland & Dev Environment
 
-Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e IA sobre **Debian Stable** (`trixie`). Incluye **Hyprland como escritorio principal** (con **GNOME estándar** como fallback limpio en GDM), contenedores **Podman Rootless**, shell productiva y runtimes aislados en user-space.
+Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e IA sobre **Debian Testing (rolling)** (variante de pruebas en rama `testing-quickshell` con **Quickshell** y **Hyprland 0.57+ Lua**). Incluye **Hyprland como escritorio principal** (con **GNOME estándar** como fallback limpio en GDM), contenedores **Podman Rootless**, shell productiva y runtimes aislados en user-space.
+
+> El perfil de servidor ([`preseed-server.cfg`](preseed-server.cfg)) permanece independiente en **Debian Stable**. Para el perfil recomendado sin Quickshell, ver la rama `testing`.
 
 ![Dashboard de Quickshell sobre Hyprland](assets/hyprland-dashboard.png)
 
@@ -16,11 +18,11 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 ## ⚡ Quick Start
 
-### 1. Instalar sobre Debian Stable existente
+### 1. Instalar sobre Debian Testing existente
 
 ```bash
 sudo apt update && sudo apt install -y git make
-git clone https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
+git clone -b testing-quickshell https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 
 # Instalación estándar (estación completa + Hyprland, GNOME como fallback)
@@ -43,11 +45,12 @@ devctl doctor        # Chequeo integral de estado del sistema (alias: make verif
 
 ### 3. Instalación desatendida desde cero (opcional: `preseed.cfg` / `preseed-server.cfg`)
 
-Para aprovisionar una estación nueva con [`preseed.cfg`](preseed.cfg), reemplaza antes en una copia local los placeholders:
+Para aprovisionar una estación nueva sobre **Debian Testing (rolling)** usando `debian-testing-amd64-netinst.iso` y [`preseed.cfg`](preseed.cfg), reemplaza antes en una copia local los placeholders (para migrar desde Stable, ver [`docs/stable-to-testing-runbook.md`](docs/stable-to-testing-runbook.md)):
 - `<WIFI_SSID>` y `<WIFI_PASSWORD>`
+- `<TU_NOMBRE_COMPLETO>` y `<TU_USUARIO>`
 - `<PASSWORD_HASH_SHA512>` (generado con `openssl passwd -6`)
 
-Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) (registrado en [`ventoy/ventoy.json`](ventoy/ventoy.json); toma IP inicial por DHCP en la VLAN e incluye `sudo set-static-ip.sh` para congelarla como estática) y reemplaza en una copia local `<ADMIN_SUBNET>`, `<PASSWORD_HASH_SHA512>`, `<ADMIN_SSH_PUBKEY>`, `<PROXMOX_HOST>`, `<PROXMOX_USER>` y `<PROXMOX_DUMP_DIR>`.
+Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde Proxmox sobre SSH**, usa [`preseed-server.cfg`](preseed-server.cfg) junto con `debian-13.8.0-amd64-netinst.iso` en [`ventoy/ventoy.json`](ventoy/ventoy.json).
 
 ---
 
@@ -56,8 +59,8 @@ Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobr
 | Capa | Herramientas principales |
 | :--- | :--- |
 | **Escritorio (Hyprland + GNOME fallback)** | `hyprland`, `quickshell` (shell residente unificado estilo Material 3: Barra superior multi-monitor, Quick Settings acoplado con esquinas cóncavas, Centro de Notificaciones y toasts, OSD de volumen/brillo/bloqueos, Calendario, Lanzador Unificado y Overview/Actividades), `fuzzel` (`--dmenu` para submenús), `foot`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, tema único **Cyber-Teal Material 3** (`dark` / `light` en caliente), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
-| **Sistema & Contenedores** | Debian Stable + Backports, `zRAM` (`zstd`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
-| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
+| **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
+| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)) |
 | **Navegadores, Editores & IA** | Firefox (Flatpak, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Wireshark, Obsidian, LibreOffice |
 
@@ -78,7 +81,7 @@ Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobr
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
 | `devctl theme [dark\|light\|toggle\|menu]` | Consulta o alterna el modo visual unificado |
-| `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.conf` |
+| `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
 
@@ -89,7 +92,7 @@ Para aprovisionar un servidor Debian minimal de **pull-backup desde Proxmox sobr
 | `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback |
 | `make full-install` | Igual que `make install` más Quickemu y configuración de snapshots Timeshift |
 | `make base-install` | Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman) |
-| `make host` | Configura APT (Backports fijado a `<codename>-backports`), CLI moderna, AppImage, Flatpak y subuid/linger |
+| `make host` | Configura APT (Debian Testing rolling), CLI moderna, AppImage, Flatpak y subuid/linger |
 | `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación y limpia residuos previos |
 | `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
 | `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
@@ -220,7 +223,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ~/.config/hypr/scripts/theme-switch.sh menu       # Selector interactivo (Fuzzel)
 ```
 
-- **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.conf` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Foot, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
+- **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.lua` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Foot, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
 - **`dark` (por defecto):** superficies grafito/pizarra tonales + acento cyan-teal (`#22d3ee`) y wallpaper [`dark-wall.jpg`](hypr/themes/dark/wallpapers/dark-wall.jpg).
 - **`light`:** superficies hielo/niebla tonales + acento petrol-teal (`#006d80`) y wallpaper [`light-wall.jpg`](hypr/themes/light/wallpapers/light-wall.jpg).
 - **Yazi:** flavors `cyber-teal-dark` / `cyber-teal-light`; Yazi detecta el fondo del terminal (OSC 11) y elige la paleta de mayor contraste.
@@ -229,7 +232,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ### Personalización local (sin ensuciar Git)
 
 - **Git:** `~/.config/git/local.gitconfig` (`user.name`, `user.email`, firma, etc.).
-- **Hyprland por equipo:** `~/.config/hypr/conf/local.conf` (monitores, sensibilidad, binds locales; inicializado con `make hypr-desktop` / `make hypr-laptop`).
+- **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, sensibilidad, binds locales; inicializado con `make hypr-desktop` / `make hypr-laptop`).
 - **Quickshell:** `~/.config/quickshell/local.json` (altura de barra u opciones locales por equipo).
 - **Paquetes:** edita los manifiestos en [`packages/`](packages/) si haces un fork para tu equipo.
 
@@ -249,9 +252,9 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ```text
 ~/.dotfiles/
 ├── Makefile          # Orquestador de instalación, actualización y perfiles
-├── preseed.cfg       # Instalador desatendido de Debian Stable (workstation)
-├── preseed-server.cfg # Instalador desatendido de Debian Server (pull-backup Proxmox)
-├── packages/         # Listas declarativas de paquetes (apt, backports, flatpak, externos)
+├── preseed.cfg       # Instalador desatendido de Debian Testing rolling (workstation)
+├── preseed-server.cfg # Instalador desatendido de Debian Stable Server (pull-backup Proxmox)
+├── packages/         # Listas declarativas de paquetes (apt, flatpak, externos)
 ├── host/             # setup.sh (sistema base), power.sh (energía sin hibernación), podman.sh y timeshift.sh
 ├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl

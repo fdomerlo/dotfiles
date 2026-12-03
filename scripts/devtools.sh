@@ -10,8 +10,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
-# shellcheck source=scripts/lib/debian.sh
-source "$REPO_DIR/scripts/lib/debian.sh"
 # shellcheck source=scripts/lib/downloads.sh
 source "$REPO_DIR/scripts/lib/downloads.sh"
 
@@ -194,8 +192,6 @@ if ! command -v 7z &> /dev/null && ! command -v 7zz &> /dev/null; then
     YAZI_DEPS+=(7zip)
 fi
 if [ ${#YAZI_DEPS[@]} -gt 0 ]; then
-    # Con sudo cacheado instala sin preguntar; si hay terminal interactiva lo
-    # deja pedir la contraseña. Solo se omite en ejecuciones desatendidas.
     if sudo -n true 2>/dev/null || [ -t 0 ]; then
         echo "Instalando dependencias de Yazi: ${YAZI_DEPS[*]}..."
         sudo apt-get install -y "${YAZI_DEPS[@]}"
@@ -206,23 +202,16 @@ else
     echo "✔ dependencias de previews de Yazi ya están instaladas"
 fi
 
-# Herramientas de usuario que Debian provee en Backports (<codename>-backports, p. ej. rga).
-BACKPORTS_TOOLS_PKGS=()
-read_manifest "$REPO_DIR/packages/apt-backports-tools.txt" BACKPORTS_TOOLS_PKGS
-MISSING_BACKPORTS_TOOLS=()
-for pkg in "${BACKPORTS_TOOLS_PKGS[@]}"; do
-    dpkg -s "$pkg" &> /dev/null || MISSING_BACKPORTS_TOOLS+=("$pkg")
-done
-if [ ${#MISSING_BACKPORTS_TOOLS[@]} -gt 0 ]; then
-    BACKPORTS_SUITE="$(debian_backports_suite)"
+# ripgrep-all (rga): en Debian Testing vive directo en main.
+if ! dpkg -s ripgrep-all &> /dev/null; then
     if sudo -n true 2>/dev/null || [ -t 0 ]; then
-        echo "Instalando herramientas de backports ($BACKPORTS_SUITE): ${MISSING_BACKPORTS_TOOLS[*]}..."
-        sudo apt-get install -y -t "$BACKPORTS_SUITE" "${MISSING_BACKPORTS_TOOLS[@]}"
+        echo "Instalando ripgrep-all (rga)..."
+        sudo apt-get install -y ripgrep-all
     else
-        echo "  (Pendiente: sudo apt install -t $BACKPORTS_SUITE ${MISSING_BACKPORTS_TOOLS[*]})"
+        echo "  (Pendiente: sudo apt install ripgrep-all o ejecutar 'make host')"
     fi
 else
-    echo "✔ herramientas de backports ya están instaladas (rga)"
+    echo "✔ ripgrep-all (rga) ya está instalado"
 fi
 
 # Midnight Commander: alternativa TUI a Yazi, con skin Nord propio.

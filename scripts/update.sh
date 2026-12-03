@@ -17,6 +17,8 @@ ZSHRC_REPO="$REPO_DIR/shell/zshrc"
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
+# shellcheck source=scripts/lib/debian.sh
+source "$REPO_DIR/scripts/lib/debian.sh"
 # shellcheck source=scripts/lib/downloads.sh
 source "$REPO_DIR/scripts/lib/downloads.sh"
 
@@ -63,10 +65,8 @@ if command -v apt-get &>/dev/null; then
 
     BASE_APT_PKGS=()
     OPT_APT_PKGS=()
-    BACKPORTS_TOOLS_PKGS=()
     read_manifest "$REPO_DIR/packages/apt-base.txt" BASE_APT_PKGS
     read_manifest "$REPO_DIR/packages/apt-optional.txt" OPT_APT_PKGS
-    read_manifest "$REPO_DIR/packages/apt-backports-tools.txt" BACKPORTS_TOOLS_PKGS
 
     # Paquetes del escritorio Hyprland: compartidos con scripts/hyprland.sh.
     # shellcheck source=scripts/hyprland-packages.sh
@@ -75,8 +75,7 @@ if command -v apt-get &>/dev/null; then
     CANDIDATES=(
         "${BASE_APT_PKGS[@]}"
         "${OPT_APT_PKGS[@]}"
-        "${BACKPORTS_TOOLS_PKGS[@]}"
-        "${HYPR_BACKPORTS_PKGS[@]}"
+        "${HYPR_CORE_PKGS[@]}"
         "${HYPR_MAIN_PKGS[@]}"
     )
 
@@ -100,6 +99,14 @@ if command -v apt-get &>/dev/null; then
         ok "APT actualizado: ${TO_UPGRADE[*]}"
     else
         ok "APT: nada que actualizar (ningún gestionado instalado)."
+    fi
+
+    # En Testing las transiciones de librerías pueden retener paquetes; avisar sin forzar full-upgrade.
+    if debian_is_testing; then
+        pending_upg=$(LC_ALL=C apt list --upgradable 2>/dev/null | grep -c '/' || true)
+        if [ "${pending_upg:-0}" -gt 0 ]; then
+            warn "Quedan ${pending_upg} paquete(s) APT actualizables/retenidos en Testing (revisá con 'sudo apt full-upgrade'; apt-listbugs validará bugs críticos)."
+        fi
     fi
 else
     warn "apt-get no disponible, omitiendo."
@@ -387,10 +394,7 @@ else
 fi
 
 step "Convergencia Antigravity (/opt + CLI)..."
-# setup_agy.sh es idempotente: si el tarball de Descargas es más nuevo que
-# /opt re-extrae; si no, solo verifica symlink/.desktop/CLI. Barato y seguro.
 bash "$SCRIPT_DIR/setup_agy.sh" || warn "setup_agy.sh falló."
-# Forzar CLI a última versión aunque ya existiera (setup_agy solo instala si falta).
 if command -v agy &>/dev/null || [ -f "$HOME/.local/bin/agy" ]; then
     run_with_zshrc_guard install_antigravity_cli || warn "no se pudo actualizar Antigravity CLI."
     [ -f "$HOME/.local/bin/agy" ] && ln -sf "$HOME/.local/bin/agy" "$HOME/.local/bin/antigravity-cli"

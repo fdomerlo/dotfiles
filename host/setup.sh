@@ -13,60 +13,33 @@ source "$REPO_DIR/scripts/lib/packages.sh"
 source "$REPO_DIR/scripts/lib/debian.sh"
 
 echo "================================================================="
-echo "==> [Debian Stable] Configuración de Sistema y Paquetes Base"
+echo "==> [Debian Testing] Configuración de Sistema y Paquetes Base"
 echo "================================================================="
 
 echo "==> Higiene APT previa (fuentes Docker, duplicados, reparaciones)..."
 bash "$REPO_DIR/scripts/apt-maintenance.sh"
 
 # ------------------------------------------------------------------------------
-# 1. Repositorios extendidos de Debian Stable (Backports)
+# 1. Validación de Debian Testing rolling (sin Backports)
 # ------------------------------------------------------------------------------
-echo "==> Configurando repositorios extendidos para Debian Stable (Backports)..."
+echo "==> Verificando suite Debian Testing (rolling, sin Backports)..."
 
-# Escribe $file solo si su contenido difiere de $content (convergencia idempotente).
-write_if_changed() {
-    local file="$1"
-    local content="$2"
-    mkdir -p "$(dirname "$file")"
-    if [ ! -f "$file" ] || [ "$(cat "$file")" != "$content" ]; then
-        printf '%s\n' "$content" > "$file"
-        return 0
-    fi
-    return 1
-}
-
-# Debian Backports (formato canónico DEB822), solo si el sistema es Debian Stable.
-# La coma final evita confundir 'stable' con '<codename>-backports' en apt-cache policy.
-# Fallback: en una instalación recién hecha puede no haber listas APT todavía;
-# /etc/debian_version numérico (p. ej. 13.1) identifica una release estable.
-IS_STABLE=false
-if command -v apt-cache &>/dev/null && apt-cache policy 2>/dev/null | grep -q 'o=Debian,a=stable,'; then
-    IS_STABLE=true
-elif [ -r /etc/debian_version ] && grep -qE '^[0-9]+\.[0-9]+' /etc/debian_version; then
-    IS_STABLE=true
+BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
+if [ -f "$BACKPORTS_FILE" ]; then
+    rm -f "$BACKPORTS_FILE"
+    echo "  ✔ Eliminado $BACKPORTS_FILE (no aplica en Debian Testing)."
 fi
 
-if [ "$IS_STABLE" = true ]; then
-    BACKPORTS_SUITE="$(debian_backports_suite)"
-    BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
-    DEB_KEYRING="/usr/share/keyrings/debian-archive-keyring.gpg"
-    BACKPORTS_CONTENT=$(cat << EOF
-Types: deb deb-src
-URIs: http://deb.debian.org/debian/
-Suites: $BACKPORTS_SUITE
-Components: main contrib non-free non-free-firmware
-Signed-By: $DEB_KEYRING
-EOF
-)
-    if write_if_changed "$BACKPORTS_FILE" "$BACKPORTS_CONTENT"; then
-        echo "  ✔ Debian Backports configurado ($BACKPORTS_SUITE)."
-    else
-        echo "  ✔ Debian Backports ya actualizado ($BACKPORTS_SUITE)."
+if debian_is_testing; then
+    echo "  ✔ Debian Testing detectado (paquetes desde main)."
+    if ! debian_sources_tracks_testing; then
+        echo "  ⚠️ Tus fuentes APT no usan explícitamente 'Suites: testing'."
+        echo "     Para mantener el sistema en Testing rolling permanente (sin congelarse en un"
+        echo "     codename), usá 'Suites: testing' en /etc/apt/sources.list.d/debian.sources."
     fi
 else
-    echo "  ⚠️ No se detectó Debian Stable; se omite Backports."
-    echo "     Este repositorio solo soporta configuraciones para Debian Stable."
+    echo "  ⚠️ No se detectó el archive 'testing' de Debian en apt-cache policy."
+    echo "     Este repositorio está orientado a estaciones Debian Testing (rolling); continúo con precaución."
 fi
 
 echo "==> Actualizando índices APT (las actualizaciones del sistema corren vía 'devctl update')..."
@@ -82,8 +55,8 @@ FUSE2_DISPONIBLE=false
 # Devuelve 0 si el paquete tiene un candidato de instalación real.
 has_apt_candidate() {
     local candidate
-    candidate=$(apt-cache policy "$1" 2>/dev/null | awk '/Candidato:|Candidate:/ {print; exit}')
-    [ -n "$candidate" ] && ! printf '%s\n' "$candidate" | grep -qE '\(ninguno|\(none'
+    candidate=$(LC_ALL=C apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2; exit}')
+    [ -n "$candidate" ] && [ "$candidate" != "(none)" ]
 }
 
 # 1. Comprobar si existe un candidato de instalación real para FUSE 2
@@ -151,6 +124,6 @@ echo "==> Habilitando systemd linger para $TARGET_USER..."
 loginctl enable-linger "$TARGET_USER"
 
 echo "================================================================="
-echo "✔ Host setup completado (Debian Stable + Backports + Flatpak + AppImage + Podman Rootless)."
-echo "  💡 Si usás notebook o necesitás hibernación, ejecutá: make power"
+echo "✔ Host setup completado (Debian Testing + Flatpak + AppImage + Podman Rootless)."
+echo "  💡 Política de energía (solo suspensión a RAM): make power"
 echo "================================================================="

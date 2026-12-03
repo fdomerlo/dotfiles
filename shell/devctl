@@ -25,7 +25,7 @@ require() {
 
 usage() {
   cat <<'EOF'
-devctl - Centro de mando diario (Debian Stable Workstation)
+devctl - Centro de mando diario (Debian Testing Workstation · Quickshell)
 
 Mantenimiento y diagnóstico:
   devctl doctor                     Diagnóstico integral del sistema y enlaces
@@ -52,8 +52,8 @@ doctor() {
 }
 
 status_cmd() {
-  local branch commit dirty dirty_label codename
-  local profile local_conf_state theme_mode
+  local branch commit dirty dirty_label codename suite
+  local profile local_lua_state theme_mode
   local hypr_state qs_state podman_state ai_backend oc_service
 
   if command -v git >/dev/null 2>&1 && git -C "$BASE_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -72,11 +72,12 @@ status_cmd() {
   fi
 
   codename="$(debian_codename 2>/dev/null || echo "desconocido")"
+  suite="$(debian_suite 2>/dev/null || echo "desconocida")"
   profile="$(bash "$BASE_DIR/hypr/scripts/station-profile.sh" detect 2>/dev/null || echo "desconocido")"
-  if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/conf/local.conf" ]; then
-    local_conf_state="local.conf presente"
+  if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/conf/local.lua" ]; then
+    local_lua_state="local.lua presente"
   else
-    local_conf_state="sin local.conf"
+    local_lua_state="sin local.lua"
   fi
 
   theme_mode="$(bash "$BASE_DIR/hypr/scripts/theme-switch.sh" 2>/dev/null || echo "desconocido")"
@@ -111,8 +112,8 @@ status_cmd() {
   echo "  devctl status — Estado local de la estación"
   echo "================================================================="
   printf '  %-14s %s (%s · %s)\n' "Repo:" "$BASE_DIR" "$branch@$commit" "$dirty_label"
-  printf '  %-14s Debian %s (%s · %s)\n' "Sistema:" "$codename" "$(uname -r)" "$(uname -m)"
-  printf '  %-14s %s (%s)\n' "Perfil:" "$profile" "$local_conf_state"
+  printf '  %-14s Debian %s (%s · %s · %s)\n' "Sistema:" "$suite" "$codename" "$(uname -r)" "$(uname -m)"
+  printf '  %-14s %s (%s)\n' "Perfil:" "$profile" "$local_lua_state"
   printf '  %-14s %s\n' "Tema:" "$theme_mode"
   printf '  %-14s %s · %s\n' "Escritorio:" "$hypr_state" "$qs_state"
   printf '  %-14s %s\n' "Podman:" "$podman_state"

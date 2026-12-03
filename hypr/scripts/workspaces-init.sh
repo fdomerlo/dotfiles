@@ -12,11 +12,11 @@
 # Seis workspaces llenan exactamente la grilla del Overview de Quickshell
 # (3×2 en pantallas anchas y 2×3 en el resto) sin dejar celdas vacías.
 #
-# Los rangos se aplican en caliente con `hyprctl keyword workspace` y
-# persistent:true, así Hyprland crea los workspaces y Waybar los muestra
-# siempre (no hace falta persistent-workspaces en la barra).
+# Los rangos se aplican en caliente con `hyprctl eval "hl.workspace_rule(...)"`
+# (Hyprland 0.57+ Lua) y `persistent = true`, así Hyprland crea los workspaces
+# y Quickshell los agrupa por monitor sin reglas estáticas.
 #
-# Por qué un script y no reglas en workspaces.conf: una regla
+# Por qué un script y no reglas en workspaces.lua: una regla atada a un monitor
 # `workspace = N, monitor:HDMI-A-1` reserva el ID N para ese monitor aunque
 # esté desconectado. Hyprland elige el default de cada monitor con
 # CMonitor::findAvailableDefaultWS(), que salta todo ID atado a otro monitor;
@@ -68,7 +68,7 @@ focused_monitor() {
 }
 
 apply() {
-    local names=() focused="" idx name base n id rule current
+    local names=() focused="" idx name base n id lua_rule current
     local retries=10
     while [ "$retries" -gt 0 ]; do
         mapfile -t names < <(monitors)
@@ -81,22 +81,22 @@ apply() {
     focused="$(focused_monitor)"
 
     # 1. Una regla por workspace: persistent (siempre visible) y default en el
-    #    primero del rango. `hyprctl keyword workspace` dispara
-    #    ensurePersistentWorkspacesPresent(), así que el workspace se crea ya.
+    #    primero del rango. En Hyprland 0.57+ Lua se aplica vía `hyprctl eval`.
     for idx in "${!names[@]}"; do
         name="${names[$idx]}"
         base=$((idx * WS_PER_MONITOR + 1))
         for ((n = 0; n < WS_PER_MONITOR; n++)); do
             id=$((base + n))
-            rule="$id, monitor:$name, persistent:true"
             if [ "$n" -eq 0 ]; then
-                rule="$rule, default:true"
+                lua_rule="hl.workspace_rule({ workspace = '$id', monitor = '$name', persistent = true, default = true })"
+            else
+                lua_rule="hl.workspace_rule({ workspace = '$id', monitor = '$name', persistent = true })"
             fi
-            hyprctl keyword workspace "$rule" >/dev/null
+            hyprctl eval "$lua_rule" >/dev/null
         done
     done
 
-    # 2. Si un monitor quedó fuera de su rango (p. ej. el workspace 11 que
+    # 2. Si un monitor quedó fuera de su rango (p. ej. el workspace 13 que
     #    Hyprland creaba en la notebook), llevarlo al primero del rango. Los
     #    monitores que ya están dentro no se tocan: conectar un monitor no
     #    debe resetear el workspace que el usuario está usando.
@@ -108,13 +108,13 @@ apply() {
             [ "$current" -ge "$base" ] && [ "$current" -lt $((base + WS_PER_MONITOR)) ]; then
             continue
         fi
-        hyprctl dispatch focusmonitor "$name" >/dev/null
-        hyprctl dispatch workspace "$base" >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ monitor = '$name' })" >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ workspace = $base })" >/dev/null
     done
 
     # 3. Devolver el foco al monitor que estaba enfocado.
     if [ -n "$focused" ] && [ "$(focused_monitor)" != "$focused" ]; then
-        hyprctl dispatch focusmonitor "$focused" >/dev/null || true
+        hyprctl dispatch "hl.dsp.focus({ monitor = '$focused' })" >/dev/null || true
     fi
 }
 

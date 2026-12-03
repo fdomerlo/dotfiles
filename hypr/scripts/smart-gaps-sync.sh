@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Sincroniza ~/.config/hypr/conf/smart-gaps.conf según el modo de barra activo
+# Sincroniza ~/.config/hypr/conf/smart-gaps.lua según el modo de barra activo
 # en Quickshell (`bar` | `notch` | `auto`):
 #   - bar / auto : Smart Gaps activas (w[tv1] y f[1] sin gaps/bordes/redondeo)
 #   - notch      : Smart Gaps desactivadas (ventanas únicas/maximizadas conservan
@@ -34,7 +34,7 @@ done
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 LOCAL_JSON="$CONFIG_HOME/quickshell/local.json"
-SMART_GAPS_CONF="$CONFIG_HOME/hypr/conf/smart-gaps.conf"
+SMART_GAPS_LUA="$CONFIG_HOME/hypr/conf/smart-gaps.lua"
 
 if [ -z "$MODE" ] && [ -f "$LOCAL_JSON" ]; then
     if command -v jq >/dev/null 2>&1; then
@@ -55,36 +55,46 @@ fi
 
 MODE_NORM="$(printf '%s' "${MODE:-bar}" | tr '[:upper:]' '[:lower:]' | xargs)"
 
-mkdir -p "$(dirname "$SMART_GAPS_CONF")"
-TMP_FILE="$(mktemp "${SMART_GAPS_CONF}.tmp.XXXXXX")"
+mkdir -p "$(dirname "$SMART_GAPS_LUA")"
+TMP_FILE="$(mktemp "${SMART_GAPS_LUA}.tmp.XXXXXX")"
 trap 'rm -f "$TMP_FILE"' EXIT
 
 case "$MODE_NORM" in
     notch|islands)
         cat >"$TMP_FILE" <<'EOF'
-# Generado automáticamente por smart-gaps-sync.sh (modo: notch).
-# Smart Gaps desactivadas: las ventanas únicas y maximizadas conservan
-# gaps_out, borde y redondeo acordes al notch superior central.
+-- Generado automáticamente por smart-gaps-sync.sh (modo: notch).
+-- Smart Gaps desactivadas: las ventanas únicas y maximizadas conservan
+-- gaps_out, borde y redondeo acordes al notch superior central.
 EOF
         ;;
     *)
         cat >"$TMP_FILE" <<'EOF'
-# Generado automáticamente por smart-gaps-sync.sh (modo: bar/auto).
-# Smart Gaps ("no gaps when only"): cuando hay una sola ventana visible en
-# tiling (w[tv1]) o maximizada (f[1]), elimina márgenes, bordes y redondeo.
-workspace = w[tv1], gapsout:0, gapsin:0
-workspace = f[1], gapsout:0, gapsin:0
-windowrule = match:float false, match:workspace w[tv1], border_size 0
-windowrule = match:float false, match:workspace w[tv1], rounding 0
-windowrule = match:float false, match:workspace f[1], border_size 0
-windowrule = match:float false, match:workspace f[1], rounding 0
+-- Generado automáticamente por smart-gaps-sync.sh (modo: bar/auto).
+-- Smart Gaps ("no gaps when only"): cuando hay una sola ventana visible en
+-- tiling (w[tv1]) o maximizada (f[1]), elimina márgenes, bordes y redondeo.
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+
+hl.window_rule({
+    name        = "no-gaps-wtv1",
+    match       = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+
+hl.window_rule({
+    name        = "no-gaps-f1",
+    match       = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding    = 0,
+})
 EOF
         ;;
 esac
 
 CHANGED=0
-if [ ! -f "$SMART_GAPS_CONF" ] || ! cmp -s "$TMP_FILE" "$SMART_GAPS_CONF"; then
-    mv "$TMP_FILE" "$SMART_GAPS_CONF"
+if [ ! -f "$SMART_GAPS_LUA" ] || ! cmp -s "$TMP_FILE" "$SMART_GAPS_LUA"; then
+    mv "$TMP_FILE" "$SMART_GAPS_LUA"
     CHANGED=1
 fi
 
