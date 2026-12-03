@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Monitor unificado de temperatura de CPU y memoria RAM para Waybar (JSON).
+#
+# Reemplaza los módulos separados cpu/memory en la barra por un único indicador
+# de temperatura de CPU + RAM en uso; al hacer clic abre btop.
+# ==============================================================================
+set -euo pipefail
+
+LC_ALL=C
+export LC_ALL
+
+CPU_TEMP_C=""
+CPU_SENSOR="n/d"
+
+read_cpu_temp() {
+    local hw name lbl lbl_text input_file raw tz tz_type
+
+    for hw in /sys/class/hwmon/hwmon*; do
+        [ -r "$hw/name" ] || continue
+        name="$(<"$hw/name")"
+        case "$name" in
+            coretemp|k10temp|zenpower|cpu_thermal|soc_thermal)
+                for lbl in "$hw"/temp*_label; do
+                    [ -r "$lbl" ] || continue
+                    lbl_text="$(<"$lbl")"
+                    case "$lbl_text" in
+                        "Package id 0"|Tctl|Tdie)
+                            input_file="${lbl%_label}_input"
+                            if [ -r "$input_file" ]; then
+                                raw="$(<"$input_file")"
+                                if [[ "$raw" =~ ^[0-9]+$ ]] && [ "$raw" -gt 1000 ] && [ "$raw" -lt 150000 ]; then
+                                    CPU_TEMP_C="$((raw / 1000))"
+                                    CPU_SENSOR="${name}: ${lbl_text}"
+                                    return 0
+                                fi
+                            fi
+                            ;;
+                    esac
+                done
+                if [ -r "$hw/temp1_input" ]; then
+                    raw="$(<"$hw/temp1_input")"
+                    if [[ "$raw" =~ ^[0-9]+$ ]] && [ "$raw" -gt 1000 ] && [ "$raw" -lt 150000 ]; then
+                        CPU_TEMP_C="$((raw / 1000))"
+                        CPU_SENSOR="$name"
+                        return 0
+                    fi
+                fi
+                ;;
+        esac
+    done
+
+    for tz in /sys/class/thermal/thermal_zone*; do
+        [ -r "$tz/type" ] && [ -r "$tz/temp" ] || continue
+        tz_type="$(<"$tz/type")"
+        case "$tz_type" in
+            x86_pkg_temp|cpu-thermal|TCPU|B0D4|k10temp)
+                raw="$(<"$tz/temp")"
+                if [[ "$raw" =~ ^[0-9]+$ ]] && [ "$raw" -gt 1000 ] && [ "$raw" -lt 150000 ]; then
+                    CPU_TEMP_C="$((raw / 1000))"
+                    CPU_SENSOR="$tz_type"
+                    return 0
+                fi
+                ;;
+        esac
+    done
+
+    for tz in /sys/class/thermal/thermal_zone*; do
+        [ -r "$tz/temp" ] || continue
+        raw="$(<"$tz/temp")"
+        if [[ "$raw" =~ ^[0-9]+$ ]] && [ "$raw" -gt 1000 ] && [ "$raw" -lt 150000 ]; then
+            CPU_TEMP_C="$((raw / 1000))"
+            tz_type="$(cat "$tz/type" 2>/dev/null || printf 'thermal')"
+            CPU_SENSOR="$tz_type"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+read_cpu_temp || true
+
+if [ -n "$CPU_TEMP_C" ]; then
+    temp_disp="${CPU_TEMP_C}°C"
+    if [ "$CPU_TEMP_C" -ge 85 ]; then
+        temp_icon="󰸁"
+    elif [ "$CPU_TEMP_C" -ge 75 ]; then
+        temp_icon="󱃂"
+    elif [ "$CPU_TEMP_C" -ge 55 ]; then
+        temp_icon="󰔏"
+    else
+        temp_icon="󱃃"
+    fi
+    temp_line="Temperatura CPU: ${CPU_TEMP_C}°C (${CPU_SENSOR})"
+else
+    temp_disp="--°C"
+    temp_icon="󰔏"
+    temp_line="Temperatura CPU: n/d"
+fi
+
+mem_stats="$(awk '
+    /^MemTotal:/     { mt = $2 }
+    /^MemAvailable:/ { ma = $2 }
+    /^SwapTotal:/    { st = $2 }
+    /^SwapFree:/     { sf = $2 }
+    END {
+        if (mt > 0) {
+            mu = mt - ma
+            mp = int((mu * 100) / mt)
+            ms = sprintf("%.1fG", mu / 1048576)
+            mf = sprintf("%.2f / %.2f GiB (%d%%)", mu / 1048576, mt / 1048576, mp)
+        } else {
+            mp = 0
+            ms = "--G"
+            mf = "n/d"
+        }
+        if (st > 0) {
+            su = st - sf
+            sp = int((su * 100) / st)
+            swf = sprintf("%.2f / %.2f GiB (%d%%)", su / 1048576, st / 1048576, sp)
+        } else {
+            swf = "desactivada"
+        }
+        printf "%s|%s|%d|%s\n", ms, mf, mp, swf
+    }
+' /proc/meminfo 2>/dev/null || printf -- '--G|n/d|0|n/d\n')"
+
+IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
+load_avg="$(awk '{printf "%s %s %s", $1, $2, $3}' /proc/loadavg 2>/dev/null || printf 'n/d')"
+
+text="${temp_icon} ${temp_disp}  󰍛 ${mem_short}"
+
+class="normal"
+if { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; } || [ "$mem_pct" -ge 95 ]; then
+    class="critical"
+elif { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; } || [ "$mem_pct" -ge 85 ]; then
+    class="warning"
+fi
+
+tooltip="${temp_line}"$'\n'"Memoria RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
+
+if command -v jq >/dev/null 2>&1; then
+    jq -nc --arg text "$text" --arg cls "$class" --arg tip "$tooltip" \
+        '{text: $text, class: $cls, tooltip: $tip}'
+else
+    escaped_tooltip="${tooltip//$'\n'/\\n}"
+    printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
+        "$text" "$class" "$escaped_tooltip"
+fi

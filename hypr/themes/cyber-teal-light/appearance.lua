@@ -10,7 +10,7 @@ hl.config({
     general = {
         gaps_in     = 2,
         gaps_out    = 4,
-        border_size = 2,
+        border_size = 1,
         col = {
             -- Disciplina de color diurna: foco nítido en petrol-teal (#007a91), inactivo suave.
             active_border   = "rgba(007a91ff)",

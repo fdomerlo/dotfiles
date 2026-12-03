@@ -9,7 +9,7 @@ hl.config({
     general = {
         gaps_in     = 2,
         gaps_out    = 4,
-        border_size = 2,
+        border_size = 1,
         col = {
             -- Disciplina de color: foco nítido en cyan (#0db7d4), inactivo sobrio.
             active_border   = "rgba(0db7d4ff)",

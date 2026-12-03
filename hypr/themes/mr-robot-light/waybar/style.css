@@ -116,8 +116,7 @@ window#waybar.empty #window {
 
 /* --- Modulos Derecha (disciplina cromática: neutro en reposo, color en estado) --- */
 
-#cpu,
-#memory,
+#custom-sysmon,
 #power-profiles-daemon,
 #idle_inhibitor,
 #backlight,
@@ -143,8 +142,7 @@ window#waybar.empty #window {
     transition: background 0.12s ease, color 0.12s ease;
 }
 
-#cpu:hover,
-#memory:hover,
+#custom-sysmon:hover,
 #power-profiles-daemon:hover,
 #idle_inhibitor:hover,
 #backlight:hover,
@@ -164,9 +162,17 @@ window#waybar.empty #window {
     color: #f2f7fa;
 }
 
-#cpu,
-#memory {
+#custom-sysmon {
     color: #9bb2bf;
+}
+
+#custom-sysmon.warning {
+    color: #d9b443;
+}
+
+#custom-sysmon.critical {
+    color: #e04f4f;
+    font-weight: bold;
 }
 
 #power-profiles-daemon {

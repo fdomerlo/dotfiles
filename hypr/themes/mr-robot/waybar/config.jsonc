@@ -16,8 +16,7 @@
   ],
   "modules-center": [],
   "modules-right": [
-    "cpu",
-    "memory",
+    "custom/sysmon",
     "power-profiles-daemon",
     "idle_inhibitor",
     "backlight",
@@ -68,18 +67,13 @@
     "separate-outputs": true
   },
 
-  "cpu": {
-    "format": " {usage}%",
+  "custom/sysmon": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/sysmon-status.sh",
+    "return-type": "json",
     "interval": 2,
-    "tooltip": true,
-    "on-click": "foot -e btop"
-  },
-
-  "memory": {
-    "format": "󰍛 {used:0.1f}G",
-    "interval": 2,
-    "tooltip-format": "Memoria en uso: {used:0.2f}GiB de {total:0.2f}GiB",
-    "on-click": "foot -e btop"
+    "on-click": "foot -e btop",
+    "tooltip": true
   },
 
   "power-profiles-daemon": {

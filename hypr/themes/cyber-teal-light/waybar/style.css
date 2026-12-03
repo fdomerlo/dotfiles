@@ -106,8 +106,7 @@ window#waybar.empty #window {
 
 /* --- Módulos Derecha (una sola barra, separadores finos, sin cajas) --- */
 
-#cpu,
-#memory,
+#custom-sysmon,
 #power-profiles-daemon,
 #idle_inhibitor,
 #backlight,
@@ -133,8 +132,7 @@ window#waybar.empty #window {
     transition: background 0.15s ease, color 0.15s ease, border-radius 0.15s ease;
 }
 
-#cpu:hover,
-#memory:hover,
+#custom-sysmon:hover,
 #power-profiles-daemon:hover,
 #idle_inhibitor:hover,
 #backlight:hover,
@@ -150,6 +148,15 @@ window#waybar.empty #window {
     border-left-color: transparent;
     border-radius: 6px;
     color: #162328;
+}
+
+#custom-sysmon.warning {
+    color: #b56b00;
+}
+
+#custom-sysmon.critical {
+    color: #c4324b;
+    font-weight: bold;
 }
 
 #power-profiles-daemon {
