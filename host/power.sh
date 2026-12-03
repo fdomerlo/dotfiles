@@ -131,13 +131,76 @@ elif [ -f "$LOGIND_CONF" ]; then
     echo "  ✔ Eliminado $LOGIND_CONF (equipo sin batería)."
 fi
 
-# 4. Avisos informativos no destructivos.
-if grep -q 'resume=' /proc/cmdline 2>/dev/null; then
-    echo "  ℹ️ El kernel actual aún arrancó con 'resume='; reiniciá el equipo una vez para aplicar la limpieza de GRUB."
+# 4. Swapfile colchón de respaldo en disco (clamp(RAM/4, 2..4) GiB, pri=10 detrás de zRAM pri=100).
+ensure_fstab_swapfile() {
+    local line="/swapfile none swap defaults,pri=10 0 0"
+    if grep -qE '^[[:space:]]*/swapfile[[:space:]]' /etc/fstab; then
+        if ! grep -qE '^[[:space:]]*/swapfile[[:space:]]+none[[:space:]]+swap[[:space:]]+defaults,pri=10[[:space:]]+0[[:space:]]+0[[:space:]]*$' /etc/fstab; then
+            sed -i -E 's|^[[:space:]]*/swapfile[[:space:]]+.*|/swapfile none swap defaults,pri=10 0 0|' /etc/fstab
+            echo "  ✔ Actualizada entrada /swapfile (pri=10) en /etc/fstab."
+        fi
+    else
+        printf '%s\n' "$line" >> /etc/fstab
+        echo "  ✔ Registrado /swapfile (pri=10) en /etc/fstab."
+    fi
+}
+
+if [ "$ROOT_FSTYPE" = "ext4" ]; then
+    TARGET_SWAP_GIB=$(awk '/MemTotal:/ {gb=int(($2+1048575)/1048576/4); if (gb<2) gb=2; if (gb>4) gb=4; print gb}' /proc/meminfo)
+    TARGET_BYTES=$((TARGET_SWAP_GIB * 1024 * 1024 * 1024))
+    TOLERANCE_BYTES=$((512 * 1024 * 1024))
+    MARGIN_BYTES=$((4 * 1024 * 1024 * 1024))
+    AVAIL_BYTES=$(df --output=avail -B1 / | tail -n 1 | tr -dc '0-9')
+    AVAIL_BYTES=${AVAIL_BYTES:-0}
+
+    NEED_CREATE=false
+    if [ -f /swapfile ]; then
+        CUR_BYTES=$(stat -c %s /swapfile 2>/dev/null || echo 0)
+        DIFF=$((CUR_BYTES - TARGET_BYTES))
+        [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
+        if [ "$DIFF" -gt "$TOLERANCE_BYTES" ]; then
+            if [ $((AVAIL_BYTES + CUR_BYTES)) -ge $((TARGET_BYTES + MARGIN_BYTES)) ]; then
+                if grep -qE '^[[:space:]]*/swapfile[[:space:]]' /proc/swaps && ! swapoff /swapfile 2>/dev/null; then
+                    echo "  ⚠️ No se pudo desactivar /swapfile actual para ajustarlo a ${TARGET_SWAP_GIB} GiB (en uso)."
+                else
+                    rm -f /swapfile
+                    NEED_CREATE=true
+                    echo "  -> Redimensionando /swapfile a colchón de ${TARGET_SWAP_GIB} GiB (antes $((CUR_BYTES / 1024 / 1024 / 1024)) GiB)..."
+                fi
+            else
+                echo "  ⚠️ Espacio libre insuficiente en / para recrear /swapfile de ${TARGET_SWAP_GIB} GiB."
+            fi
+        fi
+    else
+        if [ "$AVAIL_BYTES" -ge $((TARGET_BYTES + MARGIN_BYTES)) ]; then
+            NEED_CREATE=true
+        else
+            echo "  ⚠️ Espacio libre insuficiente en / para crear /swapfile colchón (${TARGET_SWAP_GIB} GiB)."
+        fi
+    fi
+
+    if [ "$NEED_CREATE" = true ]; then
+        fallocate -l "${TARGET_SWAP_GIB}G" /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile >/dev/null
+        swapon --priority 10 /swapfile
+        echo "  ✔ Creado /swapfile colchón (${TARGET_SWAP_GIB} GiB, pri=10)."
+    fi
+
+    if [ -f /swapfile ]; then
+        ensure_fstab_swapfile
+        if ! grep -qE '^[[:space:]]*/swapfile[[:space:]]' /proc/swaps; then
+            swapon --priority 10 /swapfile 2>/dev/null || true
+        fi
+        if [ "$NEED_CREATE" = false ]; then
+            echo "  ✔ /swapfile colchón (${TARGET_SWAP_GIB} GiB, pri=10) operativo detrás de zRAM."
+        fi
+    fi
 fi
 
-if [ -f /swapfile ]; then
-    echo "  ℹ️ Se detectó /swapfile en disco; ya no es necesario para hibernar (zRAM gestiona el swap)."
+# 5. Avisos informativos no destructivos.
+if grep -q 'resume=' /proc/cmdline 2>/dev/null; then
+    echo "  ℹ️ El kernel actual aún arrancó con 'resume='; reiniciá el equipo una vez para aplicar la limpieza de GRUB."
 fi
 
 echo "✔ Política de energía completada."

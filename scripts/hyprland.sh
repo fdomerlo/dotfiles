@@ -129,6 +129,11 @@ if [ ! -d "$ACTIVE_THEME_LINK" ]; then
     warn "Modo de tema migrado/inicializado a '$default_mode'."
 fi
 
+if [ -L "$CONFIG_HOME/hypr/hyprland.conf" ] && [[ "$(readlink "$CONFIG_HOME/hypr/hyprland.conf")" == "$HYPR_SRC/"* ]]; then
+    rm -f "$CONFIG_HOME/hypr/hyprland.conf"
+    warn "Eliminado symlink legado de Hyprland 0.55: $CONFIG_HOME/hypr/hyprland.conf"
+fi
+
 link_file "$HYPR_SRC/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.lua"
 
 for f in "$HYPR_SRC"/conf/*.lua; do
@@ -279,11 +284,12 @@ else
     warn "No se encontró la unidad hyprpolkitagent.service; el agente podría no iniciarse."
 fi
 
-for unit in waybar.service hypridle.service hyprsunset.service; do
+for unit in waybar.service swaync.service hypridle.service hyprsunset.service; do
     if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
         systemctl --user disable --now "$unit" 2>/dev/null || true
         systemctl --user mask "$unit" 2>/dev/null || true
     fi
+    systemctl --user reset-failed "$unit" 2>/dev/null || true
 done
 
 # ------------------------------------------------------------------------------

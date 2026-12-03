@@ -191,6 +191,10 @@ done
 # incluidos los antiguos *.conf de Hyprland 0.55).
 prune_stale_links() {
     local dir link
+    if [ -L "$CONFIG_HOME/hypr/hyprland.conf" ] && [[ "$(readlink "$CONFIG_HOME/hypr/hyprland.conf")" == "$HYPR_SRC/"* ]]; then
+        rm -f "$CONFIG_HOME/hypr/hyprland.conf"
+        warn "eliminado symlink heredado de Hyprland 0.55: $CONFIG_HOME/hypr/hyprland.conf"
+    fi
     for dir in "$CONFIG_HOME/hypr" "$CONFIG_HOME/hypr/conf" "$CONFIG_HOME/hypr/scripts" \
                "$CONFIG_HOME/waybar" "$CONFIG_HOME/rofi" "$CONFIG_HOME/fuzzel" "$CONFIG_HOME/foot" \
                "$CONFIG_HOME/swappy" "$CONFIG_HOME/wofi" "$CONFIG_HOME/kitty" \
@@ -271,13 +275,14 @@ if pgrep -x swayosd-server >/dev/null 2>&1; then
     ok "swayosd-server detenido (reemplazado por Quickshell OSD)."
 fi
 
-# Evitar duplicados systemd --user de hypridle / hyprsunset heredados de Debian.
+# Evitar duplicados systemd --user de waybar / swaync / hypridle / hyprsunset heredados de Debian.
 if command -v systemctl >/dev/null 2>&1; then
-    for unit in hypridle.service hyprsunset.service; do
+    for unit in waybar.service swaync.service hypridle.service hyprsunset.service; do
         if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
             systemctl --user disable --now "$unit" 2>/dev/null || true
             systemctl --user mask "$unit" 2>/dev/null || true
         fi
+        systemctl --user reset-failed "$unit" 2>/dev/null || true
     done
 fi
 
