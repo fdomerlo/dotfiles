@@ -92,7 +92,8 @@ list_dev() {
         svc_on=1
     fi
 
-    emit_row "ai-ask"        "󰚩" "Preguntar a la IA"                          "Super+Shift+A" "ia ai preguntar ask consulta asistente"
+    emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          "Super+Shift+A" "ia ai preguntar ask consulta asistente prompt rapido"
+    emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI rápida)"             ""              "ia ai preguntar tui mini hydrogen rapido chat"
     emit_row "ai-open"       "󰆍" "$open_title"                                "Super+Shift+I" "opencode antigravity agy agente ia ai terminal code"
     emit_row "ai-explain"    "󰆧" "IA: Explicar texto (selección / clip)"      "Super+Ctrl+I"  "ia explicar seleccion portapapeles texto"
     emit_row "ai-error"      "󰀪" "IA: Explicar error (portapapeles)"          ""              "ia explicar error falla traza log portapapeles"
@@ -187,6 +188,7 @@ run_action() {
         # Dev & IA
         ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Menú · IA:' "$SCRIPTS/ai.sh" menu ;;
         ai-ask)        detach "$SCRIPTS/ai.sh" ask ;;
+        ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
         ai-open)       detach "$SCRIPTS/ai.sh" open ;;
         ai-explain)    detach "$SCRIPTS/ai.sh" explain ;;
         ai-error)      detach "$SCRIPTS/ai.sh" error ;;
