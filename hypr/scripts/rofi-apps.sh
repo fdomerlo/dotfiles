@@ -7,7 +7,7 @@
 # - Caché en $XDG_RUNTIME_DIR invalidada automáticamente por mtime de carpetas
 #   .desktop (~15 ms en aperturas posteriores).
 # - Ordena por uso reciente (MRU en ~/.cache/rofi-apps-mru.json) + alfabético.
-# - Lanza apps vía `gio launch` (o `kitty --` si Terminal=true).
+# - Lanza apps vía Gio DesktopAppInfo asíncrono (o `kitty --` si Terminal=true).
 # ==============================================================================
 set -euo pipefail
 
@@ -103,6 +103,59 @@ CATEGORY_GLYPHS = [
     ("System", "󰒓"),
 ]
 
+# `gio launch` sale antes de esperar la respuesta Activate en apps DBusActivatable=true
+# (p. ej. org.gnome.Settings), haciendo que dbus-daemon cancele la activación en frío.
+# Este helper desacoplado mantiene vivo GLib.MainLoop hasta completar launch_uris_async.
+_DETACHED_LAUNCH_HELPER = """
+import shutil, subprocess, sys
+desktop_path = sys.argv[1]
+fallback_cmd = sys.argv[2:]
+launched = False
+try:
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+    try:
+        gi.require_version("GioUnix", "2.0")
+        from gi.repository import GioUnix
+        DesktopAppInfo = GioUnix.DesktopAppInfo
+    except (ValueError, ImportError):
+        DesktopAppInfo = Gio.DesktopAppInfo
+
+    info = DesktopAppInfo.new_from_filename(desktop_path)
+    if info is not None:
+        loop = GLib.MainLoop()
+        result = {"ok": False}
+
+        def on_done(obj, res):
+            try:
+                result["ok"] = bool(obj.launch_uris_finish(res))
+            except Exception:
+                result["ok"] = False
+            finally:
+                loop.quit()
+
+        GLib.timeout_add_seconds(15, loop.quit)
+        info.launch_uris_async([], Gio.AppLaunchContext.new(), None, on_done)
+        loop.run()
+        launched = result["ok"]
+except Exception:
+    launched = False
+
+if not launched:
+    if fallback_cmd and (shutil.which(fallback_cmd[0]) or fallback_cmd[0].startswith("/")):
+        cmd = fallback_cmd
+    else:
+        cmd = ["gio", "launch", desktop_path]
+    subprocess.Popen(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+"""
+
 
 def load_mru() -> dict:
     try:
@@ -140,12 +193,16 @@ def launch_desktop(desktop_path: str) -> None:
 
     terminal = False
     exec_line = ""
+    work_dir = None
     try:
         cp = configparser.RawConfigParser(interpolation=None, strict=False)
         cp.read(path, encoding="utf-8")
         if cp.has_section("Desktop Entry"):
             terminal = cp.get("Desktop Entry", "Terminal", fallback="false").strip().lower() == "true"
             exec_line = cp.get("Desktop Entry", "Exec", fallback="").strip()
+            raw_path = cp.get("Desktop Entry", "Path", fallback="").strip()
+            if raw_path and Path(raw_path).is_dir():
+                work_dir = raw_path
     except Exception:
         pass
 
@@ -155,6 +212,7 @@ def launch_desktop(desktop_path: str) -> None:
         if cmd:
             subprocess.Popen(
                 [TERMINAL_BIN, "--", *cmd],
+                cwd=work_dir,
                 stdin=devnull,
                 stdout=devnull,
                 stderr=devnull,
@@ -162,11 +220,14 @@ def launch_desktop(desktop_path: str) -> None:
             )
             return
 
+    fallback_cmd = [p for p in strip_field_codes(exec_line) if p not in ("@@u", "@@")] if exec_line else []
     subprocess.Popen(
-        ["gio", "launch", str(path)],
+        [sys.executable, "-c", _DETACHED_LAUNCH_HELPER, str(path), *fallback_cmd],
+        cwd=work_dir,
         stdin=devnull,
         stdout=devnull,
         stderr=devnull,
+        close_fds=True,
         start_new_session=True,
     )
 
