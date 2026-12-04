@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (4 temas: cyber-teal, cyber-teal-light,
-# mr-robot y mr-robot-light).
+# Intercambiador de temas de Hyprland (cyber-dark, cyber-light, soft-light y soft-dark).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,

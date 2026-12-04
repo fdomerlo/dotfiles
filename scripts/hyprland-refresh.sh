@@ -43,8 +43,8 @@ echo "================================================================="
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    ln -sfn cyber-teal "$ACTIVE_THEME_LINK"
-    warn "Tema activo ausente o retirado; se configuró cyber-teal por defecto."
+    ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
+    warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
 fi
 
 link_file() {

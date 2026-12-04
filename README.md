@@ -12,7 +12,7 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 ![Tiling en Hyprland con Zed, btop y Bruno](assets/hyprland-tiling.png)
 
-*Tema `cyber-teal` en Hyprland con Waybar, Zed, `btop` y Bruno en tiling.*
+*Tema `cyber-dark` en Hyprland con Waybar, Zed, `btop` y Bruno en tiling.*
 
 ---
 
@@ -58,7 +58,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-dark` / `cyber-light` / `soft-light` / `soft-dark`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
@@ -80,7 +80,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
-| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-teal` / `cyber-teal-light` / `mr-robot` / `mr-robot-light`) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-dark` / `cyber-light` / `soft-light` / `soft-dark`) |
 | `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
@@ -213,10 +213,10 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ~/.config/hypr/scripts/theme-switch.sh menu       # Selector interactivo (Super+Shift+T)
 ```
 
-- **`cyber-teal`:** tema oscuro principal con estética glass redondeada, acento cyan disciplinado, barra flotante unificada de `40 px`, blur suave, tipografía `Inter` en UI y wallpaper por defecto [`northern-lights.jpg`](hypr/themes/cyber-teal/wallpapers/northern-lights.jpg).
-- **`cyber-teal-light`:** contraparte diurna de `cyber-teal` con la misma geometría, barra flotante unificada translúcida, tipografía `Inter` y acento petrol-teal de alto contraste sobre superficies hielo/niebla. GTK/libadwaita (`prefer-light` + acento `teal`) acompañan el modo claro, con wallpaper por defecto [`glacier-mist.jpg`](hypr/themes/cyber-teal-light/wallpapers/glacier-mist.jpg).
-- **`mr-robot`:** estilo terminal plano con bordes acero, Smart Gaps sin márgenes con una sola ventana, tipografía `JetBrains Mono` y wallpaper por defecto [`cyber-tower.jpg`](hypr/themes/mr-robot/wallpapers/cyber-tower.jpg).
-- **`mr-robot-light`:** contraparte diurna táctica de `mr-robot` con la misma geometría cortante (`0–2 px`, sin blur ni sombras), Smart Gaps, `JetBrains Mono`, HUD Waybar oscuro semiopaco sobre apps claras y paleta fría de papel técnico/acero con alertas carmesí. GTK/libadwaita (`prefer-light` + acento `slate`) acompañan el modo claro, con wallpaper por defecto [`concrete-mist.jpg`](hypr/themes/mr-robot-light/wallpapers/concrete-mist.jpg).
+- **`cyber-dark`:** tema oscuro principal con estética glass redondeada, acento cyan disciplinado, barra flotante unificada de `40 px`, blur suave, tipografía `Inter` en UI (`JetBrains Mono` en workspaces) y wallpaper por defecto [`dark-wall.jpg`](hypr/themes/cyber-dark/wallpapers/dark-wall.jpg).
+- **`cyber-light`:** contraparte diurna de `cyber-dark` con la misma geometría, barra flotante unificada translúcida, tipografía `Inter` (`JetBrains Mono` en workspaces) y acento petrol-teal de alto contraste sobre superficies hielo/niebla. GTK/libadwaita (`prefer-light` + acento `teal`) acompañan el modo claro, con wallpaper por defecto [`light-wall.jpg`](hypr/themes/cyber-light/wallpapers/light-wall.jpg).
+- **`soft-light`:** propuesta editorial cálida y minimalista (papel marfil `#f4efe6`, salvia y terracota pastel), esquinas amplias (`14 px` en ventanas, píldoras redondeadas en Waybar sin divisores verticales), tipografía humanista `Atkinson Hyperlegible`, sombras difusas, acento GTK `green` (`prefer-light`) y wallpaper por defecto [`soft-light.jpg`](hypr/themes/soft-light/wallpapers/soft-light.jpg).
+- **`soft-dark`:** contraparte nocturna serena de `soft-light` en grafito espresso cálido (`#1a1816` / `#1f1c19`), salvia pastel (`#8fb5a3`) y durazno/arcilla (`#d99b7e`), manteniendo la misma geometría orgánica y tipografía `Atkinson Hyperlegible`, con acento GTK `green` (`prefer-dark`) y wallpaper por defecto [`soft-dark.jpg`](hypr/themes/soft-dark/wallpapers/soft-dark.jpg).
 - **Sincronización CLI/TUI:** al alternar a un tema `*light*`, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
 

@@ -1,0 +1,118 @@
+/* ==============================================================================
+ * Rofi 2.0 - Selector visual de ventanas y workspaces Soft-Dark
+ * ============================================================================== */
+
+* {
+    bg:            #1f1c19f7;
+    msg-bg:        #282420ff;
+    card-bg:       #25221eeb;
+    card-border:   #ece5db14;
+    fg:            #ece5dbff;
+    fg-muted:      #9f9589ff;
+    accent:        #8fb5a3ff;
+    sel-fg:        #1a1816ff;
+    border-col:    #8fb5a333;
+
+    active-bg:     #2d3832ff;
+    active-border: #8fb5a366;
+    active-fg:     #ece5dbff;
+
+    empty-bg:      #221f1c99;
+    empty-border:  #ece5db0d;
+    empty-fg:      #9f9589ff;
+
+    font: "Atkinson Hyperlegible 11.5";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 1140px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @border-col;
+    border-radius: 18px;
+}
+
+mainbox {
+    padding: 26px 28px;
+    spacing: 18px;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 11px 16px;
+    background-color: @msg-bg;
+    border: 1px solid;
+    border-color: @card-border;
+    border-radius: 12px;
+}
+
+textbox {
+    text-color: @fg;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 16px;
+}
+
+element {
+    padding: 20px 18px;
+    border: 1px solid;
+    border-radius: 14px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border-color: @card-border;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @active-bg;
+    border-color: @active-border;
+    text-color: @active-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @empty-bg;
+    border-color: @empty-border;
+    text-color: @empty-fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @accent;
+    border-color: @accent;
+    text-color: @sel-fg;
+}
+
+element-text {
+    font: "Atkinson Hyperlegible 84";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

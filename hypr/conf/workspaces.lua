@@ -20,6 +20,6 @@
 -- persistent-workspaces. La cantidad por monitor se ajusta con WS_PER_MONITOR
 -- en workspaces-init.sh y workspace-cycle.sh.
 --
--- La estética de bordes, márgenes y Smart Gaps (w[tv1]/f[1] en mr-robot)
+-- La estética de bordes, márgenes y Smart Gaps (w[tv1]/f[1])
 -- vive por tema en hypr/themes/<tema>/appearance.lua.
 -- ==============================================================================

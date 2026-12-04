@@ -38,10 +38,10 @@ active_theme() {
 
 fallback_color() {
     case "$(active_theme || true)" in
-        cyber-teal-light) printf '#f2f6f7' ;;
-        mr-robot-light)   printf '#edf1f4' ;;
-        mr-robot)         printf '#05080b' ;;
-        *)                printf '#0c1012' ;;
+        cyber-light) printf '#f2f6f7' ;;
+        soft-light)  printf '#f4efe6' ;;
+        soft-dark)   printf '#1a1816' ;;
+        *)           printf '#0c1012' ;;
     esac
 }
 

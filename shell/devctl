@@ -36,7 +36,7 @@ Mantenimiento y diagnóstico:
   devctl clean [--deep]             Limpieza estándar (o profunda con --deep)
 
 Escritorio, perfiles e IA:
-  devctl theme [tema|toggle|menu]   Consulta o cambia tema (cyber-teal / light / mr-robot / light)
+  devctl theme [tema|toggle|menu]   Consulta o cambia tema (cyber-dark / cyber-light / soft-light / soft-dark)
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA (menu, open, ask, diff, backend, service...)

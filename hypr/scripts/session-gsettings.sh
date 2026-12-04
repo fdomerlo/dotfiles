@@ -26,18 +26,18 @@ active_theme() {
 # de quedar azules cuando el escritorio usa otra paleta.
 accent_for_theme() {
     case "$1" in
-        mr-robot|mr-robot-light)     printf 'slate' ;;
-        cyber-teal|cyber-teal-light) printf 'teal' ;;
-        *)                           printf 'blue' ;;
+        cyber-dark|cyber-light) printf 'teal' ;;
+        soft-light|soft-dark)   printf 'green' ;;
+        *)                      printf 'blue' ;;
     esac
 }
 
-# Esquema claro/oscuro por tema. Los temas *-light declaran prefer-light y el
+# Esquema claro/oscuro por tema. Los temas *light* declaran prefer-light y el
 # resto prefer-dark para que libadwaita y las apps GTK acompañen el escritorio.
 scheme_for_theme() {
     case "$1" in
-        cyber-teal-light|mr-robot-light) printf 'prefer-light' ;;
-        *)                               printf 'prefer-dark' ;;
+        *light*) printf 'prefer-light' ;;
+        *)       printf 'prefer-dark' ;;
     esac
 }
 
