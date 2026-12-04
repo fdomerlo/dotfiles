@@ -1,0 +1,117 @@
+/* ==============================================================================
+ * Rofi 2.0 - Selector visual de ventanas y workspaces Mr. Robot Light
+ * ============================================================================== */
+
+* {
+    bg:            #edf1f4f7;
+    msg-bg:        #dfe6ecff;
+    card-bg:       #e3eaefcc;
+    card-border:   #1d617d44;
+    fg:            #0d171dff;
+    fg-muted:      #5f7684ff;
+    accent:        #1d617dff;
+    sel-fg:        #edf1f4ff;
+    border-col:    #1d617dff;
+
+    active-bg:     #d2e3ecff;
+    active-border: #1d617dff;
+    active-fg:     #0d171dff;
+
+    empty-bg:      #e6ecf099;
+    empty-border:  #1d617d24;
+    empty-fg:      #5f7684ff;
+
+    font: "JetBrains Mono 10.5";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 1140px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @border-col;
+    border-radius: 0px;
+}
+
+mainbox {
+    padding: 22px 24px;
+    spacing: 16px;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 10px 14px;
+    background-color: @msg-bg;
+    border: 1px solid;
+    border-color: @card-border;
+}
+
+textbox {
+    text-color: @fg;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 12px;
+}
+
+element {
+    padding: 20px 18px;
+    border: 1px solid;
+    border-radius: 0px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border-color: @card-border;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @active-bg;
+    border-color: @active-border;
+    text-color: @active-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @empty-bg;
+    border-color: @empty-border;
+    text-color: @empty-fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @accent;
+    border-color: @accent;
+    text-color: @sel-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 82";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

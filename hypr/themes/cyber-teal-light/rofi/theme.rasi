@@ -1,18 +1,19 @@
 /* ==============================================================================
- * Rofi 2.0 - Cyber-Teal Light (Ergonomía Diurna · alabastro mate + selección AAA)
+ * Rofi 2.0 - Cyber-Teal Light (Centro Unificado · alabastro mate + AAA)
  * ============================================================================== */
 
 * {
-    bg:          #f2f6f7f0;
-    bg-alt:      #e5edf0cc;
+    bg:          #f2f6f7f2;
+    bg-alt:      #e2ecef99;
+    row-bg:      #fafcfdcc;
     divider:     #00667a33;
     sel-bg:      #d2e8eeff;
     fg:          #162328ff;
-    fg-muted:    #4f666dff;
-    accent:      #00667aff;
-    accent-hi:   #004f5fff;
+    fg-muted:    #435a61ff;
+    accent:      #005f73ff;
+    accent-hi:   #004756ff;
+    sel-fg:      #f7fbfcff;
     urgent:      #b5233dff;
-    urgent-fg:   #f7fbfcff;
     border-col:  #00667acc;
 
     font: "Inter 11";
@@ -26,29 +27,33 @@
 window {
     location: center;
     anchor: center;
-    width: 640px;
+    width: 780px;
+    height: 657px;
     background-color: @bg;
     border: 2px solid;
     border-color: @border-col;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 mainbox {
-    padding: 20px 24px;
-    spacing: 12px;
-    children: [ "inputbar", "mode-switcher", "message", "listview" ];
+    padding: 24px 26px;
+    spacing: 14px;
+    children: [ "inputbar", "mode-switcher", "message", "listview", "textbox-hints" ];
 }
 
 inputbar {
-    padding: 2px 2px 10px 2px;
-    spacing: 8px;
-    background-color: transparent;
-    border: 0px 0px 1px 0px;
+    expand: false;
+    padding: 11px 14px;
+    spacing: 10px;
+    background-color: @bg-alt;
+    border: 1px solid;
     border-color: @divider;
+    border-radius: 8px;
     children: [ "prompt", "textbox-prompt-colon", "entry" ];
 }
 
 prompt {
+    font: "Inter Bold 11.5";
     text-color: @accent;
     vertical-align: 0.5;
 }
@@ -56,12 +61,14 @@ prompt {
 textbox-prompt-colon {
     expand: false;
     str: "›";
+    font: "Inter 12";
     text-color: @fg-muted;
     vertical-align: 0.5;
 }
 
 entry {
-    placeholder: "Buscar...";
+    font: "Inter 11.5";
+    placeholder: "Buscar aplicaciones, ventanas o acciones...";
     placeholder-color: @fg-muted;
     text-color: @fg;
     cursor: text;
@@ -69,89 +76,111 @@ entry {
 }
 
 mode-switcher {
-    spacing: 5px;
+    expand: false;
+    padding: 4px;
+    spacing: 4px;
+    background-color: @bg-alt;
+    border: 1px solid;
+    border-color: @divider;
+    border-radius: 8px;
 }
 
 button {
-    padding: 6px 8px;
+    padding: 8px 10px;
     background-color: transparent;
     text-color: @fg-muted;
     border: 1px solid;
     border-color: transparent;
     border-radius: 6px;
     horizontal-align: 0.5;
+    vertical-align: 0.5;
     cursor: pointer;
 }
 
 button selected {
-    background-color: @sel-bg;
-    border-color: @divider;
-    text-color: @accent-hi;
+    background-color: @accent;
+    border-color: @accent;
+    text-color: @sel-fg;
 }
 
 message {
-    padding: 7px 10px;
+    expand: false;
+    padding: 8px 12px;
     background-color: @bg-alt;
     border: 1px solid;
     border-color: @divider;
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 textbox {
     text-color: @fg-muted;
+    vertical-align: 0.5;
 }
 
 listview {
-    lines: 10;
+    lines: 9;
     columns: 1;
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 2px;
+    spacing: 5px;
 }
 
 element {
-    padding: 8px 11px;
-    border: 0px 0px 0px 2px;
+    padding: 10px 14px;
+    border: 1px solid;
     border-color: transparent;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: transparent;
+    background-color: @row-bg;
+    border-color: #00667a1f;
     text-color: @fg;
 }
 
 element selected.normal {
     background-color: @sel-bg;
-    text-color: @fg;
-    border: 0px 0px 0px 2px;
     border-color: @accent;
+    text-color: @fg;
 }
 
 element normal.urgent,
 element alternate.urgent {
-    background-color: transparent;
+    background-color: @row-bg;
+    border-color: #b5233d33;
     text-color: @urgent;
 }
 
 element selected.urgent {
     background-color: @urgent;
-    text-color: @urgent-fg;
-    border: 0px 0px 0px 2px;
     border-color: @urgent;
+    text-color: @sel-fg;
 }
 
 element-text {
+    font: "Inter 11";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #004f5fff;
+    highlight: bold underline #004756ff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #004f5fff;
+    highlight: bold underline #004756ff;
+}
+
+textbox-hints {
+    expand: false;
+    padding: 10px 8px 0px 8px;
+    border: 1px 0px 0px 0px;
+    border-color: @divider;
+    font: "Inter 9.5";
+    text-color: @fg-muted;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    content: "← / → · Tab pestaña   ·   ↑ / ↓ elegir   ·   Enter abrir   ·   Esc cerrar";
 }

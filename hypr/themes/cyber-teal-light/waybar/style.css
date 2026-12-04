@@ -1,5 +1,7 @@
 /* ==============================================================================
-   Waybar - Cyber-Teal Light (Ergonomía Diurna · alabastro mate + semántica AA)
+   Waybar - Cyber-Teal Light (Ergonomía Diurna · pizarra clara + semántica AA)
+   Superficie levemente más oscura que las ventanas blancas (#dce6ea) para
+   evitar que la barra se funda con aplicaciones claras sin perder polaridad.
    ============================================================================== */
 
 * {
@@ -19,10 +21,11 @@ window#waybar {
 
 /* Isla flotante por defecto (escritorio vacío o >= 2 ventanas en tiling) */
 window#waybar > box {
+    min-height: 34px;
     margin: 4px 4px 0 4px;
     padding: 3px 8px;
-    background: rgba(242, 246, 247, 0.92);
-    border: 1px solid rgba(0, 102, 122, 0.28);
+    background: rgba(220, 230, 234, 0.94);
+    border: 1px solid rgba(0, 102, 122, 0.34);
     border-radius: 10px;
     transition: margin 0.15s ease, border-radius 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
@@ -31,10 +34,10 @@ window#waybar > box {
 window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
-    padding: 3px 8px;
-    background: rgba(242, 246, 247, 0.96);
+    padding: 4px 8px 3px 8px;
+    background: rgba(220, 230, 234, 0.97);
     border: none;
-    border-bottom: 1px solid rgba(0, 102, 122, 0.26);
+    border-bottom: 1px solid rgba(0, 102, 122, 0.36);
     border-radius: 0;
 }
 
@@ -44,7 +47,7 @@ window#waybar.fullscreen > box {
     font-family: "JetBrains Mono", "Inter", sans-serif;
     font-size: 14.5px;
     font-weight: 700;
-    color: #00667a;
+    color: #005f73;
     padding: 0 10px;
     margin: 4px 2px;
     border-radius: 6px;
@@ -53,14 +56,14 @@ window#waybar.fullscreen > box {
 }
 
 #custom-launcher:hover {
-    background: rgba(0, 102, 122, 0.14);
-    color: #004f5f;
+    background: rgba(0, 95, 115, 0.15);
+    color: #004756;
 }
 
 #workspaces {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(22, 35, 40, 0.14);
+    border-left: 1px solid rgba(22, 35, 40, 0.16);
     border-radius: 0;
     margin: 4px 2px;
     padding: 0 4px 0 8px;
@@ -69,7 +72,7 @@ window#waybar.fullscreen > box {
 #workspaces button {
     padding: 0 8px;
     margin: 0 1px;
-    color: #4f666d;
+    color: #435a61;
     background: transparent;
     border-radius: 6px;
     transition: all 0.15s ease;
@@ -77,7 +80,7 @@ window#waybar.fullscreen > box {
 
 #workspaces button:hover {
     color: #162328;
-    background: rgba(0, 102, 122, 0.14);
+    background: rgba(0, 95, 115, 0.15);
 }
 
 #workspaces button.active {
@@ -94,22 +97,22 @@ window#waybar.fullscreen > box {
 #custom-media {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(22, 35, 40, 0.14);
+    border-left: 1px solid rgba(22, 35, 40, 0.16);
     border-radius: 0;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #425960;
+    color: #364d54;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #263b42;
+    color: #20343b;
     font-weight: 600;
     padding: 0 12px;
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(22, 35, 40, 0.14);
+    border-left: 1px solid rgba(22, 35, 40, 0.16);
     border-radius: 0;
     margin: 4px 2px;
 }
@@ -141,11 +144,11 @@ window#waybar.empty #window {
 #custom-power {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(22, 35, 40, 0.14);
+    border-left: 1px solid rgba(22, 35, 40, 0.16);
     border-radius: 0;
     margin: 4px 0;
     padding: 0 10px;
-    color: #263b42;
+    color: #20343b;
     transition: background 0.15s ease, color 0.15s ease, border-radius 0.15s ease;
 }
 
@@ -161,14 +164,14 @@ window#waybar.empty #window {
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: rgba(0, 102, 122, 0.14);
+    background: rgba(0, 95, 115, 0.15);
     border-left-color: transparent;
     border-radius: 6px;
     color: #162328;
 }
 
 #custom-sysmon.warning {
-    color: #995800;
+    color: #8a4f00;
 }
 
 #custom-sysmon.critical {
@@ -177,7 +180,7 @@ window#waybar.empty #window {
 }
 
 #power-profiles-daemon {
-    color: #4f666d;
+    color: #435a61;
 }
 
 #power-profiles-daemon.performance {
@@ -185,25 +188,25 @@ window#waybar.empty #window {
 }
 
 #power-profiles-daemon.power-saver {
-    color: #147d64;
+    color: #0f6b55;
 }
 
 #idle_inhibitor {
-    color: #4f666d;
+    color: #435a61;
     font-size: 15.5px;
 }
 
 #idle_inhibitor.activated {
-    color: #00667a;
+    color: #005f73;
 }
 
 #battery.charging,
 #battery.plugged {
-    color: #00667a;
+    color: #005f73;
 }
 
 #battery.warning:not(.charging) {
-    color: #995800;
+    color: #8a4f00;
 }
 
 #battery.critical:not(.charging) {
@@ -220,58 +223,58 @@ window#waybar.empty #window {
 }
 
 #custom-vpn {
-    color: #147d64;
+    color: #0f6b55;
     font-weight: bold;
 }
 
 #bluetooth.disabled {
-    color: #5c737a;
+    color: #50676e;
 }
 
 #bluetooth.connected {
-    color: #00667a;
+    color: #005f73;
 }
 
 #custom-notification {
-    color: #4f666d;
+    color: #435a61;
     font-size: 15.5px;
 }
 
 #custom-notification.notification {
-    color: #00667a;
+    color: #005f73;
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification {
-    color: #995800;
+    color: #8a4f00;
 }
 
 /* Servicio de fondo OpenCode: siempre visible; atenuado cuando está apagado. */
 #custom-ai-service {
-    color: #147d64;
+    color: #0f6b55;
 }
 
 #custom-ai-service.idle {
-    color: rgba(79, 102, 109, 0.55);
+    color: rgba(67, 90, 97, 0.58);
 }
 
 #custom-ai-service:hover {
-    background: rgba(20, 125, 100, 0.14);
+    background: rgba(15, 107, 85, 0.14);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #0e634f;
+    color: #0a5241;
 }
 
 /* Luz nocturna: solo aparece mientras el filtro está activo. */
 #custom-nightlight {
-    color: #995800;
+    color: #8a4f00;
 }
 
 #custom-nightlight:hover {
-    background: rgba(153, 88, 0, 0.14);
+    background: rgba(138, 79, 0, 0.14);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #784400;
+    color: #6b3d00;
 }
 
 /* Grabación de pantalla: parpadea como un indicador REC. */
@@ -328,8 +331,8 @@ window#waybar.empty #window {
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(246, 249, 250, 0.98);
-    border: 1px solid rgba(0, 102, 122, 0.30);
+    background: rgba(242, 246, 247, 0.98);
+    border: 1px solid rgba(0, 102, 122, 0.34);
     border-radius: 8px;
 }
 

@@ -129,7 +129,7 @@ mem_stats="$(awk '
 IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
 load_avg="$(awk '{printf "%s %s %s", $1, $2, $3}' /proc/loadavg 2>/dev/null || printf 'n/d')"
 
-text="${temp_icon} ${temp_disp}  󰍛 ${mem_short}"
+text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
 
 class="normal"
 if { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; } || [ "$mem_pct" -ge 95 ]; then

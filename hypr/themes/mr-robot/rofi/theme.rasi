@@ -1,13 +1,13 @@
 /* ==============================================================================
- * Rofi 2.0 - Mr. Robot / fsociety (alineado a Fuzzel)
- * Fondo casi negro, borde acero de 1px, esquinas rectas, input plano.
+ * Rofi 2.0 - Mr. Robot / fsociety (Centro Unificado táctico 1px)
+ * Fondo casi negro, paneles enmarcados, esquinas rectas, alto contraste.
  * ============================================================================== */
 
 * {
     bg:          #05080bf7;
     bg-alt:      #0d151bff;
+    row-bg:      #0b1218cc;
     divider:     #2e749155;
-    tab-active:  #2e749155;
     fg:          #c3d2ddff;
     fg-muted:    #5a7585ff;
     accent:      #2e7491ff;
@@ -27,7 +27,8 @@
 window {
     location: center;
     anchor: center;
-    width: 620px;
+    width: 780px;
+    height: 630px;
     background-color: @bg;
     border: 1px solid;
     border-color: @border-col;
@@ -35,21 +36,24 @@ window {
 }
 
 mainbox {
-    padding: 18px 22px;
-    spacing: 10px;
-    children: [ "inputbar", "mode-switcher", "message", "listview" ];
+    padding: 22px 24px;
+    spacing: 12px;
+    children: [ "inputbar", "mode-switcher", "message", "listview", "textbox-hints" ];
 }
 
 inputbar {
-    padding: 2px 2px 10px 2px;
-    spacing: 8px;
-    background-color: transparent;
-    border: 0px 0px 1px 0px;
+    expand: false;
+    padding: 10px 14px;
+    spacing: 10px;
+    background-color: @bg-alt;
+    border: 1px solid;
     border-color: @divider;
+    border-radius: 0px;
     children: [ "prompt", "textbox-prompt-colon", "entry" ];
 }
 
 prompt {
+    font: "JetBrains Mono Bold 11";
     text-color: @accent-hi;
     vertical-align: 0.5;
 }
@@ -57,12 +61,14 @@ prompt {
 textbox-prompt-colon {
     expand: false;
     str: ">";
+    font: "JetBrains Mono 11";
     text-color: @fg-muted;
     vertical-align: 0.5;
 }
 
 entry {
-    placeholder: "Buscar...";
+    font: "JetBrains Mono 11";
+    placeholder: "Buscar aplicaciones, ventanas o acciones...";
     placeholder-color: @fg-muted;
     text-color: @fg;
     cursor: text;
@@ -70,25 +76,36 @@ entry {
 }
 
 mode-switcher {
+    expand: false;
+    padding: 4px;
     spacing: 4px;
+    background-color: @bg-alt;
+    border: 1px solid;
+    border-color: @divider;
+    border-radius: 0px;
 }
 
 button {
-    padding: 5px 6px;
+    padding: 8px 10px;
     background-color: transparent;
     text-color: @fg-muted;
+    border: 1px solid;
+    border-color: transparent;
     border-radius: 0px;
     horizontal-align: 0.5;
+    vertical-align: 0.5;
     cursor: pointer;
 }
 
 button selected {
-    background-color: @tab-active;
+    background-color: @accent;
+    border-color: @accent-hi;
     text-color: @sel-fg;
 }
 
 message {
-    padding: 6px 10px;
+    expand: false;
+    padding: 8px 12px;
     background-color: @bg-alt;
     border: 1px solid;
     border-color: @divider;
@@ -96,46 +113,54 @@ message {
 
 textbox {
     text-color: @fg-muted;
+    vertical-align: 0.5;
 }
 
 listview {
-    lines: 10;
+    lines: 9;
     columns: 1;
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 0px;
+    spacing: 4px;
 }
 
 element {
-    padding: 7px 10px;
+    padding: 9px 12px;
+    border: 1px solid;
+    border-color: transparent;
     border-radius: 0px;
     cursor: pointer;
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: transparent;
+    background-color: @row-bg;
+    border-color: #2e749126;
     text-color: @fg;
 }
 
 element selected.normal {
     background-color: @accent;
+    border-color: @accent-hi;
     text-color: @sel-fg;
 }
 
 element normal.urgent,
 element alternate.urgent {
-    background-color: transparent;
+    background-color: @row-bg;
+    border-color: #c8343444;
     text-color: @urgent;
 }
 
 element selected.urgent {
     background-color: @urgent;
+    border-color: @urgent;
     text-color: @sel-fg;
 }
 
 element-text {
+    font: "JetBrains Mono 10.5";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
@@ -145,4 +170,16 @@ element-text {
 
 element-text selected {
     highlight: bold underline #eaf2f7ff;
+}
+
+textbox-hints {
+    expand: false;
+    padding: 10px 8px 0px 8px;
+    border: 1px 0px 0px 0px;
+    border-color: @divider;
+    font: "JetBrains Mono 9";
+    text-color: @fg-muted;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    content: "← / → · Tab pestaña   ·   ↑ / ↓ elegir   ·   Enter abrir   ·   Esc cerrar";
 }

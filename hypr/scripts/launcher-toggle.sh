@@ -11,11 +11,15 @@
 #   launcher-toggle.sh capturar     # abre en Capturar
 #   launcher-toggle.sh estilo       # abre en Estilo
 #   launcher-toggle.sh sistema      # abre en Sistema
-#   launcher-toggle.sh ventanas     # abre en Ventanas
+#   launcher-toggle.sh ventanas     # delega en el selector visual overview-toggle.sh
 # ==============================================================================
 set -euo pipefail
 
 command -v rofi >/dev/null 2>&1 || exit 0
+
+if [ "${1:-}" = "ventanas" ]; then
+    exec "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/overview-toggle.sh"
+fi
 
 # Cerrar fuzzel si hubiera algún submenú abierto para evitar superposición de foco.
 pkill -x fuzzel 2>/dev/null || true
@@ -30,7 +34,7 @@ tab="${1:-todo}"
 case "$tab" in
     todo|all|"") mode="todo" ;;
     apps|drun) mode="apps" ;;
-    dev|capturar|estilo|sistema|ventanas) mode="$tab" ;;
+    dev|capturar|estilo|sistema) mode="$tab" ;;
     *) mode="todo" ;;
 esac
 

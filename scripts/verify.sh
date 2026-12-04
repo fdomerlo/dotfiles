@@ -532,6 +532,7 @@ else
              "$HOME/.config/rofi/config.rasi" \
              "$HOME/.config/rofi/theme.rasi" \
              "$HOME/.config/rofi/powermenu.rasi" \
+             "$HOME/.config/rofi/overview.rasi" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
              "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
