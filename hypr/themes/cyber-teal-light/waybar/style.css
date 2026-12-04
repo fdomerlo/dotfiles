@@ -1,5 +1,5 @@
 /* ==============================================================================
-   Waybar - Cyber-Teal Light Glass (superficie unificada + disciplina de color)
+   Waybar - Cyber-Teal Light (Ergonomía Diurna · alabastro mate + semántica AA)
    ============================================================================== */
 
 * {
@@ -11,9 +11,9 @@
 }
 
 window#waybar {
-    background: rgba(242, 246, 247, 0.80);
+    background: rgba(242, 246, 247, 0.92);
     color: #162328;
-    border: 1px solid rgba(0, 122, 145, 0.28);
+    border: 1px solid rgba(0, 102, 122, 0.28);
     border-radius: 10px;
 }
 
@@ -27,17 +27,17 @@ window#waybar > box {
     font-family: "JetBrains Mono", "Inter", sans-serif;
     font-size: 14.5px;
     font-weight: 700;
-    color: #007a91;
+    color: #00667a;
     padding: 0 10px;
     margin: 4px 2px;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
     transition: all 0.15s ease;
 }
 
 #custom-launcher:hover {
-    background: rgba(0, 122, 145, 0.14);
-    color: #005f73;
+    background: rgba(0, 102, 122, 0.14);
+    color: #004f5f;
 }
 
 #workspaces {
@@ -52,7 +52,7 @@ window#waybar > box {
 #workspaces button {
     padding: 0 8px;
     margin: 0 1px;
-    color: #5c737a;
+    color: #4f666d;
     background: transparent;
     border-radius: 6px;
     transition: all 0.15s ease;
@@ -60,18 +60,18 @@ window#waybar > box {
 
 #workspaces button:hover {
     color: #162328;
-    background: rgba(0, 122, 145, 0.14);
+    background: rgba(0, 102, 122, 0.14);
 }
 
 #workspaces button.active {
     color: #f7fbfc;
-    background: #007a91;
+    background: #005f73;
     font-weight: bold;
 }
 
 #workspaces button.urgent {
     color: #f7fbfc;
-    background: #c4324b;
+    background: #b5233d;
 }
 
 #custom-media {
@@ -81,13 +81,13 @@ window#waybar > box {
     border-radius: 0;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #4b636b;
+    color: #425960;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #2d434a;
+    color: #263b42;
     font-weight: 600;
     padding: 0 12px;
     background: transparent;
@@ -128,7 +128,7 @@ window#waybar.empty #window {
     border-radius: 0;
     margin: 4px 0;
     padding: 0 10px;
-    color: #2d434a;
+    color: #263b42;
     transition: background 0.15s ease, color 0.15s ease, border-radius 0.15s ease;
 }
 
@@ -144,27 +144,27 @@ window#waybar.empty #window {
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: rgba(0, 122, 145, 0.14);
+    background: rgba(0, 102, 122, 0.14);
     border-left-color: transparent;
     border-radius: 6px;
     color: #162328;
 }
 
 #custom-sysmon.warning {
-    color: #b56b00;
+    color: #995800;
 }
 
 #custom-sysmon.critical {
-    color: #c4324b;
+    color: #b5233d;
     font-weight: bold;
 }
 
 #power-profiles-daemon {
-    color: #5c737a;
+    color: #4f666d;
 }
 
 #power-profiles-daemon.performance {
-    color: #c4324b;
+    color: #b5233d;
 }
 
 #power-profiles-daemon.power-saver {
@@ -172,34 +172,34 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor {
-    color: #5c737a;
+    color: #4f666d;
     font-size: 15.5px;
 }
 
 #idle_inhibitor.activated {
-    color: #007a91;
+    color: #00667a;
 }
 
 #battery.charging,
 #battery.plugged {
-    color: #007a91;
+    color: #00667a;
 }
 
 #battery.warning:not(.charging) {
-    color: #b56b00;
+    color: #995800;
 }
 
 #battery.critical:not(.charging) {
-    color: #c4324b;
+    color: #b5233d;
     font-weight: bold;
 }
 
 #pulseaudio.muted {
-    color: #c4324b;
+    color: #b5233d;
 }
 
 #network.disconnected {
-    color: #c4324b;
+    color: #b5233d;
 }
 
 #custom-vpn {
@@ -208,25 +208,25 @@ window#waybar.empty #window {
 }
 
 #bluetooth.disabled {
-    color: #7d9198;
+    color: #5c737a;
 }
 
 #bluetooth.connected {
-    color: #007a91;
+    color: #00667a;
 }
 
 #custom-notification {
-    color: #5c737a;
+    color: #4f666d;
     font-size: 15.5px;
 }
 
 #custom-notification.notification {
-    color: #007a91;
+    color: #00667a;
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification {
-    color: #b56b00;
+    color: #995800;
 }
 
 /* Servicio de fondo OpenCode: siempre visible; atenuado cuando está apagado. */
@@ -235,7 +235,7 @@ window#waybar.empty #window {
 }
 
 #custom-ai-service.idle {
-    color: rgba(92, 115, 122, 0.50);
+    color: rgba(79, 102, 109, 0.55);
 }
 
 #custom-ai-service:hover {
@@ -247,28 +247,28 @@ window#waybar.empty #window {
 
 /* Luz nocturna: solo aparece mientras el filtro está activo. */
 #custom-nightlight {
-    color: #b56b00;
+    color: #995800;
 }
 
 #custom-nightlight:hover {
-    background: rgba(181, 107, 0, 0.14);
+    background: rgba(153, 88, 0, 0.14);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #8f5300;
+    color: #784400;
 }
 
 /* Grabación de pantalla: parpadea como un indicador REC. */
 #custom-recording {
-    color: #c4324b;
+    color: #b5233d;
     font-weight: bold;
     animation: recording-pulse 1.2s ease-in-out infinite alternate;
 }
 
 #custom-recording:hover {
-    background: rgba(196, 50, 75, 0.16);
+    background: rgba(181, 35, 61, 0.16);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #a32339;
+    color: #8f1a2f;
 }
 
 @keyframes recording-pulse {
@@ -291,28 +291,28 @@ window#waybar.empty #window {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: #c4324b;
+    background-color: #b5233d;
     border-radius: 6px;
 }
 
 #custom-power {
-    color: #c4324b;
+    color: #b5233d;
     padding: 0 11px;
     font-size: 15.5px;
 }
 
 #custom-power:hover {
-    background: rgba(196, 50, 75, 0.16);
+    background: rgba(181, 35, 61, 0.16);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #a32339;
+    color: #8f1a2f;
 }
 
 /* --- Tooltip --- */
 
 tooltip {
     background: rgba(246, 249, 250, 0.98);
-    border: 1px solid rgba(0, 122, 145, 0.30);
+    border: 1px solid rgba(0, 102, 122, 0.30);
     border-radius: 8px;
 }
 

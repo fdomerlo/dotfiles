@@ -1,22 +1,21 @@
 /* ==============================================================================
- * Rofi 2.0 - Cyber-Teal Light (Modo Diurno, alineado a Fuzzel)
- * Vidrio claro alabastro con input plano, pestañas livianas y acento #007a91.
+ * Rofi 2.0 - Cyber-Teal Light (Ergonomía Diurna · alabastro mate + selección AAA)
  * ============================================================================== */
 
 * {
-    bg:          #f2f6f7d9;
-    bg-alt:      #e4ecef88;
-    divider:     #007a912e;
-    tab-active:  #007a9136;
+    bg:          #f2f6f7f0;
+    bg-alt:      #e5edf0cc;
+    divider:     #00667a33;
+    sel-bg:      #d2e8eeff;
     fg:          #162328ff;
-    fg-muted:    #5c737aff;
-    accent:      #007a91ff;
-    accent-hi:   #005f73ff;
-    sel-fg:      #f7fbfcff;
-    border-col:  #007a9188;
-    urgent:      #c4324bff;
+    fg-muted:    #4f666dff;
+    accent:      #00667aff;
+    accent-hi:   #004f5fff;
+    urgent:      #b5233dff;
+    urgent-fg:   #f7fbfcff;
+    border-col:  #00667acc;
 
-    font: "Inter 10.5";
+    font: "Inter 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -27,16 +26,16 @@
 window {
     location: center;
     anchor: center;
-    width: 620px;
+    width: 640px;
     background-color: @bg;
     border: 2px solid;
     border-color: @border-col;
-    border-radius: 14px;
+    border-radius: 10px;
 }
 
 mainbox {
     padding: 20px 24px;
-    spacing: 10px;
+    spacing: 12px;
     children: [ "inputbar", "mode-switcher", "message", "listview" ];
 }
 
@@ -70,26 +69,31 @@ entry {
 }
 
 mode-switcher {
-    spacing: 4px;
+    spacing: 5px;
 }
 
 button {
-    padding: 5px 6px;
+    padding: 6px 8px;
     background-color: transparent;
     text-color: @fg-muted;
+    border: 1px solid;
+    border-color: transparent;
     border-radius: 6px;
     horizontal-align: 0.5;
     cursor: pointer;
 }
 
 button selected {
-    background-color: @tab-active;
+    background-color: @sel-bg;
+    border-color: @divider;
     text-color: @accent-hi;
 }
 
 message {
-    padding: 6px 10px;
+    padding: 7px 10px;
     background-color: @bg-alt;
+    border: 1px solid;
+    border-color: @divider;
     border-radius: 6px;
 }
 
@@ -103,12 +107,14 @@ listview {
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 0px;
+    spacing: 2px;
 }
 
 element {
-    padding: 7px 10px;
-    border-radius: 7px;
+    padding: 8px 11px;
+    border: 0px 0px 0px 2px;
+    border-color: transparent;
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -119,8 +125,10 @@ element alternate.normal {
 }
 
 element selected.normal {
-    background-color: @accent;
-    text-color: @sel-fg;
+    background-color: @sel-bg;
+    text-color: @fg;
+    border: 0px 0px 0px 2px;
+    border-color: @accent;
 }
 
 element normal.urgent,
@@ -131,17 +139,19 @@ element alternate.urgent {
 
 element selected.urgent {
     background-color: @urgent;
-    text-color: @sel-fg;
+    text-color: @urgent-fg;
+    border: 0px 0px 0px 2px;
+    border-color: @urgent;
 }
 
 element-text {
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #005f73ff;
+    highlight: bold underline #004f5fff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #ffffffff;
+    highlight: bold underline #004f5fff;
 }

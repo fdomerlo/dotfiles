@@ -1,31 +1,31 @@
 /* ==============================================================================
- * Rofi 2.0 - Powermenu Cyber-Teal Light (Modo Diurno, tarjetas horizontales)
+ * Rofi 2.0 - Powermenu Cyber-Teal Light (Modo Diurno, tarjetas con semántica AA)
  * ============================================================================== */
 
 * {
-    bg:            #f2f6f7e0;
-    msg-bg:        #e4ecef99;
-    card-bg:       #ffffff99;
-    card-border:   #007a9133;
+    bg:            #f2f6f7f2;
+    msg-bg:        #e5edf0e6;
+    card-bg:       #fafcfde6;
+    card-border:   #00667a33;
     fg:            #162328ff;
-    fg-muted:      #5c737aff;
-    accent:        #007a91ff;
+    fg-muted:      #4f666dff;
+    accent:        #005f73ff;
     sel-fg:        #f7fbfcff;
-    border-col:    #007a9188;
+    border-col:    #00667acc;
 
-    warn:          #a66300ff;
-    warn-bg:       #d977061a;
-    warn-border:   #b56b0066;
-    warn-sel:      #c77700ff;
+    warn:          #995800ff;
+    warn-bg:       #9958001a;
+    warn-border:   #99580055;
+    warn-sel:      #995800ff;
     warn-sel-fg:   #f7fbfcff;
 
-    danger:        #c4324bff;
-    danger-bg:     #c4324b1a;
-    danger-border: #c4324b66;
-    danger-sel:    #c4324bff;
+    danger:        #b5233dff;
+    danger-bg:     #b5233d1a;
+    danger-border: #b5233d55;
+    danger-sel:    #b5233dff;
     danger-sel-fg: #f7fbfcff;
 
-    font: "Inter 10.5";
+    font: "Inter 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -40,7 +40,7 @@ window {
     background-color: @bg;
     border: 2px solid;
     border-color: @border-col;
-    border-radius: 14px;
+    border-radius: 10px;
 }
 
 mainbox {
@@ -52,7 +52,9 @@ mainbox {
 message {
     padding: 10px 14px;
     background-color: @msg-bg;
-    border-radius: 9px;
+    border: 1px solid;
+    border-color: @card-border;
+    border-radius: 8px;
 }
 
 textbox {
@@ -74,7 +76,7 @@ listview {
 element {
     padding: 22px 8px;
     border: 1px solid;
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
     children: [ "element-text" ];
 }

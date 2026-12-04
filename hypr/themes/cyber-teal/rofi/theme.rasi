@@ -1,22 +1,21 @@
 /* ==============================================================================
- * Rofi 2.0 - Cyber-Teal (alineado al diseño estilizado de Fuzzel)
- * Vidrio oscuro cian con input plano, pestañas livianas y acento #0db7d4.
+ * Rofi 2.0 - Cyber-Teal (Ergonomía UX/UI · carbón alta legibilidad + acento cyan)
  * ============================================================================== */
 
 * {
-    bg:          #0c1012d1;
-    bg-alt:      #141e22cc;
-    divider:     #0db7d433;
-    tab-active:  #0db7d442;
+    bg:          #111619ed;
+    bg-alt:      #171e22e6;
+    divider:     #0db7d438;
+    tab-active:  #0db7d436;
     fg:          #e6ece8ff;
-    fg-muted:    #6f878bff;
+    fg-muted:    #7c9398ff;
     accent:      #0db7d4ff;
     accent-hi:   #73dacaff;
-    sel-fg:      #0c1012ff;
-    border-col:  #0db7d4ff;
+    sel-fg:      #111619ff;
+    border-col:  #0db7d4cc;
     urgent:      #f7768eff;
 
-    font: "Inter 10.5";
+    font: "Inter 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -27,16 +26,16 @@
 window {
     location: center;
     anchor: center;
-    width: 620px;
+    width: 640px;
     background-color: @bg;
     border: 2px solid;
     border-color: @border-col;
-    border-radius: 14px;
+    border-radius: 10px;
 }
 
 mainbox {
     padding: 20px 24px;
-    spacing: 10px;
+    spacing: 12px;
     children: [ "inputbar", "mode-switcher", "message", "listview" ];
 }
 
@@ -70,13 +69,15 @@ entry {
 }
 
 mode-switcher {
-    spacing: 4px;
+    spacing: 5px;
 }
 
 button {
-    padding: 5px 6px;
+    padding: 6px 8px;
     background-color: transparent;
     text-color: @fg-muted;
+    border: 1px solid;
+    border-color: transparent;
     border-radius: 6px;
     horizontal-align: 0.5;
     cursor: pointer;
@@ -84,12 +85,15 @@ button {
 
 button selected {
     background-color: @tab-active;
+    border-color: @divider;
     text-color: @fg;
 }
 
 message {
-    padding: 6px 10px;
+    padding: 7px 10px;
     background-color: @bg-alt;
+    border: 1px solid;
+    border-color: @divider;
     border-radius: 6px;
 }
 
@@ -103,12 +107,12 @@ listview {
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 0px;
+    spacing: 2px;
 }
 
 element {
-    padding: 7px 10px;
-    border-radius: 7px;
+    padding: 8px 11px;
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -143,5 +147,5 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #0c1012ff;
+    highlight: bold underline #111619ff;
 }

@@ -1,14 +1,12 @@
 /* ==============================================================================
-   SwayOSD - Cyber-Teal (Look & Feel PikaOS)
-   HUD de volumen y brillo: tarjeta translucida, borde cyan y progreso con el
-   degradado Cyan -> Cyber Blue de la paleta.
+   SwayOSD - Cyber-Teal (Ergonomía UX/UI · carbón alta legibilidad + acento cyan)
    ============================================================================== */
 
 window#osd {
     padding: 10px 16px;
     border-radius: 10px;
-    border: 1px solid rgba(13, 183, 212, 0.55);
-    background: rgba(10, 18, 24, 0.82);
+    border: 1px solid rgba(13, 183, 212, 0.50);
+    background: rgba(17, 22, 25, 0.92);
 }
 
 window#osd #container {
@@ -48,13 +46,13 @@ window#osd progressbar:disabled {
 window#osd trough {
     min-height: inherit;
     border-radius: inherit;
-    border: 1px solid rgba(4, 64, 74, 0.85);
-    background: rgba(4, 64, 74, 0.45);
+    border: 1px solid rgba(13, 183, 212, 0.30);
+    background: rgba(23, 30, 34, 0.85);
 }
 
 window#osd progress {
     min-height: inherit;
     border-radius: inherit;
     border: none;
-    background: linear-gradient(90deg, #0db7d4, #7aa2f7);
+    background: linear-gradient(90deg, #0db7d4, #73daca);
 }

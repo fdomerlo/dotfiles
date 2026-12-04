@@ -1,26 +1,26 @@
 /* ==============================================================================
-   SwayNC - Centro de notificaciones (Cyber-Teal Light Glass)
-   Basado en el style.css oficial de SwayNC, en polaridad diurna.
+   SwayNC - Centro de notificaciones (Cyber-Teal Light · Ergonomía Diurna)
+   Superficies alabastro mate, petrol-teal y semántica AA/AAA.
    ============================================================================== */
 
-@define-color cc-bg rgba(242, 246, 247, 0.84);
-@define-color noti-border-color rgba(0, 122, 145, 0.26);
-@define-color noti-bg rgba(250, 252, 253, 0.92);
+@define-color cc-bg rgba(242, 246, 247, 0.93);
+@define-color noti-border-color rgba(0, 102, 122, 0.28);
+@define-color noti-bg rgba(250, 252, 253, 0.96);
 @define-color noti-bg-opaque rgb(250, 252, 253);
-@define-color noti-bg-darker rgb(228, 236, 239);
-@define-color noti-bg-hover rgba(220, 232, 236, 0.96);
-@define-color noti-bg-hover-opaque rgb(220, 232, 236);
-@define-color noti-bg-focus rgba(0, 122, 145, 0.14);
+@define-color noti-bg-darker rgb(229, 237, 240);
+@define-color noti-bg-hover rgba(210, 232, 238, 0.96);
+@define-color noti-bg-hover-opaque rgb(210, 232, 238);
+@define-color noti-bg-focus rgba(0, 102, 122, 0.14);
 @define-color noti-close-bg rgba(22, 35, 40, 0.08);
-@define-color noti-close-bg-hover rgba(0, 122, 145, 0.25);
+@define-color noti-close-bg-hover rgba(0, 102, 122, 0.25);
 @define-color text-color rgb(22, 35, 40);
-@define-color text-color-disabled rgb(92, 115, 122);
-@define-color bg-selected rgb(0, 122, 145);
-@define-color noti-bg-alt rgb(232, 240, 243);
-@define-color accent #007a91;
+@define-color text-color-disabled rgb(79, 102, 109);
+@define-color bg-selected rgb(0, 95, 115);
+@define-color noti-bg-alt rgb(229, 237, 240);
+@define-color accent #00667a;
 @define-color green #147d64;
-@define-color warning #b56b00;
-@define-color critical #c4324b;
+@define-color warning #995800;
+@define-color critical #b5233d;
 .notification-row {
   outline: none;
 }
@@ -57,7 +57,7 @@
 
 .notification-row .notification-background .notification {
   /* The actual notification */
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid @noti-border-color;
   padding: 0;
   transition: background 0.15s ease-in-out;
@@ -93,7 +93,7 @@
 
 .notification-row .notification-background .notification .notification-default-action {
   /* The large action that also displays the notification summary and body */
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .notification-row .notification-background .notification .notification-default-action:not(:only-child) {
@@ -104,7 +104,7 @@
 
 .notification-row .notification-background .notification .notification-default-action .notification-content {
   background: transparent;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 10px 14px;
 }
 
@@ -128,7 +128,7 @@
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
   /* Notification summary/title */
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: bold;
   background: transparent;
   color: @text-color;
@@ -164,7 +164,7 @@
   /* The "extra" optional bottom notification image */
   margin-top: 4px;
   background-color: white;
-  border-radius: 12px;
+  border-radius: 10px;
   -gtk-icon-effect: none;
 }
 
@@ -178,14 +178,14 @@
   color: @text-color;
   caret-color: @text-color;
   border: 1px solid @noti-border-color;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button {
   margin-left: 4px;
   background: @noti-bg;
   border: 1px solid @noti-border-color;
-  border-radius: 12px;
+  border-radius: 10px;
   color: @text-color;
 }
 
@@ -276,7 +276,7 @@
   /* The Control Center which contains the old notifications + widgets */
   background: @cc-bg;
   color: @text-color;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .control-center .control-center-list-placeholder {
@@ -348,7 +348,7 @@
 
 .widget-dnd > switch {
   font-size: initial;
-  border-radius: 12px;
+  border-radius: 10px;
   background: @noti-bg;
   border: 1px solid @noti-border-color;
   box-shadow: none;
@@ -360,7 +360,7 @@
 
 .widget-dnd > switch slider {
   background: @noti-bg-hover;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 /* Label widget */
@@ -383,7 +383,7 @@
   padding: 12px 14px;
   margin: 10px 12px;
   background-color: @mpris-album-art-overlay;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: none;
 }
 
@@ -393,13 +393,13 @@
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-album-art {
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: none;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-title {
   font-weight: bold;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-subtitle {
@@ -426,13 +426,13 @@
 .widget-buttons-grid {
   padding: 8px;
   margin: 8px;
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: @noti-bg;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button {
   background: @noti-bg;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
@@ -449,7 +449,7 @@
   background-color: @noti-bg;
   padding: 8px;
   margin: 8px;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .AnyName>button {
@@ -471,7 +471,7 @@
   background-color: @noti-bg;
   padding: 8px;
   margin: 8px;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .widget-volume > box > button {
@@ -483,7 +483,7 @@
   background-color: @noti-bg-alt;
   padding: 4px 8px 8px 8px;
   margin: 0px 8px 8px 8px;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 /* Backlight widget */
@@ -491,7 +491,7 @@
   background-color: @noti-bg;
   padding: 8px;
   margin: 8px;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 /* Inhibitors widget */
@@ -519,7 +519,7 @@
 
 * {
     font-family: "Inter", "Symbols Nerd Font", sans-serif;
-    font-size: 13px;
+    font-size: 13.5px;
 }
 
 .control-center {
@@ -538,7 +538,7 @@
 }
 
 .notification-row .notification-background .notification {
-    border: 1px solid rgba(0, 122, 145, 0.22);
+    border: 1px solid rgba(0, 102, 122, 0.24);
 }
 
 .notification-row .notification-background .notification.low {
@@ -546,7 +546,7 @@
 }
 
 .notification-row .notification-background .notification.critical {
-    border-color: rgba(196, 50, 75, 0.60);
+    border-color: rgba(181, 35, 61, 0.60);
 }
 
 .widget-volume scale trough,

@@ -1,6 +1,6 @@
 -- ==============================================================================
--- Apariencia, animaciones e input base (Cyber-Teal Light · Modo Diurno)
--- Misma geometría, tipografía y ritmo que cyber-teal en polaridad clara.
+-- Apariencia, animaciones e input base (Cyber-Teal Light · Ergonomía Diurna)
+-- Paridad exacta de geometría, foco de 2px, Smart Gaps y ritmo con cyber-teal.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -10,11 +10,11 @@ hl.config({
     general = {
         gaps_in     = 2,
         gaps_out    = 4,
-        border_size = 1,
+        border_size = 2,
         col = {
-            -- Disciplina de color diurna: foco nítido en petrol-teal (#007a91), inactivo suave.
-            active_border   = "rgba(007a91ff)",
-            inactive_border = "rgba(b7ccd1bb)",
+            -- Disciplina de color diurna: foco nítido en petrol-teal (#00667a), inactivo sobrio.
+            active_border   = "rgba(00667aff)",
+            inactive_border = "rgba(b7ccd1cc)",
         },
         layout           = "dwindle",
         resize_on_border = true,
@@ -22,27 +22,27 @@ hl.config({
     },
 
     decoration = {
-        rounding         = 8,
+        rounding         = 6,
         active_opacity   = 1.0,
-        inactive_opacity = 0.91,
+        inactive_opacity = 0.96,
 
         shadow = {
             enabled        = true,
-            range          = 18,
+            range          = 10,
             render_power   = 3,
-            offset         = { 0, 5 },
-            color          = "rgba(16232833)",
-            color_inactive = "rgba(1623281c)",
+            offset         = { 0, 3 },
+            color          = "rgba(16232829)",
+            color_inactive = "rgba(16232814)",
         },
 
         blur = {
             enabled    = true,
-            size       = 5,
-            passes     = 3,
-            noise      = 0.01,
-            contrast   = 1.05,
+            size       = 4,
+            passes     = 2,
+            noise      = 0.005,
+            contrast   = 1.0,
             brightness = 1.0,
-            vibrancy   = 0.12,
+            vibrancy   = 0.08,
         },
     },
 
@@ -114,15 +114,34 @@ hl.config({
 -- Curva Bézier fluida pero seca y reactiva (mismo ritmo que cyber-teal oscuro)
 hl.curve("fluent_decel", { type = "bezier", points = { { 0.1, 1.0 }, { 0.0, 1.0 } } })
 
-hl.animation({ leaf = "windows",          enabled = true, speed = 3, bezier = "fluent_decel", style = "slide" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 3, bezier = "fluent_decel", style = "slide" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 3, bezier = "fluent_decel" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 3, bezier = "fluent_decel" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 4, bezier = "fluent_decel", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "fluent_decel", style = "slidevert" })
-hl.animation({ leaf = "layers",           enabled = true, speed = 3, bezier = "fluent_decel", style = "fade" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 2, bezier = "fluent_decel", style = "slide" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2, bezier = "fluent_decel", style = "slide" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2, bezier = "fluent_decel" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 2, bezier = "fluent_decel" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3, bezier = "fluent_decel", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "fluent_decel", style = "slidevert" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 2, bezier = "fluent_decel", style = "fade" })
 
--- Pulido visual de capas Wayland (vidrio claro y animaciones por superficie)
+-- Smart Gaps ("no gaps when only"): aprovecha el 100% del área útil cuando hay
+-- una sola ventana visible en tiling (w[tv1]) o maximizada (f[1]).
+hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+
+hl.window_rule({
+    name        = "no-gaps-wtv1",
+    match       = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+
+hl.window_rule({
+    name        = "no-gaps-f1",
+    match       = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+
+-- Pulido visual de capas Wayland (blur sutil y animaciones rápidas por superficie)
 hl.layer_rule({
     name         = "cyber-teal-light-waybar",
     match        = { namespace = "^(waybar)$" },
@@ -138,7 +157,7 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
     dim_around   = true,
-    animation    = "popin 88%",
+    animation    = "popin 92%",
 })
 
 hl.layer_rule({
@@ -169,7 +188,7 @@ hl.layer_rule({
     match        = { namespace = "^(swayosd)$" },
     blur         = true,
     ignore_alpha = 0.2,
-    animation    = "popin 90%",
+    animation    = "popin 92%",
 })
 
 -- Gestos Touchpad estilo GNOME (Hyprland 0.57+)

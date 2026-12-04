@@ -1,5 +1,5 @@
 /* ==============================================================================
-   Waybar - Cyber-Teal Glass (superficie unificada + disciplina de color)
+   Waybar - Cyber-Teal (Ergonomía UX/UI · carbón alta legibilidad + semántica AA)
    ============================================================================== */
 
 * {
@@ -11,7 +11,7 @@
 }
 
 window#waybar {
-    background: rgba(12, 16, 18, 0.78);
+    background: rgba(17, 22, 25, 0.91);
     color: #e6ece8;
     border: 1px solid rgba(13, 183, 212, 0.30);
     border-radius: 10px;
@@ -30,7 +30,7 @@ window#waybar > box {
     color: #0db7d4;
     padding: 0 10px;
     margin: 4px 2px;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
     transition: all 0.15s ease;
 }
@@ -43,7 +43,7 @@ window#waybar > box {
 #workspaces {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(42, 56, 52, 0.65);
+    border-left: 1px solid rgba(42, 56, 58, 0.70);
     border-radius: 0;
     margin: 4px 2px;
     padding: 0 4px 0 8px;
@@ -52,7 +52,7 @@ window#waybar > box {
 #workspaces button {
     padding: 0 8px;
     margin: 0 1px;
-    color: #7c9088;
+    color: #7c9398;
     background: transparent;
     border-radius: 6px;
     transition: all 0.15s ease;
@@ -64,24 +64,24 @@ window#waybar > box {
 }
 
 #workspaces button.active {
-    color: #0c1012;
+    color: #111619;
     background: #0db7d4;
     font-weight: bold;
 }
 
 #workspaces button.urgent {
-    color: #0c1012;
-    background: #e56b72;
+    color: #111619;
+    background: #f7768e;
 }
 
 #custom-media {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(42, 56, 52, 0.65);
+    border-left: 1px solid rgba(42, 56, 58, 0.70);
     border-radius: 0;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #91a39a;
+    color: #91a8ac;
 }
 
 /* --- Título de la Ventana --- */
@@ -92,7 +92,7 @@ window#waybar > box {
     padding: 0 12px;
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(42, 56, 52, 0.65);
+    border-left: 1px solid rgba(42, 56, 58, 0.70);
     border-radius: 0;
     margin: 4px 2px;
 }
@@ -124,7 +124,7 @@ window#waybar.empty #window {
 #custom-power {
     background: transparent;
     border: none;
-    border-left: 1px solid rgba(42, 56, 52, 0.55);
+    border-left: 1px solid rgba(42, 56, 58, 0.60);
     border-radius: 0;
     margin: 4px 0;
     padding: 0 10px;
@@ -144,7 +144,7 @@ window#waybar.empty #window {
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: rgba(13, 183, 212, 0.14);
+    background: rgba(13, 183, 212, 0.16);
     border-left-color: transparent;
     border-radius: 6px;
     color: #e6ece8;
@@ -155,16 +155,16 @@ window#waybar.empty #window {
 }
 
 #custom-sysmon.critical {
-    color: #e56b72;
+    color: #f7768e;
     font-weight: bold;
 }
 
 #power-profiles-daemon {
-    color: #91a39a;
+    color: #91a8ac;
 }
 
 #power-profiles-daemon.performance {
-    color: #e56b72;
+    color: #f7768e;
 }
 
 #power-profiles-daemon.power-saver {
@@ -172,7 +172,7 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor {
-    color: #7c9088;
+    color: #7c9398;
     font-size: 15.5px;
 }
 
@@ -190,16 +190,16 @@ window#waybar.empty #window {
 }
 
 #battery.critical:not(.charging) {
-    color: #e56b72;
+    color: #f7768e;
     font-weight: bold;
 }
 
 #pulseaudio.muted {
-    color: #e56b72;
+    color: #f7768e;
 }
 
 #network.disconnected {
-    color: #e56b72;
+    color: #f7768e;
 }
 
 #custom-vpn {
@@ -208,7 +208,7 @@ window#waybar.empty #window {
 }
 
 #bluetooth.disabled {
-    color: #7c9088;
+    color: #7c9398;
 }
 
 #bluetooth.connected {
@@ -216,7 +216,7 @@ window#waybar.empty #window {
 }
 
 #custom-notification {
-    color: #7c9088;
+    color: #7c9398;
     font-size: 15.5px;
 }
 
@@ -235,7 +235,7 @@ window#waybar.empty #window {
 }
 
 #custom-ai-service.idle {
-    color: rgba(145, 163, 154, 0.45);
+    color: rgba(124, 147, 152, 0.55);
 }
 
 #custom-ai-service:hover {
@@ -259,16 +259,16 @@ window#waybar.empty #window {
 
 /* Grabación de pantalla: parpadea como un indicador REC. */
 #custom-recording {
-    color: #e56b72;
+    color: #f7768e;
     font-weight: bold;
     animation: recording-pulse 1.2s ease-in-out infinite alternate;
 }
 
 #custom-recording:hover {
-    background: rgba(229, 107, 114, 0.20);
+    background: rgba(247, 118, 142, 0.20);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #f7768e;
+    color: #ff99ac;
 }
 
 @keyframes recording-pulse {
@@ -291,27 +291,27 @@ window#waybar.empty #window {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: #e56b72;
+    background-color: #f7768e;
     border-radius: 6px;
 }
 
 #custom-power {
-    color: #e56b72;
+    color: #f7768e;
     padding: 0 11px;
     font-size: 15.5px;
 }
 
 #custom-power:hover {
-    background: rgba(229, 107, 114, 0.20);
+    background: rgba(247, 118, 142, 0.20);
     border-left-color: transparent;
     border-radius: 6px;
-    color: #f7768e;
+    color: #ff99ac;
 }
 
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(12, 16, 18, 0.98);
+    background: rgba(17, 22, 25, 0.98);
     border: 1px solid rgba(13, 183, 212, 0.35);
     border-radius: 8px;
 }
