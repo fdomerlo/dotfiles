@@ -26,7 +26,9 @@ asumir un hardware concreto.
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
   estación van en `hypr/conf/local.lua` (gitignored).
 - **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`,
-  `pri=100`) respaldado por un `/swapfile` colchón acotado (`2–4 GiB`, `pri=10`);
+  `zram-size = min(ram / 2, 4096)`, `zstd`, `pri=100`) respaldado por un
+  `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre raíz **ext4**; `host/memory.sh`
+  (`make memory`) aplica zRAM y sysctls (`swappiness=100`, `page-cluster=0`);
   `host/power.sh` (`make power`) deshabilita la hibernación, limpia residuos
   previos (`99-hibernate.cfg`) y ajusta `/swapfile` dejando solo suspensión a RAM.
 
@@ -46,8 +48,8 @@ idempotencia.
 ~/.dotfiles/
 ├── AGENTS.md                 # Reglas de mantenimiento de este repositorio
 ├── Makefile                  # Aprovisionamiento inicial: install, base-install,
-│                             # full-install, host, power, podman, shell, devtools,
-│                             # tooling, devai, virt, hyprland (y wrappers devctl)
+│                             # full-install, host, memory, power, podman, shell,
+│                             # devtools, tooling, devai, virt, hyprland (y wrappers devctl)
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (desde Testing main)
@@ -55,8 +57,8 @@ idempotencia.
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
-├── host/                     # setup.sh (root): APT Testing, zRAM;
-│                             # power.sh (solo suspensión / sin hibernación), podman.sh,
+├── host/                     # setup.sh (root): APT Testing; memory.sh: zRAM/sysctls;
+│                             # power.sh (swapfile + solo suspensión), podman.sh,
 │                             # linger, timeshift.sh
 ├── scripts/                  # Instaladores modulares y mantenimiento
 │   ├── devai.sh              # OpenCode, Antigravity y enlace de skills globales
@@ -128,6 +130,12 @@ idempotencia.
 - Ejecutar `make devai` para enlazarla en `~/.config/opencode/skills/` y en las
   rutas globales de Antigravity (`~/.gemini/config/skills/` y perfiles activos).
 
+### Ajustar memoria o swap
+- zRAM y sysctls: `host/memory.sh` (`make memory`); estado sin root: `devctl memory`.
+- Swapfile colchón y hibernación: `host/power.sh` (`make power`).
+- El layout soportado es **ext4 + Timeshift (rsync)**; btrfs/snapper no es el
+  camino por defecto. Ver `docs/memory-swap-policy.md`.
+
 ### Actualizar o diagnosticar (centro de mando diario: `devctl`)
 - `devctl doctor` (`make verify`): sintaxis, ShellCheck, manifiestos, drivers,
   symlinks, Podman, skills de IA, keyring y errores de Hyprland.
@@ -139,6 +147,7 @@ idempotencia.
   (`sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
+- `devctl memory`: estado de zRAM, swap y sysctls (sin root).
 - `devctl theme` / `devctl profile` / `devctl webapp` / `devctl ai`: operación
   cotidiana del escritorio desde cualquier ruta.
 

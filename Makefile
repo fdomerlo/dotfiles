@@ -9,7 +9,7 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
@@ -17,7 +17,8 @@ help:
 	@echo "  make install         - Aprovisionamiento completo con Hyprland (GNOME estándar como fallback)"
 	@echo "  make full-install    - Igual que 'make install' más Quickemu y configuración de snapshots Timeshift"
 	@echo "  make base-install    - Estación base sin Hyprland (host + podman + shell + devtools + tooling + devai + GNOME estándar)"
-	@echo "  make host            - Configura APT (Debian Testing), CLI moderna, AppImage, Flatpak y subuid/linger"
+	@echo "  make host            - Configura APT (Debian Testing), CLI moderna, AppImage, Flatpak, subuid/linger y memoria"
+	@echo "  make memory          - Configura zRAM (zstd, min(RAM/2, 4 GiB)) y sysctls de swap (swappiness 100)"
 	@echo "  make power           - Configura política de energía (solo suspensión), deshabilita hibernación y limpia residuos"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
@@ -66,8 +67,14 @@ refresh:
 host:
 	@echo "==> Configurando Host..."
 	sudo bash host/setup.sh
+	sudo bash host/memory.sh
 
-# 1a. Energía sin hibernación y limpieza de residuos (requiere sudo)
+# 1a. Memoria: zRAM + sysctls de swap (requiere sudo)
+memory:
+	@echo "==> Configurando zRAM y sysctls de memoria..."
+	sudo bash host/memory.sh
+
+# 1b. Energía sin hibernación y limpieza de residuos (requiere sudo)
 power:
 	@echo "==> Configurando energía (solo suspensión; sin hibernación)..."
 	sudo bash host/power.sh
