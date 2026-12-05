@@ -66,6 +66,9 @@ xdg-desktop-portal-gnome
 libglib2.0-bin
 fuse3
 
+# Memoria y swap (zRAM)
+systemd-zram-generator
+
 # Podman Rootless (crun + passt/pasta)
 uidmap
 dbus-user-session

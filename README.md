@@ -59,7 +59,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | Capa | Herramientas principales |
 | :--- | :--- |
 | **Escritorio (Hyprland + GNOME fallback)** | `hyprland`, `quickshell` (shell residente unificado estilo Material 3: Barra superior multi-monitor, Quick Settings acoplado con esquinas cóncavas, Centro de Notificaciones y toasts, OSD de volumen/brillo/bloqueos, Calendario, Lanzador Unificado y Overview/Actividades), `fuzzel` (`--dmenu` para submenús), `foot`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, tema único **Cyber-Teal Material 3** (`dark` / `light` en caliente), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
-| **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
+| **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)) |
 | **Navegadores, Editores & IA** | Firefox (Flatpak, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Wireshark, Obsidian, LibreOffice |
@@ -80,6 +80,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
+| `devctl memory` | Estado de zRAM, swap y sysctls de memoria (sin root) |
 | `devctl theme [dark\|light\|toggle\|menu]` | Consulta o alterna el modo visual unificado |
 | `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
@@ -92,8 +93,9 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `make install` | Aprovisionamiento completo con Hyprland y GNOME estándar como fallback |
 | `make full-install` | Igual que `make install` más Quickemu y configuración de snapshots Timeshift |
 | `make base-install` | Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman) |
-| `make host` | Configura APT (Debian Testing rolling), CLI moderna, AppImage, Flatpak y subuid/linger |
-| `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación y limpia residuos previos |
+| `make host` | Configura APT (Debian Testing rolling), CLI moderna, AppImage, Flatpak, subuid/linger y memoria (zRAM + sysctls) |
+| `make memory` | Configura zRAM (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) y sysctls de swap (`swappiness=100`) |
+| `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación, ajusta el `/swapfile` colchón y limpia residuos previos |
 | `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
 | `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
 | `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
@@ -103,6 +105,16 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `make desktop` | Mantiene GNOME Shell estándar (sin extensiones) y los directorios de trabajo |
 | `make timeshift` | (Opcional) Instala y configura Timeshift sin snapshots automáticos iniciales |
 | `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
+
+### Memoria y swap (zRAM + swapfile)
+
+La estación replica el **comportamiento** de Fedora Workstation (zRAM + swap pequeño + snapshots) sobre **ext4 + Timeshift (rsync)**, sin btrfs + snapper: el particionado btrfs en Debian no compensaba el costo para este perfil.
+
+- `zram0` con `zstd`, `zram-size = min(ram / 2, 4096)` y `pri=100`.
+- `/swapfile` colchón de `2–4 GiB` con `pri=10`; hibernación desactivada.
+- `vm.swappiness=100`, `page-cluster=0` y watermarks ajustados para zRAM.
+- `make memory` aplica zRAM/sysctls y `devctl memory` muestra el estado; `make power` gestiona el swapfile.
+- Detalle y monitoreo: [`docs/memory-swap-policy.md`](docs/memory-swap-policy.md).
 
 ---
 
@@ -255,7 +267,7 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ├── preseed.cfg       # Instalador desatendido de Debian Testing rolling (workstation)
 ├── preseed-server.cfg # Instalador desatendido de Debian Stable Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, flatpak, externos)
-├── host/             # setup.sh (sistema base), power.sh (energía sin hibernación), podman.sh y timeshift.sh
+├── host/             # setup.sh (sistema base), memory.sh (zRAM/sysctls), power.sh (swapfile + energía), podman.sh y timeshift.sh
 ├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity

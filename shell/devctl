@@ -34,6 +34,7 @@ Mantenimiento y diagnóstico:
   devctl refresh [--no-reload]      Re-enlaza configs de Hyprland y recarga la sesión
   devctl sync [--no-reload]         git pull --ff-only en ~/.dotfiles y refresco
   devctl clean [--deep]             Limpieza estándar (o profunda con --deep)
+  devctl memory                     Estado de zRAM, swap y sysctls (sin root)
 
 Escritorio, perfiles e IA:
   devctl theme [modo|toggle|menu]   Consulta o cambia tema (dark / light / toggle / menu)
@@ -243,6 +244,12 @@ ai_cmd() {
   bash "$script" "$@"
 }
 
+memory_cmd() {
+  local script="$BASE_DIR/host/memory.sh"
+  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
+  bash "$script" --status
+}
+
 # --------------------------------------------------
 # ROUTER
 # --------------------------------------------------
@@ -287,6 +294,10 @@ case "${1:-}" in
   ai)
     shift
     ai_cmd "$@"
+    ;;
+  memory)
+    shift
+    memory_cmd "$@"
     ;;
   help|-h|--help|"")
     usage

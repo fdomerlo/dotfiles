@@ -103,12 +103,80 @@ else
     check_status 1 "Ningún módulo DRM acelerado (amdgpu/i915/xe/nvidia/nouveau) detectado"
 fi
 
-# 2. zRAM
+# 2. zRAM, swapfile colchón y sysctls de memoria
 echo -n "Dispositivo zRAM... "
-if grep -q "zram" /proc/swaps; then
-    check_status 0 "zRAM activo como swap principal"
+zram_prio="$(awk '$1 ~ /zram/ {print $5; exit}' /proc/swaps 2>/dev/null || true)"
+if [ -n "$zram_prio" ]; then
+    if [ "$zram_prio" = "100" ]; then
+        check_status 0 "zRAM activo como swap principal (pri=100)"
+    else
+        check_status 1 "zRAM activo con prioridad ${zram_prio} (esperada 100)"
+    fi
 else
     check_status 1 "zRAM no detectado en /proc/swaps"
+fi
+
+echo -n "Configuración zRAM (systemd-zram-generator)... "
+zram_conf="/etc/systemd/zram-generator.conf"
+if [ -f "$zram_conf" ] && \
+   grep -qE '^[[:space:]]*zram-size[[:space:]]*=[[:space:]]*min\(ram[[:space:]]*/[[:space:]]*2,[[:space:]]*4096\)' "$zram_conf" && \
+   grep -qE '^[[:space:]]*compression-algorithm[[:space:]]*=[[:space:]]*zstd' "$zram_conf" && \
+   grep -qE '^[[:space:]]*swap-priority[[:space:]]*=[[:space:]]*100' "$zram_conf"; then
+    check_status 0 "zram-size=min(ram/2,4096), zstd, pri=100"
+else
+    check_status 1 "zram-generator.conf ausente o desalineado (ejecuta 'make memory')"
+fi
+
+zram_disksize="$(cat /sys/block/zram0/disksize 2>/dev/null || echo 0)"
+if [ "${zram_disksize:-0}" -gt $((4096 * 1024 * 1024)) ]; then
+    check_optional "zRAM activo con $((zram_disksize / 1024 / 1024)) MiB; el tope de 4096 MiB aplicará al reiniciar"
+fi
+
+echo -n "Swapfile colchón... "
+if awk '$1 == "/swapfile" {found=1} END {exit !found}' /proc/swaps 2>/dev/null; then
+    swap_prio="$(awk '$1 == "/swapfile" {print $5; exit}' /proc/swaps 2>/dev/null || true)"
+    if [ "$swap_prio" = "10" ]; then
+        check_status 0 "/swapfile activo (pri=10)"
+    else
+        check_status 1 "/swapfile activo con prioridad ${swap_prio:-desconocida} (esperada 10)"
+    fi
+else
+    check_optional "/swapfile no activo (opcional en ext4; 'make power' lo crea)"
+fi
+
+echo -n "Sysctls de memoria (zRAM)... "
+if [ "$(sysctl -n vm.swappiness 2>/dev/null || true)" = "100" ] && \
+   [ "$(sysctl -n vm.page-cluster 2>/dev/null || true)" = "0" ] && \
+   [ "$(sysctl -n vm.watermark_boost_factor 2>/dev/null || true)" = "0" ] && \
+   [ "$(sysctl -n vm.watermark_scale_factor 2>/dev/null || true)" = "125" ]; then
+    check_status 0 "swappiness=100, page-cluster=0, watermarks ajustados"
+else
+    check_status 1 "Sysctls de zRAM desalineados (ejecuta 'make memory')"
+fi
+
+echo -n "zswap (doble compresión)... "
+if [ -r /sys/module/zswap/parameters/enabled ] && [ "$(cat /sys/module/zswap/parameters/enabled)" = "Y" ]; then
+    check_optional "zswap activo junto a zRAM; revisar política"
+else
+    check_status 0 "zswap desactivado (zRAM como única compresión)"
+fi
+
+echo -n "Uso residente de zRAM... "
+if [ -r /sys/block/zram0/mm_stat ] && [ -r /sys/block/zram0/disksize ]; then
+    read -r _zram_orig _zram_compr zram_used _zram_rest < /sys/block/zram0/mm_stat 2>/dev/null || zram_used=0
+    zram_limit="$(cat /sys/block/zram0/disksize 2>/dev/null || echo 0)"
+    if [ "${zram_limit:-0}" -gt 0 ] && [ "${zram_used:-0}" -gt 0 ]; then
+        zram_pct=$(( zram_used * 100 / zram_limit ))
+        if [ "$zram_pct" -ge 80 ]; then
+            check_optional "${zram_pct}% (${zram_used} B de ${zram_limit} B); evaluá bajar swappiness o sumar RAM antes del swapfile"
+        else
+            check_status 0 "${zram_pct}% (${zram_used} B de ${zram_limit} B)"
+        fi
+    else
+        check_status 0 "sin uso residente (sin presión de memoria)"
+    fi
+else
+    check_optional "métricas de zRAM no disponibles"
 fi
 
 verify_has_battery() {

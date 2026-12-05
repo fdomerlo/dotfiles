@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# host/power.sh - Política de energía sin hibernación (solo suspensión a RAM)
-# y limpieza idempotente de artefactos previos de hibernación.
+# host/power.sh - Política de energía sin hibernación (solo suspensión a RAM),
+# swapfile colchón sobre ext4 y limpieza idempotente de artefactos previos.
 #
 # Uso:
 #   sudo bash host/power.sh          # Aplica política y limpia hibernación previa
@@ -196,6 +196,8 @@ if [ "$ROOT_FSTYPE" = "ext4" ]; then
             echo "  ✔ /swapfile colchón (${TARGET_SWAP_GIB} GiB, pri=10) operativo detrás de zRAM."
         fi
     fi
+elif [ -n "$ROOT_FSTYPE" ]; then
+    echo "  ℹ️ Swapfile colchón: raíz $ROOT_FSTYPE; este perfil solo lo gestiona sobre ext4 (Timeshift rsync). zRAM sigue siendo el swap principal."
 fi
 
 # 5. Avisos informativos no destructivos.

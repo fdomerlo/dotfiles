@@ -28,6 +28,8 @@ fi
 
 mkdir -p /etc/timeshift
 
+# El preseed de workstation usa ext4 monolítico; el modo esperado es RSYNC.
+# Btrfs se mantiene soportado si se detecta, pero no es el layout por defecto.
 if [[ "$ROOT_FSTYPE" == "btrfs" ]]; then
     echo "==> Detectado Btrfs en raíz (UUID: $ROOT_UUID). Configurando modo BTRFS..."
     cat <<EOF > /etc/timeshift/timeshift.json
