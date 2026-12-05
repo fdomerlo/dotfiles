@@ -76,6 +76,7 @@ window#waybar.fullscreen > box {
     background: transparent;
     /*border-radius: 4px 4px 0 0;*/
     border-bottom: 2px solid transparent;
+    border-top: 2px solid transparent;
     transition: all 0.15s ease;
 }
 
@@ -344,6 +345,6 @@ tooltip {
 
 tooltip label {
     color: #e6ece8;
-    font-family: "JetBrains Mono", monospace;
+    /*font-family: "JetBrains Mono", monospace;*/
     /*font-size: 13.5px;*/
 }
