@@ -45,6 +45,7 @@ adwaita-icon-theme
 bibata-cursor-theme
 fonts-inter
 fonts-atkinson-hyperlegible
+fonts-ebgaramond
 fonts-jetbrains-mono
 fonts-noto-core
 fonts-font-awesome

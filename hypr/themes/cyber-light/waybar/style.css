@@ -6,7 +6,7 @@
 
 * {
     font-family: "Inter", "Symbols Nerd Font", "Font Awesome 6 Free", "FontAwesome", sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     min-height: 0;
     border: none;
@@ -45,7 +45,7 @@ window#waybar.fullscreen > box {
 
 #custom-launcher {
     font-family: "JetBrains Mono", "Inter", sans-serif;
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
     color: #005f73;
     padding: 0 10px;
@@ -134,6 +134,7 @@ window#waybar.empty #window {
 
 /* --- Módulos Derecha (una sola barra, separadores finos, sin cajas) --- */
 
+#custom-ai-service,
 #custom-sysmon,
 #power-profiles-daemon,
 #idle_inhibitor,
@@ -144,7 +145,6 @@ window#waybar.empty #window {
 #custom-vpn,
 #bluetooth,
 #custom-notification,
-#custom-ai-service,
 #custom-nightlight,
 #custom-recording,
 #custom-clock,
@@ -180,32 +180,38 @@ window#waybar.empty #window {
 
 #custom-sysmon.warning {
     color: #8a4f00;
+    font-size: 14px;
 }
 
 #custom-sysmon.critical {
     color: #b5233d;
     font-weight: bold;
+    font-size: 14px;
 }
 
 #power-profiles-daemon {
     color: #435a61;
+    font-size: 15px;
 }
 
 #power-profiles-daemon.performance {
     color: #b5233d;
+    font-size: 15px;
 }
 
 #power-profiles-daemon.power-saver {
     color: #0f6b55;
+    font-size: 15px;
 }
 
 #idle_inhibitor {
     color: #435a61;
-    font-size: 15.5px;
+    font-size: 15px;
 }
 
 #idle_inhibitor.activated {
     color: #005f73;
+    font-size: 15px;
 }
 
 #battery.charging,
@@ -220,6 +226,10 @@ window#waybar.empty #window {
 #battery.critical:not(.charging) {
     color: #b5233d;
     font-weight: bold;
+}
+
+#pulseaudio {
+    font-size: 16px;
 }
 
 #pulseaudio.muted {
@@ -326,7 +336,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #b5233d;
     padding: 0 11px;
-    font-size: 15.5px;
+    font-size: 16px;
 }
 
 #custom-power:hover {
@@ -346,6 +356,6 @@ tooltip {
 
 tooltip label {
     color: #162328;
-    font-family: "JetBrains Mono", monospace;
+    /*font-family: "JetBrains Mono", monospace;*/
     font-size: 13.5px;
 }

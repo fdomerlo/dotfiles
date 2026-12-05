@@ -58,7 +58,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-dark` / `cyber-light` / `soft-light` / `soft-dark`, fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-*` / `soft-*` / `atlas-*` / `folio-*` (claro/oscuro), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `EB Garamond`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`), energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` opcional, Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
@@ -80,7 +80,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
-| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-dark` / `cyber-light` / `soft-light` / `soft-dark`) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-*` / `soft-*` / `atlas-*` / `folio-*`, claro/oscuro) |
 | `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
@@ -113,12 +113,12 @@ y la integración con el escritorio es una capa de curaduría: atajos, menús y 
 
 | Acción | Cómo |
 | :--- | :--- |
-| Menú de acciones IA | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
-| Abrir TUI de OpenCode / Antigravity | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre el menú) |
+| Pestaña `Dev & IA` (acciones IA) | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
+| Abrir TUI de OpenCode / Antigravity | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre `Dev & IA`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`opencode mini --standalone`) |
 | Pipes en Zsh | `git diff \| ai commit` o `cmd \| ai explain` |
-| Encender/apagar servicio de fondo | `oc-on`, `oc-off`, `oc-st` (o desde `Menú · IA` / `Dev & IA`) |
+| Encender/apagar servicio de fondo | `oc-on`, `oc-off`, `oc-st` (o desde `Dev & IA`) |
 | Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ...` |
 
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
@@ -133,9 +133,9 @@ auto-iniciarlo, y rutea el modelo por tarea salvo override con `AI_MODEL`.
 Así, el servicio de fondo de OpenCode queda **apagado** por defecto. El
 indicador `󰚩 IA` de Waybar está siempre visible: atenuado cuando trabaja en
 modo independiente y en verde cuando el servicio corre. El clic izquierdo abre
-el menú IA (`ai.sh menu`), el clic medio abre la TUI (`ai.sh open`) y el clic
+la pestaña `Dev & IA` de Rofi (`launcher-toggle.sh dev`), el clic medio abre la TUI (`ai.sh open`) y el clic
 derecho lanza una pregunta rápida (`ai.sh ask`); el servicio se controla bajo
-demanda con `oc-on`/`oc-off`, `ai.sh service` o desde el propio menú IA. Los
+demanda con `oc-on`/`oc-off`, `ai.sh service` o desde `Dev & IA`. Los
 alias `c`, `cc` y `cm` pasan `--standalone` para no levantar el servicio
 accidentalmente.
 
@@ -202,7 +202,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Super+V` / `Super+Shift+T` / `Super+W` | Historial portapapeles / cambiar tema / siguiente wallpaper |
 | `Print` / `Ctrl+Print` / `Shift+Print` | Captura + `swappy` / captura directa al portapapeles / pantalla completa |
 | `Super+Shift+R` / `Super+Shift+P` / `Super+Ctrl+O` | Grabar pantalla / selector color HEX / OCR de región |
-| `Super+Shift+A` / `Super+Shift+I` / `Super+Ctrl+I` | Menú del asistente IA / abrir TUI de OpenCode / explicar selección o portapapeles |
+| `Super+Shift+A` / `Super+Shift+I` / `Super+Ctrl+I` | Pestaña `Dev & IA` (acciones IA) / abrir TUI de OpenCode / explicar selección o portapapeles |
 | `Super+L` / `Super+X` / `Super+N` / `Super+Ctrl+N` | Bloquear pantalla / menú de energía y sesión / notificaciones / luz nocturna (`4000K`) |
 | **Touchpad (3 dedos)** | Horizontal: workspaces · Arriba: Centro Unificado · Abajo: Selector de ventanas |
 
@@ -217,6 +217,10 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **`cyber-light`:** contraparte diurna de `cyber-dark` con la misma geometría, barra flotante unificada translúcida, tipografía `Inter` (`JetBrains Mono` en workspaces) y acento petrol-teal de alto contraste sobre superficies hielo/niebla. GTK/libadwaita (`prefer-light` + acento `teal`) acompañan el modo claro, con wallpaper por defecto [`light-wall.jpg`](hypr/themes/cyber-light/wallpapers/light-wall.jpg).
 - **`soft-light`:** propuesta editorial cálida y minimalista (papel marfil `#f4efe6`, salvia y terracota pastel), esquinas amplias (`14 px` en ventanas, píldoras redondeadas en Waybar sin divisores verticales), tipografía humanista `Atkinson Hyperlegible`, sombras difusas, acento GTK `green` (`prefer-light`) y wallpaper por defecto [`soft-light.jpg`](hypr/themes/soft-light/wallpapers/soft-light.jpg).
 - **`soft-dark`:** contraparte nocturna serena de `soft-light` en grafito espresso cálido (`#1a1816` / `#1f1c19`), salvia pastel (`#8fb5a3`) y durazno/arcilla (`#d99b7e`), manteniendo la misma geometría orgánica y tipografía `Atkinson Hyperlegible`, con acento GTK `green` (`prefer-dark`) y wallpaper por defecto [`soft-dark.jpg`](hypr/themes/soft-dark/wallpapers/soft-dark.jpg).
+- **`atlas-dark`:** familia de trabajo técnico (sysadmin, DevOps, fullstack e IA). Concepto de instrumento de precisión: grafito azulado (`#0e1317` / `#151c21`), acento cobalto `#6da8ff`, violeta reservado a IA `#c3a6ff` y semánticos verde/ámbar/coral. Geometría compacta (`12 px` de radio, gaps `4/6`, Waybar `38 px`), tipografía `Inter` + `JetBrains Mono`, centro de notificaciones y OSD sobrios, acento GTK `blue` (`prefer-dark`).
+- **`atlas-light`:** contraparte diurna de `atlas-dark` sobre porcelana fría (`#f4f7f9` / `#fbfcfd`) con cobalto profundo `#1f5fbf`, mismo lenguaje de alta señal y tipografía `Inter`, acento GTK `blue` (`prefer-light`).
+- **`folio-light`:** familia de lectura y estudio. Mesa de lectura diurna en papel marfil (`#f6f2e9` / `#fcf9f2`), tinta violeta `#4b3f72`, tipografía `Atkinson Hyperlegible` para UI y `EB Garamond` solo en la pantalla de bloqueo. Aire editorial (radio `18 px`, gaps `6/10`, Waybar `40 px` con set reducido de módulos), acento GTK `purple` (`prefer-light`).
+- **`folio-dark`:** contraparte nocturna de `folio-light` en tinta cálida (`#17151a` / `#1e1b22`) con lavanda `#c0aeeb`, misma calma tipográfica, contraste alto y acento GTK `purple` (`prefer-dark`).
 - **Sincronización CLI/TUI:** al alternar a un tema `*light*`, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
 

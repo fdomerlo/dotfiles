@@ -26,9 +26,27 @@ active_theme() {
 # de quedar azules cuando el escritorio usa otra paleta.
 accent_for_theme() {
     case "$1" in
-        cyber-dark|cyber-light) printf 'teal' ;;
-        soft-light|soft-dark)   printf 'green' ;;
-        *)                      printf 'blue' ;;
+        cyber-dark|cyber-light)   printf 'teal' ;;
+        soft-light|soft-dark)     printf 'green' ;;
+        folio-dark|folio-light)   printf 'purple' ;;
+        atlas-dark|atlas-light)   printf 'blue' ;;
+        *)                        printf 'blue' ;;
+    esac
+}
+
+# Tipografía de interfaz por familia: Atlas es un instrumento (Inter), Folio es
+# una mesa de lectura (Atkinson Hyperlegible). El modo claro/oscuro no la altera.
+ui_font_for_theme() {
+    case "$1" in
+        folio-dark|folio-light) printf 'Atkinson Hyperlegible 11' ;;
+        *)                      printf 'Inter 11' ;;
+    esac
+}
+
+document_font_for_theme() {
+    case "$1" in
+        folio-dark|folio-light) printf 'Atkinson Hyperlegible 12' ;;
+        *)                      printf 'Inter 12' ;;
     esac
 }
 
@@ -99,11 +117,19 @@ apply_hyprland() {
 
     apply_gtk_scheme
 
-    if grep -iqE '(^|,)Inter(,|$)' <<<"$fc_families"; then
-        set_if_changed org.gnome.desktop.interface font-name "'Inter 11'" "Inter 11"
+    local ui_font doc_font
+    ui_font="$(ui_font_for_theme "$theme")"
+    doc_font="$(document_font_for_theme "$theme")"
+
+    if [ "${ui_font%% *}" = "Inter" ] && grep -iqE '(^|,)Inter(,|$)' <<<"$fc_families"; then
+        set_if_changed org.gnome.desktop.interface font-name "'$ui_font'" "$ui_font"
+    elif [ "${ui_font%% *}" = "Atkinson" ] && grep -iqE '(^|,)Atkinson Hyperlegible(,|$)' <<<"$fc_families"; then
+        set_if_changed org.gnome.desktop.interface font-name "'$ui_font'" "$ui_font"
     fi
-    if grep -iqE '(^|,)Atkinson Hyperlegible(,|$)' <<<"$fc_families"; then
-        set_if_changed org.gnome.desktop.interface document-font-name "'Atkinson Hyperlegible 12'" "Atkinson Hyperlegible 12"
+    if [ "${doc_font%% *}" = "Inter" ] && grep -iqE '(^|,)Inter(,|$)' <<<"$fc_families"; then
+        set_if_changed org.gnome.desktop.interface document-font-name "'$doc_font'" "$doc_font"
+    elif [ "${doc_font%% *}" = "Atkinson" ] && grep -iqE '(^|,)Atkinson Hyperlegible(,|$)' <<<"$fc_families"; then
+        set_if_changed org.gnome.desktop.interface document-font-name "'$doc_font'" "$doc_font"
     fi
     if grep -iqE '(^|,)JetBrains Mono(,|$)' <<<"$fc_families"; then
         set_if_changed org.gnome.desktop.interface monospace-font-name "'JetBrains Mono 11'" "JetBrains Mono 11"

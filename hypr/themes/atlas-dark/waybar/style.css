@@ -1,0 +1,331 @@
+/* ==============================================================================
+   Waybar - Atlas-Dark (Grafito azulado + señal cobalto, sin divisores)
+   Instrumento de precisión: denso, silencioso y de alta señal.
+   ============================================================================== */
+
+* {
+    font-family: "Inter", "Symbols Nerd Font", "Font Awesome 6 Free", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 0;
+    border: none;
+}
+
+window#waybar {
+    background: transparent;
+    color: #e7eef2;
+    border: none;
+    border-radius: 0;
+}
+
+/* Isla flotante neutra con borde de señal contenido */
+window#waybar > box {
+    min-height: 34px;
+    margin: 4px 6px 0 6px;
+    padding: 3px 10px;
+    background: rgba(21, 28, 33, 0.92);
+    border: 1px solid rgba(109, 168, 255, 0.22);
+    border-radius: 14px;
+    transition: margin 0.18s ease, border-radius 0.18s ease, background 0.18s ease;
+}
+
+/* Adaptación automática a Smart Gaps (w[tv1] / f[1]) */
+window#waybar.solo > box,
+window#waybar.fullscreen > box {
+    margin: 0;
+    padding: 4px 10px 3px 10px;
+    background: rgba(21, 28, 33, 0.96);
+    border: none;
+    border-bottom: 1px solid rgba(109, 168, 255, 0.18);
+    border-radius: 0;
+}
+
+/* --- Módulos Izquierda --- */
+
+#custom-launcher {
+    font-size: 15px;
+    font-weight: 700;
+    color: #6da8ff;
+    padding: 0 11px;
+    margin: 4px 2px;
+    border-radius: 999px;
+    /*background: rgba(109, 168, 255, 0.14);*/
+    transition: all 0.16s ease;
+}
+
+#custom-launcher:hover {
+    background: rgba(109, 168, 255, 0.24);
+    color: #94c0ff;
+}
+
+#workspaces {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    margin: 4px 4px;
+    padding: 0 2px;
+}
+
+#workspaces button {
+    padding: 0 10px;
+    margin: 0 2px;
+    color: #7d8f98;
+    background: transparent;
+    border-radius: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    transition: all 0.16s ease;
+}
+
+#workspaces button:hover {
+    color: #e7eef2;
+    background: rgba(109, 168, 255, 0.14);
+}
+
+#workspaces button.active {
+    color: #e7eef2;
+    background: rgba(109, 168, 255, 0.14);
+    box-shadow: inset 0 -2px 0 #6da8ff;
+    font-weight: 600;
+}
+
+#workspaces button.urgent {
+    color: #0e1317;
+    background: #ff8f8f;
+}
+
+#custom-media {
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    margin: 4px 2px;
+    padding: 0 12px;
+    color: #aab8c0;
+}
+
+/* --- Título de la Ventana --- */
+
+#window {
+    color: #aab8c0;
+    font-weight: 500;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    margin: 4px 2px;
+}
+
+window#waybar.empty #window {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* --- Módulos Derecha (espaciado aireado sin separadores verticales) --- */
+
+#custom-sysmon,
+#power-profiles-daemon,
+#idle_inhibitor,
+#backlight,
+#battery,
+#pulseaudio,
+#network,
+#custom-vpn,
+#bluetooth,
+#custom-notification,
+#custom-ai-service,
+#custom-nightlight,
+#custom-recording,
+#custom-clock,
+#tray,
+#custom-power {
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    margin: 4px 1px;
+    padding: 0 9px;
+    color: #aab8c0;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+#custom-sysmon:hover,
+#power-profiles-daemon:hover,
+#idle_inhibitor:hover,
+#backlight:hover,
+#battery:hover,
+#pulseaudio:hover,
+#network:hover,
+#custom-vpn:hover,
+#bluetooth:hover,
+#custom-notification:hover,
+#custom-clock:hover,
+#tray:hover {
+    background: rgba(231, 238, 242, 0.08);
+    color: #e7eef2;
+}
+
+#custom-sysmon {
+    color: #7d8f98;
+}
+
+#custom-sysmon.warning {
+    color: #f0c674;
+}
+
+#custom-sysmon.critical {
+    color: #ff8f8f;
+    font-weight: 600;
+}
+
+#power-profiles-daemon {
+    color: #7d8f98;
+}
+
+#power-profiles-daemon.performance {
+    color: #ff8f8f;
+}
+
+#power-profiles-daemon.power-saver {
+    color: #6da8ff;
+}
+
+#idle_inhibitor {
+    color: #7d8f98;
+    font-size: 15.5px;
+}
+
+#idle_inhibitor.activated {
+    color: #6da8ff;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #6da8ff;
+}
+
+#battery.warning:not(.charging) {
+    color: #f0c674;
+}
+
+#battery.critical:not(.charging) {
+    color: #ff8f8f;
+    font-weight: 600;
+}
+
+#pulseaudio.muted {
+    color: #ff8f8f;
+}
+
+#network.disconnected {
+    color: #ff8f8f;
+}
+
+#custom-vpn {
+    color: #6da8ff;
+    font-weight: 600;
+}
+
+#bluetooth.disabled {
+    color: #647780;
+}
+
+#bluetooth.connected {
+    color: #6da8ff;
+}
+
+#custom-notification {
+    color: #7d8f98;
+    font-size: 15.5px;
+}
+
+#custom-notification.notification {
+    color: #6da8ff;
+}
+
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification {
+    color: #f0c674;
+}
+
+#custom-ai-service {
+    color: #c3a6ff;
+}
+
+#custom-ai-service.idle {
+    color: rgba(195, 166, 255, 0.55);
+}
+
+#custom-ai-service:hover {
+    background: rgba(195, 166, 255, 0.18);
+    color: #d8c4ff;
+}
+
+#custom-nightlight {
+    color: #f0c674;
+}
+
+#custom-nightlight:hover {
+    background: rgba(240, 198, 116, 0.16);
+    color: #ffe0a0;
+}
+
+#custom-recording {
+    color: #ff8f8f;
+    font-weight: 600;
+    animation: recording-pulse 1.2s ease-in-out infinite alternate;
+}
+
+#custom-recording:hover {
+    background: rgba(255, 143, 143, 0.18);
+    color: #ffb0b0;
+}
+
+@keyframes recording-pulse {
+    from { opacity: 1; }
+    to   { opacity: 0.45; }
+}
+
+#custom-clock {
+    color: #e7eef2;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+#tray {
+    padding: 0 9px;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: rgba(255, 143, 143, 0.25);
+    border-radius: 999px;
+}
+
+#custom-power {
+    color: #7d8f98;
+    padding: 0 10px;
+    font-size: 15.5px;
+}
+
+#custom-power:hover {
+    background: rgba(255, 143, 143, 0.18);
+    color: #ff8f8f;
+}
+
+/* --- Tooltip --- */
+
+tooltip {
+    background: rgba(21, 28, 33, 0.98);
+    border: 1px solid rgba(109, 168, 255, 0.28);
+    border-radius: 12px;
+}
+
+tooltip label {
+    color: #e7eef2;
+    font-family: "Inter", sans-serif;
+    font-size: 13.5px;
+}

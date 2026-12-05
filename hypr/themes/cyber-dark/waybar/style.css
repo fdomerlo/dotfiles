@@ -4,7 +4,7 @@
 
 * {
     font-family: "Inter", "Symbols Nerd Font", "Font Awesome 6 Free", "FontAwesome", sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     min-height: 0;
     border: none;
@@ -43,7 +43,7 @@ window#waybar.fullscreen > box {
 
 #custom-launcher {
     font-family: "JetBrains Mono", "Inter", sans-serif;
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
     color: #0db7d4;
     padding: 0 10px;
@@ -69,12 +69,12 @@ window#waybar.fullscreen > box {
 
 #workspaces button {
     font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-    font-size: 13px;
+    /*font-size: 13px;*/
     padding: 0 9px;
     margin: 0 1px;
     color: #7c9398;
     background: transparent;
-    border-radius: 4px 4px 0 0;
+    /*border-radius: 4px 4px 0 0;*/
     border-bottom: 2px solid transparent;
     transition: all 0.15s ease;
 }
@@ -199,7 +199,7 @@ window#waybar.empty #window {
 
 #idle_inhibitor {
     color: #7c9398;
-    font-size: 15.5px;
+    /*font-size: 15.5px;*/
 }
 
 #idle_inhibitor.activated {
@@ -243,7 +243,7 @@ window#waybar.empty #window {
 
 #custom-notification {
     color: #7c9398;
-    font-size: 15.5px;
+    /*font-size: 15.5px;*/
 }
 
 #custom-notification.notification {
@@ -324,7 +324,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #f7768e;
     padding: 0 11px;
-    font-size: 15.5px;
+    font-size: 16px;
 }
 
 #custom-power:hover {
@@ -345,5 +345,5 @@ tooltip {
 tooltip label {
     color: #e6ece8;
     font-family: "JetBrains Mono", monospace;
-    font-size: 13.5px;
+    /*font-size: 13.5px;*/
 }

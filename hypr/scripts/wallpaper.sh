@@ -38,10 +38,15 @@ active_theme() {
 
 fallback_color() {
     case "$(active_theme || true)" in
-        cyber-light) printf '#f2f6f7' ;;
-        soft-light)  printf '#f4efe6' ;;
-        soft-dark)   printf '#1a1816' ;;
-        *)           printf '#0c1012' ;;
+        cyber-light)  printf '#f2f6f7' ;;
+        soft-light)   printf '#f4efe6' ;;
+        soft-dark)    printf '#1a1816' ;;
+        atlas-light)  printf '#f4f7f9' ;;
+        atlas-dark)   printf '#0e1317' ;;
+        folio-light)  printf '#f6f2e9' ;;
+        folio-dark)   printf '#17151a' ;;
+        *light*)      printf '#f4f4f4' ;;
+        *)            printf '#0c1012' ;;
     esac
 }
 

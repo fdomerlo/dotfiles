@@ -40,14 +40,14 @@ hl.bind(mod .. " + CTRL + F", hl.dsp.exec_cmd(menuToggle .. " 'Archivo:' " .. sc
 hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd(scripts .. "/color-picker.sh"))
 hl.bind(mod .. " + CTRL + O", hl.dsp.exec_cmd(scripts .. "/ocr-region.sh"))
 
--- IA integrada (OpenCode): menú de acciones, TUI directa y explicación del portapapeles.
+-- IA integrada (OpenCode / Antigravity): pestaña Dev & IA, TUI directa y explicación del portapapeles.
 -- Se usa "I" (de IA) en lugar de "O": las letras existen en cualquier layout y
 -- no comparten tecla física con los dígitos de workspace.
-hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(scripts .. "/ai.sh menu"))
+hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(launcher .. " dev"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/ai.sh open"))
 hl.bind(mod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "/ai.sh explain"))
 
--- Intercambiador de temas (Cyber-Teal / Cyber-Teal Light / Mr. Robot / Mr. Robot Light).
+-- Intercambiador de temas (cyber-*, soft-*, atlas-* y folio-*, claro/oscuro).
 hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(menuToggle .. " 'Temas' " .. scripts .. "/theme-switch.sh menu"))
 
 -- Descubrimiento: cheatsheet de atajos activos.

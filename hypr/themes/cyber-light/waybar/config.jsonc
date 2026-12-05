@@ -16,6 +16,7 @@
   ],
   "modules-center": [],
   "modules-right": [
+    "custom/ai-service",
     "custom/sysmon",
     "power-profiles-daemon",
     "idle_inhibitor",
@@ -26,7 +27,6 @@
     "custom/vpn",
     "bluetooth",
     "custom/notification",
-    "custom/ai-service",
     "custom/nightlight",
     "custom/recording",
     "custom/clock",
@@ -67,6 +67,18 @@
   "hyprland/window": {
     "format": "{title}",
     "separate-outputs": true
+  },
+
+  "custom/ai-service": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/ai-service-status.sh",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/launcher-toggle.sh dev",
+    "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
+    "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
+    "tooltip": true
   },
 
   "custom/sysmon": {
@@ -181,18 +193,6 @@
     "on-click": "~/.config/hypr/scripts/notifications-toggle.sh",
     "on-click-right": "swaync-client -d -sw",
     "escape": true
-  },
-
-  "custom/ai-service": {
-    "format": "{}",
-    "exec": "~/.config/hypr/scripts/ai-service-status.sh",
-    "return-type": "json",
-    "interval": 5,
-    "signal": 9,
-    "on-click": "~/.config/hypr/scripts/ai.sh menu",
-    "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
-    "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
-    "tooltip": true
   },
 
   "custom/nightlight": {

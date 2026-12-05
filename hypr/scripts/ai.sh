@@ -8,7 +8,6 @@
 # `ai.sh backend`.
 #
 # Uso:
-#   ai.sh menu        # menú de acciones (Super+Shift+A)
 #   ai.sh open        # abrir TUI del motor activo en el repo (Super+Shift+I)
 #   ai.sh explain     # explicar selección primaria o portapapeles (Super+Ctrl+I)
 #   ai.sh ask [texto] # preguntar (prompt rápido con streaming y continuación, o CLI/stdin)
@@ -1427,90 +1426,11 @@ action_service() {
     esac
 }
 
-# Estado del servicio en una terminal flotante (para el menú).
-show_service_status() {
-    local msg url
-    url="$(service_url || true)"
-    if [ -n "$url" ]; then
-        msg="Servicio de OpenCode: activo en $url"
-    else
-        msg="Servicio de OpenCode: detenido"
-    fi
-    launch_ai_terminal "IA · Servicio OpenCode" 50 28 \
-        bash -c 'printf "%s\n\n[Enter para cerrar]" "$1"; read -r _ || true' _ "$msg"
+usage() {
+    echo "Uso: $(basename "$0") {ask|ask-tui|explain|error|summarize|translate|window|image|diff|commit|open|backend|model|service}"
 }
 
-menu() {
-    if command -v qs >/dev/null 2>&1 && qs ipc call ai toggle >/dev/null 2>&1; then
-        return 0
-    fi
-    command -v fuzzel >/dev/null 2>&1 || die "No se encontró fuzzel."
-
-    local backend backend_label open_label model_label svc_on=0 lines choice
-    backend="$(resolve_backend)"
-    if [ "$backend" = "agy" ]; then
-        backend_label="Antigravity"
-        open_label="󰆍  Abrir Antigravity"
-    else
-        backend_label="OpenCode"
-        open_label="󰆍  Abrir OpenCode"
-    fi
-    model_label="$(agy_model_label "$(resolve_agy_model_pref)")"
-    [ -n "$(service_url || true)" ] && svc_on=1
-
-    local -a opts=(
-        "󰚩  Preguntar a la IA (prompt rápido)"
-        "󰭹  Preguntar a la IA (TUI rápida)"
-        "$open_label"
-        "󰆧  Explicar texto (selección / clip)"
-        "󰀪  Explicar error (portapapeles)"
-        "󰈈  Analizar ventana activa"
-        "󰋩  Analizar imagen del portapapeles"
-        "󰊄  Resumir portapapeles"
-        "󰗊  Traducir portapapeles (ES ↔ EN)"
-        "󰊢  Revisar cambios Git (repo activo)"
-        "󰜘  Generar mensaje de commit"
-        "󰔡  Cambiar motor IA (actual: $backend_label)"
-    )
-
-    if [ "$backend" = "agy" ]; then
-        opts+=("󰓅  Modelo Antigravity (actual: $model_label)")
-    fi
-    if [ "$backend" != "agy" ] || [ "$svc_on" -eq 1 ]; then
-        if [ "$svc_on" -eq 1 ]; then
-            opts+=("󰐥  Detener servicio OpenCode")
-        else
-            opts+=("󰐊  Iniciar servicio OpenCode")
-        fi
-    fi
-
-    lines="${#opts[@]}"
-    [ "$lines" -gt 15 ] && lines=15
-
-    choice="$(printf '%s\n' "${opts[@]}" | fuzzel --dmenu --prompt "Menú · IA: " --width 48 --lines "$lines")" || exit 0
-    [ -n "$choice" ] || exit 0
-
-    case "$choice" in
-        "󰚩 "*) action_ask ;;
-        "󰭹 "*) action_ask_tui ;;
-        "󰆍 "*) action_open ;;
-        "󰆧 "*) action_explain ;;
-        "󰀪 "*) action_error ;;
-        "󰈈 "*) sleep 0.18; action_window ;;
-        "󰋩 "*) action_image ;;
-        "󰊄 "*) action_summarize ;;
-        "󰗊 "*) action_translate ;;
-        "󰊢 "*) action_diff ;;
-        "󰜘 "*) action_commit ;;
-        "󰔡 "*) action_backend toggle ;;
-        "󰓅 "*) action_model next ;;
-        "󰐥 "*) action_service stop ;;
-        "󰐊 "*) action_service start ;;
-    esac
-}
-
-case "${1:-menu}" in
-    menu) menu ;;
+case "${1:-}" in
     ask) shift; action_ask "$@" ;;
     ask-tui) action_ask_tui ;;
     explain) action_explain ;;
@@ -1527,8 +1447,9 @@ case "${1:-menu}" in
     service) shift; action_service "${1:-status}" ;;
     __run) shift; __run "$@" ;;
     __chat) shift; __chat "$@" ;;
+    -h|--help|"") usage ;;
     *)
-        echo "Uso: $(basename "$0") {menu|ask|ask-tui|explain|error|summarize|translate|window|image|diff|commit|open|backend|model|service}" >&2
+        usage >&2
         exit 2
         ;;
 esac

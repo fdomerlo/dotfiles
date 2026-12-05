@@ -64,7 +64,7 @@ else
     svc_line="Servicio OpenCode: apagado (modo independiente)"
 fi
 
-tooltip="${motor_line}"$'\n'"${svc_line}"$'\n'"Click izq.: Menú IA · Click medio: Abrir TUI · Click der.: Pregunta rápida"
+tooltip="${motor_line}"$'\n'"${svc_line}"$'\n'"Click izq.: Pestaña Dev & IA · Click medio: Abrir TUI · Click der.: Pregunta rápida"
 
 if command -v jq >/dev/null 2>&1; then
     jq -nc --arg text "$text" --arg cls "$class" --arg tip "$tooltip" \

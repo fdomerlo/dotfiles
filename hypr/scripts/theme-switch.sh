@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (cyber-dark, cyber-light, soft-light y soft-dark).
+# Intercambiador de temas de Hyprland (cyber-*, soft-*, atlas-* y folio-*, claro/oscuro).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,
@@ -90,8 +90,14 @@ reload_desktop() {
     hyprctl reload >/dev/null 2>&1 || true
 
     # Waybar necesita reinicio: cambia tanto config.jsonc como style.css.
+    # Esperar a que el proceso anterior termine evita que start-waybar.sh lo
+    # detecte vivo y salga sin levantar la barra nueva.
     pkill -x waybar 2>/dev/null || true
-    sleep 0.4
+    for ((i = 0; i < 40; i++)); do
+        pgrep -x waybar >/dev/null 2>&1 || break
+        sleep 0.05
+    done
+    pgrep -x waybar >/dev/null 2>&1 && pkill -KILL -x waybar 2>/dev/null || true
     setsid "$HYPR_DIR/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
 
     # Rofi, fuzzel e hyprlock leen su tema en la próxima apertura (sin daemon).
@@ -155,7 +161,7 @@ show_menu() {
     local current choice
     current="$(current_theme || true)"
     if command -v fuzzel >/dev/null 2>&1; then
-        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 4 2>/dev/null || true)"
+        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 8 2>/dev/null || true)"
     else
         die "fuzzel no está instalado"
     fi

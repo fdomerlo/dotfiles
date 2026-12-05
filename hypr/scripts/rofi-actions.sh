@@ -92,7 +92,7 @@ list_dev() {
         svc_on=1
     fi
 
-    emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          "Super+Shift+A" "ia ai preguntar ask consulta asistente prompt rapido"
+    emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          ""              "ia ai preguntar ask consulta asistente prompt rapido"
     emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI rápida)"             ""              "ia ai preguntar tui mini hydrogen rapido chat"
     emit_row "ai-open"       "󰆍" "$open_title"                                "Super+Shift+I" "opencode antigravity agy agente ia ai terminal code"
     emit_row "ai-explain"    "󰆧" "IA: Explicar texto (selección / clip)"      "Super+Ctrl+I"  "ia explicar seleccion portapapeles texto"
@@ -160,7 +160,7 @@ list_estilo() {
         nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "theme-menu"    "󰔎" "Elegir tema (actual: $theme_label)"       "Super+Shift+T" "tema theme cyber-dark cyber-light soft-light soft-dark claro oscuro apariencia estilo"
+    emit_row "theme-menu"    "󰔎" "Elegir tema (actual: $theme_label)"       "Super+Shift+T" "tema theme cyber-dark cyber-light soft-light soft-dark atlas-dark atlas-light folio-dark folio-light claro oscuro apariencia estilo"
     emit_row "theme-toggle"  "󰸉" "Alternar tema rápido"                     ""              "tema toggle alternar cambiar estilo"
     emit_row "lock-menu"     "󰌾" "Estilo de pantalla de bloqueo"            ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"     "󰸨" "Siguiente wallpaper"                      "Super+W"       "wallpaper fondo pantalla imagen siguiente"
@@ -186,7 +186,6 @@ list_sistema() {
 run_action() {
     case "$1" in
         # Dev & IA
-        ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Menú · IA:' "$SCRIPTS/ai.sh" menu ;;
         ai-ask)        detach "$SCRIPTS/ai.sh" ask ;;
         ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
         ai-open)       detach "$SCRIPTS/ai.sh" open ;;
@@ -201,9 +200,6 @@ run_action() {
         ai-backend)    detach "$SCRIPTS/ai.sh" backend toggle ;;
         ai-model)      detach "$SCRIPTS/ai.sh" model next ;;
         ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;
-        ai-start)      detach "$SCRIPTS/ai.sh" service start ;;
-        ai-stop)       detach "$SCRIPTS/ai.sh" service stop ;;
-        ai-status)     detach "$SCRIPTS/ai.sh" service status ;;
         editor)        detach "$SCRIPTS/editor.sh" ;;
         vm-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'VMs:' "$SCRIPTS/vm-menu.sh" ;;
         scratchpad)    detach "$SCRIPTS/scratchpad.sh" ;;
