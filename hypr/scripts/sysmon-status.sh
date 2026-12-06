@@ -121,17 +121,21 @@ else
 fi
 
 if [ "$CPU_ONLY" = "1" ]; then
-    if [ "$HUD_MODE" = "1" ]; then
-        text="CPU // ${temp_disp}"
-    else
-        text="${temp_icon} ${temp_disp}"
-    fi
-
     class="normal"
     if [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; then
         class="critical"
     elif [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; then
         class="warning"
+    fi
+
+    if [ "$HUD_MODE" = "1" ]; then
+        case "$class" in
+            critical) text="<span foreground='#ff2a4b' weight='bold'>CPU // ${temp_disp}</span>" ;;
+            warning)  text="<span foreground='#ff9e2c' weight='bold'>CPU // ${temp_disp}</span>" ;;
+            *)        text="<span foreground='#5c8291'>CPU //</span> <span foreground='#d8f3f8' weight='600'>${temp_disp}</span>" ;;
+        esac
+    else
+        text="${temp_icon} ${temp_disp}"
     fi
 
     tooltip="${temp_line}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"

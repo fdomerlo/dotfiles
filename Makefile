@@ -115,15 +115,17 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/tmux.conf $(HOME)/.tmux.conf
 	mkdir -p $(HOME)/.config/tmux
 	@case "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" in \
-		*light*) ln -sf $(ROOT_DIR)/shell/tmux-theme-light.conf $(HOME)/.config/tmux/theme.conf ;; \
-		*)       ln -sf $(ROOT_DIR)/shell/tmux-theme-dark.conf $(HOME)/.config/tmux/theme.conf ;; \
+		*init-hud*) ln -sf $(ROOT_DIR)/shell/tmux-theme-init-hud.conf $(HOME)/.config/tmux/theme.conf ;; \
+		*light*)    ln -sf $(ROOT_DIR)/shell/tmux-theme-light.conf $(HOME)/.config/tmux/theme.conf ;; \
+		*)          ln -sf $(ROOT_DIR)/shell/tmux-theme-dark.conf $(HOME)/.config/tmux/theme.conf ;; \
 	esac
 	mkdir -p $(HOME)/.config/atuin
 	ln -sf $(ROOT_DIR)/shell/atuin.toml $(HOME)/.config/atuin/config.toml
 	mkdir -p $(HOME)/.config/btop/themes
 	@case "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" in \
-		*light*) ln -sf $(ROOT_DIR)/shell/btop/themes/neutral-light.theme $(HOME)/.config/btop/themes/neutral.theme ;; \
-		*)       ln -sf $(ROOT_DIR)/shell/btop/themes/neutral.theme $(HOME)/.config/btop/themes/neutral.theme ;; \
+		*init-hud*) ln -sf $(ROOT_DIR)/shell/btop/themes/init-hud.theme $(HOME)/.config/btop/themes/neutral.theme ;; \
+		*light*)    ln -sf $(ROOT_DIR)/shell/btop/themes/neutral-light.theme $(HOME)/.config/btop/themes/neutral.theme ;; \
+		*)          ln -sf $(ROOT_DIR)/shell/btop/themes/neutral.theme $(HOME)/.config/btop/themes/neutral.theme ;; \
 	esac
 	@# btop reescribe btop.conf al salir: se inicializa si no existe o se asegura el tema neutral si ya existe.
 	@if [ ! -f $(HOME)/.config/btop/btop.conf ]; then \
@@ -135,18 +137,24 @@ shell:
 	mkdir -p $(HOME)/.config/yazi
 	ln -sf $(ROOT_DIR)/shell/yazi/yazi.toml $(HOME)/.config/yazi/yazi.toml
 	ln -sf $(ROOT_DIR)/shell/yazi/keymap.toml $(HOME)/.config/yazi/keymap.toml
-	ln -sf $(ROOT_DIR)/shell/yazi/theme.toml $(HOME)/.config/yazi/theme.toml
 	ln -sf $(ROOT_DIR)/shell/yazi/init.lua $(HOME)/.config/yazi/init.lua
 	mkdir -p $(HOME)/.config/yazi/flavors
 	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-dark.yazi $(HOME)/.config/yazi/flavors/cyber-teal-dark.yazi
 	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-light.yazi $(HOME)/.config/yazi/flavors/cyber-teal-light.yazi
+	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/init-hud.yazi $(HOME)/.config/yazi/flavors/init-hud.yazi
+	@case "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" in \
+		*init-hud*) ln -sf $(ROOT_DIR)/shell/yazi/theme-init-hud.toml $(HOME)/.config/yazi/theme.toml ;; \
+		*)          ln -sf $(ROOT_DIR)/shell/yazi/theme.toml $(HOME)/.config/yazi/theme.toml ;; \
+	esac
 	mkdir -p $(HOME)/.config/mc $(HOME)/.local/share/mc/skins
 	ln -sf $(ROOT_DIR)/shell/mc/ini $(HOME)/.config/mc/ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/nord.ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/cyber-teal-light.ini
+	ln -sf $(ROOT_DIR)/shell/mc/skins/init-hud.ini $(HOME)/.local/share/mc/skins/init-hud.ini
 	@case "$$(readlink $(ROOT_DIR)/hypr/themes/active 2>/dev/null)" in \
-		*light*) ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/active.ini ;; \
-		*)       ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/active.ini ;; \
+		*init-hud*) ln -sf $(ROOT_DIR)/shell/mc/skins/init-hud.ini $(HOME)/.local/share/mc/skins/active.ini ;; \
+		*light*)    ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/active.ini ;; \
+		*)          ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/active.ini ;; \
 	esac
 	@# mcedit no necesita su propia entrada en el lanzador: F4 abre el editor interno.
 	mkdir -p $(HOME)/.local/share/applications $(HOME)/.local/share/icons/hicolor/128x128/apps

@@ -3,27 +3,27 @@
  * ============================================================================== */
 
 * {
-    bg:            #071017ea;
-    msg-bg:        #0d1e2a78;
+    bg:            #071017eb;
+    msg-bg:        #0d1e2a90;
     card-bg:       #0d1e2a66;
-    hairline:      #2de2e624;
-    window-rim:    #2de2e636;
+    hairline:      #2de2e628;
+    window-rim:    #2de2e638;
     fg:            #d8f3f8ff;
     fg-muted:      #5c8291ff;
     cyan-core:     #2de2e6ff;
     sel-fg:        #071017ff;
 
     warn:          #ff9e2cff;
-    warn-bg:       #ff9e2c14;
+    warn-bg:       #ff9e2c18;
     warn-sel:      #ff9e2cff;
     warn-sel-fg:   #071017ff;
 
     danger:        #ff2a4bff;
     danger-bg:     #2d0a12cc;
     danger-sel:    #ff2a4bff;
-    danger-sel-fg: #071017ff;
+    danger-sel-fg: #ffffffff;
 
-    font: "JetBrains Mono 10.5";
+    font: "JetBrains Mono 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -52,7 +52,7 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 9.5";
+    font: "JetBrains Mono Bold 10";
     text-color: @cyan-core;
     content: "◈ FUI // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
 }
@@ -96,9 +96,9 @@ element alternate.normal {
 }
 
 element selected.normal {
-    background-color: @cyan-core;
+    background-color: @warn-sel;
     border: 0px;
-    text-color: @sel-fg;
+    text-color: @warn-sel-fg;
 }
 
 element normal.active,

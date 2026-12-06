@@ -3,25 +3,25 @@
  * ============================================================================== */
 
 * {
-    bg:            #071017ea;
-    msg-bg:        #0d1e2a78;
+    bg:            #071017eb;
+    msg-bg:        #0d1e2a90;
     card-bg:       #0d1e2a66;
-    hairline:      #2de2e624;
-    window-rim:    #2de2e636;
+    hairline:      #2de2e628;
+    window-rim:    #2de2e638;
     fg:            #d8f3f8ff;
     fg-muted:      #5c8291ff;
     cyan-core:     #2de2e6ff;
     amber:         #ff9e2cff;
-    sel-bg:        #ff9e2c18;
+    sel-bg:        #ff9e2c1a;
 
-    active-bg:     #2de2e614;
-    active-border: #2de2e655;
-    active-fg:     #d8f3f8ff;
+    active-bg:     #2de2e616;
+    active-border: #ff9e2cff;
+    active-fg:     #2de2e6ff;
 
     empty-bg:      #0d1e2a28;
     empty-fg:      #5c8291ff;
 
-    font: "JetBrains Mono 10.5";
+    font: "JetBrains Mono 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -50,7 +50,7 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 9.5";
+    font: "JetBrains Mono Bold 10";
     text-color: @cyan-core;
     content: "◈ FUI // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
 }
@@ -91,7 +91,8 @@ element {
 element normal.normal,
 element alternate.normal {
     background-color: @card-bg;
-    border: 0px;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
     text-color: @fg;
 }
 
@@ -114,7 +115,7 @@ element selected.normal,
 element selected.active,
 element selected.urgent {
     background-color: @sel-bg;
-    border: 0px 0px 0px 2px;
+    border: 0px 0px 0px 3px;
     border-color: @amber;
     text-color: @amber;
 }

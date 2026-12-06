@@ -1,25 +1,26 @@
 /* ==============================================================================
  * Rofi 2.0 - Init-HUD (FUI ECHO · Territory Studio / Cantina Creative)
- * Sin bordes pesados: superficies tonales limpias, hairlines mínimos y foco ámbar.
+ * Cristal oscuro (#071017), tipografía entera nítida (11pt) y foco ámbar (#FF9E2C).
  * ============================================================================== */
 
 * {
-    bg:          #071017ea;
-    bg-panel:    #0d1e2a78;
+    bg:          #071017eb;
+    bg-panel:    #0d1e2a90;
     bg-row:      #0d1e2a38;
-    bg-sel:      #0d1e2ae0;
-    bg-wash:     #2de2e618;
-    hairline:    #2de2e626;
-    window-rim:  #2de2e636;
+    bg-sel:      #ff9e2c1a;
+    bg-wash:     #ff9e2c16;
+    hairline:    #2de2e628;
+    window-rim:  #2de2e638;
     cyan-core:   #2de2e6ff;
     teal-mid:    #168794d9;
     fg:          #d8f3f8ff;
-    fg-muted:    #5c8291ff;
+    fg-muted:    #98bec9ff;
+    fg-subtle:   #5c8291ff;
     amber:       #ff9e2cff;
     crimson:     #ff2a4bff;
     crimson-bg:  #2d0a12d9;
 
-    font: "JetBrains Mono 10.5";
+    font: "JetBrains Mono 11";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -49,7 +50,7 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 9.5";
+    font: "JetBrains Mono Bold 10";
     text-color: @cyan-core;
     content: "◈ FUI // COMMAND_EXEC   ::   NODE.01   ::   STATUS [ NOMINAL ]";
 }
@@ -60,7 +61,7 @@ inputbar {
     spacing: 10px;
     background-color: @bg-panel;
     border: 0px 0px 0px 2px;
-    border-color: @cyan-core;
+    border-color: @amber;
     border-radius: 2px;
     children: [ "prompt", "textbox-prompt-colon", "entry" ];
 }
@@ -75,14 +76,14 @@ textbox-prompt-colon {
     expand: false;
     str: "::";
     font: "JetBrains Mono Bold 11";
-    text-color: @teal-mid;
+    text-color: @amber;
     vertical-align: 0.5;
 }
 
 entry {
     font: "JetBrains Mono 11";
     placeholder: "QUERY // APPS · WINDOWS · DEV · SYSTEM...";
-    placeholder-color: @fg-muted;
+    placeholder-color: @fg-subtle;
     text-color: @fg;
     cursor: text;
     vertical-align: 0.5;
@@ -110,11 +111,11 @@ button {
 }
 
 button selected {
-    font: "JetBrains Mono Bold 10.5";
+    font: "JetBrains Mono Bold 11";
     background-color: @bg-wash;
     border: 0px 0px 2px 0px;
-    border-color: @cyan-core;
-    text-color: @cyan-core;
+    border-color: @amber;
+    text-color: @amber;
 }
 
 message {
@@ -155,7 +156,7 @@ element alternate.normal {
 
 element selected.normal {
     background-color: @bg-sel;
-    border: 0px 0px 0px 2px;
+    border: 0px 0px 0px 3px;
     border-color: @amber;
     text-color: @amber;
 }
@@ -175,7 +176,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "JetBrains Mono 10.5";
+    font: "JetBrains Mono 11";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
@@ -192,8 +193,8 @@ textbox-hints {
     padding: 8px 2px 0px 2px;
     border: 1px 0px 0px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono 9";
-    text-color: @fg-muted;
+    font: "JetBrains Mono 10";
+    text-color: @fg-subtle;
     horizontal-align: 0.5;
     vertical-align: 0.5;
     content: "◈ [ ←/→ · TAB ] SECTOR   //   [ ↑/↓ ] LOCK   //   [ ENTER ] EXEC   //   [ ESC ] ABORT";

@@ -1,15 +1,16 @@
 {
-  "include": ["~/.config/waybar/local.jsonc"],
+  "include": [
+    "~/.config/waybar/local.jsonc"
+  ],
   "layer": "top",
   "position": "top",
   "margin-top": 0,
   "margin-left": 0,
   "margin-right": 0,
-  "spacing": 4,
-
+  "spacing": 2,
   "modules-left": [
-    "custom/launcher",
     "ext/workspaces",
+    "custom/launcher",
     "custom/media",
     "hyprland/window"
   ],
@@ -34,17 +35,41 @@
     "tray",
     "custom/power"
   ],
-
   "custom/launcher": {
-    "format": "SYS // 01",
+    "format": "󰀻",
     "on-click": "~/.config/hypr/scripts/launcher-toggle.sh",
     "on-click-right": "~/.config/hypr/scripts/overview-toggle.sh",
     "tooltip": true,
     "tooltip-format": "Click izq.: Centro Unificado (Super)\nClick der.: Matriz de workspaces (Super + A)"
   },
-
   "ext/workspaces": {
-    "format": "[{name}]",
+    "format": "{icon}",
+    "format-icons": {
+      "1": "01",
+      "2": "02",
+      "3": "03",
+      "4": "04",
+      "5": "05",
+      "6": "06",
+      "7": "07",
+      "8": "08",
+      "9": "09",
+      "10": "10",
+      "11": "11",
+      "12": "12",
+      "13": "13",
+      "14": "14",
+      "15": "15",
+      "16": "16",
+      "17": "17",
+      "18": "18",
+      "19": "19",
+      "20": "20",
+      "21": "21",
+      "22": "22",
+      "23": "23",
+      "24": "24"
+    },
     "on-click": "activate",
     "sort-by-coordinates": true,
     "sort-by-name": false,
@@ -52,7 +77,6 @@
     "all-outputs": false,
     "ignore-hidden": true
   },
-
   "custom/media": {
     "format": "AUD // {text}",
     "max-length": 30,
@@ -65,13 +89,11 @@
     "tooltip": true,
     "tooltip-format": "Reproductor multimedia (Click: Pausa/Play)"
   },
-
   "hyprland/window": {
     "format": "// {title}",
     "max-length": 40,
     "separate-outputs": true
   },
-
   "custom/ai-service": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/ai-service-status.sh",
@@ -83,7 +105,6 @@
     "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
     "tooltip": true
   },
-
   "custom/cpu-temp": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/sysmon-status.sh --cpu-only --hud",
@@ -92,10 +113,9 @@
     "on-click": "kitty -- btop",
     "tooltip": true
   },
-
   "memory": {
     "interval": 5,
-    "format": "MEM :: {used:0.1f}G",
+    "format": "<span foreground='#5c8291'>:: MEM</span> <span weight='600'>{percentage}%</span>",
     "states": {
       "warning": 75,
       "critical": 90
@@ -104,7 +124,6 @@
     "tooltip-format": "RAM: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB\nClick: abrir btop",
     "on-click": "kitty -- btop"
   },
-
   "network": {
     "interval": 3,
     "format-wifi": "NET // {bandwidthDownBits}",
@@ -116,7 +135,6 @@
     "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Red:' ~/.config/hypr/scripts/network-menu.sh",
     "on-click-right": "nm-connection-editor"
   },
-
   "custom/vpn": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/vpn-status.sh",
@@ -126,7 +144,6 @@
     "tooltip": true,
     "return-type": "json"
   },
-
   "power-profiles-daemon": {
     "format": "{icon}",
     "tooltip-format": "Perfil de energía: {profile}\nDriver: {driver}\nClick para alternar",
@@ -138,7 +155,6 @@
       "power-saver": "󰌪"
     }
   },
-
   "idle_inhibitor": {
     "format": "{icon}",
     "format-icons": {
@@ -148,14 +164,12 @@
     "tooltip-format-activated": "Inhibidor de reposo: ACTIVO\nEl equipo no se bloqueará ni suspenderá automáticamente",
     "tooltip-format-deactivated": "Inhibidor de reposo: inactivo\nClick para evitar bloqueo y suspensión automática"
   },
-
   "backlight": {
     "format": "LUM // {percent}%",
     "on-scroll-up": "~/.config/hypr/scripts/osd.sh brightness raise",
     "on-scroll-down": "~/.config/hypr/scripts/osd.sh brightness lower",
     "tooltip-format": "Brillo: {percent}%"
   },
-
   "battery": {
     "states": {
       "warning": 30,
@@ -166,7 +180,6 @@
     "format-plugged": "AC :: {capacity}%",
     "tooltip-format": "{timeTo}\nConsumo: {power} W"
   },
-
   "pulseaudio": {
     "format": "VOL // {volume}%",
     "format-muted": "VOL // MUTE",
@@ -175,7 +188,6 @@
     "tooltip": true,
     "tooltip-format": "Volumen: {volume}%"
   },
-
   "bluetooth": {
     "format": "󰂯",
     "format-disabled": "󰂲",
@@ -187,7 +199,6 @@
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t({device_battery_percentage}%)",
     "on-click": "blueman-manager"
   },
-
   "custom/theme": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/theme-status.sh",
@@ -198,7 +209,6 @@
     "on-click-middle": "~/.config/hypr/scripts/smart-gaps-sync.sh toggle",
     "tooltip": true
   },
-
   "custom/notification": {
     "tooltip": false,
     "format": "{icon}",
@@ -219,7 +229,6 @@
     "on-click-right": "swaync-client -d -sw",
     "escape": true
   },
-
   "custom/nightlight": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/nightlight-status.sh",
@@ -229,7 +238,6 @@
     "on-click": "~/.config/hypr/scripts/nightlight-toggle.sh",
     "tooltip": true
   },
-
   "custom/recording": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/recording-status.sh",
@@ -239,10 +247,9 @@
     "on-click": "~/.config/hypr/scripts/screen-record.sh",
     "tooltip": true
   },
-
   "custom/clock": {
     "format": "{}",
-    "exec": "~/.config/hypr/scripts/clock-weather.sh",
+    "exec": "~/.config/hypr/scripts/clock-weather.sh --hud",
     "return-type": "json",
     "interval": 30,
     "signal": 10,
@@ -250,14 +257,12 @@
     "on-click-right": "sh -c '~/.config/hypr/scripts/weather.sh --force >/dev/null 2>&1 && pkill -RTMIN+10 waybar'",
     "tooltip": true
   },
-
   "tray": {
     "icon-size": 15,
     "spacing": 6
   },
-
   "custom/power": {
-    "format": "󰐥",
+    "format": "󰐥 PWR",
     "tooltip": true,
     "tooltip-format": "Menú del sistema (Super + X)",
     "on-click": "~/.config/hypr/scripts/powermenu.sh"

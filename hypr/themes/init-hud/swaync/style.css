@@ -1,32 +1,33 @@
 /* ==============================================================================
-   SwayNC - Centro de notificaciones (Init-HUD · FUI ECHO)
-   Sin cajas pesadas: tarjetas sobre cristal translúcido, riel izquierdo de 2px
-   y alertas críticas en carmesí (#FF2A4B sobre #2D0A12).
+   SwayNC - Init-HUD (FUI ECHO · Territory Studio / Cantina Creative)
+   Tarjetas limpias (#0D1E2A), tipografía Inter + JetBrains Mono entera nítida,
+   borde direccional izquierdo de 2px (cian -> ámbar en foco -> carmesí crítico).
    ============================================================================== */
 
-@define-color cc-bg rgba(7, 16, 23, 0.90);
-@define-color hairline rgba(45, 226, 230, 0.16);
-@define-color noti-bg rgba(13, 30, 42, 0.62);
+@define-color cc-bg rgba(7, 16, 23, 0.94);
+@define-color hairline rgba(45, 226, 230, 0.22);
+@define-color noti-bg rgba(13, 30, 42, 0.92);
 @define-color noti-bg-opaque rgb(13, 30, 42);
-@define-color noti-bg-darker rgba(7, 16, 23, 0.85);
-@define-color noti-bg-hover rgba(22, 135, 148, 0.24);
-@define-color noti-bg-hover-opaque rgb(20, 46, 60);
-@define-color noti-bg-focus rgba(45, 226, 230, 0.08);
-@define-color noti-close-bg rgba(13, 30, 42, 0.70);
-@define-color noti-close-bg-hover rgba(255, 42, 75, 0.85);
+@define-color noti-bg-darker rgba(7, 16, 23, 0.90);
+@define-color noti-bg-hover rgba(19, 41, 57, 0.96);
+@define-color noti-bg-hover-opaque rgb(19, 41, 57);
+@define-color noti-bg-focus rgba(255, 158, 44, 0.08);
+@define-color noti-close-bg rgba(13, 30, 42, 0.72);
+@define-color noti-close-bg-hover rgba(255, 42, 75, 0.90);
 @define-color text-color #d8f3f8;
+@define-color text-muted #98bec9;
 @define-color text-color-disabled #5c8291;
-@define-color bg-selected rgba(22, 135, 148, 0.32);
-@define-color noti-bg-alt rgba(13, 30, 42, 0.52);
+@define-color bg-selected rgba(255, 158, 44, 0.16);
+@define-color noti-bg-alt rgba(13, 30, 42, 0.75);
 @define-color cyan-core #2de2e6;
-@define-color cyan-soft rgba(45, 226, 230, 0.65);
+@define-color cyan-soft rgba(45, 226, 230, 0.75);
 @define-color teal-mid #168794;
 @define-color amber-signal #ff9e2c;
 @define-color crimson-alert #ff2a4b;
 
 * {
-  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-  font-size: 12px;
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
   border-radius: 2px;
 }
 
@@ -36,7 +37,7 @@
 
 .notification-row:focus,
 .notification-row:hover {
-  background: @noti-bg-focus;
+  background: transparent;
 }
 
 .notification-row .notification-background {
@@ -44,7 +45,7 @@
 }
 
 .notification-row .notification-background .close-button {
-  background: @noti-close-bg;
+  background: transparent;
   color: @text-color-disabled;
   text-shadow: none;
   padding: 0;
@@ -53,40 +54,49 @@
   margin-right: 8px;
   box-shadow: none;
   border: none;
-  min-width: 22px;
-  min-height: 22px;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .notification-row .notification-background .close-button:hover {
   box-shadow: none;
   background: @noti-close-bg-hover;
-  color: #071017;
+  color: #ffffff;
   transition: background 0.14s ease;
 }
 
 .notification-row .notification-background .notification {
   border-radius: 2px;
-  border: none;
-  border-left: 2px solid @cyan-soft;
+  border: 1px solid @hairline;
+  border-left: 2px solid @cyan-core;
   padding: 0;
-  transition: background 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease;
   background: @noti-bg;
+}
+
+.notification-row .notification-background .notification:hover {
+  background: @noti-bg-hover;
+  border-left: 2px solid @amber-signal;
 }
 
 .notification-row .notification-background .notification.low,
 .notification-row .notification-background .notification.normal {
-  border-left: 2px solid @cyan-soft;
+  border-left: 2px solid @cyan-core;
+}
+
+.notification-row .notification-background .notification.low:hover,
+.notification-row .notification-background .notification.normal:hover {
+  border-left: 2px solid @amber-signal;
 }
 
 .notification-row .notification-background .notification.critical {
-  background: rgba(45, 10, 18, 0.90);
-  border: 1px solid rgba(255, 42, 75, 0.30);
+  background: rgba(42, 9, 18, 0.94);
+  border: 1px solid rgba(255, 42, 75, 0.45);
   border-left: 2px solid @crimson-alert;
 }
 
 .notification-row .notification-background .notification.critical .summary {
   color: @crimson-alert;
-  letter-spacing: 1px;
 }
 
 .notification-row .notification-background .notification .notification-action,
@@ -97,12 +107,12 @@
   background: transparent;
   border: none;
   color: @text-color;
-  transition: background 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
 .notification-row .notification-background .notification .notification-action:hover,
 .notification-row .notification-background .notification .notification-default-action:hover {
-  background: @noti-bg-hover;
+  background: rgba(255, 158, 44, 0.12);
   color: @amber-signal;
 }
 
@@ -125,17 +135,16 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
-  font-size: 12.5px;
-  font-weight: bold;
-  letter-spacing: 0.6px;
+  font-size: 14px;
+  font-weight: 600;
   background: transparent;
-  color: @cyan-core;
+  color: @text-color;
   text-shadow: none;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
-  font-size: 10.5px;
-  font-weight: normal;
+  font-size: 11px;
+  font-weight: 400;
   background: transparent;
   color: @text-color-disabled;
   text-shadow: none;
@@ -143,12 +152,12 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  font-size: 11.5px;
-  font-weight: normal;
+  font-size: 13px;
+  font-weight: 400;
   background: transparent;
-  color: @text-color;
+  color: @text-muted;
   text-shadow: none;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content progressbar {
@@ -167,14 +176,14 @@
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-entry {
   background: @noti-bg-darker;
   color: @text-color;
-  caret-color: @cyan-core;
+  caret-color: @amber-signal;
   border: none;
   border-bottom: 1px solid @hairline;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button {
   margin-left: 4px;
-  background: rgba(45, 226, 230, 0.12);
+  background: rgba(45, 226, 230, 0.14);
   border: none;
   color: @cyan-core;
 }
@@ -206,6 +215,9 @@
 
 .notification-group .notification-group-headers .notification-group-icon,
 .notification-group .notification-group-headers .notification-group-header {
+  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+  font-size: 12px;
+  font-weight: 600;
   color: @cyan-core;
 }
 
@@ -226,7 +238,7 @@
   background: @cc-bg;
   color: @text-color;
   border: 1px solid @hairline;
-  border-top: 2px solid @cyan-soft;
+  border-top: 2px solid @amber-signal;
   padding: 8px;
 }
 
@@ -245,7 +257,7 @@
 
 .control-center .control-center-list .notification .notification-default-action:hover,
 .control-center .control-center-list .notification .notification-action:hover {
-  background-color: @noti-bg-hover;
+  background-color: rgba(255, 158, 44, 0.12);
 }
 
 .blank-window,
@@ -260,19 +272,21 @@
 /*** Widgets ***/
 
 .widget-title {
+  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
   color: @cyan-core;
   margin: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: bold;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
 }
 
 .widget-title > button {
+  font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   padding: 5px 12px;
-  color: @cyan-core;
+  color: @amber-signal;
   text-shadow: none;
-  background: @noti-bg;
+  background: rgba(255, 158, 44, 0.12);
   border: none;
   box-shadow: none;
 }
@@ -291,12 +305,13 @@
 .widget-dnd > switch {
   font-size: initial;
   background: @noti-bg;
-  border: none;
+  border: 1px solid @hairline;
   box-shadow: none;
 }
 
 .widget-dnd > switch:checked {
-  background: rgba(255, 158, 44, 0.22);
+  background: rgba(255, 158, 44, 0.26);
+  border-color: @amber-signal;
 }
 
 .widget-dnd > switch slider {
@@ -315,15 +330,15 @@
   font-size: 12px;
 }
 
-@define-color mpris-album-art-overlay rgba(13, 30, 42, 0.65);
-@define-color mpris-button-hover rgba(45, 226, 230, 0.16);
+@define-color mpris-album-art-overlay rgba(13, 30, 42, 0.72);
+@define-color mpris-button-hover rgba(255, 158, 44, 0.18);
 
 .widget-mpris .widget-mpris-player {
   padding: 10px 12px;
   margin: 8px 10px;
   background-color: @mpris-album-art-overlay;
-  border: none;
-  border-left: 2px solid @teal-mid;
+  border: 1px solid @hairline;
+  border-left: 2px solid @amber-signal;
   box-shadow: none;
 }
 
@@ -338,24 +353,25 @@
 
 .widget-mpris .widget-mpris-player .widget-mpris-title {
   font-weight: bold;
-  font-size: 12.5px;
+  font-size: 13px;
   color: @cyan-core;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-subtitle {
-  font-size: 11px;
-  color: @text-color-disabled;
+  font-size: 12px;
+  color: @text-muted;
 }
 
 .widget-mpris .widget-mpris-player > box > button:hover {
   background-color: @mpris-button-hover;
+  color: @amber-signal;
 }
 
 .widget-buttons-grid {
   padding: 6px;
   margin: 8px;
   background-color: @noti-bg;
-  border: none;
+  border: 1px solid @hairline;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button {
@@ -372,7 +388,7 @@
 .widget-volume,
 .widget-backlight {
   background-color: @noti-bg;
-  border: none;
+  border: 1px solid @hairline;
   padding: 8px;
   margin: 8px;
 }
@@ -397,9 +413,9 @@
 .widget-inhibitors > button {
   font-size: 11px;
   padding: 5px 12px;
-  color: @cyan-core;
+  color: @amber-signal;
   text-shadow: none;
-  background: @noti-bg;
+  background: rgba(255, 158, 44, 0.12);
   border: none;
   box-shadow: none;
 }
@@ -418,7 +434,7 @@
 
 .widget-volume scale highlight,
 .widget-backlight scale highlight {
-  background: @cyan-core;
+  background: linear-gradient(90deg, #2de2e6, #ff9e2c);
 }
 
 .widget-volume scale slider,

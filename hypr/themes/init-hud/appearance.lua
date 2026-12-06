@@ -13,7 +13,7 @@ hl.config({
         border_size = 1,
         col = {
             -- Filo cristal FUI ultra-sutil en foco; casi inexistente en reposo.
-            active_border   = { colors = { "rgba(2de2e648)", "rgba(1687941a)" }, angle = 45 },
+            active_border   = { colors = { "rgba(2de2e655)", "rgba(ff9e2c30)" }, angle = 45 },
             inactive_border = "rgba(1b425422)",
         },
         layout           = "dwindle",

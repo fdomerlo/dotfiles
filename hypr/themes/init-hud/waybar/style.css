@@ -1,17 +1,18 @@
 /* ==============================================================================
    Waybar - Init-HUD (FUI ECHO · Territory Studio / Cantina Creative)
-   Sin cajas ni grillas pesadas: datos flotantes sobre cristal oscuro, hairlines
-   mínimos (12-22%) y acentos direccionales de 2px solo en foco o estado real.
+   Barra limpia sobre #071017 con hairline inferior, workspaces cero-padded
+   con barra activa ámbar (#FF9E2C) y tipografía entera nítida (12px).
    ============================================================================== */
 
-@define-color bg-abyss rgba(7, 16, 23, 0.86);
-@define-color bg-panel rgba(13, 30, 42, 0.42);
-@define-color bg-panel-hover rgba(22, 135, 148, 0.18);
-@define-color hairline rgba(45, 226, 230, 0.14);
+@define-color bg-abyss rgba(7, 16, 23, 0.94);
+@define-color bg-panel rgba(13, 30, 42, 0.48);
+@define-color bg-panel-hover rgba(255, 158, 44, 0.14);
+@define-color hairline rgba(45, 226, 230, 0.16);
 @define-color cyan-core #2de2e6;
 @define-color cyan-soft rgba(45, 226, 230, 0.65);
 @define-color teal-mid #168794;
 @define-color text-ice #d8f3f8;
+@define-color text-muted #98bec9;
 @define-color text-slate #5c8291;
 @define-color amber-signal #ff9e2c;
 @define-color crimson-alert #ff2a4b;
@@ -19,7 +20,7 @@
 
 * {
     font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     min-height: 0;
     border: none;
@@ -33,11 +34,11 @@ window#waybar {
     border-radius: 0px;
 }
 
-/* Chasis HUD flotante: cristal limpio con hairline casi imperceptible */
+/* Chasis HUD limpio: superficie sólida/translúcida con hairline cian sutil */
 window#waybar > box {
     min-height: 32px;
     margin: 5px 8px 0 8px;
-    padding: 3px 8px;
+    padding: 3px 10px;
     background: @bg-abyss;
     border: 1px solid @hairline;
     border-radius: 2px;
@@ -48,80 +49,79 @@ window#waybar > box {
 window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
-    padding: 3px 8px;
-    background: rgba(7, 16, 23, 0.92);
+    padding: 3px 10px;
+    background: @bg-abyss;
     border: none;
-    border-bottom: 1px solid rgba(45, 226, 230, 0.12);
+    border-bottom: 1px solid @hairline;
     border-radius: 0px;
 }
 
-/* --- Módulos Izquierda --- */
+/* --- Workspaces & Módulos Izquierda --- */
+
+#workspaces {
+    background: transparent;
+    border: none;
+    margin: 2px 2px 2px 0;
+    padding: 0;
+}
+
+#workspaces button {
+    padding: 0 7px;
+    margin: 0 2px;
+    color: @text-ice;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(45, 226, 230, 0.30);
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+#workspaces button:hover {
+    color: @amber-signal;
+    background: rgba(255, 158, 44, 0.12);
+    border-bottom: 2px solid @amber-signal;
+}
+
+#workspaces button.active {
+    color: @cyan-core;
+    background: rgba(45, 226, 230, 0.14);
+    border-bottom: 2px solid @amber-signal;
+    font-weight: 700;
+}
+
+#workspaces button.urgent {
+    color: @crimson-alert;
+    background: rgba(255, 42, 75, 0.24);
+    border-bottom: 2px solid @crimson-alert;
+    font-weight: 700;
+}
 
 #custom-launcher {
-    background: @bg-panel;
+    background: transparent;
     color: @cyan-core;
     border: none;
-    border-left: 2px solid @cyan-soft;
+    border-bottom: 2px solid transparent;
     border-radius: 2px;
-    padding: 0 10px;
-    margin: 2px 0;
-    font-weight: 700;
-    letter-spacing: 1px;
+    padding: 0 9px;
+    margin: 2px 2px;
+    font-size: 15px;
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 #custom-launcher:hover {
     background: rgba(255, 158, 44, 0.14);
     color: @amber-signal;
-    border-left: 2px solid @amber-signal;
-}
-
-#workspaces {
-    background: @bg-panel;
-    border: none;
-    border-radius: 2px;
-    margin: 2px 0;
-    padding: 0 2px;
-}
-
-#workspaces button {
-    padding: 0 7px;
-    margin: 0;
-    color: @text-slate;
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 2px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-
-#workspaces button:hover {
-    color: @text-ice;
-    background: @bg-panel-hover;
-}
-
-#workspaces button.active {
-    color: @cyan-core;
-    background: rgba(45, 226, 230, 0.10);
-    border-bottom: 2px solid @cyan-core;
-    font-weight: 700;
-}
-
-#workspaces button.urgent {
-    color: #071017;
-    background: @crimson-alert;
-    border-bottom: 2px solid @crimson-alert;
-    font-weight: 700;
+    border-bottom: 2px solid @amber-signal;
 }
 
 #custom-media {
     background: transparent;
     border: none;
-    border-left: 2px solid rgba(22, 135, 148, 0.55);
+    border-left: 2px solid rgba(255, 158, 44, 0.65);
     border-radius: 2px;
-    margin: 2px 0;
+    margin: 2px 2px;
     padding: 0 9px;
     color: @text-ice;
 }
@@ -132,7 +132,7 @@ window#waybar.fullscreen > box {
     padding: 0 8px;
     background: transparent;
     margin: 2px 0;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
 }
 
 window#waybar.empty #window {
@@ -140,7 +140,7 @@ window#waybar.empty #window {
     margin: 0;
 }
 
-/* --- Módulos Derecha (datos flotantes sin cajas) --- */
+/* --- Módulos Derecha (datos limpios sobre la barra sin cajas pesadas) --- */
 
 #custom-cpu-temp,
 #memory,
@@ -163,7 +163,7 @@ window#waybar.empty #window {
     background: transparent;
     border: none;
     border-radius: 2px;
-    margin: 2px 0;
+    margin: 2px 1px;
     padding: 0 7px;
     color: @text-ice;
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
@@ -184,23 +184,33 @@ window#waybar.empty #window {
 #custom-clock:hover,
 #tray:hover {
     background: @bg-panel-hover;
-    color: @cyan-core;
+    color: @amber-signal;
 }
 
-/* Bloque telemetría (CPU / MEM / NET): fondo tonal muy suave, sin borde */
+/* Telemetría (CPU // TEMP :: MEM %) integrada sin caja de fondo */
+
+#custom-cpu-temp {
+    padding-right: 3px;
+    margin-right: 0;
+}
+
+#memory {
+    padding-left: 3px;
+    margin-left: 0;
+    color: @text-ice;
+}
 
 #custom-cpu-temp,
 #memory,
 #network {
-    background: @bg-panel;
-    color: @text-ice;
-    letter-spacing: 0.5px;
+    background: transparent;
+    letter-spacing: 0.3px;
 }
 
 #custom-cpu-temp.warning,
 #memory.warning {
     color: @amber-signal;
-    background: rgba(255, 158, 44, 0.12);
+    background: rgba(255, 158, 44, 0.14);
     border-bottom: 2px solid @amber-signal;
     font-weight: 700;
 }
@@ -242,12 +252,13 @@ window#waybar.empty #window {
 #battery,
 #pulseaudio,
 #bluetooth {
-    color: rgba(216, 243, 248, 0.88);
+    color: @text-muted;
 }
 
 #power-profiles-daemon.performance {
-    color: @crimson-alert;
-    background: rgba(45, 10, 18, 0.85);
+    color: @amber-signal;
+    background: rgba(255, 158, 44, 0.14);
+    border-bottom: 2px solid @amber-signal;
 }
 
 #idle_inhibitor {
@@ -255,13 +266,13 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor.activated {
-    color: @cyan-core;
-    background: rgba(45, 226, 230, 0.10);
+    color: @emerald-ok;
+    background: rgba(44, 234, 163, 0.10);
 }
 
 #battery.warning:not(.charging) {
     color: @amber-signal;
-    background: rgba(255, 158, 44, 0.12);
+    background: rgba(255, 158, 44, 0.14);
     border-bottom: 2px solid @amber-signal;
 }
 
@@ -288,52 +299,57 @@ window#waybar.empty #window {
 /* Switch de tema / Smart Gaps */
 
 #custom-theme {
-    color: @cyan-soft;
-    font-size: 13.5px;
+    color: @cyan-core;
+    font-size: 14px;
 }
 
 #custom-theme.mode-isla {
-    color: @cyan-core;
-    background: rgba(45, 226, 230, 0.10);
-    border-bottom: 2px solid @cyan-soft;
+    color: @amber-signal;
+    background: rgba(255, 158, 44, 0.12);
+    border-bottom: 2px solid @amber-signal;
 }
 
 /* Notificaciones, IA, luz nocturna y grabación */
 
 #custom-notification {
-    color: @text-slate;
+    color: @text-muted;
+    font-size: 14px;
 }
 
 #custom-notification.notification {
     color: @cyan-core;
-    background: rgba(45, 226, 230, 0.10);
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification {
     color: @amber-signal;
-    background: rgba(255, 158, 44, 0.12);
+    background: rgba(255, 158, 44, 0.14);
+    border-bottom: 2px solid @amber-signal;
 }
 
 #custom-ai-service {
     color: @amber-signal;
-    background: rgba(255, 158, 44, 0.11);
-    font-weight: 600;
+    background: rgba(255, 158, 44, 0.14);
+    border-bottom: 2px solid @amber-signal;
+    font-weight: 700;
 }
 
 #custom-ai-service.idle {
     color: @text-slate;
     background: transparent;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
 }
 
 #custom-ai-service:hover {
     color: #071017;
     background: @amber-signal;
+    border-bottom: 2px solid @amber-signal;
 }
 
 #custom-nightlight {
     color: @amber-signal;
-    background: rgba(255, 158, 44, 0.11);
+    background: rgba(255, 158, 44, 0.12);
 }
 
 #custom-nightlight:hover {
@@ -362,12 +378,11 @@ window#waybar.empty #window {
 /* Reloj, bandeja y apagado */
 
 #custom-clock {
-    background: @bg-panel;
-    color: @cyan-core;
-    border-bottom: 1px solid rgba(45, 226, 230, 0.45);
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 0 10px;
+    background: transparent;
+    color: @text-ice;
+    border: none;
+    letter-spacing: 0.5px;
+    padding: 0 9px;
 }
 
 #tray {
@@ -384,22 +399,25 @@ window#waybar.empty #window {
 }
 
 #custom-power {
-    color: @text-slate;
-    padding: 0 8px;
-    font-size: 13.5px;
+    color: @crimson-alert;
+    background: rgba(255, 42, 75, 0.16);
+    padding: 0 9px;
+    margin-left: 4px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
 }
 
 #custom-power:hover {
-    color: #071017;
+    color: #ffffff;
     background: @crimson-alert;
 }
 
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(7, 16, 23, 0.94);
-    border: 1px solid rgba(45, 226, 230, 0.22);
-    border-left: 2px solid @cyan-core;
+    background: rgba(7, 16, 23, 0.96);
+    border: 1px solid rgba(45, 226, 230, 0.24);
+    border-left: 2px solid @amber-signal;
     border-radius: 2px;
     padding: 6px 10px;
 }

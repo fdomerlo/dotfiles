@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 WEATHER_SH="$SCRIPT_DIR/weather.sh"
 
-exec python3 - "$WEATHER_SH" <<'PY'
+exec python3 - "$WEATHER_SH" "${1:-}" <<'PY'
 import datetime
 import json
 import os
@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 WEATHER_SH = sys.argv[1]
+HUD_MODE = "--hud" in sys.argv[2:]
 CACHE_TTL = 900
 STALE_TTL = 21600
 RETRY_COOLDOWN = 60
@@ -91,7 +92,16 @@ def main():
     wd_idx = dt.weekday()
     mon_idx = dt.month - 1
 
-    bar_date = f"{DAYS_SHORT[wd_idx]} {dt.day:02d} {MONTHS_SHORT[mon_idx]} · {dt.hour:02d}:{dt.minute:02d}"
+    if HUD_MODE:
+        hud_date = f"{dt.day:02d} {MONTHS_SHORT[mon_idx].upper()}"
+        hud_time = f"{dt.hour:02d}:{dt.minute:02d}"
+        bar_date = (
+            f"<span foreground='#98bec9'>{hud_date}</span>"
+            f" <span foreground='#5c8291'>//</span> "
+            f"<span foreground='#d8f3f8' weight='bold'>{hud_time}</span>"
+        )
+    else:
+        bar_date = f"{DAYS_SHORT[wd_idx]} {dt.day:02d} {MONTHS_SHORT[mon_idx]} · {dt.hour:02d}:{dt.minute:02d}"
     full_date = f"{DAYS_FULL[wd_idx]}, {dt.day:02d} de {MONTHS_FULL[mon_idx]} de {dt.year} · {dt.hour:02d}:{dt.minute:02d}"
 
     cached = read_weather_cache()
@@ -115,7 +125,10 @@ def main():
         is_stale = age >= CACHE_TTL
         stale_suffix = " · caché" if is_stale else ""
 
-        text = f"{bar_date}  {glyph} {temp_c}°C"
+        if HUD_MODE:
+            text = f"{bar_date}  <span foreground='#2de2e6'>{glyph} {temp_c}°C</span>"
+        else:
+            text = f"{bar_date}  {glyph} {temp_c}°C"
         tooltip_lines = [
             full_date,
             "",

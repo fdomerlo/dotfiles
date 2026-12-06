@@ -5,10 +5,10 @@
 window#osd {
     padding: 10px 16px;
     border-radius: 2px;
-    border: none;
-    border-left: 2px solid rgba(45, 226, 230, 0.70);
-    border-right: 2px solid rgba(45, 226, 230, 0.70);
-    background: rgba(7, 16, 23, 0.88);
+    border: 1px solid rgba(45, 226, 230, 0.24);
+    border-left: 2px solid #2de2e6;
+    border-right: 2px solid #ff9e2c;
+    background: rgba(7, 16, 23, 0.92);
 }
 
 window#osd #container {
@@ -24,13 +24,13 @@ window#osd label,
 window#osd label.title-4 {
     color: #d8f3f8;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
 }
 
 window#osd progressbar {
-    min-height: 5px;
+    min-height: 6px;
     border-radius: 2px;
     background: transparent;
     border: none;
@@ -44,12 +44,12 @@ window#osd trough {
     min-height: inherit;
     border-radius: 2px;
     border: none;
-    background: rgba(13, 30, 42, 0.75);
+    background: rgba(13, 30, 42, 0.85);
 }
 
 window#osd progress {
     min-height: inherit;
     border-radius: 2px;
     border: none;
-    background: linear-gradient(90deg, #168794, #2de2e6);
+    background: linear-gradient(90deg, #168794 0%, #2de2e6 72%, #ff9e2c 100%);
 }
