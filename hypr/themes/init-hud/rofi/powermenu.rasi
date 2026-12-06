@@ -1,0 +1,139 @@
+/* ==============================================================================
+ * Rofi 2.0 - Powermenu Init-HUD (FUI ECHO)
+ * ============================================================================== */
+
+* {
+    bg:            #071017ea;
+    msg-bg:        #0d1e2a78;
+    card-bg:       #0d1e2a66;
+    hairline:      #2de2e624;
+    window-rim:    #2de2e636;
+    fg:            #d8f3f8ff;
+    fg-muted:      #5c8291ff;
+    cyan-core:     #2de2e6ff;
+    sel-fg:        #071017ff;
+
+    warn:          #ff9e2cff;
+    warn-bg:       #ff9e2c14;
+    warn-sel:      #ff9e2cff;
+    warn-sel-fg:   #071017ff;
+
+    danger:        #ff2a4bff;
+    danger-bg:     #2d0a12cc;
+    danger-sel:    #ff2a4bff;
+    danger-sel-fg: #071017ff;
+
+    font: "JetBrains Mono 10.5";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 740px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 2px;
+}
+
+mainbox {
+    padding: 20px 22px;
+    spacing: 14px;
+    children: [ "textbox-header", "message", "listview" ];
+}
+
+textbox-header {
+    expand: false;
+    padding: 0px 2px 8px 2px;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
+    font: "JetBrains Mono Bold 9.5";
+    text-color: @cyan-core;
+    content: "◈ FUI // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
+}
+
+message {
+    padding: 10px 14px;
+    background-color: @msg-bg;
+    border: 0px;
+    border-radius: 2px;
+}
+
+textbox {
+    text-color: @cyan-core;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 1;
+    columns: 5;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    padding: 20px 8px;
+    border: 0px;
+    border-radius: 2px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 0px;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @cyan-core;
+    border: 0px;
+    text-color: @sel-fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @warn-bg;
+    border: 0px 0px 2px 0px;
+    border-color: @warn;
+    text-color: @warn;
+}
+
+element selected.active {
+    background-color: @warn-sel;
+    border: 0px;
+    text-color: @warn-sel-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @danger-bg;
+    border: 0px 0px 2px 0px;
+    border-color: @danger;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger-sel;
+    border: 0px;
+    text-color: @danger-sel-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 44";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

@@ -1,0 +1,61 @@
+# ==============================================================================
+# btop - Tema Init-HUD (FUI ECHO · Territory Studio / Cantina Creative)
+# Fondo transparente (hereda #071017 de Kitty), hairlines petrol y telemetría
+# 90% frío (cian/turquesa) · 7% ámbar (foco/carga) · 3% carmesí (crítico).
+# ==============================================================================
+
+theme[main_bg]=""
+theme[main_fg]="#d8f3f8"
+theme[title]="#2de2e6"
+theme[hi_fg]="#ff9e2c"
+theme[selected_bg]="#0d1e2a"
+theme[selected_fg]="#ff9e2c"
+theme[inactive_fg]="#5c8291"
+theme[proc_misc]="#2de2e6"
+
+# Bordes de cajas sutiles (hairline petrol)
+theme[cpu_box]="#1b4254"
+theme[mem_box]="#1b4254"
+theme[net_box]="#1b4254"
+theme[proc_box]="#1b4254"
+theme[div_line]="#1b4254"
+
+# Temperatura (turquesa -> ámbar -> carmesí)
+theme[temp_start]="#168794"
+theme[temp_mid]="#ff9e2c"
+theme[temp_end]="#ff2a4b"
+
+# CPU (turquesa -> cian -> ámbar)
+theme[cpu_start]="#168794"
+theme[cpu_mid]="#2de2e6"
+theme[cpu_end]="#ff9e2c"
+
+# Memoria libre (esmeralda nominal)
+theme[free_start]="#168794"
+theme[free_mid]="#2ceaa3"
+theme[free_end]="#5ef2bc"
+
+# Memoria en caché
+theme[cached_start]="#1b4254"
+theme[cached_mid]="#5c8291"
+theme[cached_end]="#d8f3f8"
+
+# Memoria disponible
+theme[available_start]="#168794"
+theme[available_mid]="#2de2e6"
+theme[available_end]="#d8f3f8"
+
+# Memoria usada (cian -> ámbar -> carmesí)
+theme[used_start]="#2de2e6"
+theme[used_mid]="#ff9e2c"
+theme[used_end]="#ff2a4b"
+
+# Red: descarga (cian táctico)
+theme[download_start]="#1b4254"
+theme[download_mid]="#168794"
+theme[download_end]="#2de2e6"
+
+# Red: subida (esmeralda -> ámbar)
+theme[upload_start]="#168794"
+theme[upload_mid]="#2ceaa3"
+theme[upload_end]="#ff9e2c"

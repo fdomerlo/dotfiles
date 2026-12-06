@@ -1,0 +1,265 @@
+{
+  "include": ["~/.config/waybar/local.jsonc"],
+  "layer": "top",
+  "position": "top",
+  "margin-top": 0,
+  "margin-left": 0,
+  "margin-right": 0,
+  "spacing": 4,
+
+  "modules-left": [
+    "custom/launcher",
+    "ext/workspaces",
+    "custom/media",
+    "hyprland/window"
+  ],
+  "modules-center": [],
+  "modules-right": [
+    "custom/ai-service",
+    "custom/cpu-temp",
+    "memory",
+    "network",
+    "custom/vpn",
+    "power-profiles-daemon",
+    "idle_inhibitor",
+    "backlight",
+    "battery",
+    "pulseaudio",
+    "bluetooth",
+    "custom/theme",
+    "custom/notification",
+    "custom/nightlight",
+    "custom/recording",
+    "custom/clock",
+    "tray",
+    "custom/power"
+  ],
+
+  "custom/launcher": {
+    "format": "SYS // 01",
+    "on-click": "~/.config/hypr/scripts/launcher-toggle.sh",
+    "on-click-right": "~/.config/hypr/scripts/overview-toggle.sh",
+    "tooltip": true,
+    "tooltip-format": "Click izq.: Centro Unificado (Super)\nClick der.: Matriz de workspaces (Super + A)"
+  },
+
+  "ext/workspaces": {
+    "format": "[{name}]",
+    "on-click": "activate",
+    "sort-by-coordinates": true,
+    "sort-by-name": false,
+    "sort-by-id": false,
+    "all-outputs": false,
+    "ignore-hidden": true
+  },
+
+  "custom/media": {
+    "format": "AUD // {text}",
+    "max-length": 30,
+    "exec": "playerctl -F metadata --format '{{artist}} - {{title}}' 2>/dev/null",
+    "hide-empty-text": true,
+    "restart-interval": 5,
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "playerctl next",
+    "on-scroll-down": "playerctl previous",
+    "tooltip": true,
+    "tooltip-format": "Reproductor multimedia (Click: Pausa/Play)"
+  },
+
+  "hyprland/window": {
+    "format": "// {title}",
+    "max-length": 40,
+    "separate-outputs": true
+  },
+
+  "custom/ai-service": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/ai-service-status.sh",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/launcher-toggle.sh dev",
+    "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
+    "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
+    "tooltip": true
+  },
+
+  "custom/cpu-temp": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/sysmon-status.sh --cpu-only --hud",
+    "return-type": "json",
+    "interval": 5,
+    "on-click": "kitty -- btop",
+    "tooltip": true
+  },
+
+  "memory": {
+    "interval": 5,
+    "format": "MEM :: {used:0.1f}G",
+    "states": {
+      "warning": 75,
+      "critical": 90
+    },
+    "tooltip": true,
+    "tooltip-format": "RAM: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB\nClick: abrir btop",
+    "on-click": "kitty -- btop"
+  },
+
+  "network": {
+    "interval": 3,
+    "format-wifi": "NET // {bandwidthDownBits}",
+    "format-ethernet": "ETH // {bandwidthDownBits}",
+    "format-disconnected": "NET // OFF",
+    "tooltip-format": "{ifname} via {gwaddr} ({ipaddr})\nSSID: {essid} ({signalStrength}%)\n↓ {bandwidthDownBits}  ↑ {bandwidthUpBits}",
+    "tooltip-format-ethernet": "{ifname} via {gwaddr} ({ipaddr})\n↓ {bandwidthDownBits}  ↑ {bandwidthUpBits}",
+    "tooltip-format-disconnected": "Sin conexión de red",
+    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Red:' ~/.config/hypr/scripts/network-menu.sh",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  "custom/vpn": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/vpn-status.sh",
+    "interval": 15,
+    "signal": 13,
+    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Red:' ~/.config/hypr/scripts/network-menu.sh",
+    "tooltip": true,
+    "return-type": "json"
+  },
+
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Perfil de energía: {profile}\nDriver: {driver}\nClick para alternar",
+    "tooltip": true,
+    "format-icons": {
+      "default": "󰾅",
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰌪"
+    }
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰅶",
+      "deactivated": "󰾪"
+    },
+    "tooltip-format-activated": "Inhibidor de reposo: ACTIVO\nEl equipo no se bloqueará ni suspenderá automáticamente",
+    "tooltip-format-deactivated": "Inhibidor de reposo: inactivo\nClick para evitar bloqueo y suspensión automática"
+  },
+
+  "backlight": {
+    "format": "LUM // {percent}%",
+    "on-scroll-up": "~/.config/hypr/scripts/osd.sh brightness raise",
+    "on-scroll-down": "~/.config/hypr/scripts/osd.sh brightness lower",
+    "tooltip-format": "Brillo: {percent}%"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "PWR // {capacity}%",
+    "format-charging": "PWR+ // {capacity}%",
+    "format-plugged": "AC :: {capacity}%",
+    "tooltip-format": "{timeTo}\nConsumo: {power} W"
+  },
+
+  "pulseaudio": {
+    "format": "VOL // {volume}%",
+    "format-muted": "VOL // MUTE",
+    "scroll-step": 5,
+    "on-click": "pavucontrol",
+    "tooltip": true,
+    "tooltip-format": "Volumen: {volume}%"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-connected": "BT :: {device_alias}",
+    "format-connected-battery": "BT :: {device_alias} ({device_battery_percentage}%)",
+    "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} conectados",
+    "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} conectados\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t({device_battery_percentage}%)",
+    "on-click": "blueman-manager"
+  },
+
+  "custom/theme": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/theme-status.sh",
+    "return-type": "json",
+    "signal": 14,
+    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Apariencia' ~/.config/hypr/scripts/appearance-menu.sh",
+    "on-click-right": "~/.config/hypr/scripts/theme-switch.sh toggle-polarity",
+    "on-click-middle": "~/.config/hypr/scripts/smart-gaps-sync.sh toggle",
+    "tooltip": true
+  },
+
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󰂚",
+      "none": "󰂜",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󰂚",
+      "inhibited-none": "󰂜",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "command -v swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "~/.config/hypr/scripts/notifications-toggle.sh",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+
+  "custom/nightlight": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/nightlight-status.sh",
+    "return-type": "json",
+    "signal": 12,
+    "hide-empty-text": true,
+    "on-click": "~/.config/hypr/scripts/nightlight-toggle.sh",
+    "tooltip": true
+  },
+
+  "custom/recording": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/recording-status.sh",
+    "return-type": "json",
+    "signal": 11,
+    "hide-empty-text": true,
+    "on-click": "~/.config/hypr/scripts/screen-record.sh",
+    "tooltip": true
+  },
+
+  "custom/clock": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/clock-weather.sh",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 10,
+    "on-click": "gnome-calendar",
+    "on-click-right": "sh -c '~/.config/hypr/scripts/weather.sh --force >/dev/null 2>&1 && pkill -RTMIN+10 waybar'",
+    "tooltip": true
+  },
+
+  "tray": {
+    "icon-size": 15,
+    "spacing": 6
+  },
+
+  "custom/power": {
+    "format": "󰐥",
+    "tooltip": true,
+    "tooltip-format": "Menú del sistema (Super + X)",
+    "on-click": "~/.config/hypr/scripts/powermenu.sh"
+  }
+}
