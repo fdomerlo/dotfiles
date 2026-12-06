@@ -215,8 +215,8 @@ PanelWindow {
         { glyph: "󰅩", title: "Editor (Zed)", subtitle: "Super+C", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/editor.sh\""] },
         { glyph: "󰆍", title: "Scratchpad", subtitle: "Super+Shift+S", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/scratchpad.sh\""] },
         { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'VMs:' \"$HOME/.config/hypr/scripts/vm-menu.sh\""] },
-        { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["foot", "--app-id=tui-float", "-e", "lazydocker"] },
-        { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["foot", "-e", "yazi"] },
+        { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=tui-float", "--", "lazydocker"] },
+        { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["kitty", "--", "yazi"] },
         { glyph: "󰒍", title: "devctl doctor", subtitle: "Diagnóstico", actionType: "term-hold", delayMs: 0, termTitle: "devctl doctor", termCmd: "devctl doctor" },
         { glyph: "󰚰", title: "devctl update", subtitle: "Actualizar", actionType: "term-hold", delayMs: 0, termTitle: "devctl update", termCmd: "devctl update" },
         { glyph: "󰃢", title: "devctl clean --deep", subtitle: "Limpieza", actionType: "term-hold", delayMs: 0, termTitle: "devctl clean --deep", termCmd: "devctl clean --deep" }
@@ -653,7 +653,7 @@ PanelWindow {
             break;
         case "btop":
             closeRequested();
-            Quickshell.execDetached(["foot", "-e", "btop"]);
+            Quickshell.execDetached(["kitty", "--", "btop"]);
             break;
         case "tray": {
             if (fd.data)
@@ -3492,7 +3492,7 @@ PanelWindow {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
                                                     dashWin.closeRequested();
-                                                    Quickshell.execDetached(["foot", "-e", "btop"]);
+                                                    Quickshell.execDetached(["kitty", "--", "btop"]);
                                                 }
                                             }
                                         }

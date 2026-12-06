@@ -14,7 +14,7 @@ asumir un hardware concreto.
 
 - **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con Quickshell
   (barra superior, notificaciones, OSD, calendario, lanzador y overview), Fuzzel
-  y Foot. **GNOME estándar** queda como fallback en GDM, sin extensiones.
+  y Kitty. **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
 - **Shell:** Zsh + Oh My Zsh, Starship, Atuin, Zoxide, fzf, tmux, `devctl`.
@@ -71,7 +71,7 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
-│                             # foot/, fuzzel/, themes/{dark,light}/
+│                             # kitty/, fuzzel/, themes/{dark,light}/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```

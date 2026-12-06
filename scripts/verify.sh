@@ -600,7 +600,7 @@ else
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
-             "$HOME/.config/foot/foot.ini" \
+             "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
              "$HOME/.config/hypr/conf/colors.lua" \
              "$HOME/.config/quickshell/shell.qml" \

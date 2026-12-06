@@ -15,7 +15,7 @@ playerctl
 pipewire-audio
 pipewire-pulse
 wireplumber
-foot
+kitty
 chafa
 zathura
 zathura-pdf-poppler

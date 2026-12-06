@@ -9,9 +9,6 @@ hl.on("hyprland.start", function()
     -- systemd ya gestiona gnome-keyring-daemon.service y ssh-agent.socket.
     hl.exec_cmd([[sh -c 'systemctl --user start gnome-keyring-daemon.service ssh-agent.socket >/dev/null 2>&1 || true; if [ -z "${SSH_AUTH_SOCK:-}" ] && [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/openssh_agent" ]; then export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/openssh_agent"; fi; dbus-update-activation-environment --systemd PATH WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_DATA_DIRS SSH_AUTH_SOCK QT_QPA_PLATFORMTHEME']])
 
-    -- Servidor de terminal Foot para apertura instantánea (<10 ms)
-    hl.exec_cmd([[sh -c 'command -v foot >/dev/null 2>&1 && exec foot --server']])
-
     -- Ciclo de vida de la sesión systemd: los portales son PartOf de este target.
     -- Iniciarlo en Hyprland y detenerlo al salir evita que un xdg-desktop-portal
     -- con el entorno de Hyprland sobreviva y lo herede la siguiente sesión GNOME.

@@ -2,7 +2,7 @@
 # ==============================================================================
 # hypr/scripts/vm-menu.sh - Gestor interactivo de VMs (Quickemu + QEMU/KVM)
 #
-# Diseñado para Hyprland (Fuzzel dmenu + foot), sin daemons permanentes.
+# Diseñado para Hyprland (Fuzzel dmenu + kitty), sin daemons permanentes.
 # Explora *.conf dentro de ${VMS_DIR:-$HOME/VMs} y permite iniciar, conectar,
 # apagar (ACPI o --kill), gestionar snapshots, crear VMs con quickget o editar
 # la configuración.
@@ -111,8 +111,8 @@ __launch() {
         local err
         err="$(tail -n 3 "$log" 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g')"
         notify -u critical "Error al iniciar $vmname (código $rc)" "${err:-Revisá $log}"
-        if command -v foot >/dev/null 2>&1; then
-            setsid foot --title "Error · $vmname" -e bash -c '
+        if command -v kitty >/dev/null 2>&1; then
+            setsid kitty --title "Error · $vmname" -- bash -c '
                 printf "\033[1;31mError al iniciar %s (código %s)\033[0m\n\n" "$1" "$2"
                 cat "$3" 2>/dev/null || true
                 printf "\n[Presioná cualquier tecla para cerrar]"
@@ -174,16 +174,16 @@ kill_vm() {
 
 open_term_hold() {
     local title="$1" cmd="$2"
-    command -v foot >/dev/null 2>&1 || die "No se encontró foot."
-    setsid foot --title "$title" -e bash -lc \
+    command -v kitty >/dev/null 2>&1 || die "No se encontró kitty."
+    setsid kitty --title "$title" -- bash -lc \
         "$cmd; rc=\$?; printf '\n[Estado: %s] Presioná cualquier tecla para cerrar...' \"\$rc\"; read -rn1 -s _" \
         >/dev/null 2>&1 </dev/null &
 }
 
 open_quickget_shell() {
     mkdir -p "$VMS_DIR"
-    command -v foot >/dev/null 2>&1 || die "No se encontró foot."
-    setsid foot --title "Quickget · Nueva VM" --working-directory "$VMS_DIR" -e bash -lc '
+    command -v kitty >/dev/null 2>&1 || die "No se encontró kitty."
+    setsid kitty --title "Quickget · Nueva VM" --directory "$VMS_DIR" -- bash -lc '
         printf "\033[1;36mCrear nueva VM en %s\033[0m\n\n" "'"$VMS_DIR"'"
         printf "Ejemplos:\n"
         printf "  quickget ubuntu 24.04\n"
@@ -297,12 +297,12 @@ menu_vm_actions() {
                 "󰐥 "*) acpi_shutdown_vm "$conf"; exit 0 ;;
                 "󰅖 "*) kill_vm "$conf"; exit 0 ;;
                 "󰜷 "*)
-                    setsid foot --title "Log · $vmname" -e tail -n 80 -f "$vmdir/$vmname.log" \
+                    setsid kitty --title "Log · $vmname" -- tail -n 80 -f "$vmdir/$vmname.log" \
                         >/dev/null 2>&1 </dev/null &
                     exit 0
                     ;;
                 "󰒓 "*)
-                    setsid foot --title "Config · $vmname.conf" -e "${EDITOR:-nvim}" "$conf" \
+                    setsid kitty --title "Config · $vmname.conf" -- "${EDITOR:-nvim}" "$conf" \
                         >/dev/null 2>&1 </dev/null &
                     exit 0
                     ;;
@@ -331,7 +331,7 @@ menu_vm_actions() {
                 "󰔟 "*) launch_quickemu "$conf" --status-quo; exit 0 ;;
                 "󰆓 "*) menu_snapshots "$conf" "$vmname" "$disk_img" ;;
                 "󰒓 "*)
-                    setsid foot --title "Config · $vmname.conf" -e "${EDITOR:-nvim}" "$conf" \
+                    setsid kitty --title "Config · $vmname.conf" -- "${EDITOR:-nvim}" "$conf" \
                         >/dev/null 2>&1 </dev/null &
                     exit 0
                     ;;

@@ -128,8 +128,8 @@ done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/foot/*; do
-    link_file "$f" "$CONFIG_HOME/foot/$(basename "$f")"
+for f in "$HYPR_SRC"/kitty/*; do
+    link_file "$f" "$CONFIG_HOME/kitty/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
@@ -300,6 +300,12 @@ if pgrep -x hypridle >/dev/null 2>&1; then
     ok "hypridle reiniciado."
 fi
 
+# Kitty: recargar kitty.conf en vivo si hay instancias abiertas.
+if pgrep -x kitty >/dev/null 2>&1; then
+    pkill -USR1 -x kitty 2>/dev/null || true
+    ok "kitty recargado (kitty.conf)."
+fi
+
 # Mostrar errores de configuración si los hay.
 config_errors="$(hyprctl configerrors 2>/dev/null || true)"
 if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no errors|config ok'; then
@@ -307,4 +313,4 @@ if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no 
 fi
 
 echo "✔ Configuración y sesión refrescadas."
-echo "  Nota: hyprlock, foot y fuzzel toman los cambios en su próxima apertura."
+echo "  Nota: hyprlock y fuzzel toman los cambios en su próxima apertura."

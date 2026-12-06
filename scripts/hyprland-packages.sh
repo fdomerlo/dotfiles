@@ -23,6 +23,6 @@ read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland.txt" HYPR_MAIN_PKGS
 HYPR_REQUIRED_BINS=(
     Hyprland hyprctl hypridle hyprlock hyprpicker hyprsunset
     fuzzel grim slurp swappy wf-recorder wl-copy cliphist swaybg
-    brightnessctl playerctl wpctl foot zathura imv-wayland seahorse nautilus pavucontrol
+    brightnessctl playerctl wpctl kitty zathura imv-wayland seahorse nautilus pavucontrol
     nm-connection-editor blueman-manager qt6ct socat fdfind gnome-calculator tesseract qs
 )

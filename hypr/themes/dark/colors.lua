@@ -34,10 +34,10 @@ hl.config({
     },
 })
 
--- Terminales Foot: texto 100 % nítido usando el alpha nativo de foot.ini
+-- Terminales Kitty: texto 100 % nítido usando el alpha nativo de kitty.conf
 hl.window_rule({
-    name    = "dark-foot-opacity",
-    match   = { class = "^(foot|tui-float|ai-float|scratchpad)$" },
+    name    = "dark-kitty-opacity",
+    match   = { class = "^(kitty|tui-float|ai-float|scratchpad)$" },
     opacity = "1.0 override 0.92 override 1.0 override",
 })
 

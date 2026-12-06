@@ -1279,7 +1279,7 @@ ShellRoot {
             return;
         closeDashboard();
         if (entry.runInTerminal && entry.command && entry.command.length > 0) {
-            Quickshell.execDetached(["foot", "-e"].concat(entry.command));
+            Quickshell.execDetached(["kitty", "--"].concat(entry.command));
         } else {
             entry.execute();
         }
@@ -1302,7 +1302,7 @@ ShellRoot {
                 "export PATH=\"$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH\"; " +
                 act.termCmd +
                 "; rc=$?; printf '\\n[Estado: %s] Presioná cualquier tecla para cerrar...' \"$rc\"; read -rn1 -s _";
-            Quickshell.execDetached(["foot", "--title", act.termTitle || "Terminal", "-e", "bash", "-lc", wrapped]);
+            Quickshell.execDetached(["kitty", "--title", act.termTitle || "Terminal", "--", "bash", "-lc", wrapped]);
             return;
         }
         if (act.delayMs && act.delayMs > 0) {

@@ -84,7 +84,7 @@ hl.window_rule({
     dim_around = true,
 })
 
--- Ventanas modales de IA (hypr/scripts/ai.sh con foot --app-id=ai-float).
+-- Ventanas modales de IA (hypr/scripts/ai.sh con kitty --class=ai-float).
 hl.window_rule({
     name       = "float-ai",
     match      = { class = "^(ai-float)$" },

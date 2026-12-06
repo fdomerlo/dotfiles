@@ -372,7 +372,7 @@ Item {
                 badge: "Dev & IA",
                 glyph: "󰅩",
                 title: "Abrir editor (Zed)",
-                subtitle: "Editor predeterminado; respaldo VS Code o Neovim en Foot",
+                subtitle: "Editor predeterminado; respaldo VS Code o Neovim en Kitty",
                 keywords: "editor zed code vscode nvim codigo abrir",
                 shortcut: "Super+C",
                 actionType: "exec",
@@ -396,7 +396,7 @@ Item {
                 glyph: "󰆍",
                 title: "Terminal flotante (Scratchpad)",
                 subtitle: "Mostrar u ocultar terminal persistente",
-                keywords: "terminal scratchpad flotante foot consola",
+                keywords: "terminal scratchpad flotante kitty consola",
                 shortcut: "Super+Shift+S",
                 actionType: "exec",
                 delayMs: 0,
@@ -447,7 +447,7 @@ Item {
                 keywords: "btop monitor cpu ram procesos htop",
                 actionType: "exec",
                 delayMs: 0,
-                cmd: ["foot", "--app-id=tui-float", "-e", "btop"]
+                cmd: ["kitty", "--class=tui-float", "--", "btop"]
             },
             {
                 kind: "action",
@@ -458,7 +458,7 @@ Item {
                 keywords: "lazydocker podman docker contenedores tui",
                 actionType: "exec",
                 delayMs: 0,
-                cmd: ["foot", "--app-id=tui-float", "-e", "lazydocker"]
+                cmd: ["kitty", "--class=tui-float", "--", "lazydocker"]
             },
             {
                 kind: "action",
@@ -470,7 +470,7 @@ Item {
                 shortcut: "Super+Y",
                 actionType: "exec",
                 delayMs: 0,
-                cmd: ["foot", "-e", "yazi"]
+                cmd: ["kitty", "--", "yazi"]
             }
         ];
     }
@@ -482,7 +482,7 @@ Item {
             "org.gnome.nautilus",
             "dev.zed.zed",
             "antigravity",
-            "foot",
+            "kitty",
             "code"
         ];
         for (let i = 0; i < pinned.length; i++) {

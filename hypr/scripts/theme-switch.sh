@@ -101,6 +101,9 @@ reload_desktop() {
         fi
     fi
 
+    # Kitty recarga kitty.conf en vivo con SIGUSR1.
+    pkill -USR1 -x kitty 2>/dev/null || true
+
     # Esquema claro/oscuro y acento teal en GTK/libadwaita y Qt6CT.
     "$HYPR_DIR/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
 
@@ -121,7 +124,7 @@ apply_theme() {
 
     local missing=()
     local f
-    for f in colors.lua hyprlock.conf foot/foot.ini fuzzel/fuzzel.ini; do
+    for f in colors.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
     if [ "${#missing[@]}" -gt 0 ]; then

@@ -58,7 +58,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland`, `quickshell` (shell residente unificado estilo Material 3: Barra superior multi-monitor, Quick Settings acoplado con esquinas cóncavas, Centro de Notificaciones y toasts, OSD de volumen/brillo/bloqueos, Calendario, Lanzador Unificado y Overview/Actividades), `fuzzel` (`--dmenu` para submenús), `foot`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, tema único **Cyber-Teal Material 3** (`dark` / `light` en caliente), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland`, `quickshell` (shell residente unificado estilo Material 3: Barra superior multi-monitor, Quick Settings acoplado con esquinas cóncavas, Centro de Notificaciones y toasts, OSD de volumen/brillo/bloqueos, Calendario, Lanzador Unificado y Overview/Actividades), `fuzzel` (`--dmenu` para submenús), `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, tema único **Cyber-Teal Material 3** (`dark` / `light` en caliente), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)) |
@@ -138,7 +138,7 @@ atajos, menús y una skill con el contexto del repo.
 `hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
 portapapeles, analizar errores, resumir, traducir, capturar ventanas o
 imágenes, revisar el diff del repo Git activo y generar mensajes de commit
-(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `foot`
+(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `kitty`
 flotante (`ai-float`) con salida renderizada en Markdown (`batcat`). Por
 defecto usa `opencode run --archived --standalone` (servidor efímero que muere
 con el proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
@@ -207,9 +207,9 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Super+Alt+T` | **Apariencia**: popout de tema, barra y wallpapers |
 | `Super+A` | **Actividades / Overview** (workspaces + previews en vivo + búsqueda de ventanas abiertas) |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
-| `Super+Return` / `Super+Shift+Return` | Terminal (`foot`) / terminal con sesión `tmux` persistente |
+| `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
 | `Super+B` / `Super+Shift+B` / `Super+E` / `Super+Y` | Navegador predeterminado (`firefox`) / segundo atajo del navegador / archivos (`nautilus`) / `yazi` TUI |
-| `Super+C` | Editor de código predeterminado (`zed`, con respaldo `code` y `nvim` en Foot) |
+| `Super+C` | Editor de código predeterminado (`zed`, con respaldo `code` y `nvim` en Kitty) |
 | `Super+Shift+S` / `Super+Ctrl+S` | Mostrar/ocultar terminal flotante (scratchpad) / enviar ventana al scratchpad |
 | `Super+Q` / `Super+F` / `Super+M` / `Super+S` | Cerrar / pantalla completa / maximizar / alternar flotante |
 | `Super+Ctrl+Q` / `Super+Shift+Q` | Matar ventana por clic (`hyprctl kill`) / salir de la sesión |
@@ -235,7 +235,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ~/.config/hypr/scripts/theme-switch.sh menu       # Selector interactivo (Fuzzel)
 ```
 
-- **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.lua` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Foot, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
+- **Diseño unificado:** geometría, animaciones Material 3, tipografía (`Inter` + `JetBrains Mono`) y barra superior con popouts acoplados mediante esquinas cóncavas (`QtQuick.Shapes`) viven en una sola base (`hypr/conf/appearance.lua` + `hypr/quickshell/Theme.qml`). Al alternar entre `dark` y `light`, Quickshell transiciona en caliente (`ColorAnimation` por IPC, sin reinicio) y acompaña GTK/libadwaita (`teal`), Qt6CT, Kitty, Fuzzel, Hyprlock, Neovim (`tokyonight-day` / `tokyonight-night`) y los bordes de Hyprland.
 - **`dark` (por defecto):** superficies grafito/pizarra tonales + acento cyan-teal (`#22d3ee`) y wallpaper [`dark-wall.jpg`](hypr/themes/dark/wallpapers/dark-wall.jpg).
 - **`light`:** superficies hielo/niebla tonales + acento petrol-teal (`#006d80`) y wallpaper [`light-wall.jpg`](hypr/themes/light/wallpapers/light-wall.jpg).
 - **Yazi:** flavors `cyber-teal-dark` / `cyber-teal-light`; Yazi detecta el fondo del terminal (OSC 11) y elige la paleta de mayor contraste.
@@ -253,7 +253,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 Hyprland no modifica tu sesión GNOME: basta con elegir **GNOME** en GDM. Si además quieres quitar los symlinks del escritorio Hyprland:
 
 ```bash
-find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.config/swappy ~/.config/fontconfig/conf.d \
+find ~/.config/hypr ~/.config/fuzzel ~/.config/kitty ~/.config/quickshell ~/.config/swappy ~/.config/fontconfig/conf.d \
   -maxdepth 2 -type l -lname '*/.dotfiles/hypr/*' -delete 2>/dev/null || true
 ```
 
@@ -271,5 +271,5 @@ find ~/.config/hypr ~/.config/fuzzel ~/.config/foot ~/.config/quickshell ~/.conf
 ├── scripts/          # Instaladores modulares, update.sh, verify.sh y librerías (scripts/lib/)
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
-└── hypr/             # Escritorio Hyprland (conf, quickshell, foot, fuzzel, temas, scripts)
+└── hypr/             # Escritorio Hyprland (conf, quickshell, kitty, fuzzel, temas, scripts)
 ```

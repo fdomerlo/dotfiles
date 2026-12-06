@@ -76,13 +76,13 @@ launch_capture() {
 
 launch_term_hold() {
     local title="$1" cmd="$2"
-    if ! command -v foot >/dev/null 2>&1; then
-        notify "Menú Maestro" "No se encontró foot para abrir '$title'"
+    if ! command -v kitty >/dev/null 2>&1; then
+        notify "Menú Maestro" "No se encontró kitty para abrir '$title'"
         return 1
     fi
     local wrapped
     wrapped="export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$HOME/.local/share/fnm:/usr/local/bin:\$PATH\"; $cmd; rc=\$?; printf '\n[Estado: %s] Presioná cualquier tecla para cerrar...' \"\$rc\"; read -rn1 -s _"
-    setsid foot --title "$title" -e bash -lc "$wrapped" >/dev/null 2>&1 </dev/null &
+    setsid kitty --title "$title" -- bash -lc "$wrapped" >/dev/null 2>&1 </dev/null &
 }
 
 current_theme() {
@@ -229,9 +229,9 @@ menu_dev() {
         "󰒍 "*) launch_term_hold "devctl doctor" "devctl doctor" ;;
         "󰚰 "*) launch_term_hold "devctl update" "devctl update" ;;
         "󰃢 "*) launch_term_hold "devctl clean" "devctl clean" ;;
-        "󰍛 "*) launch_bg foot -e btop ;;
+        "󰍛 "*) launch_bg kitty -- btop ;;
         "󰡨 "*) launch_bg "$SCRIPT_DIR/tui-float.sh" lazydocker ;;
-        "󰉋 "*) launch_bg foot -e yazi ;;
+        "󰉋 "*) launch_bg kitty -- yazi ;;
         "󰁍 "*) return 0 ;;
     esac
     exit 0

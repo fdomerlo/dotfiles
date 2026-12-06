@@ -184,7 +184,7 @@ if ! command -v fd &> /dev/null && [ -x /usr/bin/fdfind ]; then
     echo "✔ fd enlazado a /usr/bin/fdfind"
 fi
 
-# Dependencias de previews de Yazi: video (ffmpeg), comprimidos (7zip) e imágenes Sixel en Foot (chafa).
+# Dependencias de previews de Yazi: video (ffmpeg), comprimidos (7zip) e imágenes en Kitty (chafa).
 YAZI_DEPS=()
 command -v ffmpeg &> /dev/null || YAZI_DEPS+=(ffmpeg)
 command -v chafa &> /dev/null || YAZI_DEPS+=(chafa)

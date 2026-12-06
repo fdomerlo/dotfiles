@@ -28,7 +28,7 @@ estación, no una máquina genérica ni un hardware fijo.
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
 - **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con `quickshell`
-  (barra superior, notificaciones, OSD, lanzador y overview), `foot`, `fuzzel`
+  (barra superior, notificaciones, OSD, lanzador y overview), `kitty`, `fuzzel`
   y portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.

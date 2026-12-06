@@ -1,5 +1,5 @@
 # Yazi - configuración general
-# Enfoque: navegación tipo GUI dentro de Foot/Hyprland, con tres paneles
+# Enfoque: navegación tipo GUI dentro de Kitty/Hyprland, con tres paneles
 # (padre / actual / preview), previews de alta calidad y operaciones con progreso.
 
 [mgr]
