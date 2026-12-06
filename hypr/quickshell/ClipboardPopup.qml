@@ -459,6 +459,15 @@ PanelWindow {
                     }
                 }
 
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: clipWin.notchMode
+                    bracketColor: Theme.primary
+                    bracketOpacity: 0.45
+                    bracketSize: 9
+                    tagText: "CLIP // BUF"
+                }
+
                 MouseArea {
                     anchors.fill: parent
                 }

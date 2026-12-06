@@ -35,8 +35,18 @@ scheme_for_theme() {
     esac
 }
 
-# Paleta de Qt6CT equivalente (solo si el archivo existe en el sistema).
+# Paleta de Qt6CT equivalente (prioriza la del tema si existe).
 qt_colors_for_theme() {
+    local active_colors
+    active_colors="$(config_home)/qt6ct/colors/active.conf"
+    if [ -L "$active_colors" ] && [ -f "$active_colors" ]; then
+        printf '%s' "$active_colors"
+        return 0
+    fi
+    if [ -n "$1" ] && [ -f "$HYPR_DIR/themes/$1/qt6ct-colors.conf" ]; then
+        printf '%s' "$HYPR_DIR/themes/$1/qt6ct-colors.conf"
+        return 0
+    fi
     case "$1" in
         light|light-*|*-light) printf '/usr/share/qt6ct/colors/airy.conf' ;;
         *)                     printf '/usr/share/qt6ct/colors/darker.conf' ;;
@@ -139,9 +149,19 @@ apply_hyprland() {
 }
 
 reset_gnome() {
-    local key
+    local key ver dst target
     for key in font-name document-font-name monospace-font-name cursor-theme cursor-size color-scheme gtk-theme accent-color; do
         gsettings reset org.gnome.desktop.interface "$key" 2>/dev/null || true
+    done
+    # Quitar overrides gtk.css del repo para dejar GNOME estándar 100% limpio.
+    for ver in gtk-3.0 gtk-4.0; do
+        dst="$(config_home)/$ver/gtk.css"
+        if [ -L "$dst" ]; then
+            target="$(readlink "$dst" 2>/dev/null || true)"
+            case "$target" in
+                "$HYPR_DIR/themes/"*) rm -f "$dst" ;;
+            esac
+        fi
     done
 }
 

@@ -392,6 +392,15 @@ PanelWindow {
                     }
                 }
 
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: pwrWin.notchMode
+                    bracketColor: Theme.error
+                    bracketOpacity: 0.48
+                    bracketSize: 9
+                    tagText: "SYS // PWR"
+                }
+
                 MouseArea {
                     anchors.fill: parent
                 }

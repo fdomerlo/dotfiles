@@ -39,6 +39,7 @@ active_theme() {
 fallback_color() {
     case "$(active_theme || true)" in
         light|*-light) printf '#e9edf1' ;;
+        init-hud)      printf '#071017' ;;
         *)             printf '#0d1317' ;;
     esac
 }

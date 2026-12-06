@@ -20,6 +20,10 @@ chafa
 zathura
 zathura-pdf-poppler
 imv
+imagemagick
+udiskie
+python3-gi
+gir1.2-gtk-4.0
 gnome-keyring
 seahorse
 libsecret-tools

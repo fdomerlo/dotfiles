@@ -90,6 +90,9 @@ PanelWindow {
             } else if (event.key === Qt.Key_L) {
                 appWin.runTheme("light");
                 event.accepted = true;
+            } else if (event.key === Qt.Key_H) {
+                appWin.runTheme("init-hud");
+                event.accepted = true;
             } else if (event.key === Qt.Key_T) {
                 appWin.runTheme("toggle");
                 event.accepted = true;
@@ -268,6 +271,15 @@ PanelWindow {
                     }
                 }
 
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: appWin.notchMode
+                    bracketColor: Theme.primary
+                    bracketOpacity: 0.45
+                    bracketSize: 9
+                    tagText: "CFG // UI"
+                }
+
                 MouseArea {
                     anchors.fill: parent
                 }
@@ -302,7 +314,7 @@ PanelWindow {
                         }
 
                         Text {
-                            text: "Apariencia"
+                            text: Theme.isHud ? "SYS // APARIENCIA" : "Apariencia"
                             font.family: Theme.fontFamily
                             font.pixelSize: 15
                             font.weight: Font.Bold
@@ -319,7 +331,7 @@ PanelWindow {
                             Text {
                                 id: modePillTxt
                                 anchors.centerIn: parent
-                                text: Theme.isDark ? "Oscuro" : "Claro"
+                                text: Theme.isHud ? "INIT // HUD" : (Theme.isDark ? "Oscuro" : "Claro")
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: 11
                                 color: Theme.fgSubtle
@@ -327,66 +339,57 @@ PanelWindow {
                         }
                     }
 
-                    // Selector segmentado Oscuro / Claro
+                    // Selector segmentado Oscuro / Claro / INIT // HUD
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: 6
 
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            radius: Theme.radiusMedium
-                            color: Theme.isDark
-                                ? Theme.primaryContainer
-                                : (darkBtnM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                            border.width: Theme.isDark ? 1 : 0
-                            border.color: Qt.alpha(Theme.primary, 0.55)
-                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Repeater {
+                            model: [
+                                { id: "dark",     glyph: "󰖔", label: "Oscuro" },
+                                { id: "light",    glyph: "󰖨", label: "Claro" },
+                                { id: "init-hud", glyph: "󰍹", label: "HUD" }
+                            ]
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: "󰖔  Oscuro"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
-                                font.weight: Theme.isDark ? Font.Bold : Font.Medium
-                                color: Theme.isDark ? Theme.fgOnPrimaryContainer : Theme.fg
-                            }
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool selected: Theme.themeName === modelData.id
 
-                            MouseArea {
-                                id: darkBtnM
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: appWin.runTheme("dark")
-                            }
-                        }
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 44
+                                radius: Theme.radiusMedium
+                                color: selected
+                                    ? Theme.primaryContainer
+                                    : (tBtnM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+                                border.width: selected ? 1 : 0
+                                border.color: Qt.alpha(Theme.isHud && selected ? Theme.hudAmber : Theme.primary, 0.65)
+                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            radius: Theme.radiusMedium
-                            color: !Theme.isDark
-                                ? Theme.primaryContainer
-                                : (lightBtnM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                            border.width: !Theme.isDark ? 1 : 0
-                            border.color: Qt.alpha(Theme.primary, 0.55)
-                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                Rectangle {
+                                    visible: Theme.isHud && selected
+                                    anchors.left: parent.left
+                                    anchors.top: parent.top
+                                    anchors.bottom: parent.bottom
+                                    width: 2
+                                    color: Theme.hudAmber
+                                }
 
-                            Text {
-                                anchors.centerIn: parent
-                                text: "󰖨  Claro"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
-                                font.weight: !Theme.isDark ? Font.Bold : Font.Medium
-                                color: !Theme.isDark ? Theme.fgOnPrimaryContainer : Theme.fg
-                            }
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.glyph + "  " + modelData.label
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    font.weight: selected ? Font.Bold : Font.Medium
+                                    color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
+                                }
 
-                            MouseArea {
-                                id: lightBtnM
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: appWin.runTheme("light")
+                                MouseArea {
+                                    id: tBtnM
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: appWin.runTheme(modelData.id)
+                                }
                             }
                         }
                     }

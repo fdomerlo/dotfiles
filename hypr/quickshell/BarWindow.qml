@@ -172,7 +172,8 @@ PanelWindow {
         const wd = esDays[d.getDay()] || "";
         const day = String(d.getDate()).padStart(2, "0");
         const mon = esMonths[d.getMonth()] || "";
-        return barWin.notchMode ? (day + " " + mon) : (wd + " " + day + " " + mon);
+        const base = barWin.notchMode ? (day + " " + mon) : (wd + " " + day + " " + mon);
+        return Theme.isHud ? base.toUpperCase() : base;
     }
     readonly property string formattedTime: {
         const d = currentDate;
@@ -375,8 +376,8 @@ PanelWindow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: Theme.outlineVariant
-            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : 0.45
+            color: Theme.isHud ? Theme.primary : Theme.outlineVariant
+            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : (Theme.isHud ? 0.16 : 0.45)
 
             Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         }
@@ -418,7 +419,7 @@ PanelWindow {
             height: barWin.pillH
             width: wsRow.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
-            color: Theme.surfaceContainer
+            color: Theme.isHud ? "transparent" : Theme.surfaceContainer
             border.width: 0
 
             Behavior on x {
@@ -460,17 +461,25 @@ PanelWindow {
                             readonly property bool hasWins: barWin.workspaceHasWindows(modelData.id)
 
                             height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                            width: isActive
-                                ? Math.max(36, wsLabel.implicitWidth + 18)
-                                : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20)
-                            radius: height / 2
-                            color: isUrgent
-                                ? Theme.error
+                            width: Theme.isHud
+                                ? (isActive ? Math.max(32, wsLabel.implicitWidth + 16) : Math.max(26, wsLabel.implicitWidth + 12))
                                 : (isActive
-                                    ? Theme.primary
-                                    : (wsM.containsMouse
-                                        ? Theme.surfaceContainerHighest
-                                        : (hasWins ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHighest, 0.0))))
+                                    ? Math.max(36, wsLabel.implicitWidth + 18)
+                                    : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20))
+                            radius: Theme.isHud ? 2 : (height / 2)
+                            color: Theme.isHud
+                                ? (isUrgent
+                                    ? Qt.alpha(Theme.error, 0.24)
+                                    : (isActive
+                                        ? Qt.alpha(Theme.primary, 0.14)
+                                        : (wsM.containsMouse ? Qt.alpha(Theme.primary, 0.08) : "transparent")))
+                                : (isUrgent
+                                    ? Theme.error
+                                    : (isActive
+                                        ? Theme.primary
+                                        : (wsM.containsMouse
+                                            ? Theme.surfaceContainerHighest
+                                            : (hasWins ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHighest, 0.0)))))
 
                             Behavior on width {
                                 NumberAnimation {
@@ -484,14 +493,31 @@ PanelWindow {
                             Text {
                                 id: wsLabel
                                 anchors.centerIn: parent
-                                text: String(modelData.name)
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                text: {
+                                    const raw = String(modelData.name);
+                                    return (Theme.isHud && /^\d$/.test(raw)) ? ("0" + raw) : raw;
+                                }
+                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                font.pixelSize: Theme.isHud ? 12 : 14
                                 font.weight: isActive ? Font.Bold : (hasWins ? Font.DemiBold : Font.Normal)
-                                color: (isActive || isUrgent)
-                                    ? Theme.fgOnPrimary
-                                    : (hasWins ? Theme.fg : Theme.fgSubtle)
-                                opacity: (isActive || isUrgent || hasWins || wsM.containsMouse) ? 1.0 : 0.75
+                                color: Theme.isHud
+                                    ? (isUrgent ? Theme.error : (isActive ? Theme.primary : (hasWins ? Theme.fg : Theme.fgSubtle)))
+                                    : ((isActive || isUrgent)
+                                        ? Theme.fgOnPrimary
+                                        : (hasWins ? Theme.fg : Theme.fgSubtle))
+                                opacity: (isActive || isUrgent || hasWins || wsM.containsMouse) ? 1.0 : (Theme.isHud ? 0.55 : 0.75)
+                            }
+
+                            // Indicador direccional FUI ECHO (barra inferior de 2 px)
+                            Rectangle {
+                                visible: Theme.isHud && (wsPill.isActive || wsPill.isUrgent || wsPill.hasWins)
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.leftMargin: wsPill.isActive ? 3 : 8
+                                anchors.rightMargin: wsPill.isActive ? 3 : 8
+                                height: (wsPill.isActive || wsPill.isUrgent) ? 2 : 1
+                                color: wsPill.isUrgent ? Theme.error : (wsPill.isActive ? Theme.hudAmber : Qt.alpha(Theme.primary, 0.35))
                             }
 
                             MouseArea {
@@ -541,10 +567,12 @@ PanelWindow {
             height: barWin.pillH
             width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
-            color: barWin.isDashboardHere
-                ? Theme.surfaceContainerHigh
-                : Theme.surfaceContainer
-            border.width: barWin.isDashboardHere ? 1 : 0
+            color: Theme.isHud
+                ? "transparent"
+                : (barWin.isDashboardHere
+                    ? Theme.surfaceContainerHigh
+                    : Theme.surfaceContainer)
+            border.width: (!Theme.isHud && barWin.isDashboardHere) ? 1 : 0
             border.color: Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
@@ -730,10 +758,20 @@ PanelWindow {
                     }
 
                     Rectangle {
+                        visible: !Theme.isHud
                         width: 4
                         height: 4
                         radius: 2
                         color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.outline
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        visible: Theme.isHud
+                        text: "//"
+                        font.family: Theme.monoFontFamily
+                        font.pixelSize: 12
+                        color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
@@ -864,25 +902,41 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
 
                             Text {
-                                text: ""
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                text: Theme.isHud ? "CPU //" : ""
+                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                font.pixelSize: Theme.isHud ? 11 : 13
+                                font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                 color: barWin.isNotchSysHere
                                     ? Theme.fgOnPrimary
-                                    : (barWin.cpuTempC >= 80 ? Theme.error : Theme.primary)
+                                    : (Theme.isHud
+                                        ? (barWin.cpuTempC >= 85 ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
+                                        : (barWin.cpuTempC >= 80 ? Theme.error : Theme.primary))
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
                             Text {
-                                text: barWin.cpuTempC + "°"
+                                text: Theme.isHud ? (barWin.cpuTempC + "°C") : (barWin.cpuTempC + "°")
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
                                 color: barWin.isNotchSysHere
                                     ? Theme.fgOnPrimary
-                                    : (barWin.cpuTempC >= 80 ? Theme.error : Theme.fg)
+                                    : (barWin.cpuTempC >= 85
+                                        ? Theme.error
+                                        : ((Theme.isHud && barWin.cpuTempC >= 75)
+                                            ? Theme.hudAmber
+                                            : (barWin.cpuTempC >= 80 && !Theme.isHud ? Theme.error : Theme.fg)))
                                 anchors.verticalCenter: parent.verticalCenter
                             }
+                        }
+
+                        Text {
+                            visible: Theme.isHud && barWin.cpuTempC >= 0
+                            text: "::"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: 11
+                            color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
+                            anchors.verticalCenter: parent.verticalCenter
                         }
 
                         Row {
@@ -890,12 +944,15 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
 
                             Text {
-                                text: ""
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                text: Theme.isHud ? "MEM" : ""
+                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                font.pixelSize: Theme.isHud ? 11 : 13
+                                font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                 color: barWin.isNotchSysHere
                                     ? Theme.fgOnPrimary
-                                    : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary)
+                                    : (Theme.isHud
+                                        ? (barWin.memPercent >= 88 ? Theme.error : (barWin.memPercent >= 75 ? Theme.hudAmber : Theme.fgSubtle))
+                                        : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary))
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
@@ -906,7 +963,9 @@ PanelWindow {
                                 font.weight: Font.DemiBold
                                 color: barWin.isNotchSysHere
                                     ? Theme.fgOnPrimary
-                                    : (barWin.memPercent >= 88 ? Theme.error : Theme.fg)
+                                    : (barWin.memPercent >= 88
+                                        ? Theme.error
+                                        : ((Theme.isHud && barWin.memPercent >= 75) ? Theme.hudAmber : Theme.fg))
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -938,10 +997,12 @@ PanelWindow {
             height: barWin.pillH
             width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
-            color: (barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)
-                ? Theme.surfaceContainerHigh
-                : Theme.surfaceContainer
-            border.width: (barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere) ? 1 : 0
+            color: Theme.isHud
+                ? "transparent"
+                : ((barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)
+                    ? Theme.surfaceContainerHigh
+                    : Theme.surfaceContainer)
+            border.width: (!Theme.isHud && (barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)) ? 1 : 0
             border.color: barWin.isPowerHere
                 ? Qt.alpha(Theme.error, 0.45)
                 : Qt.alpha(Theme.primary, 0.35)
@@ -987,7 +1048,7 @@ PanelWindow {
 
                     Text {
                         anchors.centerIn: parent
-                        text: Theme.isDark ? "󰖔" : "󰖨"
+                        text: Theme.isHud ? "󰍹" : (Theme.isDark ? "󰖔" : "󰖨")
                         font.family: Theme.fontFamily
                         font.pixelSize: 16
                         color: barWin.isAppearanceHere
@@ -1116,7 +1177,7 @@ PanelWindow {
                         : (pwrM.containsMouse
                             ? Qt.alpha(Theme.error, Theme.isDark ? 0.34 : 0.24)
                             : Qt.alpha(Theme.error, Theme.isDark ? 0.16 : 0.12))
-                    border.width: barWin.isPowerHere ? 0 : 1
+                    border.width: (barWin.isPowerHere || Theme.isHud) ? 0 : 1
                     border.color: Qt.alpha(Theme.error, pwrM.containsMouse ? 0.55 : 0.28)
 
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -1136,7 +1197,7 @@ PanelWindow {
 
                         Text {
                             visible: !barWin.notchMode
-                            text: "Off"
+                            text: Theme.isHud ? "PWR" : "Off"
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             font.weight: Font.DemiBold

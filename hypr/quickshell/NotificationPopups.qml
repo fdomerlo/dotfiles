@@ -149,6 +149,14 @@ PanelWindow {
             readonly property real cornerR: Math.max(2, Math.min(Theme.radiusLarge, height - popupWin.cornerSize))
             readonly property real halfB: Theme.popoutBorderWidth / 2.0
 
+            HudBrackets {
+                anchors.fill: parent
+                showTopCorners: popupWin.notchMode
+                bracketColor: Theme.primary
+                bracketOpacity: 0.42
+                bracketSize: 8
+            }
+
             HoverHandler {
                 id: dockHover
             }

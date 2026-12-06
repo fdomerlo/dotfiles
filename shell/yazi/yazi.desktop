@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Archivos (Yazi)
+GenericName=Gestor de archivos
+Comment=Gestor de archivos rápido en terminal con previsualización y pestañas
+Exec=kitty --class=yazi --title=Yazi -e yazi %u
+Icon=system-file-manager
+Terminal=false
+Type=Application
+MimeType=inode/directory;
+Categories=System;FileManager;Utility;
+Keywords=file;manager;archivos;carpeta;explorer;nautilus;yazi;
+StartupWMClass=yazi

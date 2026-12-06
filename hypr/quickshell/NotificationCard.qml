@@ -113,10 +113,33 @@ Rectangle {
 
     implicitHeight: contentCol.implicitHeight + 22
     radius: Theme.radiusMedium
-    color: (cardMouse.containsMouse || keyboardSelected) ? Theme.surfaceContainerHigh : Theme.surfaceContainer
-    border.width: keyboardSelected ? 1 : 0
-    border.color: isCritical ? Theme.error : Theme.primary
+    color: (Theme.isHud && isCritical)
+        ? ((cardMouse.containsMouse || keyboardSelected) ? "#3a0c18" : "#2a0912")
+        : ((cardMouse.containsMouse || keyboardSelected) ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+    border.width: (Theme.isHud && isCritical) ? 1 : (keyboardSelected ? 1 : 0)
+    border.color: isCritical ? Theme.error : (Theme.isHud ? Theme.hudAmber : Theme.primary)
     clip: true
+
+    // Barra direccional izquierda FUI ECHO (cian normal · ámbar foco · carmesí crítico)
+    Rectangle {
+        visible: Theme.isHud
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 2
+        z: 10
+        color: card.isCritical
+            ? Theme.error
+            : ((cardMouse.containsMouse || card.keyboardSelected) ? Theme.hudAmber : Theme.primary)
+        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+    }
+
+    HudBrackets {
+        anchors.fill: parent
+        bracketColor: card.isCritical ? Theme.error : Theme.primary
+        bracketOpacity: card.isCritical ? 0.65 : 0.30
+        bracketSize: 6
+    }
 
     opacity: compact ? 1.0 : (entered ? 1.0 : 0.0)
     scale: compact ? 1.0 : (entered ? (cardMouse.containsMouse ? 1.006 : 1.0) : 0.96)
@@ -209,7 +232,9 @@ Rectangle {
                     spacing: 6
 
                     Text {
-                        text: card.appNameText
+                        text: Theme.isHud
+                            ? ((card.isCritical ? "ALERT // " : "") + card.appNameText.toUpperCase())
+                            : card.appNameText
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         font.weight: Font.DemiBold

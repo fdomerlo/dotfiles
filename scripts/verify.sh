@@ -587,6 +587,24 @@ else
         check_status 1 "No se encontró hyprland.portal (ejecuta 'make hyprland')"
     fi
 
+    echo -n "Gestor de archivos por defecto (Yazi)... "
+    if command -v xdg-mime &>/dev/null && [ "$(xdg-mime query default inode/directory 2>/dev/null || true)" = "yazi.desktop" ]; then
+        check_status 0 "yazi.desktop predeterminado para inode/directory"
+    else
+        check_optional "inode/directory aún no apunta a yazi.desktop (ejecuta 'make refresh')"
+    fi
+
+    echo -n "Selector de archivos Yazi (termfilechooser) y automontaje (udiskie)... "
+    if [ -f /usr/share/xdg-desktop-portal/portals/termfilechooser.portal ]; then
+        if command -v udiskie &>/dev/null; then
+            check_status 0 "termfilechooser + udiskie activos"
+        else
+            check_optional "termfilechooser activo; falta udiskie (sudo apt install udiskie)"
+        fi
+    else
+        check_optional "Pendiente 'make yazi-portal' para compilar termfilechooser e instalar udiskie"
+    fi
+
     echo -n "Configuración de Hyprland desplegada... "
     cfg_missing=()
     for f in "$HOME/.config/hypr/hyprland.lua" \
@@ -599,6 +617,11 @@ else
              "$HOME/.config/hypr/scripts/smart-gaps-sync.sh" \
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \
+             "$HOME/.config/xdg-desktop-portal-termfilechooser/config" \
+             "$HOME/.config/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh" \
+             "$HOME/.local/share/applications/yazi.desktop" \
+             "$HOME/.config/yazi/yazi-actions.sh" \
+             "$HOME/.config/yazi/yazi-drag.py" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
              "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
@@ -606,6 +629,9 @@ else
              "$HOME/.config/quickshell/shell.qml" \
              "$HOME/.config/quickshell/Theme.qml" \
              "$HOME/.config/quickshell/ConcaveCorner.qml" \
+             "$HOME/.config/quickshell/HudBrackets.qml" \
+             "$HOME/.config/quickshell/HudGauge.qml" \
+             "$HOME/.config/quickshell/HudWaveGraph.qml" \
              "$HOME/.config/quickshell/BarWindow.qml" \
              "$HOME/.config/quickshell/DashboardPopup.qml" \
              "$HOME/.config/quickshell/NotchAppsTab.qml" \

@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
     -- Iniciarlo en Hyprland y detenerlo al salir evita que un xdg-desktop-portal
     -- con el entorno de Hyprland sobreviva y lo herede la siguiente sesión GNOME.
     hl.exec_cmd("systemctl --user start graphical-session.target")
+    hl.exec_cmd(scripts .. "/theme-switch.sh sync-apps")
     hl.exec_cmd(scripts .. "/session-gsettings.sh apply")
 
     -- Workspaces: 6 por monitor, asignados en caliente según las salidas conectadas
@@ -31,6 +32,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(scripts .. "/wallpaper.sh --daemon")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    -- Automontaje USB con notificaciones dentro de la sesión Hyprland (si udiskie está instalado).
+    hl.exec_cmd([[sh -c 'command -v udiskie >/dev/null 2>&1 && ! pgrep -x udiskie >/dev/null 2>&1 && exec udiskie --automount --notify --no-tray || true']])
 
     -- La red se muestra en el módulo de red de la barra Quickshell.
     -- Bluetooth vive en el módulo bluetooth de la barra (clic abre blueman-manager).
@@ -38,7 +41,7 @@ end)
 
 hl.on("hyprland.shutdown", function()
     hl.exec_cmd(string.format(
-        [[sh -c '%s/session-gsettings.sh reset >/dev/null 2>&1 || true; systemctl --user stop graphical-session.target']],
+        [[sh -c 'pkill -x udiskie >/dev/null 2>&1 || true; %s/session-gsettings.sh reset >/dev/null 2>&1 || true; systemctl --user stop graphical-session.target']],
         scripts
     ))
 end)

@@ -442,7 +442,7 @@ ShellRoot {
             "sh", "-c",
             "t=$(\"$HOME/.config/hypr/scripts/theme-switch.sh\" current 2>/dev/null || readlink \"$HOME/.config/hypr/themes/active\" 2>/dev/null || true); " +
             "t=${t##*/}; " +
-            "case \"$t\" in *light*) echo light ;; *) echo dark ;; esac"
+            "case \"$t\" in init-hud) echo init-hud ;; *light*) echo light ;; *) echo dark ;; esac"
         ]
         running: true
         stdout: StdioCollector {

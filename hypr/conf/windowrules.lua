@@ -74,6 +74,25 @@ hl.window_rule({
     float = true,
 })
 
+-- Selector nativo de archivos en Yazi (xdg-desktop-portal-termfilechooser).
+hl.window_rule({
+    name       = "float-yazi-filechooser",
+    match      = { class = "^(yazi-filechooser)$" },
+    float      = true,
+    center     = true,
+    size       = { "monitor_w * 0.68", "monitor_h * 0.68" },
+    dim_around = true,
+})
+
+-- Ventana flotante Drag & Drop GTK4 para Yazi (shell/yazi/yazi-drag.py).
+hl.window_rule({
+    name  = "float-yazi-drag",
+    match = { class = "^(org\\.dotfiles\\.yazi-drag|yazi-drag)$" },
+    float = true,
+    pin   = true,
+    size  = { 380, 280 },
+})
+
 -- TUIs modales flotantes y centradas (lazydocker).
 hl.window_rule({
     name       = "float-tui",

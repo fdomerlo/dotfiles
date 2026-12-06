@@ -1,0 +1,17 @@
+[[plugin.deps]]
+use = "yazi-rs/plugins:mount"
+rev = "97fc4fe"
+hash = "87c6735e90fec4b6d8aca02451dde8a6"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:chmod"
+rev = "97fc4fe"
+hash = "87472b05a8c420100f6a2b9cde1e7746"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:smart-paste"
+rev = "97fc4fe"
+hash = "5be02722d97561b6f7aec22429aa00be"
+
+[flavor]
+deps = []

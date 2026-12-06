@@ -57,6 +57,17 @@ PanelWindow {
     }
 
     readonly property string titleText: {
+        if (Theme.isHud) {
+            if (isCaps)
+                return "KEY // CAPS";
+            if (isNum)
+                return "KEY // NUM";
+            if (isMic)
+                return "MIC // INPUT";
+            if (isBrightness)
+                return "DISP // BRT";
+            return "AUDIO // VOL";
+        }
         if (isCaps)
             return "Bloq Mayús";
         if (isNum)
@@ -160,11 +171,20 @@ PanelWindow {
         y: osdWin.revealed ? 7 : 24
         opacity: osdWin.revealed ? 1.0 : 0.0
         scale: osdWin.revealed ? 1.0 : 0.90
-        radius: height / 2
-        color: Theme.surface
-        border.width: 2
-        border.color: osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary)
+        radius: Theme.isHud ? 2 : (height / 2)
+        color: Theme.isHud ? Qt.alpha(Theme.surface, 0.94) : Theme.surface
+        border.width: Theme.isHud ? 1 : 2
+        border.color: Theme.isHud
+            ? Qt.alpha(osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary), 0.28)
+            : (osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary))
         clip: true
+
+        HudBrackets {
+            anchors.fill: parent
+            bracketColor: osdWin.isAlertState ? Theme.error : (osdWin.barFraction >= 0.85 && !osdWin.isLock ? Theme.hudAmber : Theme.primary)
+            bracketOpacity: 0.72
+            bracketSize: 8
+        }
 
         Behavior on y {
             NumberAnimation {
@@ -199,7 +219,7 @@ PanelWindow {
             Rectangle {
                 Layout.preferredWidth: 38
                 Layout.preferredHeight: 38
-                radius: 19
+                radius: Theme.isHud ? 2 : 19
                 color: osdWin.badgeBg
 
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -247,8 +267,10 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 8
 
+                    // Barra continua Material 3 (dark / light)
                     Rectangle {
                         id: track
+                        visible: !Theme.isHud
                         anchors.fill: parent
                         radius: 4
                         color: Theme.surfaceContainerHighest
@@ -256,6 +278,7 @@ PanelWindow {
 
                     Rectangle {
                         id: fill
+                        visible: !Theme.isHud
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
@@ -272,6 +295,31 @@ PanelWindow {
                         }
                         Behavior on color {
                             ColorAnimation { duration: Theme.animFast }
+                        }
+                    }
+
+                    // Barra segmentada FUI ECHO de 20 ticks de precisión (init-hud)
+                    Row {
+                        visible: Theme.isHud
+                        anchors.fill: parent
+                        spacing: 3
+
+                        Repeater {
+                            model: 20
+                            Rectangle {
+                                required property int index
+                                readonly property real segFrac: (index + 1) / 20.0
+                                readonly property bool lit: osdWin.barFraction > 0 && segFrac <= osdWin.barFraction + 0.025
+                                width: Math.max(3, Math.floor((parent.width - 19 * 3) / 20))
+                                height: parent.height
+                                radius: 1
+                                color: !lit
+                                    ? Qt.alpha(Theme.outline, 0.38)
+                                    : (osdWin.isAlertState
+                                        ? Theme.error
+                                        : (segFrac > 0.85 && !osdWin.isLock ? Theme.hudAmber : osdWin.stateAccent))
+                                Behavior on color { ColorAnimation { duration: 90 } }
+                            }
                         }
                     }
                 }

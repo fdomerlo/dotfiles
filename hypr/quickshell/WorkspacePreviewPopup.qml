@@ -304,6 +304,13 @@ PanelWindow {
             border.color: Theme.popoutBorder
         }
 
+        HudBrackets {
+            anchors.fill: parent
+            bracketColor: Theme.primary
+            bracketOpacity: 0.48
+            bracketSize: 8
+        }
+
         ColumnLayout {
             id: cardCol
             anchors.fill: parent

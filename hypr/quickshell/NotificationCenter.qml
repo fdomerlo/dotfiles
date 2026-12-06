@@ -304,6 +304,15 @@ PanelWindow {
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
 
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: centerWin.notchMode
+                    bracketColor: Theme.primary
+                    bracketOpacity: 0.45
+                    bracketSize: 9
+                    tagText: "SYS // NOTIF"
+                }
+
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer

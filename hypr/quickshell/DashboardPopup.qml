@@ -216,7 +216,7 @@ PanelWindow {
         { glyph: "󰆍", title: "Scratchpad", subtitle: "Super+Shift+S", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/scratchpad.sh\""] },
         { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'VMs:' \"$HOME/.config/hypr/scripts/vm-menu.sh\""] },
         { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=tui-float", "--", "lazydocker"] },
-        { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["kitty", "--", "yazi"] },
+        { glyph: "󰉋", title: "yazi", subtitle: "Super+E", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"] },
         { glyph: "󰒍", title: "devctl doctor", subtitle: "Diagnóstico", actionType: "term-hold", delayMs: 0, termTitle: "devctl doctor", termCmd: "devctl doctor" },
         { glyph: "󰚰", title: "devctl update", subtitle: "Actualizar", actionType: "term-hold", delayMs: 0, termTitle: "devctl update", termCmd: "devctl update" },
         { glyph: "󰃢", title: "devctl clean --deep", subtitle: "Limpieza", actionType: "term-hold", delayMs: 0, termTitle: "devctl clean --deep", termCmd: "devctl clean --deep" }
@@ -1025,6 +1025,15 @@ PanelWindow {
                     }
                 }
 
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: dashWin.notchMode
+                    bracketColor: Theme.primary
+                    bracketOpacity: 0.45
+                    bracketSize: 10
+                    tagText: "SYS // CORE"
+                }
+
                 // Absorbe clics internos
                 MouseArea {
                     anchors.fill: parent
@@ -1117,10 +1126,10 @@ PanelWindow {
                         }
 
                         Rectangle {
-                            width: Math.min(76, Math.max(40, tabStrip.tabW * 0.48))
-                            height: 3
-                            radius: 2
-                            color: Theme.primary
+                            width: Theme.isHud ? Math.max(48, tabStrip.tabW - 16) : Math.min(76, Math.max(40, tabStrip.tabW * 0.48))
+                            height: Theme.isHud ? 2 : 3
+                            radius: Theme.isHud ? 0 : 2
+                            color: Theme.isHud ? Theme.hudAmber : Theme.primary
                             anchors.bottom: parent.bottom
                             x: dashWin.activeTab * tabStrip.tabW + (tabStrip.tabW - width) / 2
 
@@ -1164,11 +1173,13 @@ PanelWindow {
                                         }
 
                                         Text {
-                                            text: tabBtn.modelData.label
+                                            text: Theme.isHud
+                                                ? ("0" + (tabBtn.index + 1) + " // " + tabBtn.modelData.label.toUpperCase())
+                                                : tabBtn.modelData.label
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.isHud ? 11 : 13
                                             font.weight: tabBtn.isCurrent ? Font.Bold : Font.Medium
-                                            color: tabBtn.isCurrent ? Theme.fg : Theme.fgSubtle
+                                            color: tabBtn.isCurrent ? (Theme.isHud ? Theme.primary : Theme.fg) : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
 
                                             Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -3212,7 +3223,93 @@ PanelWindow {
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
-                            // 3 tarjetas métricas con sparklines en vivo
+                            // Franja de medidores radiales vectoriales FUI ECHO (solo init-hud)
+                            Rectangle {
+                                visible: Theme.isHud
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 112
+                                radius: Theme.radiusMedium
+                                color: Theme.surfaceContainer
+
+                                HudBrackets {
+                                    anchors.fill: parent
+                                    bracketColor: Theme.primary
+                                    bracketOpacity: 0.36
+                                    bracketSize: 7
+                                    tagText: "TEL // LIVE"
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 16
+                                    anchors.rightMargin: 16
+                                    spacing: 12
+
+                                    HudGauge {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        implicitWidth: 96
+                                        implicitHeight: 96
+                                        value: (dashWin.sysState && dashWin.sysState.cpuTempC >= 0) ? dashWin.sysState.cpuTempC : 0
+                                        minValue: 20
+                                        maxValue: 100
+                                        warnThreshold: 75
+                                        critThreshold: 85
+                                        label: "CPU TEMP"
+                                        valueText: (dashWin.sysState && dashWin.sysState.cpuTempC >= 0) ? (dashWin.sysState.cpuTempC + "°C") : "N/A"
+                                        normalColor: Theme.primary
+                                    }
+
+                                    HudGauge {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        implicitWidth: 96
+                                        implicitHeight: 96
+                                        value: dashWin.sysState ? dashWin.sysState.cpuUsage : 0
+                                        minValue: 0
+                                        maxValue: 100
+                                        warnThreshold: 70
+                                        critThreshold: 85
+                                        label: "CPU LOAD"
+                                        unit: "%"
+                                        normalColor: Theme.primary
+                                    }
+
+                                    HudGauge {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        implicitWidth: 96
+                                        implicitHeight: 96
+                                        value: (dashWin.sysState && dashWin.sysState.memTotalGiB > 0)
+                                            ? Math.round((dashWin.sysState.memUsedGiB * 100) / dashWin.sysState.memTotalGiB)
+                                            : 0
+                                        minValue: 0
+                                        maxValue: 100
+                                        warnThreshold: 75
+                                        critThreshold: 88
+                                        label: "MEM RAM"
+                                        unit: "%"
+                                        normalColor: Theme.hudEmerald
+                                    }
+
+                                    HudGauge {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        Layout.fillWidth: true
+                                        implicitWidth: 96
+                                        implicitHeight: 96
+                                        value: dashWin.sysState ? dashWin.sysState.diskPercent : 0
+                                        minValue: 0
+                                        maxValue: 100
+                                        warnThreshold: 80
+                                        critThreshold: 92
+                                        label: "ROOT FS"
+                                        unit: "%"
+                                        normalColor: Theme.hudAmber
+                                    }
+                                }
+                            }
+
+                            // 3 tarjetas métricas con sparklines en vivo (o waveforms vectoriales en init-hud)
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 10
@@ -3275,9 +3372,21 @@ PanelWindow {
                                             elide: Text.ElideRight
                                         }
 
-                                        // Sparkline de CPU (24 muestras)
+                                        // Osciloscopio vectorial FUI ECHO de CPU (init-hud)
+                                        HudWaveGraph {
+                                            visible: Theme.isHud
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 68
+                                            values: dashWin.sysState ? dashWin.sysState.cpuHistory : []
+                                            lineColor: Theme.primary
+                                            warnThreshold: 70
+                                            critThreshold: 85
+                                        }
+
+                                        // Sparkline de CPU (24 muestras, dark / light)
                                         Row {
                                             id: cpuSparkRow
+                                            visible: !Theme.isHud
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 68
                                             spacing: 3
@@ -3363,9 +3472,21 @@ PanelWindow {
                                             elide: Text.ElideRight
                                         }
 
-                                        // Sparkline de Memoria (24 muestras)
+                                        // Osciloscopio vectorial FUI ECHO de Memoria (init-hud)
+                                        HudWaveGraph {
+                                            visible: Theme.isHud
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 68
+                                            values: dashWin.sysState ? dashWin.sysState.memHistory : []
+                                            lineColor: Theme.hudEmerald
+                                            warnThreshold: 75
+                                            critThreshold: 88
+                                        }
+
+                                        // Sparkline de Memoria (24 muestras, dark / light)
                                         Row {
                                             id: memSparkRow
+                                            visible: !Theme.isHud
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 68
                                             spacing: 3

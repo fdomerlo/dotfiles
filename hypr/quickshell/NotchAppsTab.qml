@@ -170,12 +170,23 @@ Item {
                 kind: "action",
                 badge: "Apariencia",
                 glyph: "󰔎",
-                title: "Elegir modo (actual: " + themeLabel + ")",
-                subtitle: "Selector del tema único Cyber-Teal Material 3 (dark / light)",
-                keywords: "tema theme cyber-teal claro oscuro light dark apariencia estilo modo",
+                title: "Elegir tema (actual: " + themeLabel + ")",
+                subtitle: "Selector de tema (dark / light / init-hud)",
+                keywords: "tema theme cyber-teal init-hud hud fui claro oscuro light dark apariencia estilo modo",
                 actionType: "submenu",
                 delayMs: 90,
                 cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Apariencia' \"$HOME/.config/hypr/scripts/theme-switch.sh\" menu"]
+            },
+            {
+                kind: "action",
+                badge: "Apariencia",
+                glyph: "󰍹",
+                title: "Activar INIT // HUD (FUI ECHO)",
+                subtitle: "Interfaz táctica FUI con retículas, gauges radiales y apps unificadas",
+                keywords: "init-hud hud fui cyber tactical echo tema theme apariencia",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/theme-switch.sh\" init-hud"]
             },
             {
                 kind: "action",
@@ -464,13 +475,13 @@ Item {
                 kind: "action",
                 badge: "Dev & IA",
                 glyph: "󰉋",
-                title: "Gestor de archivos TUI (yazi)",
-                subtitle: "Explorar directorios y previsualizar en terminal",
-                keywords: "yazi archivos gestor file manager tui",
-                shortcut: "Super+Y",
+                title: "Gestor de archivos (yazi)",
+                subtitle: "Explorar, montar USB, comprimir y arrastrar",
+                keywords: "yazi archivos gestor file manager tui nautilus",
+                shortcut: "Super+E",
                 actionType: "exec",
                 delayMs: 0,
-                cmd: ["kitty", "--", "yazi"]
+                cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"]
             }
         ];
     }
@@ -479,7 +490,7 @@ Item {
         const id = String(entry.id || "").toLowerCase();
         const pinned = [
             "google-chrome",
-            "org.gnome.nautilus",
+            "yazi",
             "dev.zed.zed",
             "antigravity",
             "kitty",
