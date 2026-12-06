@@ -12,9 +12,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde azul petróleo M3 (Primary) en foco; contorno outlineVariant en reposo.
-            active_border   = "rgba(2f628ccc)",
-            inactive_border = "rgba(c2c7cfcc)",
+            -- Borde pizarra sutil en foco; casi invisible en reposo.
+            active_border   = "rgba(81, 96, 111, 0.45)",
+            inactive_border = "rgba(24, 28, 32, 0.10)",
         },
         layout           = "dwindle",
         resize_on_border = true,

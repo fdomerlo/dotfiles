@@ -12,9 +12,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde azul acero M3 (Primary) en foco; contorno outlineVariant en reposo.
-            active_border   = "rgba(9bcbfbcc)",
-            inactive_border = "rgba(42474e88)",
+            -- Borde acero sutil en foco; casi imperceptible en reposo.
+            active_border   = "rgba(b9c8da55)",
+            inactive_border = "rgba(e0e2e812)",
         },
         layout           = "dwindle",
         resize_on_border = true,
