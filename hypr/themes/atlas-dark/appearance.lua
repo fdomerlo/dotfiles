@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Apariencia, animaciones e input base (Atlas-Dark · Instrumento de precisión)
--- Grafito azulado, foco cobalto, geometría compacta y respuesta seca.
+-- Slate oscuro, foco acero pizarra, geometría compacta y respuesta seca.
 -- Color solo en estados reales; el resto, neutro y silencioso.
 -- ==============================================================================
 
@@ -13,9 +13,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde cobalto contenido en foco; discreto en reposo.
-            active_border   = "rgba(6da8ffcc)",
-            inactive_border = "rgba(e7eef212)",
+            -- Borde acero pizarra contenido en foco; discreto en reposo.
+            active_border   = "rgba(8fa7c2cc)",
+            inactive_border = "rgba(e6ebf012)",
         },
         layout           = "dwindle",
         resize_on_border = true,
@@ -32,8 +32,8 @@ hl.config({
             range          = 12,
             render_power   = 3,
             offset         = { 0, 3 },
-            color          = "rgba(05080a66)",
-            color_inactive = "rgba(05080a2e)",
+            color          = "rgba(06080b66)",
+            color_inactive = "rgba(06080b2e)",
         },
 
         blur = {

@@ -1,22 +1,22 @@
 /* ==============================================================================
-   SwayNC - Centro de notificaciones (Atlas-Dark · Grafito azulado y cobalto)
+   SwayNC - Centro de notificaciones (Atlas-Dark · Slate oscuro y acero pizarra)
    ============================================================================== */
 
-@define-color cc-bg rgba(14, 19, 23, 0.94);
-@define-color noti-border-color rgba(109, 168, 255, 0.20);
-@define-color noti-bg rgba(27, 36, 42, 0.97);
-@define-color noti-bg-opaque rgb(27, 36, 42);
-@define-color noti-bg-darker rgb(35, 48, 56);
-@define-color noti-bg-hover rgba(29, 53, 87, 0.96);
-@define-color noti-bg-hover-opaque rgb(29, 53, 87);
-@define-color noti-bg-focus rgba(109, 168, 255, 0.14);
-@define-color noti-close-bg rgba(231, 238, 242, 0.08);
+@define-color cc-bg rgba(15, 18, 22, 0.94);
+@define-color noti-border-color rgba(143, 167, 194, 0.20);
+@define-color noti-bg rgba(30, 36, 44, 0.97);
+@define-color noti-bg-opaque rgb(30, 36, 44);
+@define-color noti-bg-darker rgb(39, 47, 58);
+@define-color noti-bg-hover rgba(42, 54, 68, 0.96);
+@define-color noti-bg-hover-opaque rgb(42, 54, 68);
+@define-color noti-bg-focus rgba(143, 167, 194, 0.14);
+@define-color noti-close-bg rgba(230, 235, 240, 0.08);
 @define-color noti-close-bg-hover rgba(255, 143, 143, 0.24);
-@define-color text-color rgb(231, 238, 242);
-@define-color text-color-disabled rgb(125, 143, 152);
-@define-color bg-selected rgb(29, 53, 87);
-@define-color noti-bg-alt rgb(35, 48, 56);
-@define-color accent #6da8ff;
+@define-color text-color rgb(230, 235, 240);
+@define-color text-color-disabled rgb(126, 137, 150);
+@define-color bg-selected rgb(42, 54, 68);
+@define-color noti-bg-alt rgb(39, 47, 58);
+@define-color accent #8fa7c2;
 @define-color green #5fd3a6;
 @define-color warning #f0c674;
 @define-color critical #ff8f8f;
@@ -317,8 +317,8 @@
 }
 
 /* Mpris widget (superficie elevada coherente con atlas-dark) */
-@define-color mpris-album-art-overlay rgba(35, 48, 56, 0.92);
-@define-color mpris-button-hover rgba(109, 168, 255, 0.18);
+@define-color mpris-album-art-overlay rgba(39, 47, 58, 0.92);
+@define-color mpris-button-hover rgba(143, 167, 194, 0.18);
 
 .widget-mpris .widget-mpris-player {
   padding: 12px 14px;
@@ -439,12 +439,12 @@
 }
 
 .notification-row .notification-background .notification {
-    border: 1px solid rgba(231, 238, 242, 0.09);
+    border: 1px solid rgba(230, 235, 240, 0.09);
 }
 
 .widget-volume scale trough,
 .widget-backlight scale trough {
-    background: rgba(109, 168, 255, 0.16);
+    background: rgba(143, 167, 194, 0.16);
     border-radius: 999px;
     min-height: 6px;
 }

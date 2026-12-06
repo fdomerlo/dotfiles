@@ -1,20 +1,20 @@
 /* ==============================================================================
- * Rofi 2.0 - Atlas-Dark (Grafito azulado · cobalto y bordes suaves)
+ * Rofi 2.0 - Atlas-Dark (Slate oscuro · acero pizarra y bordes suaves)
  * ============================================================================== */
 
 * {
-    bg:          #0e1317f7;
-    bg-alt:      #1b242aff;
-    row-bg:      #151c21eb;
-    divider:     #6da8ff24;
-    sel-bg:      #1d3557ff;
-    fg:          #e7eef2ff;
-    fg-muted:    #7d8f98ff;
-    accent:      #6da8ffff;
-    accent-soft: #6da8ff55;
-    sel-fg:      #0b1420ff;
+    bg:          #0f1216f7;
+    bg-alt:      #1e242cff;
+    row-bg:      #161b21eb;
+    divider:     #8fa7c224;
+    sel-bg:      #2a3644ff;
+    fg:          #e6ebf0ff;
+    fg-muted:    #7e8996ff;
+    accent:      #8fa7c2ff;
+    accent-soft: #8fa7c255;
+    sel-fg:      #0f1216ff;
     urgent:      #ff8f8fff;
-    border-col:  #6da8ff33;
+    border-col:  #8fa7c233;
 
     font: "Inter 11";
     background-color: transparent;
@@ -137,7 +137,7 @@ element {
 element normal.normal,
 element alternate.normal {
     background-color: @row-bg;
-    border-color: #e7eef20d;
+    border-color: #e6ebf00d;
     text-color: @fg;
 }
 
@@ -170,7 +170,7 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #6da8ffff;
+    highlight: bold underline #aec1d6ff;
 }
 
 textbox-hints {

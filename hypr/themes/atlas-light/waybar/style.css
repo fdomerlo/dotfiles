@@ -1,5 +1,5 @@
 /* ==============================================================================
-   Waybar - Atlas-Light (Porcelana fría + señal cobalto, sin divisores)
+   Waybar - Atlas-Light (Slate mineral claro + señal pizarra, sin divisores)
    Instrumento de precisión: denso, silencioso y de alta señal.
    ============================================================================== */
 
@@ -13,18 +13,18 @@
 
 window#waybar {
     background: transparent;
-    color: #17232b;
+    color: #181e26;
     border: none;
     border-radius: 0;
 }
 
 /* Isla flotante neutra con borde de señal contenido */
 window#waybar > box {
-    min-height: 38px;
+    min-height: 34px;
     margin: 4px 6px 0 6px;
     padding: 3px 10px;
-    background: rgba(251, 252, 253, 0.94);
-    border: 1px solid rgba(31, 95, 191, 0.16);
+    background: rgba(250, 251, 252, 0.94);
+    border: 1px solid rgba(67, 90, 117, 0.18);
     border-radius: 14px;
     transition: margin 0.18s ease, border-radius 0.18s ease, background 0.18s ease;
 }
@@ -34,9 +34,9 @@ window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
     padding: 4px 10px 3px 10px;
-    background: rgba(251, 252, 253, 0.97);
+    background: rgba(250, 251, 252, 0.97);
     border: none;
-    border-bottom: 1px solid rgba(31, 95, 191, 0.14);
+    border-bottom: 1px solid rgba(67, 90, 117, 0.16);
     border-radius: 0;
 }
 
@@ -45,17 +45,17 @@ window#waybar.fullscreen > box {
 #custom-launcher {
     font-size: 15px;
     font-weight: 700;
-    color: #1f5fbf;
+    color: #435a75;
     padding: 0 11px;
     margin: 4px 2px;
     border-radius: 999px;
-    background: rgba(31, 95, 191, 0.14);
+    background: rgba(67, 90, 117, 0.12);
     transition: all 0.16s ease;
 }
 
 #custom-launcher:hover {
-    background: rgba(31, 95, 191, 0.24);
-    color: #174a96;
+    background: rgba(67, 90, 117, 0.22);
+    color: #314459;
 }
 
 #workspaces {
@@ -69,7 +69,7 @@ window#waybar.fullscreen > box {
 #workspaces button {
     padding: 0 10px;
     margin: 0 2px;
-    color: #5f7079;
+    color: #646f7d;
     background: transparent;
     border-radius: 6px;
     font-family: "JetBrains Mono", monospace;
@@ -78,19 +78,19 @@ window#waybar.fullscreen > box {
 }
 
 #workspaces button:hover {
-    color: #17232b;
-    background: rgba(31, 95, 191, 0.14);
+    color: #181e26;
+    background: rgba(67, 90, 117, 0.12);
 }
 
 #workspaces button.active {
-    color: #17232b;
-    background: rgba(31, 95, 191, 0.10);
-    box-shadow: inset 0 -2px 0 #1f5fbf;
+    color: #181e26;
+    background: rgba(67, 90, 117, 0.10);
+    box-shadow: inset 0 -2px 0 #435a75;
     font-weight: 600;
 }
 
 #workspaces button.urgent {
-    color: #fbfcfd;
+    color: #fafbfc;
     background: #b4232e;
 }
 
@@ -100,13 +100,13 @@ window#waybar.fullscreen > box {
     border-radius: 999px;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #4e606b;
+    color: #4b5563;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #4e606b;
+    color: #4b5563;
     font-weight: 500;
     padding: 0 12px;
     background: transparent;
@@ -144,7 +144,7 @@ window#waybar.empty #window {
     border-radius: 999px;
     margin: 4px 1px;
     padding: 0 9px;
-    color: #4e606b;
+    color: #4b5563;
     transition: background 0.16s ease, color 0.16s ease;
 }
 
@@ -160,12 +160,12 @@ window#waybar.empty #window {
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: rgba(31, 95, 191, 0.14);
-    color: #17232b;
+    background: rgba(67, 90, 117, 0.12);
+    color: #181e26;
 }
 
 #custom-sysmon {
-    color: #5f7079;
+    color: #646f7d;
 }
 
 #custom-sysmon.warning {
@@ -178,7 +178,7 @@ window#waybar.empty #window {
 }
 
 #power-profiles-daemon {
-    color: #5f7079;
+    color: #646f7d;
 }
 
 #power-profiles-daemon.performance {
@@ -190,12 +190,12 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor {
-    color: #5f7079;
+    color: #646f7d;
     font-size: 15.5px;
 }
 
 #idle_inhibitor.activated {
-    color: #1f5fbf;
+    color: #435a75;
 }
 
 #battery.charging,
@@ -226,20 +226,20 @@ window#waybar.empty #window {
 }
 
 #bluetooth.disabled {
-    color: #6b7d87;
+    color: #707b88;
 }
 
 #bluetooth.connected {
-    color: #1f5fbf;
+    color: #435a75;
 }
 
 #custom-notification {
-    color: #5f7079;
+    color: #646f7d;
     font-size: 15.5px;
 }
 
 #custom-notification.notification {
-    color: #1f5fbf;
+    color: #435a75;
 }
 
 #custom-notification.dnd-none,
@@ -286,7 +286,7 @@ window#waybar.empty #window {
 }
 
 #custom-clock {
-    color: #17232b;
+    color: #181e26;
     font-size: 13.5px;
     font-weight: 600;
 }
@@ -306,7 +306,7 @@ window#waybar.empty #window {
 }
 
 #custom-power {
-    color: #5f7079;
+    color: #646f7d;
     padding: 0 10px;
     font-size: 15.5px;
 }
@@ -319,14 +319,14 @@ window#waybar.empty #window {
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(251, 252, 253, 0.98);
-    border: 1px solid rgba(31, 95, 191, 0.28);
+    background: rgba(250, 251, 252, 0.98);
+    border: 1px solid rgba(67, 90, 117, 0.26);
     border-radius: 12px;
     padding: 6px 10px;
 }
 
 tooltip label {
-    color: #17232b;
+    color: #181e26;
     font-family: "Inter", sans-serif;
     font-size: 13.5px;
     font-weight: 400;

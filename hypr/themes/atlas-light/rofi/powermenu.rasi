@@ -1,29 +1,29 @@
 /* ==============================================================================
- * Rofi 2.0 - Powermenu Atlas-Light (tarjetas de precisión porcelana)
+ * Rofi 2.0 - Powermenu Atlas-Light (tarjetas de precisión slate claro)
  * ============================================================================== */
 
 * {
-    bg:            #f4f7f9f7;
-    msg-bg:        #eef3f6ff;
-    card-bg:       #fbfcfdeb;
-    card-border:   #17232b14;
-    fg:            #17232bff;
-    fg-muted:      #5f7079ff;
-    accent:        #1f5fbfff;
-    sel-fg:        #fbfcfdff;
-    border-col:    #1f5fbf38;
+    bg:            #f3f5f8f7;
+    msg-bg:        #ebeef2ff;
+    card-bg:       #fafbfceb;
+    card-border:   #181e2614;
+    fg:            #181e26ff;
+    fg-muted:      #646f7dff;
+    accent:        #435a75ff;
+    sel-fg:        #fafbfcff;
+    border-col:    #435a7538;
 
     warn:          #8a5a00ff;
     warn-bg:       #8a5a001a;
     warn-border:   #8a5a0044;
     warn-sel:      #8a5a00ff;
-    warn-sel-fg:   #fbfcfdff;
+    warn-sel-fg:   #fafbfcff;
 
     danger:        #b4232eff;
     danger-bg:     #b4232e1a;
     danger-border: #b4232e44;
     danger-sel:    #b4232eff;
-    danger-sel-fg: #fbfcfdff;
+    danger-sel-fg: #fafbfcff;
 
     font: "Inter 11";
     background-color: transparent;

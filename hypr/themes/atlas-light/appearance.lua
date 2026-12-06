@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Apariencia, animaciones e input base (Atlas-Light · Instrumento de precisión)
--- Porcelana fría, foco cobalto, geometría compacta y respuesta seca.
+-- Slate mineral claro, foco pizarra, geometría compacta y respuesta seca.
 -- Color solo en estados reales; el resto, neutro y silencioso.
 -- ==============================================================================
 
@@ -13,9 +13,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Separación serena: borde cobalto contenido en foco; casi invisible en reposo.
-            active_border   = "rgba(31, 95, 191, 0.78)",
-            inactive_border = "rgba(23, 35, 43, 0.10)",
+            -- Separación serena: borde pizarra contenido en foco; casi invisible en reposo.
+            active_border   = "rgba(67, 90, 117, 0.78)",
+            inactive_border = "rgba(24, 30, 38, 0.10)",
         },
         layout           = "dwindle",
         resize_on_border = true,
@@ -32,8 +32,8 @@ hl.config({
             range          = 12,
             render_power   = 3,
             offset         = { 0, 3 },
-            color          = "rgba(23, 35, 43, 0.12)",
-            color_inactive = "rgba(23, 35, 43, 0.05)",
+            color          = "rgba(24, 30, 38, 0.12)",
+            color_inactive = "rgba(24, 30, 38, 0.05)",
         },
 
         blur = {

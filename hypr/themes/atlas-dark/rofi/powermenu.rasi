@@ -1,29 +1,29 @@
 /* ==============================================================================
- * Rofi 2.0 - Powermenu Atlas-Dark (tarjetas de precisión grafito azulado)
+ * Rofi 2.0 - Powermenu Atlas-Dark (tarjetas de precisión slate oscuro)
  * ============================================================================== */
 
 * {
-    bg:            #0e1317f7;
-    msg-bg:        #1b242aff;
-    card-bg:       #151c21eb;
-    card-border:   #e7eef214;
-    fg:            #e7eef2ff;
-    fg-muted:      #7d8f98ff;
-    accent:        #6da8ffff;
-    sel-fg:        #0b1420ff;
-    border-col:    #6da8ff33;
+    bg:            #0f1216f7;
+    msg-bg:        #1e242cff;
+    card-bg:       #161b21eb;
+    card-border:   #e6ebf014;
+    fg:            #e6ebf0ff;
+    fg-muted:      #7e8996ff;
+    accent:        #8fa7c2ff;
+    sel-fg:        #0f1216ff;
+    border-col:    #8fa7c233;
 
     warn:          #f0c674ff;
     warn-bg:       #f0c6741f;
     warn-border:   #f0c67455;
     warn-sel:      #f0c674ff;
-    warn-sel-fg:   #0b1420ff;
+    warn-sel-fg:   #0f1216ff;
 
     danger:        #ff8f8fff;
     danger-bg:     #ff8f8f1f;
     danger-border: #ff8f8f55;
     danger-sel:    #ff8f8fff;
-    danger-sel-fg: #0b1420ff;
+    danger-sel-fg: #0f1216ff;
 
     font: "Inter 11";
     background-color: transparent;

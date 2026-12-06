@@ -1,25 +1,25 @@
 /* ==============================================================================
- * Rofi 2.0 - Selector visual de ventanas y workspaces Atlas-Dark
+ * Rofi 2.0 - Selector visual de ventanas y workspaces Atlas-Dark (Slate)
  * ============================================================================== */
 
 * {
-    bg:            #0e1317f7;
-    msg-bg:        #1b242aff;
-    card-bg:       #151c21eb;
-    card-border:   #e7eef214;
-    fg:            #e7eef2ff;
-    fg-muted:      #7d8f98ff;
-    accent:        #6da8ffff;
-    sel-fg:        #0b1420ff;
-    border-col:    #6da8ff33;
+    bg:            #0f1216f7;
+    msg-bg:        #1e242cff;
+    card-bg:       #161b21eb;
+    card-border:   #e6ebf014;
+    fg:            #e6ebf0ff;
+    fg-muted:      #7e8996ff;
+    accent:        #8fa7c2ff;
+    sel-fg:        #0f1216ff;
+    border-col:    #8fa7c233;
 
-    active-bg:     #1d3557ff;
-    active-border: #6da8ff66;
-    active-fg:     #e7eef2ff;
+    active-bg:     #2a3644ff;
+    active-border: #8fa7c266;
+    active-fg:     #e6ebf0ff;
 
-    empty-bg:      #151c2199;
-    empty-border:  #e7eef20d;
-    empty-fg:      #7d8f98ff;
+    empty-bg:      #161b2199;
+    empty-border:  #e6ebf00d;
+    empty-fg:      #7e8996ff;
 
     font: "Inter 11";
     background-color: transparent;

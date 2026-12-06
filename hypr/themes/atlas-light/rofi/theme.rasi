@@ -1,20 +1,20 @@
 /* ==============================================================================
- * Rofi 2.0 - Atlas-Light (Porcelana fría · cobalto y bordes suaves)
+ * Rofi 2.0 - Atlas-Light (Slate mineral claro · pizarra y bordes suaves)
  * ============================================================================== */
 
 * {
-    bg:          #f4f7f9f7;
-    bg-alt:      #eef3f6ff;
-    row-bg:      #fbfcfde0;
-    divider:     #1f5fbf24;
-    sel-bg:      #dce9ffff;
-    fg:          #17232bff;
-    fg-muted:    #5f7079ff;
-    accent:      #1f5fbfff;
-    accent-soft: #1f5fbf55;
-    sel-fg:      #fbfcfdff;
+    bg:          #f3f5f8f7;
+    bg-alt:      #ebeef2ff;
+    row-bg:      #fafbfce0;
+    divider:     #435a7524;
+    sel-bg:      #dde3ebff;
+    fg:          #181e26ff;
+    fg-muted:    #646f7dff;
+    accent:      #435a75ff;
+    accent-soft: #435a7555;
+    sel-fg:      #fafbfcff;
     urgent:      #b4232eff;
-    border-col:  #1f5fbf38;
+    border-col:  #435a7538;
 
     font: "Inter 11";
     background-color: transparent;
@@ -137,7 +137,7 @@ element {
 element normal.normal,
 element alternate.normal {
     background-color: @row-bg;
-    border-color: #17232b0d;
+    border-color: #181e2612;
     text-color: @fg;
 }
 
@@ -150,7 +150,7 @@ element selected.normal {
 element normal.urgent,
 element alternate.urgent {
     background-color: @row-bg;
-    border-color: #b4232e2e;
+    border-color: #b4232e33;
     text-color: @urgent;
 }
 
@@ -170,7 +170,7 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #1f5fbfff;
+    highlight: bold underline #435a75ff;
 }
 
 textbox-hints {
