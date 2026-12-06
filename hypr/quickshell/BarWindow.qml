@@ -437,9 +437,9 @@ PanelWindow {
                     onWheel: wheel => {
                         barWin.workspacePreviewCleared(barWin.screen);
                         if (wheel.angleDelta.y > 0)
-                            Hyprland.dispatch("workspace m-1");
+                            Hyprland.dispatch("hl.dsp.focus({ workspace = 'm-1' })");
                         else if (wheel.angleDelta.y < 0)
-                            Hyprland.dispatch("workspace m+1");
+                            Hyprland.dispatch("hl.dsp.focus({ workspace = 'm+1' })");
                     }
                 }
 
@@ -515,7 +515,7 @@ PanelWindow {
                                 }
                                 onClicked: {
                                     barWin.workspacePreviewCleared(barWin.screen);
-                                    Hyprland.dispatch("workspace " + modelData.id);
+                                    Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(modelData.id) + " })");
                                 }
                             }
 

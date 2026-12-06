@@ -901,7 +901,7 @@ ShellRoot {
         closeAllMenus();
         closeWorkspacePreview();
         if (wsId > 0)
-            Hyprland.dispatch("workspace " + wsId);
+            Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(wsId) + " })");
     }
 
     function openNotifCenter(scr) {
@@ -1344,7 +1344,7 @@ ShellRoot {
         const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
         closeWorkspacePreview();
         closeOverview();
-        Hyprland.dispatch("focuswindow address:" + addr);
+        Hyprland.dispatch("hl.dsp.focus({ window = 'address:" + addr + "' })");
     }
 
     function closeWindow(toplevel) {
@@ -1354,7 +1354,7 @@ ShellRoot {
         if (!raw)
             return;
         const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
-        Hyprland.dispatch("closewindow address:" + addr);
+        Hyprland.dispatch("hl.dsp.window.close({ window = 'address:" + addr + "' })");
         hyprLayoutTimer.restart();
     }
 
@@ -1363,7 +1363,7 @@ ShellRoot {
             return;
         closeWorkspacePreview();
         closeOverview();
-        Hyprland.dispatch("workspace " + wsId);
+        Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(wsId) + " })");
     }
 
     IpcHandler {
