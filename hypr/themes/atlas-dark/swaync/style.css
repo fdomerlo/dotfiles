@@ -12,8 +12,8 @@
 @define-color noti-bg-focus rgba(143, 167, 194, 0.14);
 @define-color noti-close-bg rgba(230, 235, 240, 0.08);
 @define-color noti-close-bg-hover rgba(255, 143, 143, 0.24);
-@define-color text-color rgb(230, 235, 240);
-@define-color text-color-disabled rgb(126, 137, 150);
+@define-color text-color rgb(240, 244, 248);
+@define-color text-color-disabled rgb(160, 172, 184);
 @define-color bg-selected rgb(42, 54, 68);
 @define-color noti-bg-alt rgb(39, 47, 58);
 @define-color accent #8fa7c2;
@@ -230,7 +230,7 @@
 }
 
 .control-center .control-center-list-placeholder {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .control-center .control-center-list {

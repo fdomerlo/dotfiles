@@ -13,7 +13,7 @@
 
 window#waybar {
     background: transparent;
-    color: #e6ebf0;
+    color: #f0f4f8;
     border: none;
     border-radius: 0;
 }
@@ -69,7 +69,7 @@ window#waybar.fullscreen > box {
 #workspaces button {
     padding: 0 8px;
     margin: 0 2px;
-    color: #7e8996;
+    color: #a0acb8;
     background: transparent;
     border-radius: 6px;
     font-family: "JetBrains Mono", monospace;
@@ -78,12 +78,12 @@ window#waybar.fullscreen > box {
 }
 
 #workspaces button:hover {
-    color: #e6ebf0;
+    color: #f0f4f8;
     background: rgba(143, 167, 194, 0.14);
 }
 
 #workspaces button.active {
-    color: #e6ebf0;
+    color: #f0f4f8;
     background: rgba(143, 167, 194, 0.14);
     box-shadow: inset 0 -2px 0 #8fa7c2;
     font-weight: 600;
@@ -100,13 +100,13 @@ window#waybar.fullscreen > box {
     border-radius: 999px;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #a8b2be;
+    color: #c0cad6;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #a8b2be;
+    color: #c0cad6;
     font-weight: 500;
     padding: 0 12px;
     background: transparent;
@@ -144,7 +144,7 @@ window#waybar.empty #window {
     border-radius: 999px;
     margin: 4px 1px;
     padding: 0 9px;
-    color: #a8b2be;
+    color: #c0cad6;
     transition: background 0.16s ease, color 0.16s ease;
 }
 
@@ -161,11 +161,11 @@ window#waybar.empty #window {
 #custom-clock:hover,
 #tray:hover {
     background: rgba(230, 235, 240, 0.08);
-    color: #e6ebf0;
+    color: #f0f4f8;
 }
 
 #custom-sysmon {
-    color: #7e8996;
+    color: #a0acb8;
 }
 
 #custom-sysmon.warning {
@@ -178,7 +178,7 @@ window#waybar.empty #window {
 }
 
 #power-profiles-daemon {
-    color: #7e8996;
+    color: #a0acb8;
 }
 
 #power-profiles-daemon.performance {
@@ -190,7 +190,7 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor {
-    color: #7e8996;
+    color: #a0acb8;
     /*font-size: 15.5px;*/
 }
 
@@ -226,7 +226,7 @@ window#waybar.empty #window {
 }
 
 #bluetooth.disabled {
-    color: #636e7b;
+    color: #828e9b;
 }
 
 #bluetooth.connected {
@@ -234,7 +234,7 @@ window#waybar.empty #window {
 }
 
 #custom-notification {
-    color: #7e8996;
+    color: #a0acb8;
     /*font-size: 15.5px;*/
 }
 
@@ -252,7 +252,7 @@ window#waybar.empty #window {
 }
 
 #custom-ai-service.idle {
-    color: rgba(195, 166, 255, 0.55);
+    color: rgba(195, 166, 255, 0.78);
 }
 
 #custom-ai-service:hover {
@@ -286,7 +286,7 @@ window#waybar.empty #window {
 }
 
 #custom-clock {
-    color: #e6ebf0;
+    color: #f0f4f8;
     /*font-size: 13.5px;*/
     font-weight: 600;
 }
@@ -306,7 +306,7 @@ window#waybar.empty #window {
 }
 
 #custom-power {
-    color: #7e8996;
+    color: #a0acb8;
     padding: 0 10px;
     font-size: 16px;
 }
@@ -325,7 +325,7 @@ tooltip {
 }
 
 tooltip label {
-    color: #e6ebf0;
+    color: #f0f4f8;
     font-family: "Inter", sans-serif;
     /*font-size: 13.5px;*/
 }

@@ -7,8 +7,8 @@
     msg-bg:        #1e242cff;
     card-bg:       #161b21eb;
     card-border:   #e6ebf014;
-    fg:            #e6ebf0ff;
-    fg-muted:      #7e8996ff;
+    fg:            #f0f4f8ff;
+    fg-muted:      #a0acb8ff;
     accent:        #8fa7c2ff;
     sel-fg:        #0f1216ff;
     border-col:    #8fa7c233;

@@ -8,8 +8,8 @@
     row-bg:      #161b21eb;
     divider:     #8fa7c224;
     sel-bg:      #2a3644ff;
-    fg:          #e6ebf0ff;
-    fg-muted:    #7e8996ff;
+    fg:          #f0f4f8ff;
+    fg-muted:    #a0acb8ff;
     accent:      #8fa7c2ff;
     accent-soft: #8fa7c255;
     sel-fg:      #0f1216ff;
@@ -170,7 +170,7 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #aec1d6ff;
+    highlight: bold underline #b8cde3ff;
 }
 
 textbox-hints {
