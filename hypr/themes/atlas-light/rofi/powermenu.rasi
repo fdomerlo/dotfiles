@@ -9,7 +9,7 @@
     card-border:   #cac4d0cc;
     fg:            #1d1b20ff;
     fg-muted:      #49454fff;
-    accent:        #65558fff;
+    accent:        #625b71ff;
     sel-fg:        #ffffffff;
     border-col:    #cac4d0ff;
 

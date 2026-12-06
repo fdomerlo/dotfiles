@@ -8,14 +8,14 @@
     bg-alt:      #211f26ff;
     bg-high:     #2b2930ff;
     divider:     #49454f88;
-    sel-bg:      #4f378bff;
-    sel-fg:      #eaddffff;
+    sel-bg:      #4a4458ff;
+    sel-fg:      #e8def8ff;
     fg:          #e6e0e9ff;
     fg-muted:    #cac4d0ff;
-    accent:      #d0bcfeff;
-    accent-text: #d0bcfeff;
-    on-accent:   #381e72ff;
-    accent-soft: #d0bcfe44;
+    accent:      #ccc2dcff;
+    accent-text: #ccc2dcff;
+    on-accent:   #332d41ff;
+    accent-soft: #ccc2dc44;
     urgent:      #f2b8b5ff;
     urgent-bg:   #8c1d18ff;
     urgent-fg:   #f9dedcff;
@@ -168,7 +168,7 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #d0bcfeff;
+    highlight: bold underline #ccc2dcff;
 }
 
 textbox-hints {

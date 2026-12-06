@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Apariencia, animaciones e input base (Atlas-Light · Material 3 Light Scheme)
--- Superficies claras tonales, foco violeta (#65558f) y curvas M3.
+-- Superficies claras tonales, foco pizarra malva (#625b71) y curvas M3.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -12,8 +12,8 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde violeta M3 en foco; contorno outlineVariant en reposo.
-            active_border   = "rgba(65558fcc)",
+            -- Borde pizarra malva M3 (Secondary) en foco; contorno outlineVariant en reposo.
+            active_border   = "rgba(625b71cc)",
             inactive_border = "rgba(cac4d0cc)",
         },
         layout           = "dwindle",

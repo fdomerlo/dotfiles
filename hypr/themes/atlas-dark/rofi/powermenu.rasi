@@ -9,8 +9,8 @@
     card-border:   #49454f88;
     fg:            #e6e0e9ff;
     fg-muted:      #cac4d0ff;
-    accent:        #d0bcfeff;
-    sel-fg:        #381e72ff;
+    accent:        #ccc2dcff;
+    sel-fg:        #332d41ff;
     border-col:    #49454fcc;
 
     warn:          #ffd8e4ff;

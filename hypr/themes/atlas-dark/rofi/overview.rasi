@@ -9,13 +9,13 @@
     card-border:   #49454f88;
     fg:            #e6e0e9ff;
     fg-muted:      #cac4d0ff;
-    accent:        #d0bcfeff;
-    sel-fg:        #381e72ff;
+    accent:        #ccc2dcff;
+    sel-fg:        #332d41ff;
     border-col:    #49454fcc;
 
-    active-bg:     #4f378bff;
-    active-border: #d0bcfe66;
-    active-fg:     #eaddffff;
+    active-bg:     #4a4458ff;
+    active-border: #ccc2dc66;
+    active-fg:     #e8def8ff;
 
     empty-bg:      #211f2699;
     empty-border:  #49454f55;

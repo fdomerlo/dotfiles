@@ -15,7 +15,7 @@ window#osd #container {
 }
 
 window#osd image {
-    color: #d0bcfe;
+    color: #ccc2dc;
 }
 
 window#osd label {
@@ -54,5 +54,5 @@ window#osd progress {
     min-height: inherit;
     border-radius: inherit;
     border: none;
-    background: #d0bcfe;
+    background: #ccc2dc;
 }

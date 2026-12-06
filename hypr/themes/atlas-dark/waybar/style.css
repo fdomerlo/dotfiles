@@ -47,8 +47,8 @@ window#waybar.fullscreen > box {
 #custom-launcher {
     font-size: 15.5px;
     font-weight: 700;
-    color: #eaddff;
-    background: #4f378b;
+    color: #e8def8;
+    background: #4a4458;
     padding: 0 12px;
     margin: 4px 4px 4px 2px;
     border-radius: 999px;
@@ -57,8 +57,8 @@ window#waybar.fullscreen > box {
 }
 
 #custom-launcher:hover {
-    background: #d0bcfe;
-    color: #381e72;
+    background: #ccc2dc;
+    color: #332d41;
 }
 
 #workspaces {
@@ -86,8 +86,8 @@ window#waybar.fullscreen > box {
 }
 
 #workspaces button.active {
-    color: #eaddff;
-    background: #4f378b;
+    color: #e8def8;
+    background: #4a4458;
     font-weight: 600;
     padding: 0 12px;
 }
@@ -103,7 +103,7 @@ window#waybar.fullscreen > box {
     border-radius: 999px;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #e8def8;
+    color: #ffd8e4;
 }
 
 /* --- Título de la Ventana --- */
@@ -197,8 +197,8 @@ window#waybar.empty #window {
 }
 
 #power-profiles-daemon.power-saver {
-    background: #4a4458;
-    color: #e8def8;
+    background: #633b48;
+    color: #ffd8e4;
 }
 
 #idle_inhibitor {
@@ -206,14 +206,14 @@ window#waybar.empty #window {
 }
 
 #idle_inhibitor.activated {
-    background: #4f378b;
-    color: #eaddff;
+    background: #4a4458;
+    color: #e8def8;
 }
 
 #battery.charging,
 #battery.plugged {
-    background: #4a4458;
-    color: #e8def8;
+    background: #633b48;
+    color: #ffd8e4;
 }
 
 #battery.warning:not(.charging) {
@@ -238,8 +238,8 @@ window#waybar.empty #window {
 }
 
 #custom-vpn {
-    background: #4a4458;
-    color: #e8def8;
+    background: #633b48;
+    color: #ffd8e4;
     font-weight: 600;
 }
 
@@ -248,18 +248,18 @@ window#waybar.empty #window {
 }
 
 #bluetooth.connected {
-    background: #4f378b;
-    color: #eaddff;
+    background: #4a4458;
+    color: #e8def8;
 }
 
 #custom-theme {
-    color: #d0bcfe;
+    color: #ccc2dc;
     font-size: 15px;
 }
 
 #custom-theme.mode-isla {
-    background: #4f378b;
-    color: #eaddff;
+    background: #4a4458;
+    color: #e8def8;
 }
 
 #custom-notification {
@@ -267,8 +267,8 @@ window#waybar.empty #window {
 }
 
 #custom-notification.notification {
-    background: #4f378b;
-    color: #eaddff;
+    background: #4a4458;
+    color: #e8def8;
 }
 
 #custom-notification.dnd-none,

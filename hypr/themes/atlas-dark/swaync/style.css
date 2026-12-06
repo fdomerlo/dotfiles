@@ -7,20 +7,20 @@
 @define-color noti-bg rgb(33, 31, 38);
 @define-color noti-bg-opaque rgb(33, 31, 38);
 @define-color noti-bg-darker rgb(43, 41, 48);
-@define-color noti-bg-hover rgb(79, 55, 139);
-@define-color noti-bg-hover-opaque rgb(79, 55, 139);
-@define-color noti-bg-focus rgba(208, 188, 254, 0.14);
+@define-color noti-bg-hover rgb(74, 68, 88);
+@define-color noti-bg-hover-opaque rgb(74, 68, 88);
+@define-color noti-bg-focus rgba(204, 194, 220, 0.14);
 @define-color noti-close-bg rgb(43, 41, 48);
 @define-color noti-close-bg-hover rgb(140, 29, 24);
 @define-color text-color rgb(230, 224, 233);
 @define-color text-color-disabled rgb(202, 196, 208);
-@define-color bg-selected rgb(79, 55, 139);
+@define-color bg-selected rgb(74, 68, 88);
 @define-color noti-bg-alt rgb(43, 41, 48);
 @define-color surface-highest rgb(54, 52, 59);
-@define-color accent #d0bcfe;
-@define-color on-accent #381e72;
-@define-color primary-container #4f378b;
-@define-color on-primary-container #eaddff;
+@define-color accent #ccc2dc;
+@define-color on-accent #332d41;
+@define-color primary-container #4a4458;
+@define-color on-primary-container #e8def8;
 @define-color tertiary #efb8c8;
 @define-color warning #efb8c8;
 @define-color critical #f2b8b5;
@@ -330,7 +330,7 @@
 
 /* Mpris widget (superficie elevada Material 3 coherente con atlas-dark) */
 @define-color mpris-album-art-overlay rgba(43, 41, 48, 0.94);
-@define-color mpris-button-hover rgba(208, 188, 254, 0.22);
+@define-color mpris-button-hover rgba(204, 194, 220, 0.22);
 
 .widget-mpris .widget-mpris-player {
   padding: 12px 14px;

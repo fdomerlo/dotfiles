@@ -8,13 +8,13 @@
     bg-alt:      #ffffffff;
     bg-high:     #ece6f0ff;
     divider:     #cac4d0cc;
-    sel-bg:      #eaddffff;
-    sel-fg:      #21005dff;
+    sel-bg:      #e8def8ff;
+    sel-fg:      #1d192bff;
     fg:          #1d1b20ff;
     fg-muted:    #49454fff;
-    accent:      #65558fff;
+    accent:      #625b71ff;
     on-accent:   #ffffffff;
-    accent-soft: #65558f44;
+    accent-soft: #625b7144;
     urgent:      #b3261eff;
     urgent-bg:   #f9dedcff;
     urgent-fg:   #410e0bff;
@@ -167,7 +167,7 @@ element-text {
 }
 
 element-text selected {
-    highlight: bold underline #65558fff;
+    highlight: bold underline #625b71ff;
 }
 
 textbox-hints {
