@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Menú rápido de Apariencia estilo Quickshell (Fuzzel, 0 MB en reposo).
+# Menú rápido de Apariencia en Rofi 2.0 (hereda theme.rasi del tema activo).
 #
 # Reúne en un solo paso:
 #   - Alternar Claro ↔ Oscuro en la familia activa
@@ -16,11 +16,25 @@ CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 THEMES_DIR="$HYPR_DIR/themes"
 ACTIVE_LINK="$THEMES_DIR/active"
 MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
+ROFI_THEME="$CONFIG_HOME/rofi/theme.rasi"
 
-command -v fuzzel >/dev/null 2>&1 || {
-    echo "Error: fuzzel no está instalado" >&2
+command -v rofi >/dev/null 2>&1 || {
+    echo "Error: rofi no está instalado" >&2
     exit 1
 }
+
+# Cerrar fuzzel u otro menú de rofi previo para evitar solapamientos de foco.
+pkill -x fuzzel 2>/dev/null || true
+if pids="$(pgrep -x rofi 2>/dev/null)"; then
+    was_appearance=0
+    for pid in $pids; do
+        if tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "Apariencia"; then
+            was_appearance=1
+        fi
+        kill "$pid" 2>/dev/null || true
+    done
+    [ "$was_appearance" -eq 1 ] && exit 0
+fi
 
 current_theme="atlas-dark"
 if [ -L "$ACTIVE_LINK" ]; then
@@ -42,56 +56,95 @@ fi
 if [ "$sg_mode" = "isla" ]; then
     mark_auto="○"
     mark_isla="●"
+    sg_short="Isla"
 else
     mark_auto="●"
     mark_isla="○"
+    sg_short="Auto"
 fi
 
 nl_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight.state"
 if [ -f "$nl_state" ] && grep -qx 'on' "$nl_state" 2>/dev/null; then
     nl_label="Desactivar luz nocturna (4000K)"
+    nl_short="ON"
 else
     nl_label="Activar luz nocturna (4000K)"
+    nl_short="OFF"
 fi
 
-menu_items() {
-    printf '󰔎  %s (%s)\n' "$polarity_action" "$current_theme"
-    printf '󰕮  %s Smart Gaps: Automático (1 ventana sin márgenes)\n' "$mark_auto"
-    printf '󰝘  %s Smart Gaps: Siempre Isla (gaps y barra flotante)\n' "$mark_isla"
-    printf '󰸨  Siguiente wallpaper (Super+W)\n'
-    printf '󰖔  %s\n' "$nl_label"
-    while IFS= read -r t; do
-        [ -n "$t" ] || continue
-        if [ "$t" = "$current_theme" ]; then
-            printf '󰏘  ● Tema: %s (activo)\n' "$t"
-        else
-            printf '󰏘  ○ Tema: %s\n' "$t"
-        fi
-    done < <(find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
+declare -a ROW_LABELS=()
+declare -a ROW_ACTIONS=()
+
+add_row() {
+    ROW_LABELS+=("$1")
+    ROW_ACTIONS+=("$2")
 }
 
-choice="$(menu_items | fuzzel --dmenu --prompt "Apariencia (${current_theme}): " --width 54 --lines 14 2>/dev/null || true)"
-[ -n "$choice" ] || exit 0
+add_row "󰔎  ${polarity_action}   <span alpha='55%' size='small'>[${current_theme}]</span>" "toggle_polarity"
+add_row "󰕮  ${mark_auto} Smart Gaps: Automático   <span alpha='55%' size='small'>[1 ventana sin márgenes]</span>" "sg_auto"
+add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='small'>[gaps y barra flotante]</span>" "sg_isla"
+add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
+add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 
-case "$choice" in
-    "󰔎  "*)
+while IFS= read -r t; do
+    [ -n "$t" ] || continue
+    if [ "$t" = "$current_theme" ]; then
+        if [ "$current_theme" = "init-hud" ]; then
+            add_row "󰏘  ● Tema: ${t}   <span foreground='#2de2e6' size='small'>[ACTIVO]</span>" "theme:${t}"
+        else
+            add_row "󰏘  ● Tema: ${t}   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
+        fi
+    else
+        add_row "󰏘  ○ Tema: ${t}" "theme:${t}"
+    fi
+done < <(find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
+
+if [ "$current_theme" = "init-hud" ]; then
+    header_tag="◈ FUI // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
+    mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
+    theme_override="window { width: 610px; height: 645px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 10; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
+else
+    mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
+    theme_override="window { width: 590px; height: 645px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 10; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+fi
+
+idx="$(printf '%s\n' "${ROW_LABELS[@]}" | rofi \
+    -no-config \
+    -dmenu \
+    -i \
+    -markup-rows \
+    -format i \
+    -p "Apariencia" \
+    -mesg "$mesg_text" \
+    -hover-select \
+    -me-select-entry "" \
+    -me-accept-entry "MousePrimary" \
+    -kb-row-up "Up,Control+p" \
+    -kb-row-down "Down,Control+n" \
+    -theme "$ROFI_THEME" \
+    -theme-str "$theme_override" 2>/dev/null || true)"
+
+[ -n "$idx" ] || exit 0
+action="${ROW_ACTIONS[$idx]:-}"
+[ -n "$action" ] || exit 0
+
+case "$action" in
+    toggle_polarity)
         exec "$SCRIPT_DIR/theme-switch.sh" toggle-polarity
         ;;
-    *"Smart Gaps: Automático"*)
+    sg_auto)
         exec "$SCRIPT_DIR/smart-gaps-sync.sh" auto
         ;;
-    *"Smart Gaps: Siempre Isla"*)
+    sg_isla)
         exec "$SCRIPT_DIR/smart-gaps-sync.sh" isla
         ;;
-    "󰸨  "*)
+    wall_next)
         exec "$SCRIPT_DIR/wallpaper.sh" --next
         ;;
-    "󰖔  "*)
+    nightlight)
         exec "$SCRIPT_DIR/nightlight-toggle.sh"
         ;;
-    "󰏘  "*"Tema: "*)
-        selected="${choice#*Tema: }"
-        selected="${selected% (activo)}"
-        exec "$SCRIPT_DIR/theme-switch.sh" "$selected"
+    theme:*)
+        exec "$SCRIPT_DIR/theme-switch.sh" "${action#theme:}"
         ;;
 esac
