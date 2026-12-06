@@ -142,9 +142,19 @@ apply_hyprland() {
 }
 
 reset_gnome() {
-    local key
+    local key ver dst target
     for key in font-name document-font-name monospace-font-name cursor-theme cursor-size color-scheme gtk-theme accent-color; do
         gsettings reset org.gnome.desktop.interface "$key" 2>/dev/null || true
+    done
+    # Quitar overrides gtk.css del repo para dejar GNOME estándar 100% limpio.
+    for ver in gtk-3.0 gtk-4.0; do
+        dst="$(config_home)/$ver/gtk.css"
+        if [ -L "$dst" ]; then
+            target="$(readlink "$dst" 2>/dev/null || true)"
+            case "$target" in
+                "$HYPR_DIR/themes/"*) rm -f "$dst" ;;
+            esac
+        fi
     done
 }
 

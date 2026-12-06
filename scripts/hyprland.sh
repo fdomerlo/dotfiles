@@ -241,6 +241,9 @@ for gtk_ver in gtk-3.0 gtk-4.0; do
 done
 
 # Aplicar esquema claro/oscuro y acento GTK/libadwaita segun el tema activo.
+if [ -x "$CONFIG_HOME/hypr/scripts/theme-switch.sh" ]; then
+    "$CONFIG_HOME/hypr/scripts/theme-switch.sh" sync-apps >/dev/null 2>&1 || true
+fi
 if [ -x "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
 fi

@@ -2,13 +2,24 @@
 # ==============================================================================
 # Monitor unificado de temperatura de CPU y memoria RAM para Waybar (JSON).
 #
-# Reemplaza los módulos separados cpu/memory en la barra por un único indicador
-# de temperatura de CPU + RAM en uso; al hacer clic abre btop.
+# Modos:
+#   (default)        : temperatura CPU + RAM en uso (todos los temas)
+#   --cpu-only       : solo temperatura de CPU (portable AMD/Intel/ARM)
+#   --hud            : formato táctico FUI ("CPU // 41°C" o "CPU // 41°C :: MEM :: 3.2G")
 # ==============================================================================
 set -euo pipefail
 
 LC_ALL=C
 export LC_ALL
+
+CPU_ONLY=0
+HUD_MODE=0
+for arg in "$@"; do
+    case "$arg" in
+        --cpu-only) CPU_ONLY=1 ;;
+        --hud)      HUD_MODE=1 ;;
+    esac
+done
 
 CPU_TEMP_C=""
 CPU_SENSOR="n/d"
@@ -103,50 +114,72 @@ else
     temp_line="Temperatura CPU: n/d"
 fi
 
-mem_stats="$(awk '
-    /^MemTotal:/     { mt = $2 }
-    /^MemAvailable:/ { ma = $2 }
-    /^SwapTotal:/    { st = $2 }
-    /^SwapFree:/     { sf = $2 }
-    END {
-        if (mt > 0) {
-            mu = mt - ma
-            mp = int((mu * 100) / mt)
-            ms = sprintf("%.1fG", mu / 1048576)
-            mf = sprintf("%.2f / %.2f GiB (%d%%)", mu / 1048576, mt / 1048576, mp)
-        } else {
-            mp = 0
-            ms = "--G"
-            mf = "n/d"
-        }
-        if (st > 0) {
-            su = st - sf
-            sp = int((su * 100) / st)
-            swf = sprintf("%.2f / %.2f GiB (%d%%)", su / 1048576, st / 1048576, sp)
-        } else {
-            swf = "desactivada"
-        }
-        printf "%s|%s|%d|%s\n", ms, mf, mp, swf
-    }
-' /proc/meminfo 2>/dev/null || printf -- '--G|n/d|0|n/d\n')"
-
-IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
 if read -r l1 l2 l3 _ </proc/loadavg 2>/dev/null; then
     load_avg="${l1} ${l2} ${l3}"
 else
     load_avg="n/d"
 fi
 
-text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
+if [ "$CPU_ONLY" = "1" ]; then
+    if [ "$HUD_MODE" = "1" ]; then
+        text="CPU // ${temp_disp}"
+    else
+        text="${temp_icon} ${temp_disp}"
+    fi
 
-class="normal"
-if { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; } || [ "$mem_pct" -ge 95 ]; then
-    class="critical"
-elif { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; } || [ "$mem_pct" -ge 85 ]; then
-    class="warning"
+    class="normal"
+    if [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; then
+        class="critical"
+    elif [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; then
+        class="warning"
+    fi
+
+    tooltip="${temp_line}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
+else
+    mem_stats="$(awk '
+        /^MemTotal:/     { mt = $2 }
+        /^MemAvailable:/ { ma = $2 }
+        /^SwapTotal:/    { st = $2 }
+        /^SwapFree:/     { sf = $2 }
+        END {
+            if (mt > 0) {
+                mu = mt - ma
+                mp = int((mu * 100) / mt)
+                ms = sprintf("%.1fG", mu / 1048576)
+                mf = sprintf("%.2f / %.2f GiB (%d%%)", mu / 1048576, mt / 1048576, mp)
+            } else {
+                mp = 0
+                ms = "--G"
+                mf = "n/d"
+            }
+            if (st > 0) {
+                su = st - sf
+                sp = int((su * 100) / st)
+                swf = sprintf("%.2f / %.2f GiB (%d%%)", su / 1048576, st / 1048576, sp)
+            } else {
+                swf = "desactivada"
+            }
+            printf "%s|%s|%d|%s\n", ms, mf, mp, swf
+        }
+    ' /proc/meminfo 2>/dev/null || printf -- '--G|n/d|0|n/d\n')"
+
+    IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
+
+    if [ "$HUD_MODE" = "1" ]; then
+        text="CPU // ${temp_disp}  ::  MEM :: ${mem_short}"
+    else
+        text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
+    fi
+
+    class="normal"
+    if { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; } || [ "$mem_pct" -ge 95 ]; then
+        class="critical"
+    elif { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; } || [ "$mem_pct" -ge 85 ]; then
+        class="warning"
+    fi
+
+    tooltip="${temp_line}"$'\n'"Memoria RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
 fi
-
-tooltip="${temp_line}"$'\n'"Memoria RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
 
 esc_text="${text//\\/\\\\}"
 esc_text="${esc_text//\"/\\\"}"
@@ -154,5 +187,4 @@ esc_tip="${tooltip//\\/\\\\}"
 esc_tip="${esc_tip//\"/\\\"}"
 esc_tip="${esc_tip//$'\n'/\\n}"
 
-printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
-    "$esc_text" "$class" "$esc_tip"
+printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n'     "$esc_text" "$class" "$esc_tip"

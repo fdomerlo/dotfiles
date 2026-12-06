@@ -224,6 +224,9 @@ fi
 echo "==> Recargando Hyprland..."
 hyprctl reload >/dev/null 2>&1 || warn "hyprctl reload falló."
 
+if [ -x "$CONFIG_HOME/hypr/scripts/theme-switch.sh" ]; then
+    "$CONFIG_HOME/hypr/scripts/theme-switch.sh" sync-apps >/dev/null 2>&1 || true
+fi
 if [ -x "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
 fi

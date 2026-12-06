@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
     -- Iniciarlo en Hyprland y detenerlo al salir evita que un xdg-desktop-portal
     -- con el entorno de Hyprland sobreviva y lo herede la siguiente sesión GNOME.
     hl.exec_cmd("systemctl --user start graphical-session.target")
+    hl.exec_cmd(scripts .. "/theme-switch.sh sync-apps")
     hl.exec_cmd(scripts .. "/session-gsettings.sh apply")
 
     -- Workspaces: 5 por monitor, asignados en caliente según las salidas conectadas

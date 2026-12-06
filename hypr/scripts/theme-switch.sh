@@ -5,7 +5,7 @@
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,
 # etc.) son symlinks a hypr/themes/active/<archivo>. Cambiar de tema solo mueve
-# el symlink "active", sin tocar archivos versionados ni ensuciar el working tree.
+# el symlink "active" y sincroniza apps TUI/GTK/Qt, sin tocar archivos versionados.
 #
 # Uso:
 #   theme-switch.sh                 # muestra el tema activo
@@ -14,6 +14,7 @@
 #   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
+#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, GTK y Qt6
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -46,10 +47,12 @@ family_for_theme() {
 }
 
 sync_btop_theme() {
-    local mode="$1"
+    local theme="$1" mode="$2"
     local btop_themes="${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes"
     local src="$REPO_DIR/shell/btop/themes/neutral.theme"
-    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
+    if [ -f "$REPO_DIR/shell/btop/themes/${theme}.theme" ]; then
+        src="$REPO_DIR/shell/btop/themes/${theme}.theme"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/neutral-light.theme"
     fi
     [ -f "$src" ] || return 0
@@ -59,10 +62,12 @@ sync_btop_theme() {
 }
 
 sync_mc_theme() {
-    local mode="$1"
+    local theme="$1" mode="$2"
     local mc_skins="${XDG_DATA_HOME:-$HOME/.local/share}/mc/skins"
     local src="$REPO_DIR/shell/mc/skins/nord.ini"
-    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
+    if [ -f "$REPO_DIR/shell/mc/skins/${theme}.ini" ]; then
+        src="$REPO_DIR/shell/mc/skins/${theme}.ini"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
     fi
     [ -f "$src" ] || return 0
@@ -71,10 +76,12 @@ sync_mc_theme() {
 }
 
 sync_tmux_theme() {
-    local mode="$1"
+    local theme="$1" mode="$2"
     local tmux_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/tmux"
     local src="$REPO_DIR/shell/tmux-theme-dark.conf"
-    if [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
+    if [ -f "$REPO_DIR/shell/tmux-theme-${theme}.conf" ]; then
+        src="$REPO_DIR/shell/tmux-theme-${theme}.conf"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-light.conf"
     fi
     [ -f "$src" ] || return 0
@@ -83,6 +90,110 @@ sync_tmux_theme() {
     if command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1; then
         tmux source-file "$tmux_cfg/theme.conf" 2>/dev/null || true
     fi
+}
+
+sync_yazi_theme() {
+    local theme="$1"
+    local yazi_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
+    local src="$REPO_DIR/shell/yazi/theme.toml"
+    mkdir -p "$yazi_cfg/flavors"
+    if [ -d "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" ]; then
+        ln -sfn "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" "$yazi_cfg/flavors/${theme}.yazi"
+    fi
+    if [ -f "$REPO_DIR/shell/yazi/theme-${theme}.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
+    fi
+    [ -f "$src" ] || return 0
+    ln -sfn "$src" "$yazi_cfg/theme.toml"
+}
+
+sync_gtk_css() {
+    local theme="$1"
+    local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    local src="$THEMES_DIR/$theme/gtk.css"
+    local ver dst target
+
+    for ver in gtk-3.0 gtk-4.0; do
+        mkdir -p "$config_home/$ver"
+        dst="$config_home/$ver/gtk.css"
+        if [ -f "$src" ]; then
+            ln -sfn "$src" "$dst"
+        elif [ -L "$dst" ]; then
+            target="$(readlink "$dst" 2>/dev/null || true)"
+            case "$target" in
+                "$THEMES_DIR/"*) rm -f "$dst" ;;
+            esac
+        fi
+    done
+
+    # Permitir que apps GTK en Flatpak lean gtk.css de forma idempotente.
+    if [ -f "$src" ] && command -v flatpak >/dev/null 2>&1; then
+        local overrides
+        overrides="$(flatpak override --user --show 2>/dev/null || true)"
+        if ! grep -q 'xdg-config/gtk-4.0' <<<"$overrides"; then
+            flatpak override --user --filesystem=xdg-config/gtk-3.0:ro --filesystem=xdg-config/gtk-4.0:ro >/dev/null 2>&1 || true
+        fi
+    fi
+}
+
+sync_qt6ct_theme() {
+    local theme="$1" mode="$2"
+    local qt_dir="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct"
+    local qt_conf="$qt_dir/qt6ct.conf"
+    local colors_dir="$qt_dir/colors"
+    local active_colors="$colors_dir/active.conf"
+    local src=""
+
+    if [ -f "$THEMES_DIR/$theme/qt6ct-colors.conf" ]; then
+        src="$THEMES_DIR/$theme/qt6ct-colors.conf"
+    elif [ "$mode" = "light" ] && [ -f /usr/share/qt6ct/colors/airy.conf ]; then
+        src="/usr/share/qt6ct/colors/airy.conf"
+    elif [ -f /usr/share/qt6ct/colors/darker.conf ]; then
+        src="/usr/share/qt6ct/colors/darker.conf"
+    fi
+
+    [ -n "$src" ] || return 0
+    mkdir -p "$colors_dir"
+    ln -sfn "$src" "$active_colors"
+
+    if [ ! -f "$qt_conf" ] && command -v qt6ct >/dev/null 2>&1; then
+        cat >"$qt_conf" <<EOF
+[Appearance]
+color_scheme_path=$active_colors
+custom_palette=true
+icon_theme=Adwaita
+standard_dialogs=gtk3
+style=Fusion
+
+[Fonts]
+fixed="JetBrains Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+general="Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+EOF
+        return 0
+    fi
+
+    if [ -f "$qt_conf" ]; then
+        if grep -qE '^[[:space:]]*color_scheme_path=' "$qt_conf"; then
+            grep -qx "color_scheme_path=$active_colors" "$qt_conf"                 || sed -i "s|^[[:space:]]*color_scheme_path=.*|color_scheme_path=$active_colors|" "$qt_conf"
+        else
+            sed -i "/^\[Appearance\]/a color_scheme_path=$active_colors" "$qt_conf"
+        fi
+        if grep -qE '^[[:space:]]*custom_palette=' "$qt_conf"; then
+            grep -qx "custom_palette=true" "$qt_conf"                 || sed -i "s|^[[:space:]]*custom_palette=.*|custom_palette=true|" "$qt_conf"
+        fi
+    fi
+}
+
+sync_all_apps() {
+    local theme="$1"
+    local mode
+    mode="$(polarity_for_theme "$theme")"
+    sync_btop_theme "$theme" "$mode"
+    sync_mc_theme "$theme" "$mode"
+    sync_tmux_theme "$theme" "$mode"
+    sync_yazi_theme "$theme"
+    sync_gtk_css "$theme"
+    sync_qt6ct_theme "$theme" "$mode"
 }
 
 list_themes() {
@@ -95,17 +206,12 @@ current_theme() {
 }
 
 reload_desktop() {
-    # Asegurar smart-gaps.lua actualizado antes de recargar Hyprland.
     if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
         "$HYPR_DIR/scripts/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
     fi
 
-    # Hyprland recarga apariencia, bordes, sombras y animaciones.
     hyprctl reload >/dev/null 2>&1 || true
 
-    # Waybar necesita reinicio: cambia tanto config.jsonc como style.css.
-    # Esperar a que el proceso anterior termine evita que start-waybar.sh lo
-    # detecte vivo y salga sin levantar la barra nueva.
     pkill -x waybar 2>/dev/null || true
     for ((i = 0; i < 40; i++)); do
         pgrep -x waybar >/dev/null 2>&1 || break
@@ -114,44 +220,28 @@ reload_desktop() {
     pgrep -x waybar >/dev/null 2>&1 && pkill -KILL -x waybar 2>/dev/null || true
     setsid "$HYPR_DIR/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
 
-    # Rofi, fuzzel e hyprlock leen su tema en la próxima apertura (sin daemon).
-    # Kitty recarga kitty.conf en vivo con SIGUSR1.
     pkill -USR1 -x kitty 2>/dev/null || true
-
-    # swaync relee el CSS del tema activo.
     swaync-client -rs >/dev/null 2>&1 || true
 
-    # swayosd solo lee su style.css al arrancar: reiniciarlo si estaba activo
-    # (si el usuario no lo usa, no se enciende un daemon nuevo).
     if command -v swayosd-server >/dev/null 2>&1 && pgrep -x swayosd-server >/dev/null 2>&1; then
         pkill -x swayosd-server 2>/dev/null || true
         setsid swayosd-server >/dev/null 2>&1 </dev/null &
     fi
 
-    # Acento de libadwaita/GTK (Nautilus, Configuracion, Flatpaks) segun el tema.
     "$HYPR_DIR/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
-
-    # Si el tema tiene fondos propios (o al cambiar de tema), actualizar wallpaper.
     "$HYPR_DIR/scripts/wallpaper.sh" --next >/dev/null 2>&1 || true
-
-    # Aviso breve (si el daemon de notificaciones está disponible).
     notify-send -a "Temas" -t 2000 "Tema aplicado" "$1" >/dev/null 2>&1 || true
 }
 
 apply_theme() {
     local theme="$1" reload="${2:-1}"
     local theme_dir="$THEMES_DIR/$theme"
-    local mode
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
-    # Verificar que el tema tenga todos los archivos esperados.
     local missing=()
     local f
-    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
-             rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
-             swaync/style.css swayosd/style.css \
-             waybar/config.jsonc waybar/style.css; do
+    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini              rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi              swaync/style.css swayosd/style.css              waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
     if [ "${#missing[@]}" -gt 0 ]; then
@@ -159,10 +249,7 @@ apply_theme() {
     fi
 
     ln -sfn "$theme" "$ACTIVE_LINK"
-    mode="$(polarity_for_theme "$theme")"
-    sync_btop_theme "$mode"
-    sync_mc_theme "$mode"
-    sync_tmux_theme "$mode"
+    sync_all_apps "$theme"
 
     if [ "$reload" = "1" ]; then
         reload_desktop "$theme"
@@ -247,8 +334,12 @@ case "${1:-}" in
     dark|light)
         apply_polarity "$1" "$reload"
         ;;
+    sync-apps)
+        active="$(current_theme || true)"
+        [ -n "$active" ] && sync_all_apps "$active"
+        ;;
     -h|--help)
-        sed -n '2,20p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
+        sed -n '2,21p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
         ;;
     *)
         apply_theme "$1" "$reload"
