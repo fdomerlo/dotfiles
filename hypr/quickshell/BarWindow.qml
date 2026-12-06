@@ -74,6 +74,7 @@ PanelWindow {
     readonly property bool isNotchAiHere: isDashboardHere && dashboardTab === 1
     readonly property bool isNotchSysHere: isDashboardHere && dashboardTab === 4
     readonly property bool isNotchDashHere: isDashboardHere && (dashboardTab === 2 || dashboardTab === 3)
+    readonly property bool showTelemetry: !sysState || sysState.showTelemetry
     readonly property bool aiActive: Boolean(sysState && sysState.aiActive)
     readonly property int cpuTempC: sysState ? sysState.cpuTempC : -1
     readonly property int memPercent: (sysState && sysState.memTotalGiB > 0) ? Math.round((sysState.memUsedGiB / sysState.memTotalGiB) * 100) : 0
@@ -225,6 +226,15 @@ PanelWindow {
             )
         )
         readonly property real notchTargetX: Math.round((barFrame.width - notchTargetW) / 2)
+
+        states: State {
+            name: "barMode"
+            when: !barWin.notchMode
+            ParentChange { target: appsBtn; parent: barAppsSlot; x: 0; y: 0 }
+            ParentChange { target: aiBtn; parent: barAiSlot; x: 0; y: 0 }
+            ParentChange { target: centerClock; parent: barClockSlot; x: 0; y: 0 }
+            ParentChange { target: sysBtn; parent: barSysSlot; x: 0; y: 0 }
+        }
 
         Item {
             id: notchMaskBox
@@ -407,20 +417,23 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA IZQUIERDA: Workspaces
+        // ZONA IZQUIERDA: [Notch] Workspaces · [Barra] Apps | Workspaces
         // =====================================================================
-        // Píldora de Workspaces con morphing elástico estilo Caelestia
         Rectangle {
             id: leftIsland
             z: 5
-            visible: barWin.monitorWorkspaces.length > 0
+            readonly property bool leftIslandActive: !barWin.notchMode && (barWin.isNotchAppsHere || barWin.overviewOpen)
+            visible: !barWin.notchMode || barWin.monitorWorkspaces.length > 0
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
             height: barWin.pillH
-            width: wsRow.implicitWidth + barWin.pillInnerPad * 2
+            width: leftCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: Theme.radiusFull
-            color: Theme.isHud ? "transparent" : Theme.surfaceContainer
-            border.width: 0
+            color: Theme.isHud
+                ? "transparent"
+                : (leftIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+            border.width: (!Theme.isHud && leftIslandActive) ? 1 : 0
+            border.color: Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
                 enabled: barWin.animReady
@@ -432,134 +445,166 @@ PanelWindow {
             }
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.NoButton
-                    onWheel: wheel => {
-                        barWin.workspacePreviewCleared(barWin.screen);
-                        if (wheel.angleDelta.y > 0)
-                            Hyprland.dispatch("hl.dsp.focus({ workspace = 'm-1' })");
-                        else if (wheel.angleDelta.y < 0)
-                            Hyprland.dispatch("hl.dsp.focus({ workspace = 'm+1' })");
-                    }
+            RowLayout {
+                id: leftCluster
+                anchors.centerIn: parent
+                spacing: 5
+
+                // Slot de Apps / Overview en modo barra
+                Item {
+                    id: barAppsSlot
+                    visible: !barWin.notchMode
+                    Layout.preferredWidth: appsBtn.targetWidth
+                    Layout.preferredHeight: appsBtn.targetHeight
                 }
 
-                Row {
-                    id: wsRow
-                    anchors.centerIn: parent
-                    spacing: 5
+                // Separador entre Apps y Workspaces en modo barra
+                Rectangle {
+                    visible: !barWin.notchMode && barWin.monitorWorkspaces.length > 0
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
 
-                    Repeater {
-                        id: wsRepeater
-                        model: barWin.monitorWorkspaces
+                Item {
+                    id: wsContainer
+                    visible: barWin.monitorWorkspaces.length > 0
+                    Layout.preferredWidth: wsRow.implicitWidth
+                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
 
-                        Rectangle {
-                            id: wsPill
-                            required property var modelData
-                            readonly property bool isActive: Boolean(modelData.active)
-                            readonly property bool isUrgent: Boolean(modelData.urgent)
-                            readonly property bool hasWins: barWin.workspaceHasWindows(modelData.id)
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.topMargin: -12
+                        anchors.bottomMargin: -12
+                        acceptedButtons: Qt.NoButton
+                        onWheel: wheel => {
+                            barWin.workspacePreviewCleared(barWin.screen);
+                            if (wheel.angleDelta.y > 0)
+                                Hyprland.dispatch("hl.dsp.focus({ workspace = 'm-1' })");
+                            else if (wheel.angleDelta.y < 0)
+                                Hyprland.dispatch("hl.dsp.focus({ workspace = 'm+1' })");
+                        }
+                    }
 
-                            height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                            width: Theme.isHud
-                                ? (isActive ? Math.max(32, wsLabel.implicitWidth + 16) : Math.max(26, wsLabel.implicitWidth + 12))
-                                : (isActive
-                                    ? Math.max(36, wsLabel.implicitWidth + 18)
-                                    : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20))
-                            radius: Theme.isHud ? 2 : (height / 2)
-                            color: Theme.isHud
-                                ? (isUrgent
-                                    ? Qt.alpha(Theme.error, 0.24)
-                                    : (isActive
-                                        ? Qt.alpha(Theme.primary, 0.14)
-                                        : (wsM.containsMouse ? Qt.alpha(Theme.primary, 0.08) : "transparent")))
-                                : (isUrgent
-                                    ? Theme.error
-                                    : (isActive
-                                        ? Theme.primary
-                                        : (wsM.containsMouse
-                                            ? Theme.surfaceContainerHighest
-                                            : (hasWins ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHighest, 0.0)))))
+                    Row {
+                        id: wsRow
+                        anchors.centerIn: parent
+                        spacing: 5
 
-                            Behavior on width {
-                                NumberAnimation {
-                                    duration: 280
-                                    easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theme.curveDecel
-                                }
-                            }
-                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        Repeater {
+                            id: wsRepeater
+                            model: barWin.monitorWorkspaces
 
-                            Text {
-                                id: wsLabel
-                                anchors.centerIn: parent
-                                text: {
-                                    const raw = String(modelData.name);
-                                    return (Theme.isHud && /^\d$/.test(raw)) ? ("0" + raw) : raw;
-                                }
-                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                font.pixelSize: Theme.isHud ? 12 : 14
-                                font.weight: isActive ? Font.Bold : (hasWins ? Font.DemiBold : Font.Normal)
-                                color: Theme.isHud
-                                    ? (isUrgent ? Theme.error : (isActive ? Theme.primary : (hasWins ? Theme.fg : Theme.fgSubtle)))
-                                    : ((isActive || isUrgent)
-                                        ? Theme.fgOnPrimary
-                                        : (hasWins ? Theme.fg : Theme.fgSubtle))
-                                opacity: (isActive || isUrgent || hasWins || wsM.containsMouse) ? 1.0 : (Theme.isHud ? 0.55 : 0.75)
-                            }
-
-                            // Indicador direccional FUI ECHO (barra inferior de 2 px)
                             Rectangle {
-                                visible: Theme.isHud && (wsPill.isActive || wsPill.isUrgent || wsPill.hasWins)
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.bottom: parent.bottom
-                                anchors.leftMargin: wsPill.isActive ? 3 : 8
-                                anchors.rightMargin: wsPill.isActive ? 3 : 8
-                                height: (wsPill.isActive || wsPill.isUrgent) ? 2 : 1
-                                color: wsPill.isUrgent ? Theme.error : (wsPill.isActive ? Theme.hudAmber : Qt.alpha(Theme.primary, 0.35))
-                            }
+                                id: wsPill
+                                required property var modelData
+                                readonly property bool isActive: Boolean(modelData.active)
+                                readonly property bool isUrgent: Boolean(modelData.urgent)
+                                readonly property bool hasWins: barWin.workspaceHasWindows(modelData.id)
 
-                            MouseArea {
-                                id: wsM
-                                anchors.fill: parent
-                                anchors.topMargin: -12
-                                anchors.bottomMargin: -12
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onContainsMouseChanged: {
-                                    if (containsMouse) {
-                                        if (!wsPill.isActive && wsPill.hasWins) {
-                                            const pt = wsPill.mapToItem(barFrame, wsPill.width / 2, 0);
-                                            barWin.workspacePreviewEntered(barWin.screen, Number(modelData.id), pt.x);
-                                        } else {
-                                            barWin.workspacePreviewCleared(barWin.screen);
-                                        }
-                                    } else {
-                                        barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
+                                height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                                width: Theme.isHud
+                                    ? (isActive ? Math.max(32, wsLabel.implicitWidth + 16) : Math.max(26, wsLabel.implicitWidth + 12))
+                                    : (isActive
+                                        ? Math.max(36, wsLabel.implicitWidth + 18)
+                                        : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20))
+                                radius: Theme.isHud ? 2 : (height / 2)
+                                color: Theme.isHud
+                                    ? (isUrgent
+                                        ? Qt.alpha(Theme.error, 0.24)
+                                        : (isActive
+                                            ? Qt.alpha(Theme.primary, 0.14)
+                                            : (wsM.containsMouse ? Qt.alpha(Theme.primary, 0.08) : "transparent")))
+                                    : (isUrgent
+                                        ? Theme.error
+                                        : (isActive
+                                            ? Theme.primary
+                                            : (wsM.containsMouse
+                                                ? Theme.surfaceContainerHighest
+                                                : (hasWins ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHighest, 0.0)))))
+
+                                Behavior on width {
+                                    NumberAnimation {
+                                        duration: 280
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theme.curveDecel
                                     }
                                 }
-                                onClicked: {
-                                    barWin.workspacePreviewCleared(barWin.screen);
-                                    Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(modelData.id) + " })");
-                                }
-                            }
+                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-                            Component.onDestruction: {
-                                if (wsM.containsMouse)
-                                    barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
+                                Text {
+                                    id: wsLabel
+                                    anchors.centerIn: parent
+                                    text: {
+                                        const raw = String(modelData.name);
+                                        return (Theme.isHud && /^\d$/.test(raw)) ? ("0" + raw) : raw;
+                                    }
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.isHud ? 12 : 14
+                                    font.weight: isActive ? Font.Bold : (hasWins ? Font.DemiBold : Font.Normal)
+                                    color: Theme.isHud
+                                        ? (isUrgent ? Theme.error : (isActive ? Theme.primary : (hasWins ? Theme.fg : Theme.fgSubtle)))
+                                        : ((isActive || isUrgent)
+                                            ? Theme.fgOnPrimary
+                                            : (hasWins ? Theme.fg : Theme.fgSubtle))
+                                    opacity: (isActive || isUrgent || hasWins || wsM.containsMouse) ? 1.0 : (Theme.isHud ? 0.55 : 0.75)
+                                }
+
+                                // Indicador direccional FUI ECHO (barra inferior de 2 px)
+                                Rectangle {
+                                    visible: Theme.isHud && (wsPill.isActive || wsPill.isUrgent || wsPill.hasWins)
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: wsPill.isActive ? 3 : 8
+                                    anchors.rightMargin: wsPill.isActive ? 3 : 8
+                                    height: (wsPill.isActive || wsPill.isUrgent) ? 2 : 1
+                                    color: wsPill.isUrgent ? Theme.error : (wsPill.isActive ? Theme.hudAmber : Qt.alpha(Theme.primary, 0.35))
+                                }
+
+                                MouseArea {
+                                    id: wsM
+                                    anchors.fill: parent
+                                    anchors.topMargin: -12
+                                    anchors.bottomMargin: -12
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onContainsMouseChanged: {
+                                        if (containsMouse) {
+                                            if (!wsPill.isActive && wsPill.hasWins) {
+                                                const pt = wsPill.mapToItem(barFrame, wsPill.width / 2, 0);
+                                                barWin.workspacePreviewEntered(barWin.screen, Number(modelData.id), pt.x);
+                                            } else {
+                                                barWin.workspacePreviewCleared(barWin.screen);
+                                            }
+                                        } else {
+                                            barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
+                                        }
+                                    }
+                                    onClicked: {
+                                        barWin.workspacePreviewCleared(barWin.screen);
+                                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(modelData.id) + " })");
+                                    }
+                                }
+
+                                Component.onDestruction: {
+                                    if (wsM.containsMouse)
+                                        barWin.workspacePreviewExited(barWin.screen, Number(modelData.id));
+                                }
                             }
                         }
                     }
                 }
             }
+        }
 
         // =====================================================================
-        // ZONA CENTRAL UNIFICADA (Notch): Apps / Overview | Reloj · Fecha (Dashboard)
+        // ZONA CENTRAL UNIFICADA (Solo Notch): Apps | IA | Reloj · Fecha | Sistema
         // =====================================================================
         Rectangle {
             id: centerIsland
             z: 5
+            visible: barWin.notchMode
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
@@ -590,406 +635,450 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Botón Apps / Overview
-                Rectangle {
-                    id: appsBtn
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: 34
-                    radius: Theme.radiusFull
-                    color: "transparent"
+                // Slot Apps / Overview (Notch) -> se mueve a leftIsland en modo barra
+                Item {
+                    id: notchAppsSlot
+                    Layout.preferredWidth: appsBtn.targetWidth
+                    Layout.preferredHeight: appsBtn.targetHeight
 
                     Rectangle {
-                        anchors.fill: parent
+                        id: appsBtn
+                        readonly property int targetWidth: 34
+                        readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                        width: targetWidth
+                        height: targetHeight
                         radius: Theme.radiusFull
-                        color: Theme.surfaceContainerHighest
-                        opacity: (!barWin.anyDockedOpen && !barWin.isNotchAppsHere && !barWin.overviewOpen && launcherM.containsMouse) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
+                        color: "transparent"
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.primary
-                        opacity: (barWin.isNotchAppsHere || barWin.overviewOpen) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰀻"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 16
-                        color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
-                    }
-
-                    MouseArea {
-                        id: launcherM
-                        anchors.fill: parent
-                        anchors.topMargin: -12
-                        anchors.bottomMargin: -12
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.RightButton)
-                                barWin.overviewRequested();
-                            else
-                                barWin.dashboardRequested(barWin.screen, 0);
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.surfaceContainerHighest
+                            opacity: (!barWin.anyDockedOpen && !barWin.isNotchAppsHere && !barWin.overviewOpen && launcherM.containsMouse) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
-                    }
-                }
 
-                // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
-                Rectangle {
-                    id: aiBtn
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: 34
-                    radius: Theme.radiusFull
-                    color: "transparent"
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.surfaceContainerHighest
-                        opacity: (!barWin.anyDockedOpen && !barWin.isNotchAiHere && !barWin.aiActive && aiM.containsMouse) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.tertiaryContainer
-                        border.width: 1
-                        border.color: Qt.alpha(Theme.tertiary, 0.45)
-                        opacity: (!barWin.isNotchAiHere && barWin.aiActive) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.primary
-                        opacity: barWin.isNotchAiHere ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰚩"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 16
-                        color: barWin.isNotchAiHere
-                            ? Theme.fgOnPrimary
-                            : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
-                    }
-
-                    MouseArea {
-                        id: aiM
-                        anchors.fill: parent
-                        anchors.topMargin: -12
-                        anchors.bottomMargin: -12
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.RightButton)
-                                barWin.runScript("ai.sh", ["ask"]);
-                            else if (mouse.button === Qt.MiddleButton)
-                                barWin.runScript("ai.sh", ["open"]);
-                            else
-                                barWin.dashboardRequested(barWin.screen, 1);
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.primary
+                            opacity: (barWin.isNotchAppsHere || barWin.overviewOpen) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
-                    }
-                }
-
-                // Separador sutil de 1 px dentro de la isla unificada
-                Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
-                }
-
-                // Reloj / Dashboard / Media / Sistema
-                Rectangle {
-                    id: centerClock
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: clockRow.implicitWidth + 26
-                    radius: Theme.radiusFull
-                    color: "transparent"
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.surfaceContainerHighest
-                        opacity: (!barWin.anyDockedOpen && !barWin.isNotchDashHere && clkM.containsMouse) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.primary
-                        opacity: barWin.isNotchDashHere ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                Row {
-                    id: clockRow
-                    anchors.centerIn: parent
-                    spacing: 8
-
-                    // Indicador sutil de grabación activa
-                    Rectangle {
-                        visible: Boolean(barWin.sysState && barWin.sysState.recordingActive)
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        text: barWin.formattedDate
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-                        font.weight: Font.Medium
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fgMuted
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Rectangle {
-                        visible: !Theme.isHud
-                        width: 4
-                        height: 4
-                        radius: 2
-                        color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.outline
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        visible: Theme.isHud
-                        text: "//"
-                        font.family: Theme.monoFontFamily
-                        font.pixelSize: 12
-                        color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        text: barWin.formattedTime
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 15
-                        font.weight: Font.Bold
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // Indicador discreto de reposo inhibido
-                    Text {
-                        visible: barWin.idleInhibited
-                        text: "󰅶"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.secondary
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // Alerta discreta: audio silenciado
-                    Text {
-                        visible: barWin.sinkMuted
-                        text: "󰖁"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // Alerta discreta: sin conexión de red
-                    Text {
-                        visible: Boolean(barWin.sysState && barWin.sysState.netReady && barWin.sysState.netKind === "disconnected")
-                        text: "󰪎"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 14
-                        color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    // Alerta discreta: batería baja (solo laptops <= 20% sin cargar)
-                    Row {
-                        visible: barWin.batteryLow
-                        spacing: 3
-                        anchors.verticalCenter: parent.verticalCenter
 
                         Text {
-                            text: "󰂃"
+                            anchors.centerIn: parent
+                            text: "󰀻"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 14
-                            color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
-                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: 16
+                            color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
                         }
 
-                        Text {
-                            text: barWin.batteryPct + "%"
-                            font.family: Theme.monoFontFamily
-                            font.pixelSize: 12
-                            font.weight: Font.Bold
-                            color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
-                            anchors.verticalCenter: parent.verticalCenter
+                        MouseArea {
+                            id: launcherM
+                            anchors.fill: parent
+                            anchors.topMargin: -12
+                            anchors.bottomMargin: -12
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton)
+                                    barWin.overviewRequested();
+                                else
+                                    barWin.dashboardRequested(barWin.screen, 0);
+                            }
                         }
                     }
                 }
 
-                    MouseArea {
-                        id: clkM
-                        anchors.fill: parent
-                        anchors.topMargin: -12
-                        anchors.bottomMargin: -12
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.RightButton)
-                                barWin.dashboardRequested(barWin.screen, 3);
-                            else if (mouse.button === Qt.MiddleButton)
-                                barWin.dashboardRequested(barWin.screen, 4);
-                            else
-                                barWin.dashboardRequested(barWin.screen, 2);
+                // Slot Dev & IA (Notch) -> se mueve a rightIsland en modo barra
+                Item {
+                    id: notchAiSlot
+                    Layout.preferredWidth: aiBtn.targetWidth
+                    Layout.preferredHeight: aiBtn.targetHeight
+
+                    // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
+                    Rectangle {
+                        id: aiBtn
+                        readonly property int targetWidth: 34
+                        readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                        width: targetWidth
+                        height: targetHeight
+                        radius: Theme.radiusFull
+                        color: "transparent"
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.surfaceContainerHighest
+                            opacity: (!barWin.anyDockedOpen && !barWin.isNotchAiHere && !barWin.aiActive && aiM.containsMouse) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.tertiaryContainer
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.tertiary, 0.45)
+                            opacity: (!barWin.isNotchAiHere && barWin.aiActive) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.primary
+                            opacity: barWin.isNotchAiHere ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "󰚩"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 16
+                            color: barWin.isNotchAiHere
+                                ? Theme.fgOnPrimary
+                                : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
+                        }
+
+                        MouseArea {
+                            id: aiM
+                            anchors.fill: parent
+                            anchors.topMargin: -12
+                            anchors.bottomMargin: -12
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton)
+                                    barWin.runScript("ai.sh", ["ask"]);
+                                else if (mouse.button === Qt.MiddleButton)
+                                    barWin.runScript("ai.sh", ["open"]);
+                                else
+                                    barWin.dashboardRequested(barWin.screen, 1);
+                            }
                         }
                     }
                 }
 
                 // Separador sutil de 1 px dentro de la isla unificada
                 Rectangle {
-                    visible: sysBtn.visible
                     Layout.preferredWidth: 1
                     Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
-                // Botón Sistema / Telemetría (temperatura CPU + % RAM)
+                // Slot Reloj / Dashboard (Notch) -> se mueve a rightIsland en modo barra
+                Item {
+                    id: notchClockSlot
+                    Layout.preferredWidth: centerClock.targetWidth
+                    Layout.preferredHeight: centerClock.targetHeight
+
+                    // Reloj / Dashboard / Media / Sistema
+                    Rectangle {
+                        id: centerClock
+                        readonly property int targetWidth: clockRow.implicitWidth + 26
+                        readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                        width: targetWidth
+                        height: targetHeight
+                        radius: Theme.radiusFull
+                        color: "transparent"
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.surfaceContainerHighest
+                            opacity: (!barWin.anyDockedOpen && !barWin.isNotchDashHere && clkM.containsMouse) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.primary
+                            opacity: barWin.isNotchDashHere ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Row {
+                            id: clockRow
+                            anchors.centerIn: parent
+                            spacing: 8
+
+                            // Indicador sutil de grabación activa
+                            Rectangle {
+                                visible: Boolean(barWin.sysState && barWin.sysState.recordingActive)
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                text: barWin.formattedDate
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                font.weight: Font.Medium
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fgMuted
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Rectangle {
+                                visible: !Theme.isHud
+                                width: 4
+                                height: 4
+                                radius: 2
+                                color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.outline
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                visible: Theme.isHud
+                                text: "//"
+                                font.family: Theme.monoFontFamily
+                                font.pixelSize: 12
+                                color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                text: barWin.formattedTime
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 15
+                                font.weight: Font.Bold
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Indicador discreto de reposo inhibido
+                            Text {
+                                visible: barWin.idleInhibited
+                                text: "󰅶"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.secondary
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Alerta discreta: audio silenciado
+                            Text {
+                                visible: barWin.sinkMuted
+                                text: "󰖁"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Alerta discreta: sin conexión de red
+                            Text {
+                                visible: Boolean(barWin.sysState && barWin.sysState.netReady && barWin.sysState.netKind === "disconnected")
+                                text: "󰪎"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 14
+                                color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Alerta discreta: batería baja (solo laptops <= 20% sin cargar)
+                            Row {
+                                visible: barWin.batteryLow
+                                spacing: 3
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    text: "󰂃"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 14
+                                    color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: barWin.batteryPct + "%"
+                                    font.family: Theme.monoFontFamily
+                                    font.pixelSize: 12
+                                    font.weight: Font.Bold
+                                    color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: clkM
+                            anchors.fill: parent
+                            anchors.topMargin: -12
+                            anchors.bottomMargin: -12
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton)
+                                    barWin.dashboardRequested(barWin.screen, 3);
+                                else if (mouse.button === Qt.MiddleButton)
+                                    barWin.dashboardRequested(barWin.screen, 4);
+                                else
+                                    barWin.dashboardRequested(barWin.screen, 2);
+                            }
+                        }
+                    }
+                }
+
+                // Separador sutil de 1 px dentro de la isla unificada
                 Rectangle {
-                    id: sysBtn
-                    visible: !barWin.sysState || barWin.sysState.showTelemetry
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: sysRow.implicitWidth + 18
-                    radius: Theme.radiusFull
-                    color: "transparent"
+                    visible: barWin.showTelemetry
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
 
+                // Slot Sistema / Telemetría (Notch) -> se mueve a rightIsland en modo barra
+                Item {
+                    id: notchSysSlot
+                    visible: barWin.showTelemetry
+                    Layout.preferredWidth: sysBtn.targetWidth
+                    Layout.preferredHeight: sysBtn.targetHeight
+
+                    // Botón Sistema / Telemetría (temperatura CPU + RAM usada)
                     Rectangle {
-                        anchors.fill: parent
+                        id: sysBtn
+                        visible: barWin.showTelemetry
+                        readonly property int targetWidth: sysRow.implicitWidth + 18
+                        readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                        width: targetWidth
+                        height: targetHeight
                         radius: Theme.radiusFull
-                        color: Theme.surfaceContainerHighest
-                        opacity: (!barWin.anyDockedOpen && !barWin.isNotchSysHere && sysM.containsMouse) ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
+                        color: "transparent"
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Theme.radiusFull
-                        color: Theme.primary
-                        opacity: barWin.isNotchSysHere ? 1.0 : 0.0
-                        Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-                    }
-
-                    Row {
-                        id: sysRow
-                        anchors.centerIn: parent
-                        spacing: 7
-
-                        Row {
-                            visible: barWin.cpuTempC >= 0
-                            spacing: 4
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            Text {
-                                text: Theme.isHud ? "CPU //" : ""
-                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                font.pixelSize: Theme.isHud ? 11 : 13
-                                font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
-                                color: barWin.isNotchSysHere
-                                    ? Theme.fgOnPrimary
-                                    : (Theme.isHud
-                                        ? (barWin.cpuTempC >= 85 ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
-                                        : (barWin.cpuTempC >= 80 ? Theme.error : Theme.primary))
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            Text {
-                                text: Theme.isHud ? (barWin.cpuTempC + "°C") : (barWin.cpuTempC + "°")
-                                font.family: Theme.monoFontFamily
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: barWin.isNotchSysHere
-                                    ? Theme.fgOnPrimary
-                                    : (barWin.cpuTempC >= 85
-                                        ? Theme.error
-                                        : ((Theme.isHud && barWin.cpuTempC >= 75)
-                                            ? Theme.hudAmber
-                                            : (barWin.cpuTempC >= 80 && !Theme.isHud ? Theme.error : Theme.fg)))
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.surfaceContainerHighest
+                            opacity: (!barWin.anyDockedOpen && !barWin.isNotchSysHere && sysM.containsMouse) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
 
-                        Text {
-                            visible: Theme.isHud && barWin.cpuTempC >= 0
-                            text: "::"
-                            font.family: Theme.monoFontFamily
-                            font.pixelSize: 11
-                            color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
-                            anchors.verticalCenter: parent.verticalCenter
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.primary
+                            opacity: barWin.isNotchSysHere ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
 
                         Row {
-                            spacing: 4
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: sysRow
+                            anchors.centerIn: parent
+                            spacing: 7
 
-                            Text {
-                                text: Theme.isHud ? "MEM" : ""
-                                font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                font.pixelSize: Theme.isHud ? 11 : 13
-                                font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
-                                color: barWin.isNotchSysHere
-                                    ? Theme.fgOnPrimary
-                                    : (Theme.isHud
-                                        ? (barWin.memPercent >= 88 ? Theme.error : (barWin.memPercent >= 75 ? Theme.hudAmber : Theme.fgSubtle))
-                                        : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary))
+                            Row {
+                                visible: barWin.cpuTempC >= 0
+                                spacing: 4
                                 anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    text: Theme.isHud ? "CPU //" : ""
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (Theme.isHud
+                                            ? (barWin.cpuTempC >= 85 ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
+                                            : (barWin.cpuTempC >= 80 ? Theme.error : Theme.primary))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: Theme.isHud ? (barWin.cpuTempC + "°C") : (barWin.cpuTempC + "°")
+                                    font.family: Theme.monoFontFamily
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.cpuTempC >= 85
+                                            ? Theme.error
+                                            : ((Theme.isHud && barWin.cpuTempC >= 75)
+                                                ? Theme.hudAmber
+                                                : (barWin.cpuTempC >= 80 && !Theme.isHud ? Theme.error : Theme.fg)))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
                             }
 
                             Text {
-                                text: barWin.memPercent + "%"
+                                visible: Theme.isHud && barWin.cpuTempC >= 0
+                                text: "::"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                color: barWin.isNotchSysHere
-                                    ? Theme.fgOnPrimary
-                                    : (barWin.memPercent >= 88
-                                        ? Theme.error
-                                        : ((Theme.isHud && barWin.memPercent >= 75) ? Theme.hudAmber : Theme.fg))
+                                font.pixelSize: 11
+                                color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                                 anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Row {
+                                spacing: 4
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    text: Theme.isHud ? "MEM" : ""
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (Theme.isHud
+                                            ? (barWin.memPercent >= 88 ? Theme.error : (barWin.memPercent >= 75 ? Theme.hudAmber : Theme.fgSubtle))
+                                            : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: (barWin.sysState && barWin.sysState.memTotalGiB > 0)
+                                        ? (barWin.sysState.memUsedGiB.toFixed(1) + "G")
+                                        : "--G"
+                                    font.family: Theme.monoFontFamily
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.memPercent >= 88
+                                            ? Theme.error
+                                            : ((Theme.isHud && barWin.memPercent >= 75) ? Theme.hudAmber : Theme.fg))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
                             }
                         }
-                    }
 
-                    MouseArea {
-                        id: sysM
-                        anchors.fill: parent
-                        anchors.topMargin: -12
-                        anchors.bottomMargin: -12
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: barWin.dashboardRequested(barWin.screen, 4)
+                        MouseArea {
+                            id: sysM
+                            anchors.fill: parent
+                            anchors.topMargin: -12
+                            anchors.bottomMargin: -12
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: barWin.dashboardRequested(barWin.screen, 4)
+                        }
                     }
                 }
             }
         }
 
         // =====================================================================
-        // ZONA DERECHA UNIFICADA (Tray): Apariencia | Notificaciones | Off
+        // ZONA DERECHA UNIFICADA:
+        // [Notch] Apariencia | Notificaciones | Off
+        // [Barra] Sistema | IA | Apariencia | Notificaciones | Reloj · Fecha | Off
         // =====================================================================
         Rectangle {
             id: rightIsland
             z: 5
+            readonly property bool rightIslandActive: barWin.isAppearanceHere
+                || barWin.isNotifCenterHere
+                || barWin.isPowerHere
+                || (!barWin.notchMode && (barWin.isNotchAiHere || barWin.isNotchDashHere || barWin.isNotchSysHere))
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
@@ -999,10 +1088,8 @@ PanelWindow {
             radius: Theme.radiusFull
             color: Theme.isHud
                 ? "transparent"
-                : ((barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)
-                    ? Theme.surfaceContainerHigh
-                    : Theme.surfaceContainer)
-            border.width: (!Theme.isHud && (barWin.isAppearanceHere || barWin.isNotifCenterHere || barWin.isPowerHere)) ? 1 : 0
+                : (rightIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+            border.width: (!Theme.isHud && rightIslandActive) ? 1 : 0
             border.color: barWin.isPowerHere
                 ? Qt.alpha(Theme.error, 0.45)
                 : Qt.alpha(Theme.primary, 0.35)
@@ -1021,6 +1108,38 @@ PanelWindow {
                 id: rightCluster
                 anchors.centerIn: parent
                 spacing: 5
+
+                // Slot Sistema / Telemetría en modo barra
+                Item {
+                    id: barSysSlot
+                    visible: !barWin.notchMode && barWin.showTelemetry
+                    Layout.preferredWidth: sysBtn.targetWidth
+                    Layout.preferredHeight: sysBtn.targetHeight
+                }
+
+                // Separador sutil de 1 px (Sistema | IA en modo barra)
+                Rectangle {
+                    visible: !barWin.notchMode && barWin.showTelemetry
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
+
+                // Slot Dev & IA en modo barra
+                Item {
+                    id: barAiSlot
+                    visible: !barWin.notchMode
+                    Layout.preferredWidth: aiBtn.targetWidth
+                    Layout.preferredHeight: aiBtn.targetHeight
+                }
+
+                // Separador sutil de 1 px (IA | Apariencia en modo barra)
+                Rectangle {
+                    visible: !barWin.notchMode
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
 
                 // Popout de Apariencia (clic izq) / Toggle inmediato Claro-Oscuro (clic der)
                 Rectangle {
@@ -1157,6 +1276,22 @@ PanelWindow {
                                 barWin.notifCenterRequested();
                         }
                     }
+                }
+
+                // Separador sutil de 1 px (Notificaciones | Reloj en modo barra)
+                Rectangle {
+                    visible: !barWin.notchMode
+                    Layout.preferredWidth: 1
+                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
+
+                // Slot Reloj / Dashboard en modo barra
+                Item {
+                    id: barClockSlot
+                    visible: !barWin.notchMode
+                    Layout.preferredWidth: centerClock.targetWidth
+                    Layout.preferredHeight: centerClock.targetHeight
                 }
 
                 // Separador sutil de 1 px
