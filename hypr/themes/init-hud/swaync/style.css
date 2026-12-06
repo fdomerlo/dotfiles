@@ -4,12 +4,12 @@
    borde direccional izquierdo de 2px (cian -> ámbar en foco -> carmesí crítico).
    ============================================================================== */
 
-@define-color cc-bg rgba(7, 16, 23, 0.94);
+@define-color cc-bg rgba(7, 16, 23, 0.97);
 @define-color hairline rgba(45, 226, 230, 0.22);
-@define-color noti-bg rgba(13, 30, 42, 0.92);
+@define-color noti-bg rgb(13, 30, 42);
 @define-color noti-bg-opaque rgb(13, 30, 42);
-@define-color noti-bg-darker rgba(7, 16, 23, 0.90);
-@define-color noti-bg-hover rgba(19, 41, 57, 0.96);
+@define-color noti-bg-darker rgb(7, 16, 23);
+@define-color noti-bg-hover rgb(19, 41, 57);
 @define-color noti-bg-hover-opaque rgb(19, 41, 57);
 @define-color noti-bg-focus rgba(255, 158, 44, 0.08);
 @define-color noti-close-bg rgba(13, 30, 42, 0.72);
@@ -18,7 +18,7 @@
 @define-color text-muted #98bec9;
 @define-color text-color-disabled #5c8291;
 @define-color bg-selected rgba(255, 158, 44, 0.16);
-@define-color noti-bg-alt rgba(13, 30, 42, 0.75);
+@define-color noti-bg-alt rgba(13, 30, 42, 0.94);
 @define-color cyan-core #2de2e6;
 @define-color cyan-soft rgba(45, 226, 230, 0.75);
 @define-color teal-mid #168794;

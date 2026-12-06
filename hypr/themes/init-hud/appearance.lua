@@ -36,13 +36,14 @@ hl.config({
         },
 
         blur = {
-            enabled    = true,
-            size       = 5,
-            passes     = 2,
-            noise      = 0.004,
-            contrast   = 1.0,
-            brightness = 1.0,
-            vibrancy   = 0.12,
+            enabled           = true,
+            size              = 6,
+            passes            = 2,
+            noise             = 0.012,
+            contrast          = 1.08,
+            brightness        = 0.92,
+            vibrancy          = 0.18,
+            vibrancy_darkness = 0.16,
         },
     },
 

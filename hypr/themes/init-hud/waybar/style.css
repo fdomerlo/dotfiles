@@ -4,8 +4,8 @@
    con barra activa ámbar (#FF9E2C) y tipografía entera nítida (12px).
    ============================================================================== */
 
-@define-color bg-abyss rgba(7, 16, 23, 0.94);
-@define-color bg-panel rgba(13, 30, 42, 0.48);
+@define-color bg-abyss #071017;
+@define-color bg-panel #0d1e2a;
 @define-color bg-panel-hover rgba(255, 158, 44, 0.14);
 @define-color hairline rgba(45, 226, 230, 0.16);
 @define-color cyan-core #2de2e6;
@@ -105,7 +105,7 @@ window#waybar.fullscreen > box {
     border-bottom: 2px solid transparent;
     border-radius: 2px;
     padding: 0 9px;
-    margin: 2px 2px;
+    margin: 2px 4px 2px 0;
     font-size: 15px;
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
@@ -415,7 +415,7 @@ window#waybar.empty #window {
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(7, 16, 23, 0.96);
+    background: rgba(7, 16, 23, 0.98);
     border: 1px solid rgba(45, 226, 230, 0.24);
     border-left: 2px solid @amber-signal;
     border-radius: 2px;

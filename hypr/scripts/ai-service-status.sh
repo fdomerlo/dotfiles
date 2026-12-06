@@ -65,12 +65,15 @@ else
 fi
 
 tooltip="${motor_line}"$'\n'"${svc_line}"$'\n'"Click izq.: Pestaña Dev & IA · Click medio: Abrir TUI · Click der.: Pregunta rápida"
+tooltip_pango="${tooltip//&/&amp;}"
+tooltip_pango="${tooltip_pango//</&lt;}"
+tooltip_pango="${tooltip_pango//>/&gt;}"
 
 if command -v jq >/dev/null 2>&1; then
-    jq -nc --arg text "$text" --arg cls "$class" --arg tip "$tooltip" \
+    jq -nc --arg text "$text" --arg cls "$class" --arg tip "$tooltip_pango" \
         '{text: $text, class: $cls, tooltip: $tip}'
 else
-    escaped_tooltip="${tooltip//$'\n'/\\n}"
+    escaped_tooltip="${tooltip_pango//$'\n'/\\n}"
     printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
         "$text" "$class" "$escaped_tooltip"
 fi
