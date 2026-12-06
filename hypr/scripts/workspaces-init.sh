@@ -38,6 +38,7 @@ done
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 SIG="${HYPRLAND_INSTANCE_SIGNATURE:-}"
 SOCK_DIR="$RUNTIME/hypr/$SIG"
+LOCK_FILE="$RUNTIME/hypr-workspaces-init.lock"
 
 # exec-once puede adelantarse a la creación de los sockets IPC.
 wait_for_sockets() {
@@ -67,7 +68,7 @@ focused_monitor() {
     hyprctl monitors -j | jq -r '.[] | select(.focused) | .name'
 }
 
-apply() {
+apply_locked() {
     local names=() focused="" idx name base n id lua_rule current
     local retries=10
     while [ "$retries" -gt 0 ]; do
@@ -118,6 +119,17 @@ apply() {
     fi
 }
 
+apply() {
+    if command -v flock >/dev/null 2>&1; then
+        (
+            flock -w 5 9 || exit 0
+            apply_locked
+        ) 9>"$LOCK_FILE"
+    else
+        apply_locked
+    fi
+}
+
 # Re-aplica al enchufar/desenchufar un monitor (dock, proyector, etc.) y
 # después de cualquier `hyprctl reload`: recargar la config limpia las reglas
 # `workspace` cargadas en caliente, así que hay que volver a aplicarlas.
@@ -127,7 +139,7 @@ watch_events() {
     socat -U - "UNIX-CONNECT:$sock" |
         while IFS= read -r line; do
             case "$line" in
-                monitoradded* | monitorremoved* | monitoraddedv2* | configreloaded*) apply || true ;;
+                'monitoradded>>'* | 'monitorremoved>>'* | 'configreloaded>>'*) apply || true ;;
             esac
         done
 }

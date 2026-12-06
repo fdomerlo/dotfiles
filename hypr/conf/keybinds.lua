@@ -139,7 +139,6 @@ hl.bind(mod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + down",  hl.dsp.focus({ direction = "down" }))
 hl.bind(mod .. " + h",     hl.dsp.focus({ direction = "left" }))
-hl.bind(mod .. " + l",     hl.dsp.focus({ direction = "right" }))
 hl.bind(mod .. " + k",     hl.dsp.focus({ direction = "up" }))
 hl.bind(mod .. " + j",     hl.dsp.focus({ direction = "down" }))
 

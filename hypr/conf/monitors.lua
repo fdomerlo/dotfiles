@@ -25,6 +25,12 @@ hl.monitor({
     scale    = 1,
 })
 
+-- Monitor 24" 1080p (Hexium Ltd. L23, ~92 PPI): usar VGA.
+-- Por HDMI el panel aplica overscan (recorta los bordes) y no expone la opción
+-- en el OSD, porque su EDID se anuncia como entrada de video CEA-861. Por VGA
+-- aparece como DP-1 (la placa lo cuelga de un puente DP→VGA) y se muestra 1:1.
+-- No lleva regla propia: el fallback lo deja en escala 1, igual que el resto.
+
 -- Fallback para cualquier salida que no tenga una regla explícita.
 hl.monitor({
     output   = "",

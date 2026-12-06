@@ -80,7 +80,7 @@ hl.window_rule({
     match      = { class = "^(tui-float)$" },
     float      = true,
     center     = true,
-    size       = { "85%", "85%" },
+    size       = { "monitor_w * 0.85", "monitor_h * 0.85" },
     dim_around = true,
 })
 
@@ -90,7 +90,7 @@ hl.window_rule({
     match      = { class = "^(ai-float)$" },
     float      = true,
     center     = true,
-    size       = { "72%", "72%" },
+    size       = { "monitor_w * 0.72", "monitor_h * 0.72" },
     dim_around = true,
 })
 

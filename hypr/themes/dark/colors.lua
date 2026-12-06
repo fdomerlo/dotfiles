@@ -37,7 +37,7 @@ hl.config({
 -- Terminales Kitty: texto 100 % nítido usando el alpha nativo de kitty.conf
 hl.window_rule({
     name    = "dark-kitty-opacity",
-    match   = { class = "^(kitty|tui-float|ai-float|scratchpad)$" },
+    match   = { class = "^(kitty|tui-float|ai-float|scratchpad|nvim|nano)$" },
     opacity = "1.0 override 0.92 override 1.0 override",
 })
 

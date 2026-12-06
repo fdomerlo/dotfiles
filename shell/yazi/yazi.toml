@@ -37,9 +37,9 @@ image_quality = 90
 # login (no incluye ~/.local/bin) y no expande `$HOME` en los openers.
 edit = [
     { run = "sh -c '\"$HOME/.local/bin/zed\" %s'", desc = "Zed", orphan = true },
-    { run = "nvim %s", desc = "Neovim", block = true },
+    { run = "sh -c 'PATH=\"$HOME/.local/bin:$PATH\" exec kitty --class=nvim --title=Neovim -- nvim \"$@\"' -- %s", desc = "Neovim", orphan = true },
     { run = "code %s", desc = "VS Code", orphan = true },
-    { run = "nano %s", desc = "nano", block = true },
+    { run = "sh -c 'exec kitty --class=nano --title=nano -- nano \"$@\"' -- %s", desc = "nano", orphan = true },
 ]
 # Reproducción y apertura delegadas a visores nativos Wayland (zathura, imv) y xdg-open.
 pdf = [
