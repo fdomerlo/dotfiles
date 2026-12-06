@@ -3,23 +3,23 @@
  * ============================================================================== */
 
 * {
-    bg:            #141218fa;
-    msg-bg:        #211f26ff;
-    card-bg:       #1d1b20ff;
-    card-border:   #49454f88;
-    fg:            #e6e0e9ff;
-    fg-muted:      #cac4d0ff;
-    accent:        #ccc2dcff;
-    sel-fg:        #332d41ff;
-    border-col:    #49454fcc;
+    bg:            #101418fa;
+    msg-bg:        #1c2024ff;
+    card-bg:       #181c20ff;
+    card-border:   #42474e88;
+    fg:            #e0e2e8ff;
+    fg-muted:      #c2c7cfff;
+    accent:        #9bcbfbff;
+    sel-fg:        #003353ff;
+    border-col:    #42474ecc;
 
-    active-bg:     #4a4458ff;
-    active-border: #ccc2dc66;
-    active-fg:     #e8def8ff;
+    active-bg:     #0e4a73ff;
+    active-border: #9bcbfb66;
+    active-fg:     #cee5ffff;
 
-    empty-bg:      #211f2699;
-    empty-border:  #49454f55;
-    empty-fg:      #cac4d0ff;
+    empty-bg:      #1c202499;
+    empty-border:  #42474e55;
+    empty-fg:      #c2c7cfff;
 
     font: "Inter 11";
     background-color: transparent;

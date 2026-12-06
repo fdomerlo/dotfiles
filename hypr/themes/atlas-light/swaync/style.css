@@ -2,28 +2,28 @@
    SwayNC - Centro de notificaciones (Atlas-Light · Material 3 Light Scheme)
    ============================================================================== */
 
-@define-color cc-bg rgba(254, 247, 255, 0.96);
-@define-color noti-border-color rgba(202, 196, 208, 0.90);
+@define-color cc-bg rgba(247, 249, 255, 0.96);
+@define-color noti-border-color rgba(194, 199, 207, 0.90);
 @define-color noti-bg rgb(255, 255, 255);
 @define-color noti-bg-opaque rgb(255, 255, 255);
-@define-color noti-bg-darker rgb(236, 230, 240);
-@define-color noti-bg-hover rgb(232, 222, 248);
-@define-color noti-bg-hover-opaque rgb(232, 222, 248);
-@define-color noti-bg-focus rgba(98, 91, 113, 0.12);
-@define-color noti-close-bg rgb(236, 230, 240);
-@define-color noti-close-bg-hover rgb(249, 222, 220);
-@define-color text-color rgb(29, 27, 32);
-@define-color text-color-disabled rgb(73, 69, 79);
-@define-color bg-selected rgb(232, 222, 248);
-@define-color noti-bg-alt rgb(247, 242, 250);
-@define-color surface-highest rgb(230, 224, 233);
-@define-color accent #625b71;
+@define-color noti-bg-darker rgb(230, 232, 238);
+@define-color noti-bg-hover rgb(206, 229, 255);
+@define-color noti-bg-hover-opaque rgb(206, 229, 255);
+@define-color noti-bg-focus rgba(47, 98, 140, 0.12);
+@define-color noti-close-bg rgb(230, 232, 238);
+@define-color noti-close-bg-hover rgb(255, 218, 214);
+@define-color text-color rgb(24, 28, 32);
+@define-color text-color-disabled rgb(66, 71, 78);
+@define-color bg-selected rgb(206, 229, 255);
+@define-color noti-bg-alt rgb(241, 243, 249);
+@define-color surface-highest rgb(224, 226, 232);
+@define-color accent #2f628c;
 @define-color on-accent #ffffff;
-@define-color primary-container #e8def8;
-@define-color on-primary-container #1d192b;
-@define-color tertiary #7d5260;
-@define-color warning #7d5260;
-@define-color critical #b3261e;
+@define-color primary-container #cee5ff;
+@define-color on-primary-container #0e4a73;
+@define-color tertiary #68587a;
+@define-color warning #68587a;
+@define-color critical #ba1a1a;
 
 .notification-row {
   outline: none;
@@ -54,7 +54,7 @@
 .notification-row .notification-background .close-button:hover {
   box-shadow: none;
   background: @noti-close-bg-hover;
-  color: #410e0b;
+  color: #93000a;
   transition: background 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0);
   border: none;
 }
@@ -329,8 +329,8 @@
 }
 
 /* Mpris widget (superficie elevada Material 3 coherente con atlas-light) */
-@define-color mpris-album-art-overlay rgba(236, 230, 240, 0.94);
-@define-color mpris-button-hover rgba(98, 91, 113, 0.16);
+@define-color mpris-album-art-overlay rgba(230, 232, 238, 0.94);
+@define-color mpris-button-hover rgba(47, 98, 140, 0.16);
 
 .widget-mpris .widget-mpris-player {
   padding: 12px 14px;

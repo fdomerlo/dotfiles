@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Apariencia, animaciones e input base (Atlas-Dark · Material 3 Dark Scheme)
--- Superficies plum-charcoal tonales, foco malva pizarra (#ccc2dc) y curvas M3.
+-- Superficies slate azulado tonales, foco azul acero (#9bcbfb) y curvas M3.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -12,9 +12,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde malva M3 (Secondary) en foco; contorno outlineVariant en reposo.
-            active_border   = "rgba(ccc2dccc)",
-            inactive_border = "rgba(49454f88)",
+            -- Borde azul acero M3 (Primary) en foco; contorno outlineVariant en reposo.
+            active_border   = "rgba(9bcbfbcc)",
+            inactive_border = "rgba(42474e88)",
         },
         layout           = "dwindle",
         resize_on_border = true,

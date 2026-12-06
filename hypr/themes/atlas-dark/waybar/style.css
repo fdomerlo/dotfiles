@@ -13,7 +13,7 @@
 
 window#waybar {
     background: transparent;
-    color: #e6e0e9;
+    color: #e0e2e8;
     border: none;
     border-radius: 0;
 }
@@ -23,8 +23,8 @@ window#waybar > box {
     min-height: 34px;
     margin: 5px 8px 0 8px;
     padding: 3px 10px;
-    background: rgba(29, 27, 32, 0.96);
-    border: 1px solid rgba(73, 69, 79, 0.72);
+    background: rgba(24, 28, 32, 0.96);
+    border: 1px solid rgba(66, 71, 78, 0.72);
     border-radius: 18px;
     transition: margin 0.22s cubic-bezier(0.05, 0.7, 0.1, 1.0),
                 border-radius 0.22s cubic-bezier(0.05, 0.7, 0.1, 1.0),
@@ -36,9 +36,9 @@ window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
     padding: 4px 10px 3px 10px;
-    background: rgba(20, 18, 24, 0.98);
+    background: rgba(16, 20, 24, 0.98);
     border: none;
-    border-bottom: 1px solid rgba(73, 69, 79, 0.72);
+    border-bottom: 1px solid rgba(66, 71, 78, 0.72);
     border-radius: 0;
 }
 
@@ -47,8 +47,8 @@ window#waybar.fullscreen > box {
 #custom-launcher {
     font-size: 15.5px;
     font-weight: 700;
-    color: #e8def8;
-    background: #4a4458;
+    color: #cee5ff;
+    /*background: #0e4a73;*/
     padding: 0 12px;
     margin: 4px 4px 4px 2px;
     border-radius: 999px;
@@ -57,12 +57,12 @@ window#waybar.fullscreen > box {
 }
 
 #custom-launcher:hover {
-    background: #ccc2dc;
-    color: #332d41;
+    background: #9bcbfb;
+    color: #003353;
 }
 
 #workspaces {
-    background: #211f26;
+    background: #1c2024;
     border: none;
     border-radius: 999px;
     margin: 4px 4px;
@@ -72,7 +72,7 @@ window#waybar.fullscreen > box {
 #workspaces button {
     padding: 0 9px;
     margin: 0 1px;
-    color: #cac4d0;
+    color: #c2c7cf;
     background: transparent;
     border-radius: 999px;
     font-family: "JetBrains Mono", monospace;
@@ -81,35 +81,35 @@ window#waybar.fullscreen > box {
 }
 
 #workspaces button:hover {
-    color: #e6e0e9;
-    background: #2b2930;
+    color: #e0e2e8;
+    background: #272a2f;
 }
 
 #workspaces button.active {
-    color: #e8def8;
-    background: #4a4458;
+    color: #cee5ff;
+    background: #0e4a73;
     font-weight: 600;
     padding: 0 12px;
 }
 
 #workspaces button.urgent {
-    color: #601410;
-    background: #f2b8b5;
+    color: #690005;
+    background: #ffb4ab;
 }
 
 #custom-media {
-    background: #211f26;
+    background: #1c2024;
     border: none;
     border-radius: 999px;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #ffd8e4;
+    color: #d5e4f7;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #cac4d0;
+    color: #c2c7cf;
     font-weight: 500;
     padding: 0 12px;
     background: transparent;
@@ -148,7 +148,7 @@ window#waybar.empty #window {
     border-radius: 999px;
     margin: 4px 1px;
     padding: 0 10px;
-    color: #cac4d0;
+    color: #c2c7cf;
     transition: background 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0),
                 color 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
@@ -166,152 +166,152 @@ window#waybar.empty #window {
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: #2b2930;
-    color: #e6e0e9;
+    background: #272a2f;
+    color: #e0e2e8;
 }
 
 #custom-sysmon {
-    background: #211f26;
-    color: #cac4d0;
+    background: #1c2024;
+    color: #c2c7cf;
     padding: 0 11px;
 }
 
 #custom-sysmon.warning {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #504061;
+    color: #efdbff;
 }
 
 #custom-sysmon.critical {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
     font-weight: 600;
 }
 
 #power-profiles-daemon {
-    color: #cac4d0;
+    color: #c2c7cf;
 }
 
 #power-profiles-daemon.performance {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
 }
 
 #power-profiles-daemon.power-saver {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #3a4857;
+    color: #d5e4f7;
 }
 
 #idle_inhibitor {
-    color: #cac4d0;
+    color: #c2c7cf;
 }
 
 #idle_inhibitor.activated {
-    background: #4a4458;
-    color: #e8def8;
+    background: #0e4a73;
+    color: #cee5ff;
 }
 
 #battery.charging,
 #battery.plugged {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #3a4857;
+    color: #d5e4f7;
 }
 
 #battery.warning:not(.charging) {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #504061;
+    color: #efdbff;
 }
 
 #battery.critical:not(.charging) {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
     font-weight: 600;
 }
 
 #pulseaudio.muted {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
 }
 
 #network.disconnected {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
 }
 
 #custom-vpn {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #3a4857;
+    color: #d5e4f7;
     font-weight: 600;
 }
 
 #bluetooth.disabled {
-    color: #938f99;
+    color: #8c9198;
 }
 
 #bluetooth.connected {
-    background: #4a4458;
-    color: #e8def8;
+    background: #0e4a73;
+    color: #cee5ff;
 }
 
 #custom-theme {
-    color: #ccc2dc;
+    color: #9bcbfb;
     font-size: 15px;
 }
 
 #custom-theme.mode-isla {
-    background: #4a4458;
-    color: #e8def8;
+    background: #0e4a73;
+    color: #cee5ff;
 }
 
 #custom-notification {
-    color: #cac4d0;
+    color: #c2c7cf;
 }
 
 #custom-notification.notification {
-    background: #4a4458;
-    color: #e8def8;
+    background: #0e4a73;
+    color: #cee5ff;
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #504061;
+    color: #efdbff;
 }
 
 #custom-ai-service {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #504061;
+    color: #efdbff;
 }
 
 #custom-ai-service.idle {
     background: transparent;
-    color: rgba(239, 184, 200, 0.82);
+    color: rgba(211, 191, 230, 0.82);
 }
 
 #custom-ai-service:hover {
-    background: #efb8c8;
-    color: #492532;
+    background: #d3bfe6;
+    color: #382a49;
 }
 
 #custom-nightlight {
-    background: #633b48;
-    color: #ffd8e4;
+    background: #504061;
+    color: #efdbff;
 }
 
 #custom-nightlight:hover {
-    background: #efb8c8;
-    color: #492532;
+    background: #d3bfe6;
+    color: #382a49;
 }
 
 #custom-recording {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
     font-weight: 600;
     animation: recording-pulse 1.2s ease-in-out infinite alternate;
 }
 
 #custom-recording:hover {
-    background: #f2b8b5;
-    color: #601410;
+    background: #ffb4ab;
+    color: #690005;
 }
 
 @keyframes recording-pulse {
@@ -320,14 +320,14 @@ window#waybar.empty #window {
 }
 
 #custom-clock {
-    background: #211f26;
-    color: #e6e0e9;
+    background: #1c2024;
+    color: #e0e2e8;
     font-weight: 600;
     padding: 0 12px;
 }
 
 #tray {
-    background: #211f26;
+    background: #1c2024;
     padding: 0 10px;
 }
 
@@ -337,30 +337,30 @@ window#waybar.empty #window {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: #8c1d18;
+    background-color: #93000a;
     border-radius: 999px;
 }
 
 #custom-power {
-    color: #cac4d0;
+    color: #c2c7cf;
     padding: 0 10px;
     font-size: 16px;
 }
 
 #custom-power:hover {
-    background: #8c1d18;
-    color: #f9dedc;
+    background: #93000a;
+    color: #ffdad6;
 }
 
 /* --- Tooltip --- */
 
 tooltip {
-    background: #211f26;
-    border: 1px solid #49454f;
+    background: #1c2024;
+    border: 1px solid #42474e;
     border-radius: 14px;
 }
 
 tooltip label {
-    color: #e6e0e9;
+    color: #e0e2e8;
     font-family: "Inter", sans-serif;
 }

@@ -3,24 +3,24 @@
  * ============================================================================== */
 
 * {
-    bg:          #141218fa;
-    bg-low:      #1d1b20ff;
-    bg-alt:      #211f26ff;
-    bg-high:     #2b2930ff;
-    divider:     #49454f88;
-    sel-bg:      #4a4458ff;
-    sel-fg:      #e8def8ff;
-    fg:          #e6e0e9ff;
-    fg-muted:    #cac4d0ff;
-    accent:      #ccc2dcff;
-    accent-text: #ccc2dcff;
-    on-accent:   #332d41ff;
-    accent-soft: #ccc2dc44;
-    urgent:      #f2b8b5ff;
-    urgent-bg:   #8c1d18ff;
-    urgent-fg:   #f9dedcff;
-    on-urgent:   #601410ff;
-    border-col:  #49454fcc;
+    bg:          #101418fa;
+    bg-low:      #181c20ff;
+    bg-alt:      #1c2024ff;
+    bg-high:     #272a2fff;
+    divider:     #42474e88;
+    sel-bg:      #0e4a73ff;
+    sel-fg:      #cee5ffff;
+    fg:          #e0e2e8ff;
+    fg-muted:    #c2c7cfff;
+    accent:      #9bcbfbff;
+    accent-text: #9bcbfbff;
+    on-accent:   #003353ff;
+    accent-soft: #9bcbfb44;
+    urgent:      #ffb4abff;
+    urgent-bg:   #93000aff;
+    urgent-fg:   #ffdad6ff;
+    on-urgent:   #690005ff;
+    border-col:  #42474ecc;
 
     font: "Inter 11";
     background-color: transparent;
@@ -163,12 +163,12 @@ element-text {
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #efb8c8ff;
+    highlight: bold underline #d3bfe6ff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #ccc2dcff;
+    highlight: bold underline #9bcbfbff;
 }
 
 textbox-hints {

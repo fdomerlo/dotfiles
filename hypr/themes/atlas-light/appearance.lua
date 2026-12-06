@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Apariencia, animaciones e input base (Atlas-Light · Material 3 Light Scheme)
--- Superficies claras tonales, foco pizarra malva (#625b71) y curvas M3.
+-- Superficies claras tonales, foco azul petróleo (#2f628c) y curvas M3.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -12,9 +12,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Borde pizarra malva M3 (Secondary) en foco; contorno outlineVariant en reposo.
-            active_border   = "rgba(625b71cc)",
-            inactive_border = "rgba(cac4d0cc)",
+            -- Borde azul petróleo M3 (Primary) en foco; contorno outlineVariant en reposo.
+            active_border   = "rgba(2f628ccc)",
+            inactive_border = "rgba(c2c7cfcc)",
         },
         layout           = "dwindle",
         resize_on_border = true,
@@ -31,8 +31,8 @@ hl.config({
             range          = 12,
             render_power   = 3,
             offset         = { 0, 3 },
-            color          = "rgba(29, 27, 32, 0.12)",
-            color_inactive = "rgba(29, 27, 32, 0.05)",
+            color          = "rgba(24, 28, 32, 0.12)",
+            color_inactive = "rgba(24, 28, 32, 0.05)",
         },
 
         blur = {

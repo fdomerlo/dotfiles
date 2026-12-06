@@ -3,23 +3,23 @@
  * ============================================================================== */
 
 * {
-    bg:          #fef7fffa;
-    bg-low:      #f7f2faff;
+    bg:          #f7f9fffa;
+    bg-low:      #f1f3f9ff;
     bg-alt:      #ffffffff;
-    bg-high:     #ece6f0ff;
-    divider:     #cac4d0cc;
-    sel-bg:      #e8def8ff;
-    sel-fg:      #1d192bff;
-    fg:          #1d1b20ff;
-    fg-muted:    #49454fff;
-    accent:      #625b71ff;
+    bg-high:     #e6e8eeff;
+    divider:     #c2c7cfcc;
+    sel-bg:      #cee5ffff;
+    sel-fg:      #0e4a73ff;
+    fg:          #181c20ff;
+    fg-muted:    #42474eff;
+    accent:      #2f628cff;
     on-accent:   #ffffffff;
-    accent-soft: #625b7144;
-    urgent:      #b3261eff;
-    urgent-bg:   #f9dedcff;
-    urgent-fg:   #410e0bff;
+    accent-soft: #2f628c44;
+    urgent:      #ba1a1aff;
+    urgent-bg:   #ffdad6ff;
+    urgent-fg:   #93000aff;
     on-urgent:   #ffffffff;
-    border-col:  #cac4d0ff;
+    border-col:  #c2c7cfff;
 
     font: "Inter 11";
     background-color: transparent;
@@ -162,12 +162,12 @@ element-text {
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #7d5260ff;
+    highlight: bold underline #68587aff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #625b71ff;
+    highlight: bold underline #2f628cff;
 }
 
 textbox-hints {

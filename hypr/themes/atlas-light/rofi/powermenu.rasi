@@ -3,26 +3,26 @@
  * ============================================================================== */
 
 * {
-    bg:            #fef7fffa;
+    bg:            #f7f9fffa;
     msg-bg:        #ffffffff;
-    card-bg:       #f7f2faff;
-    card-border:   #cac4d0cc;
-    fg:            #1d1b20ff;
-    fg-muted:      #49454fff;
-    accent:        #625b71ff;
+    card-bg:       #f1f3f9ff;
+    card-border:   #c2c7cfcc;
+    fg:            #181c20ff;
+    fg-muted:      #42474eff;
+    accent:        #2f628cff;
     sel-fg:        #ffffffff;
-    border-col:    #cac4d0ff;
+    border-col:    #c2c7cfff;
 
-    warn:          #31111dff;
-    warn-bg:       #ffd8e4ff;
-    warn-border:   #7d526055;
-    warn-sel:      #7d5260ff;
+    warn:          #504061ff;
+    warn-bg:       #efdbffff;
+    warn-border:   #68587a55;
+    warn-sel:      #68587aff;
     warn-sel-fg:   #ffffffff;
 
-    danger:        #410e0bff;
-    danger-bg:     #f9dedcff;
-    danger-border: #b3261e55;
-    danger-sel:    #b3261eff;
+    danger:        #93000aff;
+    danger-bg:     #ffdad6ff;
+    danger-border: #ba1a1a55;
+    danger-sel:    #ba1a1aff;
     danger-sel-fg: #ffffffff;
 
     font: "Inter 11";
