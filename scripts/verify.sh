@@ -591,6 +591,8 @@ else
              "$HOME/.config/hypr/conf/plugins.lua" \
              "$HOME/.config/hypr/conf/local.lua" \
              "$HOME/.config/hypr/conf/webapps.lua" \
+             "$HOME/.config/hypr/conf/smart-gaps.lua" \
+             "$HOME/.config/hypr/scripts/smart-gaps-sync.sh" \
              "$HOME/.config/hypr/conf/appearance.lua" \
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \

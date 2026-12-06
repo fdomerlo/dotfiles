@@ -1,20 +1,25 @@
 /* ==============================================================================
- * Rofi 2.0 - Atlas-Light (Slate mineral claro · pizarra y bordes suaves)
+ * Rofi 2.0 - Atlas-Light (Material 3 · Light Scheme)
  * ============================================================================== */
 
 * {
-    bg:          #f3f5f8f7;
-    bg-alt:      #ebeef2ff;
-    row-bg:      #fafbfce0;
-    divider:     #435a7524;
-    sel-bg:      #dde3ebff;
-    fg:          #181e26ff;
-    fg-muted:    #646f7dff;
-    accent:      #435a75ff;
-    accent-soft: #435a7555;
-    sel-fg:      #fafbfcff;
-    urgent:      #b4232eff;
-    border-col:  #435a7538;
+    bg:          #fef7fffa;
+    bg-low:      #f7f2faff;
+    bg-alt:      #ffffffff;
+    bg-high:     #ece6f0ff;
+    divider:     #cac4d0cc;
+    sel-bg:      #eaddffff;
+    sel-fg:      #21005dff;
+    fg:          #1d1b20ff;
+    fg-muted:    #49454fff;
+    accent:      #65558fff;
+    on-accent:   #ffffffff;
+    accent-soft: #65558f44;
+    urgent:      #b3261eff;
+    urgent-bg:   #f9dedcff;
+    urgent-fg:   #410e0bff;
+    on-urgent:   #ffffffff;
+    border-col:  #cac4d0ff;
 
     font: "Inter 11";
     background-color: transparent;
@@ -32,7 +37,7 @@ window {
     background-color: @bg;
     border: 1px solid;
     border-color: @border-col;
-    border-radius: 16px;
+    border-radius: 20px;
 }
 
 mainbox {
@@ -46,9 +51,8 @@ inputbar {
     padding: 12px 16px;
     spacing: 10px;
     background-color: @bg-alt;
-    border: 1px solid;
-    border-color: @divider;
-    border-radius: 12px;
+    border: 0px;
+    border-radius: 14px;
     children: [ "prompt", "textbox-prompt-colon", "entry" ];
 }
 
@@ -79,37 +83,35 @@ mode-switcher {
     expand: false;
     padding: 5px;
     spacing: 5px;
-    background-color: @bg-alt;
+    background-color: @bg-low;
     border: 1px solid;
     border-color: @divider;
-    border-radius: 12px;
+    border-radius: 999px;
 }
 
 button {
-    padding: 8px 10px;
+    padding: 8px 12px;
     background-color: transparent;
     text-color: @fg-muted;
-    border: 1px solid;
-    border-color: transparent;
-    border-radius: 8px;
+    border: 0px;
+    border-radius: 999px;
     horizontal-align: 0.5;
     vertical-align: 0.5;
     cursor: pointer;
 }
 
 button selected {
+    font: "Inter Bold 11";
     background-color: @accent;
-    border-color: @accent;
-    text-color: @sel-fg;
+    text-color: @on-accent;
 }
 
 message {
     expand: false;
-    padding: 9px 14px;
+    padding: 10px 14px;
     background-color: @bg-alt;
-    border: 1px solid;
-    border-color: @divider;
-    border-radius: 10px;
+    border: 0px;
+    border-radius: 12px;
 }
 
 textbox {
@@ -123,41 +125,36 @@ listview {
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 5px;
+    spacing: 6px;
 }
 
 element {
     padding: 10px 14px;
-    border: 1px solid;
-    border-color: transparent;
-    border-radius: 10px;
+    border: 0px;
+    border-radius: 12px;
     cursor: pointer;
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: @row-bg;
-    border-color: #181e2612;
+    background-color: @bg-alt;
     text-color: @fg;
 }
 
 element selected.normal {
     background-color: @sel-bg;
-    border-color: @accent-soft;
-    text-color: @fg;
+    text-color: @sel-fg;
 }
 
 element normal.urgent,
 element alternate.urgent {
-    background-color: @row-bg;
-    border-color: #b4232e33;
-    text-color: @urgent;
+    background-color: @urgent-bg;
+    text-color: @urgent-fg;
 }
 
 element selected.urgent {
     background-color: @urgent;
-    border-color: @urgent;
-    text-color: @sel-fg;
+    text-color: @on-urgent;
 }
 
 element-text {
@@ -165,12 +162,12 @@ element-text {
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #8a5a00ff;
+    highlight: bold underline #7d5260ff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #435a75ff;
+    highlight: bold underline #65558fff;
 }
 
 textbox-hints {

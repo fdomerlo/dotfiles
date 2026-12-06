@@ -25,6 +25,10 @@ notify() {
         notify-send -a Hyprland "$@" 2>/dev/null || true
 }
 
+signal_waybar() {
+    pkill -RTMIN+11 waybar 2>/dev/null || true
+}
+
 is_recording() { pgrep -x wf-recorder >/dev/null 2>&1; }
 
 focused_monitor() {
@@ -45,6 +49,7 @@ stop_recording() {
         sleep 0.1
     done
     rm -f "$STATE"
+    signal_waybar
 
     if [ -n "$file" ] && [ -s "$file" ]; then
         notify "Grabación finalizada" "$file"
@@ -90,10 +95,12 @@ start_recording() {
     sleep 0.6
     if ! is_recording; then
         rm -f "$STATE"
+        signal_waybar
         notify "Grabación de pantalla" "wf-recorder no pudo iniciar"
         exit 1
     fi
 
+    signal_waybar
     if [ -n "$output" ]; then
         notify "Grabación iniciada ($output)" "$file"
     else

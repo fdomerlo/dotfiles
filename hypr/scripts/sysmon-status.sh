@@ -70,7 +70,11 @@ read_cpu_temp() {
         raw="$(<"$tz/temp")"
         if [[ "$raw" =~ ^[0-9]+$ ]] && [ "$raw" -gt 1000 ] && [ "$raw" -lt 150000 ]; then
             CPU_TEMP_C="$((raw / 1000))"
-            tz_type="$(cat "$tz/type" 2>/dev/null || printf 'thermal')"
+            if [ -r "$tz/type" ]; then
+                tz_type="$(<"$tz/type")"
+            else
+                tz_type="thermal"
+            fi
             CPU_SENSOR="$tz_type"
             return 0
         fi
@@ -127,7 +131,11 @@ mem_stats="$(awk '
 ' /proc/meminfo 2>/dev/null || printf -- '--G|n/d|0|n/d\n')"
 
 IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
-load_avg="$(awk '{printf "%s %s %s", $1, $2, $3}' /proc/loadavg 2>/dev/null || printf 'n/d')"
+if read -r l1 l2 l3 _ </proc/loadavg 2>/dev/null; then
+    load_avg="${l1} ${l2} ${l3}"
+else
+    load_avg="n/d"
+fi
 
 text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
 
@@ -140,11 +148,11 @@ fi
 
 tooltip="${temp_line}"$'\n'"Memoria RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
 
-if command -v jq >/dev/null 2>&1; then
-    jq -nc --arg text "$text" --arg cls "$class" --arg tip "$tooltip" \
-        '{text: $text, class: $cls, tooltip: $tip}'
-else
-    escaped_tooltip="${tooltip//$'\n'/\\n}"
-    printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
-        "$text" "$class" "$escaped_tooltip"
-fi
+esc_text="${text//\\/\\\\}"
+esc_text="${esc_text//\"/\\\"}"
+esc_tip="${tooltip//\\/\\\\}"
+esc_tip="${esc_tip//\"/\\\"}"
+esc_tip="${esc_tip//$'\n'/\\n}"
+
+printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
+    "$esc_text" "$class" "$esc_tip"

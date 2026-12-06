@@ -10,6 +10,7 @@ set -u
 
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 SIG="${HYPRLAND_INSTANCE_SIGNATURE:-}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 if [ -z "$SIG" ]; then
     echo "start-waybar: HYPRLAND_INSTANCE_SIGNATURE no está definido" >&2
@@ -32,17 +33,36 @@ fi
 
 # Reparar el arranque de audio antes de que Waybar conecte el módulo
 # pulseaudio: si WirePlumber dejó solo Dummy Output, se reinicia una vez.
-"$HOME/.config/hypr/scripts/audio-init.sh" || true
+"$CONFIG_HOME/hypr/scripts/audio-init.sh" || true
 
 # Si systemd u otra instancia ya lo arrancó, no duplicar la barra.
 if pgrep -x waybar >/dev/null 2>&1; then
     exit 0
 fi
 
-# Al matar Waybar, sus suscripciones a swaync quedan huérfanas (PPID 1).
-# Limpiarlas evita acumular un `swaync-client -swb` por cada reinicio.
-for pid in $(pgrep -f '^swaync-client -swb$' 2>/dev/null); do
-    [ "$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')" = "1" ] && kill "$pid" 2>/dev/null || true
+# Al matar Waybar, sus suscripciones continuas pueden quedar huérfanas (PPID 1).
+# Limpiarlas evita acumular procesos por cada reinicio.
+for pattern in '^swaync-client -swb$' '^playerctl -F metadata '; do
+    for pid in $(pgrep -f "$pattern" 2>/dev/null); do
+        [ "$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')" = "1" ] && kill "$pid" 2>/dev/null || true
+    done
 done
+
+# En modo "isla" (Smart Gaps desactivadas), conservar la barra en estilo isla
+# flotante incluso con una sola ventana (.solo), manteniendo .fullscreen acoplada.
+SG_MODE="auto"
+MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
+if [ -f "$MODE_FILE" ]; then
+    case "$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)" in
+        isla|islands|island|notch) SG_MODE="isla" ;;
+    esac
+fi
+
+if [ "$SG_MODE" = "isla" ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
+    ISLAND_CSS="$CONFIG_HOME/waybar/island-style.css"
+    sed 's/window#waybar\.solo > box/window#waybar.solo-disabled > box/g' \
+        "$CONFIG_HOME/waybar/style.css" >"$ISLAND_CSS"
+    exec waybar -s "$ISLAND_CSS" "$@"
+fi
 
 exec waybar "$@"

@@ -47,8 +47,8 @@ hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(launcher .. " dev"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/ai.sh open"))
 hl.bind(mod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "/ai.sh explain"))
 
--- Intercambiador de temas (cyber-*, soft-*, atlas-* y folio-*, claro/oscuro).
-hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(menuToggle .. " 'Temas' " .. scripts .. "/theme-switch.sh menu"))
+-- Apariencia rápida (claro/oscuro, Smart Gaps auto/isla, wallpapers y paletas).
+hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(menuToggle .. " 'Apariencia' " .. scripts .. "/appearance-menu.sh"))
 
 -- Descubrimiento: cheatsheet de atajos activos.
 -- En latam "/" es Shift+7 y colisiona con mover ventana a workspace 7; usamos F1.

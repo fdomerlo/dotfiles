@@ -1,25 +1,25 @@
 /* ==============================================================================
- * Rofi 2.0 - Selector visual de ventanas y workspaces Atlas-Dark (Slate)
+ * Rofi 2.0 - Selector visual de ventanas y workspaces Atlas-Dark (Material 3)
  * ============================================================================== */
 
 * {
-    bg:            #0f1216f7;
-    msg-bg:        #1e242cff;
-    card-bg:       #161b21eb;
-    card-border:   #e6ebf014;
-    fg:            #f0f4f8ff;
-    fg-muted:      #a0acb8ff;
-    accent:        #8fa7c2ff;
-    sel-fg:        #0f1216ff;
-    border-col:    #8fa7c233;
+    bg:            #141218fa;
+    msg-bg:        #211f26ff;
+    card-bg:       #1d1b20ff;
+    card-border:   #49454f88;
+    fg:            #e6e0e9ff;
+    fg-muted:      #cac4d0ff;
+    accent:        #d0bcfeff;
+    sel-fg:        #381e72ff;
+    border-col:    #49454fcc;
 
-    active-bg:     #2a3644ff;
-    active-border: #8fa7c266;
-    active-fg:     #f0f4f8ff;
+    active-bg:     #4f378bff;
+    active-border: #d0bcfe66;
+    active-fg:     #eaddffff;
 
-    empty-bg:      #161b2199;
-    empty-border:  #e6ebf00d;
-    empty-fg:      #a0acb8ff;
+    empty-bg:      #211f2699;
+    empty-border:  #49454f55;
+    empty-fg:      #cac4d0ff;
 
     font: "Inter 11";
     background-color: transparent;
@@ -36,7 +36,7 @@ window {
     background-color: @bg;
     border: 1px solid;
     border-color: @border-col;
-    border-radius: 16px;
+    border-radius: 20px;
 }
 
 mainbox {
@@ -48,9 +48,8 @@ mainbox {
 message {
     padding: 11px 16px;
     background-color: @msg-bg;
-    border: 1px solid;
-    border-color: @card-border;
-    border-radius: 10px;
+    border: 0px;
+    border-radius: 14px;
 }
 
 textbox {
@@ -74,7 +73,7 @@ listview {
 element {
     padding: 20px 18px;
     border: 1px solid;
-    border-radius: 12px;
+    border-radius: 16px;
     cursor: pointer;
     children: [ "element-text" ];
 }

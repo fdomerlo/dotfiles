@@ -22,6 +22,10 @@ notify() {
         notify-send -a Hyprland "$@" 2>/dev/null || true
 }
 
+signal_waybar() {
+    pkill -RTMIN+12 waybar 2>/dev/null || true
+}
+
 if ! command -v hyprsunset >/dev/null 2>&1; then
     notify "Luz nocturna" "Falta hyprsunset"
     exit 1
@@ -39,9 +43,11 @@ fi
 if [ -f "$STATE" ]; then
     hyprctl hyprsunset temperature "$NEUTRAL" >/dev/null 2>&1 || true
     rm -f "$STATE"
+    signal_waybar
     notify "Luz nocturna desactivada" "${NEUTRAL}K"
 else
     hyprctl hyprsunset temperature "$WARM" >/dev/null 2>&1 || true
     : >"$STATE"
+    signal_waybar
     notify "Luz nocturna activada" "${WARM}K"
 fi

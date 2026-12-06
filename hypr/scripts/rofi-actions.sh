@@ -154,18 +154,28 @@ list_estilo() {
         theme_label="$("$SCRIPTS/theme-switch.sh" current 2>/dev/null || echo "ninguno")"
     fi
 
+    local sg_mode="auto" sg_label="Automático (Smart Gaps)"
+    if [ -x "$SCRIPTS/smart-gaps-sync.sh" ]; then
+        sg_mode="$("$SCRIPTS/smart-gaps-sync.sh" status 2>/dev/null || echo "auto")"
+    fi
+    if [ "$sg_mode" = "isla" ]; then
+        sg_label="Siempre Isla (gaps y barra flotante)"
+    fi
+
     local nl_title="Activar luz nocturna (4000K)"
     local nl_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight.state"
     if [ -f "$nl_state" ] && grep -qx 'on' "$nl_state" 2>/dev/null; then
         nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "theme-menu"    "󰔎" "Elegir tema (actual: $theme_label)"       "Super+Shift+T" "tema theme cyber-dark cyber-light soft-light soft-dark atlas-dark atlas-light folio-dark folio-light claro oscuro apariencia estilo"
-    emit_row "theme-toggle"  "󰸉" "Alternar tema rápido"                     ""              "tema toggle alternar cambiar estilo"
-    emit_row "lock-menu"     "󰌾" "Estilo de pantalla de bloqueo"            ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
-    emit_row "wall-next"     "󰸨" "Siguiente wallpaper"                      "Super+W"       "wallpaper fondo pantalla imagen siguiente"
-    emit_row "nightlight"    "󰖔" "$nl_title"                                "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
-    emit_row "swaync-toggle" "󰂚" "Centro de notificaciones (SwayNC)"        "Super+N"       "notificaciones swaync panel alertas"
+    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
+    emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar bordes redondeo"
+    emit_row "theme-menu"      "󰸉" "Elegir paleta (8 temas)"                     ""              "tema theme cyber-dark cyber-light soft-light soft-dark atlas-dark atlas-light folio-dark folio-light"
+    emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
+    emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
+    emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
+    emit_row "swaync-toggle"   "󰂚" "Centro de notificaciones (SwayNC)"            "Super+N"       "notificaciones swaync panel alertas"
 }
 
 list_sistema() {
@@ -220,12 +230,14 @@ run_action() {
         ocr-region)    detach_delayed 0.22 "$SCRIPTS/ocr-region.sh" ;;
 
         # Estilo
-        theme-menu)    detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Temas' "$SCRIPTS/theme-switch.sh" menu ;;
-        theme-toggle)  detach "$SCRIPTS/theme-switch.sh" toggle ;;
-        lock-menu)     detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Lockscreen' "$SCRIPTS/lockscreen-switch.sh" menu ;;
-        wall-next)     detach "$SCRIPTS/wallpaper.sh" --next ;;
-        nightlight)    detach "$SCRIPTS/nightlight-toggle.sh" ;;
-        swaync-toggle) detach_delayed 0.04 swaync-client -t -sw ;;
+        appearance-menu) detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Apariencia' "$SCRIPTS/appearance-menu.sh" ;;
+        theme-polarity)  detach "$SCRIPTS/theme-switch.sh" toggle-polarity ;;
+        smart-gaps)      detach "$SCRIPTS/smart-gaps-sync.sh" toggle ;;
+        theme-menu)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Temas' "$SCRIPTS/theme-switch.sh" menu ;;
+        lock-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Lockscreen' "$SCRIPTS/lockscreen-switch.sh" menu ;;
+        wall-next)       detach "$SCRIPTS/wallpaper.sh" --next ;;
+        nightlight)      detach "$SCRIPTS/nightlight-toggle.sh" ;;
+        swaync-toggle)   detach_delayed 0.04 swaync-client -t -sw ;;
 
         # Sistema
         network)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Red:' "$SCRIPTS/network-menu.sh" ;;

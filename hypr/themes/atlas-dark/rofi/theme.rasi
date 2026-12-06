@@ -1,20 +1,26 @@
 /* ==============================================================================
- * Rofi 2.0 - Atlas-Dark (Slate oscuro · acero pizarra y bordes suaves)
+ * Rofi 2.0 - Atlas-Dark (Material 3 · Dark Scheme)
  * ============================================================================== */
 
 * {
-    bg:          #0f1216f7;
-    bg-alt:      #1e242cff;
-    row-bg:      #161b21eb;
-    divider:     #8fa7c224;
-    sel-bg:      #2a3644ff;
-    fg:          #f0f4f8ff;
-    fg-muted:    #a0acb8ff;
-    accent:      #8fa7c2ff;
-    accent-soft: #8fa7c255;
-    sel-fg:      #0f1216ff;
-    urgent:      #ff8f8fff;
-    border-col:  #8fa7c233;
+    bg:          #141218fa;
+    bg-low:      #1d1b20ff;
+    bg-alt:      #211f26ff;
+    bg-high:     #2b2930ff;
+    divider:     #49454f88;
+    sel-bg:      #4f378bff;
+    sel-fg:      #eaddffff;
+    fg:          #e6e0e9ff;
+    fg-muted:    #cac4d0ff;
+    accent:      #d0bcfeff;
+    accent-text: #d0bcfeff;
+    on-accent:   #381e72ff;
+    accent-soft: #d0bcfe44;
+    urgent:      #f2b8b5ff;
+    urgent-bg:   #8c1d18ff;
+    urgent-fg:   #f9dedcff;
+    on-urgent:   #601410ff;
+    border-col:  #49454fcc;
 
     font: "Inter 11";
     background-color: transparent;
@@ -32,7 +38,7 @@ window {
     background-color: @bg;
     border: 1px solid;
     border-color: @border-col;
-    border-radius: 16px;
+    border-radius: 20px;
 }
 
 mainbox {
@@ -46,15 +52,14 @@ inputbar {
     padding: 12px 16px;
     spacing: 10px;
     background-color: @bg-alt;
-    border: 1px solid;
-    border-color: @divider;
-    border-radius: 12px;
+    border: 0px;
+    border-radius: 14px;
     children: [ "prompt", "textbox-prompt-colon", "entry" ];
 }
 
 prompt {
     font: "Inter Bold 11.5";
-    text-color: @accent;
+    text-color: @accent-text;
     vertical-align: 0.5;
 }
 
@@ -79,37 +84,35 @@ mode-switcher {
     expand: false;
     padding: 5px;
     spacing: 5px;
-    background-color: @bg-alt;
+    background-color: @bg-low;
     border: 1px solid;
     border-color: @divider;
-    border-radius: 12px;
+    border-radius: 999px;
 }
 
 button {
-    padding: 8px 10px;
+    padding: 8px 12px;
     background-color: transparent;
     text-color: @fg-muted;
-    border: 1px solid;
-    border-color: transparent;
-    border-radius: 8px;
+    border: 0px;
+    border-radius: 999px;
     horizontal-align: 0.5;
     vertical-align: 0.5;
     cursor: pointer;
 }
 
 button selected {
+    font: "Inter Bold 11";
     background-color: @accent;
-    border-color: @accent;
-    text-color: @sel-fg;
+    text-color: @on-accent;
 }
 
 message {
     expand: false;
-    padding: 9px 14px;
+    padding: 10px 14px;
     background-color: @bg-alt;
-    border: 1px solid;
-    border-color: @divider;
-    border-radius: 10px;
+    border: 0px;
+    border-radius: 12px;
 }
 
 textbox {
@@ -123,41 +126,36 @@ listview {
     fixed-height: true;
     dynamic: false;
     scrollbar: false;
-    spacing: 5px;
+    spacing: 6px;
 }
 
 element {
     padding: 10px 14px;
-    border: 1px solid;
-    border-color: transparent;
-    border-radius: 10px;
+    border: 0px;
+    border-radius: 12px;
     cursor: pointer;
 }
 
 element normal.normal,
 element alternate.normal {
-    background-color: @row-bg;
-    border-color: #e6ebf00d;
+    background-color: @bg-low;
     text-color: @fg;
 }
 
 element selected.normal {
     background-color: @sel-bg;
-    border-color: @accent-soft;
-    text-color: @fg;
+    text-color: @sel-fg;
 }
 
 element normal.urgent,
 element alternate.urgent {
-    background-color: @row-bg;
-    border-color: #ff8f8f33;
-    text-color: @urgent;
+    background-color: @urgent-bg;
+    text-color: @urgent-fg;
 }
 
 element selected.urgent {
     background-color: @urgent;
-    border-color: @urgent;
-    text-color: @sel-fg;
+    text-color: @on-urgent;
 }
 
 element-text {
@@ -165,12 +163,12 @@ element-text {
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
-    highlight: bold underline #f0c674ff;
+    highlight: bold underline #efb8c8ff;
     cursor: inherit;
 }
 
 element-text selected {
-    highlight: bold underline #b8cde3ff;
+    highlight: bold underline #d0bcfeff;
 }
 
 textbox-hints {

@@ -17,6 +17,7 @@
     "battery",
     "pulseaudio",
     "network",
+    "custom/theme",
     "custom/notification",
     "custom/clock",
     "custom/power"
@@ -43,8 +44,9 @@
   "custom/media": {
     "format": "󰝚 {text}",
     "max-length": 35,
-    "interval": 3,
-    "exec": "playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null",
+    "exec": "playerctl -F metadata --format '{{artist}} - {{title}}' 2>/dev/null",
+    "hide-empty-text": true,
+    "restart-interval": 5,
     "on-click": "playerctl play-pause",
     "on-scroll-up": "playerctl next",
     "on-scroll-down": "playerctl previous",
@@ -61,7 +63,7 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/sysmon-status.sh",
     "return-type": "json",
-    "interval": 2,
+    "interval": 5,
     "on-click": "kitty -- btop",
     "tooltip": true
   },
@@ -132,7 +134,8 @@
   "custom/vpn": {
     "format": "{}",
     "exec": "~/.config/hypr/scripts/vpn-status.sh",
-    "interval": 2,
+    "interval": 15,
+    "signal": 13,
     "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Red:' ~/.config/hypr/scripts/network-menu.sh",
     "tooltip": true,
     "return-type": "json"
@@ -148,6 +151,17 @@
     "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t({device_battery_percentage}%)",
     "on-click": "blueman-manager"
+  },
+
+  "custom/theme": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/theme-status.sh",
+    "return-type": "json",
+    "signal": 14,
+    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Apariencia' ~/.config/hypr/scripts/appearance-menu.sh",
+    "on-click-right": "~/.config/hypr/scripts/theme-switch.sh toggle-polarity",
+    "on-click-middle": "~/.config/hypr/scripts/smart-gaps-sync.sh toggle",
+    "tooltip": true
   },
 
   "custom/notification": {
@@ -175,7 +189,7 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/ai-service-status.sh",
     "return-type": "json",
-    "interval": 5,
+    "interval": 30,
     "signal": 9,
     "on-click": "~/.config/hypr/scripts/launcher-toggle.sh dev",
     "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
@@ -187,7 +201,7 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/nightlight-status.sh",
     "return-type": "json",
-    "interval": 2,
+    "signal": 12,
     "hide-empty-text": true,
     "on-click": "~/.config/hypr/scripts/nightlight-toggle.sh",
     "tooltip": true
@@ -197,7 +211,7 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/recording-status.sh",
     "return-type": "json",
-    "interval": 1,
+    "signal": 11,
     "hide-empty-text": true,
     "on-click": "~/.config/hypr/scripts/screen-record.sh",
     "tooltip": true
@@ -207,7 +221,7 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/clock-weather.sh",
     "return-type": "json",
-    "interval": 15,
+    "interval": 30,
     "signal": 10,
     "on-click": "gnome-calendar",
     "on-click-right": "sh -c '~/.config/hypr/scripts/weather.sh --force >/dev/null 2>&1 && pkill -RTMIN+10 waybar'",

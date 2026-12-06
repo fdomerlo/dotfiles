@@ -1,7 +1,6 @@
 -- ==============================================================================
--- Apariencia, animaciones e input base (Atlas-Light · Instrumento de precisión)
--- Slate mineral claro, foco pizarra, geometría compacta y respuesta seca.
--- Color solo en estados reales; el resto, neutro y silencioso.
+-- Apariencia, animaciones e input base (Atlas-Light · Material 3 Light Scheme)
+-- Superficies claras tonales, foco violeta (#65558f) y curvas M3.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -13,9 +12,9 @@ hl.config({
         gaps_out    = 6,
         border_size = 1,
         col = {
-            -- Separación serena: borde pizarra contenido en foco; casi invisible en reposo.
-            active_border   = "rgba(67, 90, 117, 0.78)",
-            inactive_border = "rgba(24, 30, 38, 0.10)",
+            -- Borde violeta M3 en foco; contorno outlineVariant en reposo.
+            active_border   = "rgba(65558fcc)",
+            inactive_border = "rgba(cac4d0cc)",
         },
         layout           = "dwindle",
         resize_on_border = true,
@@ -23,7 +22,7 @@ hl.config({
     },
 
     decoration = {
-        rounding         = 12,
+        rounding         = 14,
         active_opacity   = 1.0,
         inactive_opacity = 0.97,
 
@@ -32,8 +31,8 @@ hl.config({
             range          = 12,
             render_power   = 3,
             offset         = { 0, 3 },
-            color          = "rgba(24, 30, 38, 0.12)",
-            color_inactive = "rgba(24, 30, 38, 0.05)",
+            color          = "rgba(29, 27, 32, 0.12)",
+            color_inactive = "rgba(29, 27, 32, 0.05)",
         },
 
         blur = {
@@ -106,34 +105,30 @@ hl.config({
     },
 })
 
--- Curva suave y orgánica, sin brusquedad técnica
-hl.curve("atlas_ease", { type = "bezier", points = { { 0.2, 1.0 }, { 0.3, 1.0 } } })
+-- Curvas Material 3 Expressive (deceleration + expressive)
+hl.curve("m3_decel",      { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1.0 } } })
+hl.curve("m3_expressive", { type = "bezier", points = { { 0.16, 1.0 }, { 0.24, 1.0 } } })
 
-hl.animation({ leaf = "windows",          enabled = true, speed = 2, bezier = "atlas_ease", style = "slide 92%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2, bezier = "atlas_ease", style = "slide 92%" })
-hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2, bezier = "atlas_ease" })
-hl.animation({ leaf = "fade",             enabled = true, speed = 2, bezier = "atlas_ease" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 3, bezier = "atlas_ease", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "atlas_ease", style = "slidevert" })
-hl.animation({ leaf = "layers",           enabled = true, speed = 2, bezier = "atlas_ease", style = "fade" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 2, bezier = "m3_expressive", style = "slide 92%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 2, bezier = "m3_decel",      style = "slide 92%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2, bezier = "m3_expressive" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 2, bezier = "m3_decel" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3, bezier = "m3_expressive", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "m3_expressive", style = "slidevert" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 2, bezier = "m3_decel",      style = "fade" })
 
--- Smart Gaps: aprovecha el 100% del área con una sola ventana en tiling o maximizada
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-
-hl.window_rule({
-    name        = "no-gaps-wtv1",
-    match       = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding    = 0,
-})
-
-hl.window_rule({
-    name        = "no-gaps-f1",
-    match       = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding    = 0,
-})
+-- Smart Gaps configurables (automático w[tv1]/f[1] o modo isla vía smart-gaps-sync.sh)
+local smart_gaps_cfg = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/hypr/conf/smart-gaps.lua"
+local sg_file = io.open(smart_gaps_cfg, "r")
+if sg_file then
+    sg_file:close()
+    dofile(smart_gaps_cfg)
+else
+    hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+    hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+    hl.window_rule({ name = "no-gaps-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
+    hl.window_rule({ name = "no-gaps-f1",   match = { float = false, workspace = "f[1]" },   border_size = 0, rounding = 0 })
+end
 
 -- Capas Wayland con transiciones suaves
 hl.layer_rule({

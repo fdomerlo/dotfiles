@@ -12,6 +12,8 @@
 #   theme-switch.sh list            # lista los temas disponibles
 #   theme-switch.sh menu            # selector con fuzzel
 #   theme-switch.sh toggle          # alterna al siguiente tema
+#   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
+#   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -34,6 +36,13 @@ polarity_for_theme() {
         *light*) printf 'light' ;;
         *)       printf 'dark' ;;
     esac
+}
+
+family_for_theme() {
+    local t="$1"
+    t="${t%-dark}"
+    t="${t%-light}"
+    printf '%s' "$t"
 }
 
 sync_btop_theme() {
@@ -86,6 +95,11 @@ current_theme() {
 }
 
 reload_desktop() {
+    # Asegurar smart-gaps.lua actualizado antes de recargar Hyprland.
+    if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
+        "$HYPR_DIR/scripts/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
+    fi
+
     # Hyprland recarga apariencia, bordes, sombras y animaciones.
     hyprctl reload >/dev/null 2>&1 || true
 
@@ -186,6 +200,28 @@ toggle_theme() {
     apply_theme "$next" "${1:-1}"
 }
 
+apply_polarity() {
+    local target_polarity="$1" reload="${2:-1}"
+    local current family candidate
+    current="$(current_theme || echo "atlas-dark")"
+    family="$(family_for_theme "$current")"
+    candidate="${family}-${target_polarity}"
+    if [ ! -d "$THEMES_DIR/$candidate" ]; then
+        candidate="atlas-${target_polarity}"
+    fi
+    apply_theme "$candidate" "$reload"
+}
+
+toggle_polarity() {
+    local current
+    current="$(current_theme || echo "atlas-dark")"
+    if [ "$(polarity_for_theme "$current")" = "light" ]; then
+        apply_polarity "dark" "${1:-1}"
+    else
+        apply_polarity "light" "${1:-1}"
+    fi
+}
+
 reload=1
 if [ "${1:-}" = "--no-reload" ]; then
     reload=0
@@ -204,6 +240,12 @@ case "${1:-}" in
         ;;
     toggle)
         toggle_theme "$reload"
+        ;;
+    toggle-polarity|polarity)
+        toggle_polarity "$reload"
+        ;;
+    dark|light)
+        apply_polarity "$1" "$reload"
         ;;
     -h|--help)
         sed -n '2,20p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'

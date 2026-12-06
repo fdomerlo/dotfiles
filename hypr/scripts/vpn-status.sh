@@ -4,18 +4,28 @@
 # ==============================================================================
 set -euo pipefail
 
-active_vpns=()
+vpn_name=""
 while IFS= read -r line; do
-    [ -n "$line" ] && active_vpns+=("$line")
-done < <(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | grep -E ':(vpn|wireguard)$' | sed -E 's/:(vpn|wireguard)$//' || true)
+    case "$line" in
+        *:vpn)
+            vpn_name="${line%:vpn}"
+            break
+            ;;
+        *:wireguard)
+            vpn_name="${line%:wireguard}"
+            break
+            ;;
+    esac
+done < <(nmcli -t -f NAME,TYPE connection show --active 2>/dev/null || true)
 
-if [ "${#active_vpns[@]}" -gt 0 ]; then
-    vpn_name="${active_vpns[0]}"
+if [ -n "$vpn_name" ]; then
     if command -v jq >/dev/null 2>&1; then
         jq -nc --arg name "$vpn_name" \
             '{text: (" " + $name), tooltip: ("VPN conectada: " + $name + "\nClick para administrar"), class: "connected"}'
     else
-        printf '{"text": "\uf132 %s", "tooltip": "VPN conectada: %s\\nClick para administrar", "class": "connected"}\n' "$vpn_name" "$vpn_name"
+        esc="${vpn_name//\\/\\\\}"
+        esc="${esc//\"/\\\"}"
+        printf '{"text": "\uf132 %s", "tooltip": "VPN conectada: %s\\nClick para administrar", "class": "connected"}\n' "$esc" "$esc"
     fi
 else
     printf '{"text": "", "tooltip": "Sin VPN activa\\nClick para conectar", "class": "disconnected"}\n'

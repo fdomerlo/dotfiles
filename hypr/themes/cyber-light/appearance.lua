@@ -122,24 +122,18 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 3, bezier = "f
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "fluent_decel", style = "slidevert" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 2, bezier = "fluent_decel", style = "fade" })
 
--- Smart Gaps ("no gaps when only"): aprovecha el 100% del área útil cuando hay
--- una sola ventana visible en tiling (w[tv1]) o maximizada (f[1]).
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-
-hl.window_rule({
-    name        = "no-gaps-wtv1",
-    match       = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding    = 0,
-})
-
-hl.window_rule({
-    name        = "no-gaps-f1",
-    match       = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding    = 0,
-})
+-- Smart Gaps configurables (automático w[tv1]/f[1] o modo isla vía smart-gaps-sync.sh)
+local smart_gaps_cfg = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/hypr/conf/smart-gaps.lua"
+local sg_file = io.open(smart_gaps_cfg, "r")
+if sg_file then
+    sg_file:close()
+    dofile(smart_gaps_cfg)
+else
+    hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+    hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+    hl.window_rule({ name = "no-gaps-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
+    hl.window_rule({ name = "no-gaps-f1",   match = { float = false, workspace = "f[1]" },   border_size = 0, rounding = 0 })
+end
 
 -- Pulido visual de capas Wayland (blur sutil y animaciones rápidas por superficie)
 hl.layer_rule({

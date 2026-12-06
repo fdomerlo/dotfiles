@@ -4,6 +4,10 @@
 # ==============================================================================
 set -euo pipefail
 
+signal_waybar_vpn() {
+    pkill -RTMIN+13 waybar 2>/dev/null || true
+}
+
 # 1. Detectar VPNs configuradas y activas
 all_vpns=()
 while IFS= read -r line; do
@@ -66,6 +70,7 @@ case "$CHOSEN" in
     "󰌆 Desconectar VPN:"*)
         vpn_name=$(printf '%s' "$CHOSEN" | sed -E 's/^󰌆 Desconectar VPN: (.*) \[CONECTADA\]$/\1/')
         if nmcli connection down "$vpn_name" >/dev/null 2>&1; then
+            signal_waybar_vpn
             notify-send -a "NetworkManager" -i network-vpn "VPN Desconectada" "Se ha desconectado de $vpn_name."
         else
             notify-send -a "NetworkManager" -u critical -i dialog-error "Error VPN" "No se pudo desconectar de $vpn_name."
@@ -75,10 +80,12 @@ case "$CHOSEN" in
         vpn_name=$(printf '%s' "$CHOSEN" | sed -E 's/^󰌆 Conectar VPN: (.*) \[DESCONECTADA\]$/\1/')
         notify-send -a "NetworkManager" -i network-vpn "VPN" "Conectando a $vpn_name..."
         if nmcli connection up "$vpn_name" >/dev/null 2>&1; then
+            signal_waybar_vpn
             notify-send -a "NetworkManager" -i network-vpn "VPN Conectada" "Conexión establecida con $vpn_name."
         elif command -v kitty >/dev/null 2>&1; then
             # Si la VPN requiere contraseña o 2FA interactivo, solicitar en terminal.
             if kitty --title "VPN: $vpn_name" -- nmcli --ask connection up "$vpn_name"; then
+                signal_waybar_vpn
                 notify-send -a "NetworkManager" -i network-vpn "VPN Conectada" "Conexión establecida con $vpn_name."
             else
                 notify-send -a "NetworkManager" -u critical -i dialog-error "Error VPN" "No se pudo conectar a $vpn_name. Revisa tus credenciales o conexión."
@@ -89,10 +96,12 @@ case "$CHOSEN" in
         ;;
     "󰤮 Desactivar Wi-Fi"*)
         nmcli radio wifi off
+        signal_waybar_vpn
         notify-send -a "NetworkManager" -i network-wireless-offline "Wi-Fi" "Wi-Fi desactivado."
         ;;
     "󰤨 Activar Wi-Fi"*)
         nmcli radio wifi on
+        signal_waybar_vpn
         notify-send -a "NetworkManager" -i network-wireless "Wi-Fi" "Wi-Fi activado."
         ;;
     "󰢻 Abrir configuración avanzada"*)

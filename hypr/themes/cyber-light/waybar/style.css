@@ -144,6 +144,7 @@ window#waybar.empty #window {
 #network,
 #custom-vpn,
 #bluetooth,
+#custom-theme,
 #custom-notification,
 #custom-nightlight,
 #custom-recording,
@@ -169,6 +170,7 @@ window#waybar.empty #window {
 #network:hover,
 #custom-vpn:hover,
 #bluetooth:hover,
+#custom-theme:hover,
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
@@ -251,6 +253,10 @@ window#waybar.empty #window {
 
 #bluetooth.connected {
     color: #005f73;
+}
+
+#custom-theme {
+    font-size: 15px;
 }
 
 #custom-notification {

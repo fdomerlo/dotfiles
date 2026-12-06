@@ -1,32 +1,32 @@
 /* ==============================================================================
-   SwayOSD - Atlas-Light (Slate mineral claro + píldora pizarra)
+   SwayOSD - Atlas-Light (Material 3 · píldora tonal Light Scheme)
    ============================================================================== */
 
 window#osd {
-    padding: 10px 16px;
+    padding: 10px 18px;
     border-radius: 999px;
-    border: 1px solid rgba(67, 90, 117, 0.22);
-    background: rgba(250, 251, 252, 0.95);
+    border: 1px solid #cac4d0;
+    background: rgba(254, 247, 255, 0.96);
 }
 
 window#osd #container {
     margin: 6px 2px;
-    min-width: 210px;
+    min-width: 220px;
 }
 
 window#osd image {
-    color: #435a75;
+    color: #65558f;
 }
 
 window#osd label {
-    color: #181e26;
+    color: #1d1b20;
     font-family: "Inter", sans-serif;
     font-size: 11px;
     font-weight: bold;
 }
 
 window#osd label.title-4 {
-    color: #181e26;
+    color: #1d1b20;
     font-family: "Inter", sans-serif;
     font-size: 11px;
     font-weight: bold;
@@ -47,12 +47,12 @@ window#osd trough {
     min-height: inherit;
     border-radius: inherit;
     border: none;
-    background: rgba(67, 90, 117, 0.16);
+    background: #e6e0e9;
 }
 
 window#osd progress {
     min-height: inherit;
     border-radius: inherit;
     border: none;
-    background: linear-gradient(90deg, #8ea1b7, #435a75);
+    background: #65558f;
 }

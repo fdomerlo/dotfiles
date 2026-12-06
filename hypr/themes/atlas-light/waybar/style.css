@@ -1,6 +1,6 @@
 /* ==============================================================================
-   Waybar - Atlas-Light (Slate mineral claro + señal pizarra, sin divisores)
-   Instrumento de precisión: denso, silencioso y de alta señal.
+   Waybar - Atlas-Light (Material 3 · Light Scheme)
+   Elevación tonal sin divisores, píldoras semánticas Container/onContainer.
    ============================================================================== */
 
 * {
@@ -13,20 +13,22 @@
 
 window#waybar {
     background: transparent;
-    color: #181e26;
+    color: #1d1b20;
     border: none;
     border-radius: 0;
 }
 
-/* Isla flotante neutra con borde de señal contenido */
+/* Isla flotante tonal (surfaceContainerLow + contorno outlineVariant) */
 window#waybar > box {
     min-height: 34px;
-    margin: 4px 6px 0 6px;
+    margin: 5px 8px 0 8px;
     padding: 3px 10px;
-    background: rgba(250, 251, 252, 0.94);
-    border: 1px solid rgba(67, 90, 117, 0.18);
-    border-radius: 14px;
-    transition: margin 0.18s ease, border-radius 0.18s ease, background 0.18s ease;
+    background: rgba(247, 242, 250, 0.96);
+    border: 1px solid rgba(202, 196, 208, 0.9);
+    border-radius: 18px;
+    transition: margin 0.22s cubic-bezier(0.05, 0.7, 0.1, 1.0),
+                border-radius 0.22s cubic-bezier(0.05, 0.7, 0.1, 1.0),
+                background 0.22s cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 /* Adaptación automática a Smart Gaps (w[tv1] / f[1]) */
@@ -34,9 +36,9 @@ window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
     padding: 4px 10px 3px 10px;
-    background: rgba(250, 251, 252, 0.97);
+    background: rgba(254, 247, 255, 0.98);
     border: none;
-    border-bottom: 1px solid rgba(67, 90, 117, 0.16);
+    border-bottom: 1px solid #cac4d0;
     border-radius: 0;
 }
 
@@ -45,68 +47,69 @@ window#waybar.fullscreen > box {
 #custom-launcher {
     font-size: 15px;
     font-weight: 700;
-    color: #435a75;
-    padding: 0 11px;
-    margin: 4px 2px;
+    color: #21005d;
+    background: #eaddff;
+    padding: 0 12px;
+    margin: 4px 4px 4px 2px;
     border-radius: 999px;
-    background: rgba(67, 90, 117, 0.12);
-    transition: all 0.16s ease;
+    transition: background 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0),
+                color 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #custom-launcher:hover {
-    background: rgba(67, 90, 117, 0.22);
-    color: #314459;
+    background: #65558f;
+    color: #ffffff;
 }
 
 #workspaces {
-    background: transparent;
+    background: #ffffff;
     border: none;
-    border-radius: 0;
+    border-radius: 999px;
     margin: 4px 4px;
-    padding: 0 2px;
+    padding: 2px 3px;
 }
 
 #workspaces button {
-    padding: 0 10px;
-    margin: 0 2px;
-    color: #646f7d;
+    padding: 0 9px;
+    margin: 0 1px;
+    color: #49454f;
     background: transparent;
-    border-radius: 6px;
+    border-radius: 999px;
     font-family: "JetBrains Mono", monospace;
     font-size: 12.5px;
-    transition: all 0.16s ease;
+    transition: all 0.20s cubic-bezier(0.05, 0.7, 0.1, 1.0);
 }
 
 #workspaces button:hover {
-    color: #181e26;
-    background: rgba(67, 90, 117, 0.12);
+    color: #1d1b20;
+    background: #ece6f0;
 }
 
 #workspaces button.active {
-    color: #181e26;
-    background: rgba(67, 90, 117, 0.10);
-    box-shadow: inset 0 -2px 0 #435a75;
+    color: #ffffff;
+    background: #65558f;
     font-weight: 600;
+    padding: 0 12px;
 }
 
 #workspaces button.urgent {
-    color: #fafbfc;
-    background: #b4232e;
+    color: #ffffff;
+    background: #b3261e;
 }
 
 #custom-media {
-    background: transparent;
+    background: #ffffff;
     border: none;
     border-radius: 999px;
     margin: 4px 2px;
     padding: 0 12px;
-    color: #4b5563;
+    color: #1d192b;
 }
 
 /* --- Título de la Ventana --- */
 
 #window {
-    color: #4b5563;
+    color: #49454f;
     font-weight: 500;
     padding: 0 12px;
     background: transparent;
@@ -121,7 +124,7 @@ window#waybar.empty #window {
     margin: 0;
 }
 
-/* --- Módulos Derecha (espaciado aireado sin separadores verticales) --- */
+/* --- Módulos Derecha (píldoras tonales Material 3) --- */
 
 #custom-sysmon,
 #power-profiles-daemon,
@@ -132,6 +135,7 @@ window#waybar.empty #window {
 #network,
 #custom-vpn,
 #bluetooth,
+#custom-theme,
 #custom-notification,
 #custom-ai-service,
 #custom-nightlight,
@@ -143,9 +147,10 @@ window#waybar.empty #window {
     border: none;
     border-radius: 999px;
     margin: 4px 1px;
-    padding: 0 9px;
-    color: #4b5563;
-    transition: background 0.16s ease, color 0.16s ease;
+    padding: 0 10px;
+    color: #49454f;
+    transition: background 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0),
+                color 0.18s cubic-bezier(0.2, 0.0, 0.0, 1.0);
 }
 
 #custom-sysmon:hover,
@@ -157,142 +162,176 @@ window#waybar.empty #window {
 #network:hover,
 #custom-vpn:hover,
 #bluetooth:hover,
+#custom-theme:hover,
 #custom-notification:hover,
 #custom-clock:hover,
 #tray:hover {
-    background: rgba(67, 90, 117, 0.12);
-    color: #181e26;
+    background: #ece6f0;
+    color: #1d1b20;
 }
 
 #custom-sysmon {
-    color: #646f7d;
+    background: #ffffff;
+    color: #49454f;
+    padding: 0 11px;
 }
 
 #custom-sysmon.warning {
-    color: #8a5a00;
+    background: #ffd8e4;
+    color: #31111d;
 }
 
 #custom-sysmon.critical {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
     font-weight: 600;
 }
 
 #power-profiles-daemon {
-    color: #646f7d;
+    color: #49454f;
 }
 
 #power-profiles-daemon.performance {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
 }
 
 #power-profiles-daemon.power-saver {
-    color: #147a5a;
+    background: #e8def8;
+    color: #1d192b;
 }
 
 #idle_inhibitor {
-    color: #646f7d;
+    color: #49454f;
     font-size: 15.5px;
 }
 
 #idle_inhibitor.activated {
-    color: #435a75;
+    background: #eaddff;
+    color: #21005d;
 }
 
 #battery.charging,
 #battery.plugged {
-    color: #147a5a;
+    background: #e8def8;
+    color: #1d192b;
 }
 
 #battery.warning:not(.charging) {
-    color: #8a5a00;
+    background: #ffd8e4;
+    color: #31111d;
 }
 
 #battery.critical:not(.charging) {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
     font-weight: 600;
 }
 
 #pulseaudio.muted {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
 }
 
 #network.disconnected {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
 }
 
 #custom-vpn {
-    color: #147a5a;
+    background: #e8def8;
+    color: #1d192b;
     font-weight: 600;
 }
 
 #bluetooth.disabled {
-    color: #707b88;
+    color: #79747e;
 }
 
 #bluetooth.connected {
-    color: #435a75;
+    background: #eaddff;
+    color: #21005d;
+}
+
+#custom-theme {
+    color: #65558f;
+    font-size: 15px;
+}
+
+#custom-theme.mode-isla {
+    background: #eaddff;
+    color: #21005d;
 }
 
 #custom-notification {
-    color: #646f7d;
+    color: #49454f;
     font-size: 15.5px;
 }
 
 #custom-notification.notification {
-    color: #435a75;
+    background: #eaddff;
+    color: #21005d;
 }
 
 #custom-notification.dnd-none,
 #custom-notification.dnd-notification {
-    color: #8a5a00;
+    background: #ffd8e4;
+    color: #31111d;
 }
 
 #custom-ai-service {
-    color: #6b46c1;
+    background: #ffd8e4;
+    color: #31111d;
 }
 
 #custom-ai-service.idle {
-    color: rgba(107, 70, 193, 0.55);
+    background: transparent;
+    color: rgba(125, 82, 96, 0.85);
 }
 
 #custom-ai-service:hover {
-    background: rgba(107, 70, 193, 0.12);
-    color: #55349e;
+    background: #7d5260;
+    color: #ffffff;
 }
 
 #custom-nightlight {
-    color: #8a5a00;
+    background: #ffd8e4;
+    color: #31111d;
 }
 
 #custom-nightlight:hover {
-    background: rgba(138, 90, 0, 0.14);
-    color: #6b4a00;
+    background: #7d5260;
+    color: #ffffff;
 }
 
 #custom-recording {
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
     font-weight: 600;
     animation: recording-pulse 1.2s ease-in-out infinite alternate;
 }
 
 #custom-recording:hover {
-    background: rgba(180, 35, 46, 0.16);
-    color: #8f1c26;
+    background: #b3261e;
+    color: #ffffff;
 }
 
 @keyframes recording-pulse {
     from { opacity: 1; }
-    to   { opacity: 0.45; }
+    to   { opacity: 0.55; }
 }
 
 #custom-clock {
-    color: #181e26;
+    background: #ffffff;
+    color: #1d1b20;
     font-size: 13.5px;
     font-weight: 600;
+    padding: 0 12px;
 }
 
 #tray {
-    padding: 0 9px;
+    background: #ffffff;
+    padding: 0 10px;
 }
 
 #tray > .passive {
@@ -301,32 +340,32 @@ window#waybar.empty #window {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: rgba(180, 35, 46, 0.25);
+    background-color: #f9dedc;
     border-radius: 999px;
 }
 
 #custom-power {
-    color: #646f7d;
+    color: #49454f;
     padding: 0 10px;
     font-size: 15.5px;
 }
 
 #custom-power:hover {
-    background: rgba(180, 35, 46, 0.16);
-    color: #b4232e;
+    background: #f9dedc;
+    color: #410e0b;
 }
 
 /* --- Tooltip --- */
 
 tooltip {
-    background: rgba(250, 251, 252, 0.98);
-    border: 1px solid rgba(67, 90, 117, 0.26);
-    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #cac4d0;
+    border-radius: 14px;
     padding: 6px 10px;
 }
 
 tooltip label {
-    color: #181e26;
+    color: #1d1b20;
     font-family: "Inter", sans-serif;
     font-size: 13.5px;
     font-weight: 400;

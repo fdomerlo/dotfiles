@@ -70,7 +70,7 @@ link_file() {
 link_file "$HYPR_SRC/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.lua"
 for f in "$HYPR_SRC"/conf/*.lua; do
     base_f="$(basename "$f")"
-    [ "$base_f" = "local.lua" ] || [ "$base_f" = "webapps.lua" ] && continue
+    [ "$base_f" = "local.lua" ] || [ "$base_f" = "webapps.lua" ] || [ "$base_f" = "smart-gaps.lua" ] && continue
     link_file "$f" "$CONFIG_HOME/hypr/conf/$base_f"
 done
 
@@ -101,6 +101,11 @@ if [ ! -e "$WEBAPPS_LUA" ] && [ ! -L "$WEBAPPS_LUA" ]; then
 -- ==============================================================================
 EOF
     ok "$WEBAPPS_LUA (semilla vacía)"
+fi
+
+if [ -x "$HYPR_SRC/scripts/smart-gaps-sync.sh" ]; then
+    bash "$HYPR_SRC/scripts/smart-gaps-sync.sh" --no-reload sync
+    ok "$CONFIG_HOME/hypr/conf/smart-gaps.lua"
 fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
