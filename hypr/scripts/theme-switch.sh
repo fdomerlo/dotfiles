@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (cyber-*, soft-*, atlas-* y folio-*, claro/oscuro).
+# Intercambiador de temas de Hyprland (atlas-*, cyber-*, folio-*, soft-* e init-hud).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,
@@ -175,7 +175,7 @@ show_menu() {
     local current choice
     current="$(current_theme || true)"
     if command -v fuzzel >/dev/null 2>&1; then
-        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 8 2>/dev/null || true)"
+        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 10 2>/dev/null || true)"
     else
         die "fuzzel no está instalado"
     fi

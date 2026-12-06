@@ -26,7 +26,7 @@ active_theme() {
 # de quedar azules cuando el escritorio usa otra paleta.
 accent_for_theme() {
     case "$1" in
-        cyber-dark|cyber-light)   printf 'teal' ;;
+        cyber-dark|cyber-light|init-hud) printf 'teal' ;;
         soft-light|soft-dark)     printf 'green' ;;
         folio-dark|folio-light)   printf 'purple' ;;
         atlas-dark|atlas-light)   printf 'blue' ;;

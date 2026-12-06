@@ -6,7 +6,7 @@
 #   - Alternar Claro ↔ Oscuro en la familia activa
 #   - Modo de Smart Gaps (Automático vs Siempre Isla)
 #   - Siguiente wallpaper y luz nocturna
-#   - Selector directo de las 8 paletas disponibles
+#   - Selector directo de todos los temas disponibles
 # ==============================================================================
 set -euo pipefail
 
@@ -70,7 +70,7 @@ menu_items() {
     done < <(find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
 }
 
-choice="$(menu_items | fuzzel --dmenu --prompt "Apariencia (${current_theme}): " --width 54 --lines 13 2>/dev/null || true)"
+choice="$(menu_items | fuzzel --dmenu --prompt "Apariencia (${current_theme}): " --width 54 --lines 14 2>/dev/null || true)"
 [ -n "$choice" ] || exit 0
 
 case "$choice" in

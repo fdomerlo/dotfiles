@@ -38,6 +38,7 @@ active_theme() {
 
 fallback_color() {
     case "$(active_theme || true)" in
+        init-hud)     printf '#071017' ;;
         cyber-light)  printf '#f2f6f7' ;;
         soft-light)   printf '#f4efe6' ;;
         soft-dark)    printf '#1a1816' ;;
