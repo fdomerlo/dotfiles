@@ -24,6 +24,10 @@ chafa
 zathura
 zathura-pdf-poppler
 imv
+imagemagick
+udiskie
+python3-gi
+gir1.2-gtk-4.0
 gnome-keyring
 seahorse
 libsecret-tools
@@ -40,9 +44,13 @@ network-manager-openvpn
 network-manager-openvpn-gnome
 blueman
 xdg-desktop-portal-gtk
+qt6ct
+qt5ct
+qtwayland5
 xwayland
 adwaita-icon-theme
 bibata-cursor-theme
+gnome-themes-extra
 fonts-inter
 fonts-atkinson-hyperlegible
 fonts-ebgaramond

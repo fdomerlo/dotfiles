@@ -152,7 +152,20 @@ done
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
 done
-link_file "$HYPR_SRC/xdg-desktop-portal/hyprland-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+if [ -f /usr/share/xdg-desktop-portal/portals/termfilechooser.portal ] || [ -f "$HOME/.local/share/xdg-desktop-portal/portals/termfilechooser.portal" ]; then
+    ln -sfn "$HYPR_SRC/xdg-desktop-portal/hyprland-portals-termfilechooser.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+else
+    link_file "$HYPR_SRC/xdg-desktop-portal/hyprland-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+fi
+link_file "$HYPR_SRC/xdg-desktop-portal/termfilechooser-config" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/config"
+link_file "$HYPR_SRC/xdg-desktop-portal/yazi-wrapper.sh" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh"
+link_file "$REPO_DIR/shell/yazi/yazi.desktop" "$HOME/.local/share/applications/yazi.desktop"
+link_file "$REPO_DIR/shell/yazi/package.toml" "$CONFIG_HOME/yazi/package.toml"
+link_file "$REPO_DIR/shell/yazi/yazi-actions.sh" "$CONFIG_HOME/yazi/yazi-actions.sh"
+link_file "$REPO_DIR/shell/yazi/yazi-drag.py" "$CONFIG_HOME/yazi/yazi-drag.py"
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
 
 mkdir -p "$CONFIG_HOME/hypr/wallpapers"
 if [ -f "$HYPR_SRC/wallpapers/default.png" ]; then
@@ -171,7 +184,7 @@ prune_stale_links() {
                "$CONFIG_HOME/waybar" "$CONFIG_HOME/rofi" "$CONFIG_HOME/fuzzel" \
                "$CONFIG_HOME/swappy" "$CONFIG_HOME/wofi" "$CONFIG_HOME/kitty" \
                "$CONFIG_HOME/mako" "$CONFIG_HOME/swaync" "$CONFIG_HOME/swayosd" \
-               "$CONFIG_HOME/quickshell" \
+               "$CONFIG_HOME/quickshell" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser" \
                "$CONFIG_HOME/fontconfig/conf.d" "$CONFIG_HOME/xdg-desktop-portal"; do
         [ -d "$dir" ] || continue
         while IFS= read -r -d '' link; do
@@ -265,6 +278,12 @@ if command -v swayosd-server >/dev/null 2>&1 && pgrep -x swayosd-server >/dev/nu
     pkill -x swayosd-server 2>/dev/null || true
     setsid swayosd-server >/dev/null 2>&1 </dev/null &
     ok "swayosd reiniciado (CSS del tema)."
+fi
+
+# Detener hyprsunset neutro heredado si la luz nocturna no está activa.
+if pgrep -x hyprsunset >/dev/null 2>&1 && [ ! -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr-nightlight.state" ]; then
+    pkill -x hyprsunset 2>/dev/null || true
+    ok "hyprsunset neutro detenido (se inicia bajo demanda)."
 fi
 
 # hypridle: reiniciar para releer hypridle.conf.

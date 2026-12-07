@@ -3,7 +3,7 @@
 #   hjkl / flechas, s (fd), S (rg), d (papelera), r (renombrar), w (tareas),
 #   t t (pestañas), o/O (abrir), c c (copiar ruta), f (filtrar), . (ocultos).
 # C-f se reasigna a rga (búsqueda en PDFs/documentos); para bajar una página
-# quedan <PageDown> y C-d.
+# quedan <PageDown> y C-b.
 
 [[mgr.prepend_keymap]]
 on   = "<F2>"
@@ -39,6 +39,11 @@ desc = "Nueva carpeta"
 on   = "<F8>"
 run  = "remove"
 desc = "Mover a la papelera"
+
+[[mgr.prepend_keymap]]
+on   = "p"
+run  = "plugin smart-paste"
+desc = "Pegar dentro de la carpeta o en la ruta actual"
 
 [[mgr.prepend_keymap]]
 on   = "<C-t>"
@@ -94,3 +99,75 @@ desc = "Saltar con zoxide"
 on   = "<C-f>"
 run  = "search --via=rga"
 desc = "Buscar dentro de PDFs y documentos (rga)"
+
+# --- Funciones avanzadas tipo Nautilus ---
+
+[[mgr.prepend_keymap]]
+on   = "M"
+run  = "plugin mount"
+desc = "Montar / desmontar discos, USB e ISOs"
+
+[[mgr.prepend_keymap]]
+on   = [ "c", "m" ]
+run  = "plugin chmod"
+desc = "Cambiar permisos (chmod)"
+
+[[mgr.prepend_keymap]]
+on   = "<C-d>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" drag "$@"'
+desc = "Arrastrar archivos (Drag & Drop GTK4)"
+
+[[mgr.prepend_keymap]]
+on   = "<C-y>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" copy-uri "$@"'
+desc = "Copiar archivos al portapapeles (Ctrl+V en apps)"
+
+[[mgr.prepend_keymap]]
+on   = "<C-e>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" compress "$@"'
+desc = "Comprimir selección (.zip / .tar.gz / .7z)"
+
+[[mgr.prepend_keymap]]
+on   = "E"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" extract "$@"'
+desc = "Extraer comprimido en carpeta"
+
+[[mgr.prepend_keymap]]
+on   = "<A-Return>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" props "$@"'
+desc = "Propiedades (tamaño, MIME, permisos, ruta)"
+
+[[mgr.prepend_keymap]]
+on   = "<A-t>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" open-terminal "$PWD"'
+desc = "Abrir nueva terminal Kitty aquí"
+
+[[mgr.prepend_keymap]]
+on   = "<A-w>"
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" set-wallpaper "$@"'
+desc = "Establecer imagen como fondo de pantalla"
+
+[[mgr.prepend_keymap]]
+on   = [ "d", "T" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" trash-empty'
+desc = "Vaciar papelera"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "t" ]
+run  = "cd ~/.local/share/Trash/files"
+desc = "Ir a la Papelera"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "m" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" goto mounts'
+desc = "Ir a unidades y USB montados"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "v" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" goto gvfs'
+desc = "Ir a recursos de red / MTP (GVFS)"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "D" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" goto downloads'
+desc = "Ir a Descargas"

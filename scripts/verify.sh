@@ -30,7 +30,7 @@ check_optional() {
 # 0. Validación de sintaxis de scripts del repositorio y manifiestos
 echo -n "Sintaxis Bash de scripts del repositorio... "
 syntax_fail=0
-for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/devctl; do
+for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
     if [ -f "$s" ] && ! bash -n "$s" &>/dev/null; then
         syntax_fail=1
         echo -e "\n  -> Error de sintaxis en: ${s#"$REPO_DIR/"}"
@@ -45,7 +45,7 @@ fi
 echo -n "ShellCheck en scripts del repositorio... "
 if command -v shellcheck >/dev/null 2>&1; then
     sc_files=()
-    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/devctl; do
+    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
         [ -f "$s" ] && sc_files+=("$s")
     done
     if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
@@ -583,6 +583,17 @@ else
         check_status 1 "No se encontró hyprland.portal (ejecuta 'make hyprland')"
     fi
 
+    echo -n "Selector de archivos Yazi (termfilechooser, opcional)... "
+    if [ -f /usr/share/xdg-desktop-portal/portals/termfilechooser.portal ]; then
+        if command -v udiskie &>/dev/null; then
+            check_status 0 "termfilechooser + udiskie activos"
+        else
+            check_optional "termfilechooser activo; falta udiskie (sudo apt install udiskie)"
+        fi
+    else
+        check_optional "No activado (opcional: 'make yazi-portal' para Abrir/Guardar con Yazi)"
+    fi
+
     echo -n "Configuración de Hyprland desplegada... "
     cfg_missing=()
     for f in "$HOME/.config/hypr/hyprland.lua" \
@@ -596,6 +607,12 @@ else
              "$HOME/.config/hypr/conf/appearance.lua" \
              "$HOME/.config/fontconfig/conf.d/10-hyprland-fonts.conf" \
              "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" \
+             "$HOME/.config/xdg-desktop-portal-termfilechooser/config" \
+             "$HOME/.config/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh" \
+             "$HOME/.local/share/applications/yazi.desktop" \
+             "$HOME/.config/yazi/package.toml" \
+             "$HOME/.config/yazi/yazi-actions.sh" \
+             "$HOME/.config/yazi/yazi-drag.py" \
              "$HOME/.config/waybar/config.jsonc" \
              "$HOME/.config/waybar/style.css" \
              "$HOME/.config/waybar/local.jsonc" \

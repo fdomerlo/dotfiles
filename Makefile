@@ -9,7 +9,7 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland yazi-portal hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
@@ -29,6 +29,7 @@ help:
 	@echo "  make desktop         - Mantiene GNOME Shell estándar (sin extensiones/extras) y directorios de trabajo"
 	@echo "  make timeshift       - (Opcional) Instala y configura Timeshift sin crear snapshots automáticos iniciales"
 	@echo "  make hyprland        - Instala y configura el escritorio Hyprland (mantiene GNOME como fallback)"
+	@echo "  make yazi-portal     - (Opcional) Compila e instala xdg-desktop-portal-termfilechooser (selector Abrir/Guardar con Yazi)"
 	@echo "  make gitconfig       - Configura identidad Git local (~/.config/git/local.gitconfig)"
 	@echo "  make github-auth     - Autenticación interactiva con GitHub CLI y subida de clave SSH"
 	@echo ""
@@ -138,6 +139,9 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/yazi/yazi.toml $(HOME)/.config/yazi/yazi.toml
 	ln -sf $(ROOT_DIR)/shell/yazi/keymap.toml $(HOME)/.config/yazi/keymap.toml
 	ln -sf $(ROOT_DIR)/shell/yazi/init.lua $(HOME)/.config/yazi/init.lua
+	ln -sf $(ROOT_DIR)/shell/yazi/package.toml $(HOME)/.config/yazi/package.toml
+	ln -sf $(ROOT_DIR)/shell/yazi/yazi-actions.sh $(HOME)/.config/yazi/yazi-actions.sh
+	ln -sf $(ROOT_DIR)/shell/yazi/yazi-drag.py $(HOME)/.config/yazi/yazi-drag.py
 	mkdir -p $(HOME)/.config/yazi/flavors
 	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-dark.yazi $(HOME)/.config/yazi/flavors/cyber-teal-dark.yazi
 	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-light.yazi $(HOME)/.config/yazi/flavors/cyber-teal-light.yazi
@@ -161,6 +165,7 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/mc/mcedit.desktop $(HOME)/.local/share/applications/mcedit.desktop
 	ln -sf $(ROOT_DIR)/shell/nvim/nvim.desktop $(HOME)/.local/share/applications/nvim.desktop
 	ln -sf $(ROOT_DIR)/shell/lazydocker/lazydocker.desktop $(HOME)/.local/share/applications/lazydocker.desktop
+	ln -sf $(ROOT_DIR)/shell/yazi/yazi.desktop $(HOME)/.local/share/applications/yazi.desktop
 	@[ -f $(HOME)/.local/share/neovim/share/icons/hicolor/128x128/apps/nvim.png ] && \
 		ln -sf $(HOME)/.local/share/neovim/share/icons/hicolor/128x128/apps/nvim.png $(HOME)/.local/share/icons/hicolor/128x128/apps/nvim.png || true
 	mkdir -p $(HOME)/.config/zathura $(HOME)/.config/lazydocker
@@ -223,6 +228,11 @@ desktop:
 hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh
+
+# 7b-2. Portal termfilechooser opcional (selector Abrir/Guardar nativo con Yazi en Hyprland)
+yazi-portal:
+	@echo "==> Instalando portal termfilechooser para Yazi..."
+	bash scripts/yazi-portal.sh
 
 # 7c. Perfiles locales de estación (wrappers compatibles de devctl profile)
 hypr-desktop:

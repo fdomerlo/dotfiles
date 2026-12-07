@@ -34,21 +34,23 @@ hl.on("hyprland.start", function()
     -- OSD de volumen y brillo (opcional).
     hl.exec_cmd([[sh -c 'command -v swayosd-server >/dev/null 2>&1 && exec swayosd-server']])
 
-    -- Filtro de luz azul (luz nocturna). Arranca neutro; el toggle aplica 4000K.
-    hl.exec_cmd([[sh -c 'command -v hyprsunset >/dev/null 2>&1 && exec hyprsunset -t 6500']])
+    -- Filtro de luz azul: hyprsunset se lanza bajo demanda desde nightlight-toggle.sh
+    -- para no mantener un shader CTM permanente ni competir con el compositor.
 
     hl.exec_cmd("hypridle")
     hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
     hl.exec_cmd(scripts .. "/wallpaper.sh --daemon")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    -- Automontaje USB con notificaciones dentro de la sesión Hyprland (si udiskie está instalado).
+    hl.exec_cmd([[sh -c 'command -v udiskie >/dev/null 2>&1 && ! pgrep -x udiskie >/dev/null 2>&1 && exec udiskie --automount --notify --no-tray || true']])
 
     -- Red y Bluetooth viven en sus módulos de Waybar (sin nm-applet ni blueman-applet).
 end)
 
 hl.on("hyprland.shutdown", function()
     hl.exec_cmd(string.format(
-        [[sh -c '%s/session-gsettings.sh reset >/dev/null 2>&1 || true; systemctl --user stop graphical-session.target']],
+        [[sh -c 'pkill -x udiskie >/dev/null 2>&1 || true; %s/session-gsettings.sh reset >/dev/null 2>&1 || true; systemctl --user stop graphical-session.target']],
         scripts
     ))
 end)
