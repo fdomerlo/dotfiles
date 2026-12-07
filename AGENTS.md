@@ -26,7 +26,11 @@ asumir un hardware concreto.
 - **Hardware:** heterogéneo entre estaciones. No fijes CPU, RAM ni GPU en
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
-  estación van en `hypr/conf/local.lua` (gitignored).
+  estación (monitores, escala por PPI, tapa/touchpad) van en
+  `~/.config/hypr/conf/local.lua` (gitignored), inicializado desde
+  `hypr/conf/profiles/{desktop,laptop}.lua` (`laptop.lua` aplica `scale = 1.2`
+  en `eDP-1` por defecto; `hypr/scripts/monitor-scale.sh --lua` calcula escalas
+  por salida).
 - **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`,
   `zram-size = min(ram / 2, 4096)`, `zstd`, `pri=100`) respaldado por un
   `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre raíz **ext4**; `host/memory.sh`
@@ -51,7 +55,8 @@ idempotencia.
 ├── AGENTS.md                 # Reglas de mantenimiento de este repositorio
 ├── Makefile                  # Aprovisionamiento inicial: install, base-install,
 │                             # full-install, host, memory, power, podman, shell,
-│                             # devtools, tooling, devai, virt, hyprland (y wrappers devctl)
+│                             # devtools, tooling, devai, virt, hyprland, yazi-portal
+│                             # (y wrappers devctl)
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (desde Testing main)
@@ -72,8 +77,9 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/, rofi/,
-│                             # waybar/, kitty/, fuzzel/, swaync/, swayosd/, themes/
+├── hypr/                     # hyprland.lua, conf/*.lua, conf/profiles/, scripts/,
+│                             # quickshell/, rofi/, waybar/, kitty/, fuzzel/,
+│                             # swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
@@ -98,7 +104,8 @@ idempotencia.
    `~/.config/opencode/auth.json`, `~/.pi/agent/auth.json`, credenciales de
    `~/.gemini/`, `.env*`.
 8. **Configs locales por máquina** van fuera de Git (`hypr/conf/local.lua`,
-   `hypr/conf/webapps.lua`, `waybar/local.jsonc`, `~/.config/git/local.gitconfig`).
+   `hypr/conf/webapps.lua`, `waybar/local.jsonc`, `quickshell/local.json`,
+   `~/.config/git/local.gitconfig`).
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
    servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
@@ -147,8 +154,8 @@ idempotencia.
 - `devctl update` (`make update`): APT `--only-upgrade` + herramientas
   user-space + Flatpak (en Testing avisa si quedan paquetes retenidos para
   `sudo apt full-upgrade` manual revisado por `apt-listbugs`).
-- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland/Waybar/SwayNC
-  (`sync` hace `git pull --ff-only` previo).
+- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y el stack UI
+  activo (Waybar/SwayNC o Quickshell; `sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
 - `devctl memory`: estado de zRAM, swap y sysctls (sin root).

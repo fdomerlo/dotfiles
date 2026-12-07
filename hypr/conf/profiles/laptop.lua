@@ -8,7 +8,7 @@ hl.monitor({
     output   = "eDP-1",
     mode     = "preferred",
     position = "0x0",
-    scale    = 1,
+    scale    = 1.2,
 })
 
 -- Monitor externo opcional encima o a la derecha del panel integrado:

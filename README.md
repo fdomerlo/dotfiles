@@ -105,6 +105,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `make desktop` | Mantiene GNOME Shell estándar (sin extensiones) y los directorios de trabajo |
 | `make timeshift` | (Opcional) Instala y configura Timeshift sin snapshots automáticos iniciales |
 | `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
+| `make yazi-portal` | (Opcional) Activa Yazi como diálogo Abrir/Guardar vía `xdg-desktop-portal-termfilechooser` |
 
 ### Memoria y swap (zRAM + swapfile)
 
@@ -202,7 +203,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | :--- | :--- |
 | `Super` / `Super+D` / `Super+Space` | **Lanzador / Centro Unificado** (`Rofi 2.0` en temas Waybar o `Notch/Dashboard` en temas `qs-*`) |
 | `Super+I` | **Dashboard rápido** (pestaña `Dashboard` en Quickshell / `Centro Unificado` en Waybar) |
-| `Super+A` | **Selector rápido de ventanas** (Rofi 2.0 + `hyprctl`, búsqueda fuzzy por workspace, clase y título) |
+| `Super+A` | **Overview / selector visual de ventanas y workspaces** (Overview en Quickshell o tarjetas en Rofi 2.0) |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
 | `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
 | `Super+B` / `Super+E` / `Super+Y` | Navegador predeterminado (`firefox`) / archivos (`nautilus`) / `yazi` TUI |
@@ -236,8 +237,9 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ### Personalización local (sin ensuciar Git)
 
 - **Git:** `~/.config/git/local.gitconfig` (`user.name`, `user.email`, firma, etc.).
-- **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, sensibilidad, binds locales; inicializado con `make hypr-desktop` / `make hypr-laptop`).
+- **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, escalas por PPI, sensibilidad y binds locales). Se inicializa automáticamente con `devctl profile auto` (`desktop` deja `scale = 1`; `laptop` configura `scale = 1.2` en `eDP-1` y bloqueo al cerrar la tapa) o con `make hypr-desktop` / `make hypr-laptop`. Para calcular escalas exactas en monitores heterogéneos, usa `~/.config/hypr/scripts/monitor-scale.sh --lua`.
 - **Waybar:** `~/.config/waybar/local.jsonc` (módulos o formato por equipo).
+- **Quickshell:** `~/.config/quickshell/local.json` (estilo de barra/notch y preferencias locales).
 - **Paquetes:** edita los manifiestos en [`packages/`](packages/) si haces un fork para tu equipo.
 
 ### Rollback a GNOME
