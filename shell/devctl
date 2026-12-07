@@ -37,7 +37,7 @@ Mantenimiento y diagnóstico:
   devctl memory                     Estado de zRAM, swap y sysctls (sin root)
 
 Escritorio, perfiles e IA:
-  devctl theme [tema|toggle|menu]   Consulta o cambia tema (atlas-*, cyber-*, folio-*, soft-*, init-hud, qs-*)
+  devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, qs-dark, qs-light, qs-init-hud)
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA (ask, open, diff, backend, model, service...)

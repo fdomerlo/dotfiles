@@ -19,10 +19,10 @@ desktop_active_theme() {
             return 0
         fi
     fi
-    if [ -d "$_LIB_THEMES_DIR/atlas-dark" ]; then
-        printf 'atlas-dark\n'
-    elif [ -d "$_LIB_THEMES_DIR/cyber-dark" ]; then
-        printf 'cyber-dark\n'
+    if [ -d "$_LIB_THEMES_DIR/init-hud" ]; then
+        printf 'init-hud\n'
+    elif [ -d "$_LIB_THEMES_DIR/qs-dark" ]; then
+        printf 'qs-dark\n'
     else
         find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -printf '%f\n' 2>/dev/null | sort | head -n1
     fi

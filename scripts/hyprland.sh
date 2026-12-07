@@ -130,12 +130,12 @@ link_file() {
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    if [ -d "$THEMES_DIR/atlas-dark" ]; then
-        ln -sfn atlas-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró atlas-dark por defecto."
-    else
-        ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
+    if [ -d "$THEMES_DIR/init-hud" ]; then
+        ln -sfn init-hud "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró init-hud por defecto."
+    elif [ -d "$THEMES_DIR/qs-dark" ]; then
+        ln -sfn qs-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró qs-dark por defecto."
     fi
 fi
 

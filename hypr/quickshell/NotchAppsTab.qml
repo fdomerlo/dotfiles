@@ -182,7 +182,7 @@ Item {
                 glyph: "󰔎",
                 title: "Elegir tema (lista completa)",
                 subtitle: "Selector rápido entre todos los temas Waybar y Quickshell (qs-*)",
-                keywords: "tema theme cyber-teal soft atlas folio qs-dark qs-light qs-init-hud init-hud hud fui apariencia estilo",
+                keywords: "tema theme cyber-teal qs-dark qs-light qs-init-hud init-hud hud fui apariencia estilo",
                 actionType: "submenu",
                 delayMs: 90,
                 cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Temas' \"$HOME/.config/hypr/scripts/theme-switch.sh\" menu"]

@@ -35,6 +35,7 @@ command -v hyprctl >/dev/null 2>&1 || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 
 ACTIVE_THEME="$(desktop_active_theme)"
+CARD_FONT="$(desktop_theme_prop "FONT_ROFI" "$ACTIVE_THEME" "Inter 13px")"
 THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/overview.rasi"
 
 # Cerrar fuzzel si estuviera abierto y alternar si este selector ya está visible.
@@ -51,7 +52,7 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
     sleep 0.05
 fi
 
-exec python3 - "$THEME" "$ACTIVE_THEME" <<'PY'
+exec python3 - "$THEME" "$CARD_FONT" <<'PY'
 import html
 import json
 import math
@@ -61,13 +62,7 @@ import sys
 from pathlib import Path
 
 THEME = sys.argv[1]
-ACTIVE_THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-if ACTIVE_THEME in ("init-hud", "qs-init-hud"):
-    CARD_FONT = "JetBrains Mono 12px"
-elif ACTIVE_THEME in ("folio-dark", "folio-light", "soft-dark", "soft-light"):
-    CARD_FONT = "Atkinson Hyperlegible 14px"
-else:
-    CARD_FONT = "Inter 13px"
+CARD_FONT = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else "Inter 13px"
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 APPS_CACHE = RUNTIME_DIR / "rofi-apps-cache.json"
 

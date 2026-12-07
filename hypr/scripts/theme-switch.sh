@@ -256,7 +256,10 @@ list_themes_meta() {
 
 current_theme() {
     [ -L "$ACTIVE_LINK" ] || return 1
-    basename "$(readlink "$ACTIVE_LINK")"
+    local resolved
+    resolved="$(basename "$(readlink "$ACTIVE_LINK")")"
+    [ -n "$resolved" ] && [ -d "$THEMES_DIR/$resolved" ] || return 1
+    printf '%s\n' "$resolved"
 }
 
 reload_desktop() {
@@ -374,7 +377,7 @@ toggle_theme() {
 apply_polarity() {
     local target_polarity="$1" reload="${2:-1}"
     local current stack family candidate t
-    current="$(current_theme || echo "atlas-dark")"
+    current="$(desktop_active_theme)"
     stack="$(desktop_theme_prop "UI_STACK" "$current" "waybar")"
     family="$(family_for_theme "$current")"
     candidate=""
@@ -391,8 +394,15 @@ apply_polarity() {
     if [ -z "$candidate" ]; then
         if [ "$stack" = "quickshell" ] && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
             candidate="qs-${target_polarity}"
+        elif [ "$target_polarity" = "dark" ] && [ -d "$THEMES_DIR/init-hud" ]; then
+            candidate="init-hud"
+        elif command -v qs >/dev/null 2>&1 && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
+            candidate="qs-${target_polarity}"
         else
-            candidate="atlas-${target_polarity}"
+            if command -v notify-send >/dev/null 2>&1; then
+                notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible para '$stack'" >/dev/null 2>&1 || true
+            fi
+            die "no hay un tema '$target_polarity' disponible para el stack '$stack'"
         fi
     fi
     apply_theme "$candidate" "$reload"
@@ -400,7 +410,7 @@ apply_polarity() {
 
 toggle_polarity() {
     local current
-    current="$(current_theme || echo "atlas-dark")"
+    current="$(desktop_active_theme)"
     if [ "$(polarity_for_theme "$current")" = "light" ]; then
         apply_polarity "dark" "${1:-1}"
     else
