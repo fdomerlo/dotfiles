@@ -15,15 +15,32 @@ local scripts = config_home .. "/hypr/scripts"
 
 hl.config({
     general = {
+        gaps_in          = 4,
+        gaps_out         = { top = 6, right = 8, bottom = 8, left = 8 },
+        border_size      = 1,
         layout           = "dwindle",
         resize_on_border = true,
         allow_tearing    = true,
     },
 
     decoration = {
-        active_opacity = 1.0,
+        rounding           = 12,
+        active_opacity     = 1.0,
+        inactive_opacity   = 0.94,
+        fullscreen_opacity = 1.0,
+
+        shadow = {
+            enabled      = true,
+            range        = 22,
+            render_power = 3,
+            offset       = { 0, 6 },
+        },
+
         blur = {
             enabled = true,
+            size    = 6,
+            passes  = 3,
+            noise   = 0.01,
         },
     },
 
@@ -92,6 +109,19 @@ hl.config({
     },
 })
 
+-- Curvas y animaciones Material 3 base (cada theme.lua puede sobrescribirlas)
+hl.curve("m3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1.0 } } })
+hl.curve("m3_soft",  { type = "bezier", points = { { 0.16, 1.0 }, { 0.3, 1.0 } } })
+hl.curve("m3_std",   { type = "bezier", points = { { 0.2,  0.0 }, { 0.0, 1.0 } } })
+
+hl.animation({ leaf = "windows",          enabled = true, speed = 4.5, bezier = "m3_decel", style = "popin 86%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 3.6, bezier = "m3_soft",  style = "popin 90%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 4.2, bezier = "m3_decel" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 4,   bezier = "m3_soft" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,   bezier = "m3_decel", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = "m3_decel", style = "slidevert" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 3.8, bezier = "m3_decel", style = "fade" })
+
 -- Smart Gaps configurables (automático w[tv1]/f[1] o modo isla/notch vía smart-gaps-sync.sh)
 local smart_gaps_cfg = conf_dir .. "/smart-gaps.lua"
 local sg_file = io.open(smart_gaps_cfg, "r")
@@ -106,6 +136,7 @@ else
 end
 
 -- Reglas de capas Wayland (namespaces disjuntos para ambos stacks UI)
+-- Stack Waybar + Rofi + Fuzzel + SwayNC + SwayOSD
 hl.layer_rule({
     name         = "waybar-surface",
     match        = { namespace = "^(waybar)$" },
@@ -151,6 +182,41 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "swayosd-surface",
     match        = { namespace = "^(swayosd)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "fade",
+})
+
+-- Stack Quickshell
+hl.layer_rule({
+    name      = "quickshell-bar",
+    match     = { namespace = "^(quickshell-bar)$" },
+    animation = "slide top",
+})
+
+hl.layer_rule({
+    name    = "quickshell-popouts-no-anim",
+    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard)$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    name    = "quickshell-notif-no-anim",
+    match   = { namespace = "^(quickshell-notifications|quickshell-workspace-preview)$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-osd",
+    match        = { namespace = "^(quickshell-osd)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    no_anim      = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-overview",
+    match        = { namespace = "^(quickshell-overview)$" },
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "fade",

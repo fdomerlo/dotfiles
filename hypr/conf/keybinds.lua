@@ -17,12 +17,15 @@ local editor      = scripts .. "/editor.sh"
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -- tmux new-session -A -s main"))
 
--- Un solo toque de Super (o Super+D / Super+Space) abre el Centro Unificado (Rofi 2.0).
+-- Un solo toque de Super (o Super+D / Super+Space) abre el Lanzador / Centro Unificado.
 hl.bind("Super_L", hl.dsp.exec_cmd(launcher), { release = true })
 hl.bind(mod .. " + D", hl.dsp.exec_cmd(launcher))
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(launcher))
 
--- Overview / selector rápido de ventanas y workspaces (Rofi 2.0 + hyprctl)
+-- Dashboard (Quickshell) / Centro Unificado (Waybar+Rofi)
+hl.bind(mod .. " + I", hl.dsp.exec_cmd(scripts .. "/dashboard-toggle.sh"))
+
+-- Overview / selector visual de ventanas y workspaces
 hl.bind(mod .. " + A", hl.dsp.exec_cmd(scripts .. "/overview-toggle.sh"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd(fileManager))
@@ -47,8 +50,9 @@ hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(launcher .. " dev"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/ai.sh open"))
 hl.bind(mod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "/ai.sh explain"))
 
--- Apariencia rápida (claro/oscuro, Smart Gaps auto/isla, wallpapers y paletas).
-hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(menuToggle .. " 'Apariencia' " .. scripts .. "/appearance-menu.sh"))
+-- Apariencia rápida (claro/oscuro, Smart Gaps auto/isla, barra/notch, wallpapers y paletas).
+hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd(scripts .. "/appearance-toggle.sh"))
+hl.bind(mod .. " + ALT + T", hl.dsp.exec_cmd(scripts .. "/appearance-toggle.sh"))
 
 -- Descubrimiento: cheatsheet de atajos activos.
 -- En latam "/" es Shift+7 y colisiona con mover ventana a workspace 7; usamos F1.
@@ -66,8 +70,8 @@ hl.bind(mod .. " + X", hl.dsp.exec_cmd(scripts .. "/powermenu.sh"))
 hl.bind(mod .. " + Escape", hl.dsp.reload_config())
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.exit())
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
-hl.bind(mod .. " + V", hl.dsp.exec_cmd(menuToggle .. " 'Portapapeles' " .. scripts .. "/clipboard.sh"))
-hl.bind(mod .. " + SHIFT + V", hl.dsp.exec_cmd(menuToggle .. " 'Portapapeles' " .. scripts .. "/clipboard.sh"))
+hl.bind(mod .. " + V", hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))
+hl.bind(mod .. " + SHIFT + V", hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))
 
 -- Cambio de ventanas estilo GNOME
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
@@ -90,9 +94,9 @@ hl.bind(mod .. " + ALT + SHIFT + Tab", hl.dsp.group.prev())
 hl.bind(mod .. " + CTRL + G", hl.dsp.window.move({ into_group = "left" }))
 hl.bind(mod .. " + SHIFT + G", hl.dsp.window.move({ out_of_group = true }))
 
--- Notificaciones (swaync)
-hl.bind(mod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
-hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw"))
+-- Notificaciones (SwayNC o Quickshell según el tema activo)
+hl.bind(mod .. " + N", hl.dsp.exec_cmd(scripts .. "/notifications-toggle.sh"))
+hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd(scripts .. "/notifications-toggle.sh dnd"))
 
 -- Luz nocturna (filtro de luz azul de hyprsunset)
 hl.bind(mod .. " + CTRL + N", hl.dsp.exec_cmd(scripts .. "/nightlight-toggle.sh"))
@@ -102,7 +106,7 @@ hl.bind("Print", hl.dsp.exec_cmd(scripts .. "/screenshot-region.sh"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd(scripts .. "/screenshot-region.sh --raw"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(scripts .. "/screenshot-full.sh"))
 
--- Grabación de pantalla (alterna inicio/parada; el indicador aparece en Waybar)
+-- Grabación de pantalla (alterna inicio/parada; indicador en Waybar / Quickshell)
 hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(scripts .. "/screen-record.sh"))
 
 -- Workspaces (fila numérica, teclado numérico con y sin NumLock)
@@ -161,13 +165,13 @@ hl.bind(mod .. " + CTRL + down",  hl.dsp.window.resize({ x = 0, y = 40, relative
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Audio (OSD de swayosd; respaldo directo con wpctl si no está disponible)
+-- Audio (OSD de swayosd o Quickshell según el tema activo; respaldo con wpctl)
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(scripts .. "/osd.sh volume raise"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(scripts .. "/osd.sh volume lower"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(scripts .. "/osd.sh volume mute"),  { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(scripts .. "/osd.sh mic mute"),     { locked = true })
 
--- Brillo (OSD de swayosd; respaldo directo con brightnessctl)
+-- Brillo (OSD de swayosd o Quickshell; respaldo con brightnessctl)
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(scripts .. "/osd.sh brightness raise"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(scripts .. "/osd.sh brightness lower"), { locked = true, repeating = true })
 

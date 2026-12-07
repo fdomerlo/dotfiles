@@ -1,6 +1,6 @@
 # AGENTS.md — ~/.dotfiles (Workstation Debian Testing)
 
-Instrucciones para agentes de IA al trabajar **dentro del repositorio `~/.dotfiles`** (rama `testing`).
+Instrucciones para agentes de IA al trabajar **dentro del repositorio `~/.dotfiles`** (rama `main`).
 El contexto operativo general de la estación para cualquier proyecto vive separado en
 `ai/skills/workstation/SKILL.md`.
 
@@ -12,9 +12,12 @@ sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con Waybar,
-  Rofi 2.0 (Wayland nativo), Fuzzel, SwayNC, SwayOSD y Kitty. **GNOME estándar**
-  queda como fallback en GDM, sin extensiones.
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) unificado
+  con dos stacks UI seleccionables por tema (`UI_STACK` en `hypr/themes/*/theme.env`):
+  **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (temas `atlas-*`, `cyber-*`,
+  `folio-*`, `soft-*`, `init-hud`) o **Quickshell** (`hypr/quickshell/`, temas
+  `qs-dark`, `qs-light`, `qs-init-hud`). **GNOME estándar** queda como fallback
+  en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
 - **Shell:** Zsh + Oh My Zsh, Starship, Atuin, Zoxide, fzf, tmux, `devctl`.
@@ -70,7 +73,7 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, rofi/,
+├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/, rofi/,
 │                             # waybar/, kitty/, fuzzel/, swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
@@ -118,11 +121,13 @@ idempotencia.
 
 ### Cambiar un atajo o el menú
 - Atajos: `hypr/conf/keybinds.lua` (usar `mod = "SUPER"` y API `hl.bind` / `hl.dsp.*`).
+- Wrappers duales de stack (`hypr/scripts/lib-desktop.sh` y `ui-stack-sync.sh`):
+  `launcher-toggle.sh`, `dashboard-toggle.sh`, `overview-toggle.sh`,
+  `appearance-toggle.sh`, `notifications-toggle.sh`, `clipboard.sh`, `powermenu.sh`, `osd.sh`.
 - Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
-  `hypr/scripts/rofi-all.sh` (buscador global `Todo`), `hypr/scripts/rofi-apps.sh`
-  (apps con glifos simbólicos), `hypr/scripts/rofi-actions.sh` (`dev`, `capturar`,
-  `estilo`, `sistema`) y `hypr/scripts/rofi-windows.sh`.
-- Después: `make refresh` (re-enlaza y recarga Hyprland).
+  `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
+- Shell residente QML (temas `qs-*`): `hypr/quickshell/`.
+- Después: `make refresh` (re-enlaza y recarga Hyprland y el stack UI activo).
 
 ### Agregar una skill global de IA
 - Crear `ai/skills/<id>/SKILL.md` con frontmatter YAML (`name` y `description`).

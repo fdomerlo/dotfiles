@@ -10,8 +10,9 @@
 # Uso:
 #   theme-switch.sh                 # muestra el tema activo
 #   theme-switch.sh list            # lista los temas disponibles
+#   theme-switch.sh list-meta       # lista id|stack|polarity|label|qs_theme
 #   theme-switch.sh menu            # selector con fuzzel
-#   theme-switch.sh toggle          # alterna al siguiente tema
+#   theme-switch.sh toggle          # alterna al siguiente tema dentro del stack activo
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
 #   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, GTK y Qt5/Qt6
@@ -241,13 +242,25 @@ list_themes() {
     desktop_list_themes
 }
 
+list_themes_meta() {
+    local t stack pol label qs_theme
+    while IFS= read -r t; do
+        [ -n "$t" ] || continue
+        stack="$(desktop_theme_stack "$t")"
+        pol="$(desktop_theme_polarity "$t")"
+        label="$(desktop_theme_label "$t")"
+        qs_theme="$(desktop_theme_prop "QS_THEME" "$t" "")"
+        printf '%s|%s|%s|%s|%s\n' "$t" "$stack" "$pol" "$label" "$qs_theme"
+    done < <(list_themes)
+}
+
 current_theme() {
     [ -L "$ACTIVE_LINK" ] || return 1
     basename "$(readlink "$ACTIVE_LINK")"
 }
 
 reload_desktop() {
-    local theme="$1" label
+    local theme="$1" prev_stack="$2" new_stack="$3" label
     label="$(desktop_theme_label "$theme")"
 
     if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
@@ -256,22 +269,11 @@ reload_desktop() {
 
     hyprctl reload >/dev/null 2>&1 || true
 
-    pkill -x waybar 2>/dev/null || true
-    for ((i = 0; i < 40; i++)); do
-        pgrep -x waybar >/dev/null 2>&1 || break
-        sleep 0.05
-    done
-    pgrep -x waybar >/dev/null 2>&1 && pkill -KILL -x waybar 2>/dev/null || true
-    setsid "$HYPR_DIR/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
-
-    pkill -USR1 -x kitty 2>/dev/null || true
-    swaync-client -rs >/dev/null 2>&1 || true
-
-    if command -v swayosd-server >/dev/null 2>&1 && pgrep -x swayosd-server >/dev/null 2>&1; then
-        pkill -x swayosd-server 2>/dev/null || true
-        setsid swayosd-server >/dev/null 2>&1 </dev/null &
+    if [ -x "$HYPR_DIR/scripts/ui-stack-sync.sh" ]; then
+        "$HYPR_DIR/scripts/ui-stack-sync.sh" --switch "$prev_stack" "$new_stack" || true
     fi
 
+    pkill -USR1 -x kitty 2>/dev/null || true
     "$HYPR_DIR/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
     "$HYPR_DIR/scripts/wallpaper.sh" --next >/dev/null 2>&1 || true
     notify-send -a "Temas" -t 2000 "Tema aplicado" "$label" >/dev/null 2>&1 || true
@@ -283,7 +285,14 @@ apply_theme() {
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
-    local ui_stack missing=() f
+    local prev_theme prev_stack ui_stack missing=() f
+    prev_theme="$(current_theme || true)"
+    if [ -n "$prev_theme" ] && [ -d "$THEMES_DIR/$prev_theme" ]; then
+        prev_stack="$(desktop_theme_stack "$prev_theme")"
+    else
+        prev_stack="$(desktop_active_stack)"
+    fi
+
     ui_stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
     for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
@@ -299,32 +308,56 @@ apply_theme() {
         die "al tema '$theme' le faltan: ${missing[*]}"
     fi
 
+    local new_stack
+    new_stack="$(desktop_theme_stack "$theme")"
+
     ln -sfn "$theme" "$ACTIVE_LINK"
     sync_all_apps "$theme"
 
     if [ "$reload" = "1" ]; then
-        reload_desktop "$theme"
+        reload_desktop "$theme" "$prev_stack" "$new_stack"
     fi
 
     printf 'Tema activo: %s\n' "$theme"
 }
 
 show_menu() {
-    local current choice
+    local current choice t stack tag label
+    local -a rows=()
     current="$(current_theme || true)"
-    if command -v fuzzel >/dev/null 2>&1; then
-        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 12 2>/dev/null || true)"
-    else
+    if ! command -v fuzzel >/dev/null 2>&1; then
         die "fuzzel no está instalado"
     fi
+    while IFS='|' read -r t stack _ label _; do
+        [ -n "$t" ] || continue
+        if [ "$stack" = "quickshell" ]; then
+            tag="QS"
+        else
+            tag="Waybar"
+        fi
+        rows+=("$(printf '%-14s [%s · %s]' "$t" "$tag" "$label")")
+    done < <(list_themes_meta)
+
+    choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 48 --lines "${#rows[@]}" 2>/dev/null || true)"
     [ -n "$choice" ] || exit 0
+    choice="${choice%%[[:space:]]*}"
     apply_theme "$choice" "${1:-1}"
 }
 
 toggle_theme() {
-    local current themes next
+    local current stack themes=() next t
     current="$(current_theme || true)"
-    mapfile -t themes < <(list_themes)
+    stack="$(desktop_active_stack)"
+    while IFS= read -r t; do
+        [ -n "$t" ] || continue
+        if [ "$(desktop_theme_stack "$t")" = "$stack" ]; then
+            themes+=("$t")
+        fi
+    done < <(list_themes)
+
+    if [ "${#themes[@]}" -eq 0 ]; then
+        mapfile -t themes < <(list_themes)
+    fi
     [ "${#themes[@]}" -gt 0 ] || die "no hay temas en $THEMES_DIR"
 
     next="${themes[0]}"
@@ -388,6 +421,9 @@ case "${1:-}" in
     list)
         list_themes
         ;;
+    list-meta)
+        list_themes_meta
+        ;;
     menu)
         show_menu "$reload"
         ;;
@@ -405,7 +441,7 @@ case "${1:-}" in
         [ -n "$active" ] && sync_all_apps "$active"
         ;;
     -h|--help)
-        sed -n '2,21p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
+        sed -n '2,22p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
         ;;
     *)
         apply_theme "$1" "$reload"

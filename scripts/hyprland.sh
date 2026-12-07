@@ -2,8 +2,8 @@
 # scripts/hyprland.sh - Escritorio principal Hyprland para Debian Testing (GNOME como fallback).
 #
 # Instala el stack Hyprland desde Debian Testing main (Hyprland 0.57+ Lua +
-# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD) y despliega la configuración
-# del repo en ~/.config con symlinks idempotentes.
+# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD + Quickshell si está disponible)
+# y despliega la configuración del repo en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
 # Uso:
@@ -104,11 +104,20 @@ STAMP="$(date +%Y%m%d%H%M%S)"
 
 link_file() {
     local src="$1" dest="$2"
-    [ -e "$src" ] || die "Falta el archivo de configuración en el repo: $src"
+    [ -e "$src" ] || [ -L "$src" ] || die "Falta el archivo de configuración en el repo: $src"
 
     mkdir -p "$(dirname "$dest")"
-    if [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$(readlink -f "$src")" ]; then
-        return 0
+    if [ -L "$dest" ]; then
+        local cur_raw src_real dest_real
+        cur_raw="$(readlink -- "$dest" 2>/dev/null || true)"
+        if [ "$cur_raw" = "$src" ]; then
+            return 0
+        fi
+        src_real="$(readlink -f -- "$src" 2>/dev/null || true)"
+        dest_real="$(readlink -f -- "$dest" 2>/dev/null || true)"
+        if [ -n "$dest_real" ] && [ "$dest_real" = "$src_real" ]; then
+            return 0
+        fi
     fi
     if [ -e "$dest" ] || [ -L "$dest" ]; then
         mv "$dest" "$dest.bak.$STAMP"
@@ -121,8 +130,13 @@ link_file() {
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
-    warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
+    if [ -d "$THEMES_DIR/atlas-dark" ]; then
+        ln -sfn atlas-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró atlas-dark por defecto."
+    else
+        ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
+    fi
 fi
 
 if [ -L "$CONFIG_HOME/hypr/hyprland.conf" ] && [[ "$(readlink "$CONFIG_HOME/hypr/hyprland.conf")" == "$HYPR_SRC/"* ]]; then
@@ -208,6 +222,24 @@ done
 for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
+for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
+    [ -e "$f" ] || continue
+    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
+done
+
+QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
+if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
+    mkdir -p "$(dirname "$QS_LOCAL")"
+    printf '{}\n' >"$QS_LOCAL"
+    ok "$QS_LOCAL (override local vacío)"
+fi
+
+QT6CT_CONF="$CONFIG_HOME/qt6ct/qt6ct.conf"
+if [ ! -e "$QT6CT_CONF" ] && [ ! -L "$QT6CT_CONF" ] && [ -f "$HYPR_SRC/qt6ct/qt6ct.conf" ]; then
+    mkdir -p "$(dirname "$QT6CT_CONF")"
+    cp "$HYPR_SRC/qt6ct/qt6ct.conf" "$QT6CT_CONF"
+    ok "$QT6CT_CONF (semilla Qt6)"
+fi
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
 done
@@ -306,12 +338,13 @@ Próximos pasos:
      (o aplicá perfil base con 'devctl profile desktop' / 'devctl profile laptop')
 
 Atajos y gestos principales:
-  Super                abrir/cerrar lanzador     Super+A       ventanas y workspaces (Rofi)
+  Super                abrir/cerrar lanzador     Super+I       Dashboard / Centro Unificado
+  Super+A              ventanas y workspaces     Super+Y / E   yazi TUI / nautilus
   Super+Return         terminal (kitty)          Super+L       bloquear (hyprlock)
   Super+Shift+Return   terminal con tmux         Super+Q       cerrar ventana
-  Alt+Tab              cambiar de ventana        Super+N       notificaciones (swaync)
-  Super+Shift+S        scratchpad (terminal)     Super+F1      cheatsheet de atajos
-  Super+Shift+V        historial portapapeles    Print         captura + swappy
+  Alt+Tab              cambiar de ventana        Super+N       notificaciones (QS / SwayNC)
+  Super+Shift+T        apariencia / temas (qs-*) Super+F1      cheatsheet de atajos
+  Super+V              historial portapapeles    Print         captura + swappy
   3 dedos horizontal   cambiar workspace         3 dedos arriba/abajo lanzador / ventanas
 
 EOF

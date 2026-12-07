@@ -1,22 +1,40 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Selector visual de ventanas activas y workspaces en Rofi 2.0 (tarjetas grandes).
-#
-# Despliega un grid de tarjetas similar al powermenu pero de mayor tamaño,
-# mostrando todas las ventanas activas y los workspaces inactivos/vacíos,
-# navegable con flechas (← → ↑ ↓ / Tab), Enter o clic.
-# Sin daemon residente: arranca bajo demanda y libera memoria al cerrarse.
+# Selector visual de ventanas activas y workspaces (Overview en Quickshell o
+# tarjetas grandes en Rofi 2.0 según el stack visual del tema activo).
 # ==============================================================================
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
+
+stack="$(desktop_active_stack)"
+if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
+    pkill -x fuzzel 2>/dev/null || true
+    pkill -x rofi 2>/dev/null || true
+
+    if qs ipc call overview toggle >/dev/null 2>&1; then
+        exit 0
+    fi
+
+    if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
+        setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
+        for _ in $(seq 1 30); do
+            if qs ipc call overview toggle >/dev/null 2>&1; then
+                exit 0
+            fi
+            sleep 0.1
+        done
+    fi
+fi
 
 command -v rofi >/dev/null 2>&1 || exit 0
 command -v hyprctl >/dev/null 2>&1 || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 
-SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ACTIVE_LINK="$(cd "$SCRIPT_DIR/.." && pwd)/themes/active"
-ACTIVE_THEME=""
-[ -L "$ACTIVE_LINK" ] && ACTIVE_THEME="$(basename "$(readlink "$ACTIVE_LINK")")"
+ACTIVE_THEME="$(desktop_active_theme)"
 THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/overview.rasi"
 
 # Cerrar fuzzel si estuviera abierto y alternar si este selector ya está visible.
@@ -44,7 +62,7 @@ from pathlib import Path
 
 THEME = sys.argv[1]
 ACTIVE_THEME = sys.argv[2] if len(sys.argv) > 2 else ""
-if ACTIVE_THEME == "init-hud":
+if ACTIVE_THEME in ("init-hud", "qs-init-hud"):
     CARD_FONT = "JetBrains Mono 12px"
 elif ACTIVE_THEME in ("folio-dark", "folio-light", "soft-dark", "soft-light"):
     CARD_FONT = "Atkinson Hyperlegible 14px"

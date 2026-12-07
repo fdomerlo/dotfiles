@@ -2,7 +2,7 @@
 # ==============================================================================
 # Proveedor de pestañas personalizadas para Rofi 2.0 (protocolo script-mode).
 #
-# Reemplaza el catálogo de acciones de LauncherWindow.qml sin daemon residente:
+# Reemplaza el catálogo de acciones sin daemon residente:
 #   rofi-actions.sh <dev|capturar|estilo|sistema>
 #
 # Protocolo Rofi script-mode:
@@ -70,10 +70,23 @@ list_dev() {
     printf '\0markup-rows\x1ftrue\n'
 
     local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/ai-backend.json"
+    local qs_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/local.json"
     local backend="${AI_BACKEND:-}" model="${AI_AGY_MODEL:-}"
-    if [ -f "$cfg" ] && command -v jq >/dev/null 2>&1; then
-        [ -z "$backend" ] && backend="$(jq -r '.aiBackend // empty' "$cfg" 2>/dev/null || true)"
-        [ -z "$model" ] && model="$(jq -r '.aiAgyModel // empty' "$cfg" 2>/dev/null || true)"
+    local src=""
+    if [ -f "$cfg" ] && [ -f "$qs_cfg" ]; then
+        if [ "$qs_cfg" -nt "$cfg" ]; then
+            src="$qs_cfg"
+        else
+            src="$cfg"
+        fi
+    elif [ -f "$cfg" ]; then
+        src="$cfg"
+    elif [ -f "$qs_cfg" ]; then
+        src="$qs_cfg"
+    fi
+    if [ -n "$src" ] && command -v jq >/dev/null 2>&1; then
+        [ -z "$backend" ] && backend="$(jq -r '.aiBackend // empty' "$src" 2>/dev/null || true)"
+        [ -z "$model" ] && model="$(jq -r '.aiAgyModel // empty' "$src" 2>/dev/null || true)"
     fi
 
     local is_agy=0 backend_label="OpenCode" open_title="Abrir OpenCode"
@@ -149,9 +162,11 @@ list_estilo() {
     printf '\0prompt\x1fEstilo\n'
     printf '\0markup-rows\x1ftrue\n'
 
-    local theme_label="ninguno"
+    local theme_label="ninguno" theme_count="0" theme_keywords=""
     if [ -x "$SCRIPTS/theme-switch.sh" ]; then
         theme_label="$("$SCRIPTS/theme-switch.sh" current 2>/dev/null || echo "ninguno")"
+        theme_keywords="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | tr '\n' ' ' || true)"
+        theme_count="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | wc -l | tr -d ' ' || echo "0")"
     fi
 
     local sg_mode="auto" sg_label="Automático (Smart Gaps)"
@@ -168,14 +183,14 @@ list_estilo() {
         nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
+    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper quickshell"
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
-    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar bordes redondeo"
-    emit_row "theme-menu"      "󰸉" "Elegir paleta (8 temas)"                     ""              "tema theme cyber-dark cyber-light soft-light soft-dark atlas-dark atlas-light folio-dark folio-light"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar quickshell notch bordes redondeo"
+    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas · Waybar/QS)" ""           "tema theme quickshell waybar ${theme_keywords}"
     emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
     emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
-    emit_row "swaync-toggle"   "󰂚" "Centro de notificaciones (SwayNC)"            "Super+N"       "notificaciones swaync panel alertas"
+    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync quickshell panel alertas"
 }
 
 list_sistema() {
@@ -230,20 +245,20 @@ run_action() {
         ocr-region)    detach_delayed 0.22 "$SCRIPTS/ocr-region.sh" ;;
 
         # Estilo
-        appearance-menu) detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Apariencia' "$SCRIPTS/appearance-menu.sh" ;;
+        appearance-menu) detach_delayed 0.09 "$SCRIPTS/appearance-toggle.sh" ;;
         theme-polarity)  detach "$SCRIPTS/theme-switch.sh" toggle-polarity ;;
         smart-gaps)      detach "$SCRIPTS/smart-gaps-sync.sh" toggle ;;
         theme-menu)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Temas' "$SCRIPTS/theme-switch.sh" menu ;;
         lock-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Lockscreen' "$SCRIPTS/lockscreen-switch.sh" menu ;;
         wall-next)       detach "$SCRIPTS/wallpaper.sh" --next ;;
         nightlight)      detach "$SCRIPTS/nightlight-toggle.sh" ;;
-        swaync-toggle)   detach_delayed 0.04 swaync-client -t -sw ;;
+        notif-toggle|swaync-toggle) detach_delayed 0.04 "$SCRIPTS/notifications-toggle.sh" ;;
 
         # Sistema
         network)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Red:' "$SCRIPTS/network-menu.sh" ;;
         audio)         detach pavucontrol ;;
         bluetooth)     detach blueman-manager ;;
-        clipboard)     detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Portapapeles' "$SCRIPTS/clipboard.sh" ;;
+        clipboard)     detach_delayed 0.09 "$SCRIPTS/clipboard.sh" ;;
         file-search)   detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Archivo:' "$SCRIPTS/file-search.sh" ;;
         webapps)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Web Apps' "$SCRIPTS/webapp-install.sh" menu ;;
         monitor-scale) detach_term_hold "Escala de monitores" "\"$SCRIPTS/monitor-scale.sh\" --lua" ;;

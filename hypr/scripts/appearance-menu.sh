@@ -6,17 +6,18 @@
 #   - Alternar Claro ↔ Oscuro en la familia activa
 #   - Modo de Smart Gaps (Automático vs Siempre Isla)
 #   - Siguiente wallpaper y luz nocturna
-#   - Selector directo de todos los temas disponibles
+#   - Selector directo de todos los temas disponibles (Waybar y Quickshell)
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 HYPR_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-THEMES_DIR="$HYPR_DIR/themes"
-ACTIVE_LINK="$THEMES_DIR/active"
 MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
 ROFI_THEME="$CONFIG_HOME/rofi/theme.rasi"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
 
 command -v rofi >/dev/null 2>&1 || {
     echo "Error: rofi no está instalado" >&2
@@ -36,15 +37,14 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
     [ "$was_appearance" -eq 1 ] && exit 0
 fi
 
-current_theme="atlas-dark"
-if [ -L "$ACTIVE_LINK" ]; then
-    current_theme="$(basename "$(readlink "$ACTIVE_LINK")")"
-fi
+current_theme="$(desktop_active_theme)"
+current_pol="$(desktop_theme_polarity "$current_theme")"
 
-case "$current_theme" in
-    *light*) polarity_action="Cambiar a modo Oscuro" ;;
-    *)       polarity_action="Cambiar a modo Claro" ;;
-esac
+if [ "$current_pol" = "light" ]; then
+    polarity_action="Cambiar a modo Oscuro"
+else
+    polarity_action="Cambiar a modo Claro"
+fi
 
 sg_mode="auto"
 if [ -f "$MODE_FILE" ]; then
@@ -86,26 +86,31 @@ add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='s
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 
-while IFS= read -r t; do
+while IFS='|' read -r t stack _ label _; do
     [ -n "$t" ] || continue
+    if [ "$stack" = "quickshell" ]; then
+        stack_tag="QS"
+    else
+        stack_tag="Waybar"
+    fi
     if [ "$t" = "$current_theme" ]; then
-        if [ "$current_theme" = "init-hud" ]; then
-            add_row "󰏘  ● Tema: ${t}   <span foreground='#2de2e6' size='small'>[ACTIVO]</span>" "theme:${t}"
+        if [ "$current_theme" = "init-hud" ] || [ "$current_theme" = "qs-init-hud" ]; then
+            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='#2de2e6' size='small'>[ACTIVO]</span>" "theme:${t}"
         else
-            add_row "󰏘  ● Tema: ${t}   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
+            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
         fi
     else
-        add_row "󰏘  ○ Tema: ${t}" "theme:${t}"
+        add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[${stack_tag} · ${label}]</span>" "theme:${t}"
     fi
-done < <(find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
+done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
-if [ "$current_theme" = "init-hud" ]; then
+if [ "$current_theme" = "init-hud" ] || [ "$current_theme" = "qs-init-hud" ]; then
     header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
     mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-    theme_override="window { width: 610px; height: 645px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 10; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
+    theme_override="window { width: 640px; height: 660px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 11; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
 else
     mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
-    theme_override="window { width: 590px; height: 645px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 10; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+    theme_override="window { width: 620px; height: 660px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 11; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
 fi
 
 idx="$(printf '%s\n' "${ROW_LABELS[@]}" | rofi \

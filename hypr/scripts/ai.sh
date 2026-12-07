@@ -4,10 +4,11 @@
 #
 # Acciones rápidas sobre selección, portapapeles, pipes y repo Git activo, sin
 # daemons automáticos ni modelos locales. El motor activo se elige con
-# AI_BACKEND=opencode|agy, `~/.config/opencode/ai-backend.json` (.aiBackend) o
-# `ai.sh backend`.
+# AI_BACKEND=opencode|agy, `~/.config/opencode/ai-backend.json` /
+# `~/.config/quickshell/local.json` (.aiBackend) o `ai.sh backend`.
 #
 # Uso:
+#   ai.sh menu        # abrir menú de acciones (Quickshell Dev & IA o fuzzel)
 #   ai.sh open        # abrir TUI del motor activo en el repo (Super+Shift+I)
 #   ai.sh explain     # explicar selección primaria o portapapeles (Super+Ctrl+I)
 #   ai.sh ask [texto] # preguntar (prompt rápido con streaming y continuación, o CLI/stdin)
@@ -27,9 +28,14 @@
 set -euo pipefail
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 DOTFILES="${DOTFILES_DIR:-$HOME/.dotfiles}"
 LOCAL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/ai-backend.json"
+QS_LOCAL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/local.json"
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+[ -r "$SCRIPT_DIR/lib-desktop.sh" ] && source "$SCRIPT_DIR/lib-desktop.sh"
 
 _CLEANUP_FILES=()
 register_cleanup() {
@@ -144,6 +150,9 @@ service_url() {
 
 signal_waybar_ai() {
     pkill -RTMIN+9 waybar 2>/dev/null || true
+    if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
+        qs ipc call system refresh >/dev/null 2>&1 || true
+    fi
 }
 
 normalize_backend() {
@@ -155,19 +164,49 @@ normalize_backend() {
     esac
 }
 
-read_local_config_key() {
-    local key="$1"
-    [ -f "$LOCAL_CONFIG" ] || return 0
+_read_json_key() {
+    local file="$1" key="$2"
+    [ -f "$file" ] || return 0
     if command -v jq >/dev/null 2>&1; then
-        jq -r --arg k "$key" '.[$k] // empty' "$LOCAL_CONFIG" 2>/dev/null || true
+        jq -r --arg k "$key" '.[$k] // empty' "$file" 2>/dev/null || true
     elif command -v python3 >/dev/null 2>&1; then
-        python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print(d.get(sys.argv[2],""))' "$LOCAL_CONFIG" "$key" 2>/dev/null || true
+        python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); v=d.get(sys.argv[2],""); print("" if v is None else v)' "$file" "$key" 2>/dev/null || true
+    fi
+}
+
+read_local_config_key() {
+    local key="$1" primary="" secondary="" val=""
+    if [ -f "$LOCAL_CONFIG" ] && [ -f "$QS_LOCAL_CONFIG" ]; then
+        if [ "$QS_LOCAL_CONFIG" -nt "$LOCAL_CONFIG" ]; then
+            primary="$QS_LOCAL_CONFIG"
+            secondary="$LOCAL_CONFIG"
+        else
+            primary="$LOCAL_CONFIG"
+            secondary="$QS_LOCAL_CONFIG"
+        fi
+    elif [ -f "$LOCAL_CONFIG" ]; then
+        primary="$LOCAL_CONFIG"
+    elif [ -f "$QS_LOCAL_CONFIG" ]; then
+        primary="$QS_LOCAL_CONFIG"
+    fi
+
+    if [ -n "$primary" ]; then
+        val="$(_read_json_key "$primary" "$key")"
+    fi
+    if [ -n "$val" ]; then
+        printf '%s\n' "$val"
+        return 0
+    fi
+    if [ -n "$secondary" ]; then
+        val="$(_read_json_key "$secondary" "$key")"
+        [ -n "$val" ] && printf '%s\n' "$val"
     fi
 }
 
 write_local_config_key() {
-    local key="$1" val="$2"
-    python3 - "$LOCAL_CONFIG" "$key" "$val" <<'PY'
+    local key="$1" val="$2" target
+    for target in "$LOCAL_CONFIG" "$QS_LOCAL_CONFIG"; do
+        python3 - "$target" "$key" "$val" <<'PY'
 import json, os, sys
 p, k, v = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -185,6 +224,7 @@ with open(tmp, "w", encoding="utf-8") as f:
     f.write("\n")
 os.replace(tmp, p)
 PY
+    done
 }
 
 resolve_backend() {
@@ -1426,11 +1466,84 @@ action_service() {
     esac
 }
 
+menu() {
+    if declare -F desktop_active_stack >/dev/null 2>&1 \
+        && [ "$(desktop_active_stack)" = "quickshell" ] \
+        && command -v qs >/dev/null 2>&1 \
+        && qs ipc call ai toggle >/dev/null 2>&1; then
+        return 0
+    fi
+    command -v fuzzel >/dev/null 2>&1 || die "No se encontró fuzzel."
+
+    local backend backend_label open_label model_label svc_on=0 lines choice
+    backend="$(resolve_backend)"
+    if [ "$backend" = "agy" ]; then
+        backend_label="Antigravity"
+        open_label="󰆍  Abrir Antigravity"
+    else
+        backend_label="OpenCode"
+        open_label="󰆍  Abrir OpenCode"
+    fi
+    model_label="$(agy_model_label "$(resolve_agy_model_pref)")"
+    [ -n "$(service_url || true)" ] && svc_on=1
+
+    local -a opts=(
+        "󰚩  Preguntar a la IA (prompt rápido)"
+        "󰭹  Preguntar a la IA (TUI rápida)"
+        "$open_label"
+        "󰆧  Explicar texto (selección / clip)"
+        "󰀪  Explicar error (portapapeles)"
+        "󰈈  Analizar ventana activa"
+        "󰋩  Analizar imagen del portapapeles"
+        "󰊄  Resumir portapapeles"
+        "󰗊  Traducir portapapeles (ES ↔ EN)"
+        "󰊢  Revisar cambios Git (repo activo)"
+        "󰜘  Generar mensaje de commit"
+        "󰔡  Cambiar motor IA (actual: $backend_label)"
+    )
+
+    if [ "$backend" = "agy" ]; then
+        opts+=("󰓅  Modelo Antigravity (actual: $model_label)")
+    fi
+    if [ "$backend" != "agy" ] || [ "$svc_on" -eq 1 ]; then
+        if [ "$svc_on" -eq 1 ]; then
+            opts+=("󰐥  Detener servicio OpenCode")
+        else
+            opts+=("󰐊  Iniciar servicio OpenCode")
+        fi
+    fi
+
+    lines="${#opts[@]}"
+    [ "$lines" -gt 15 ] && lines=15
+
+    choice="$(printf '%s\n' "${opts[@]}" | fuzzel --dmenu --prompt "Menú · IA: " --width 48 --lines "$lines")" || exit 0
+    [ -n "$choice" ] || exit 0
+
+    case "$choice" in
+        "󰚩 "*) action_ask ;;
+        "󰭹 "*) action_ask_tui ;;
+        "󰆍 "*) action_open ;;
+        "󰆧 "*) action_explain ;;
+        "󰀪 "*) action_error ;;
+        "󰈈 "*) sleep 0.18; action_window ;;
+        "󰋩 "*) action_image ;;
+        "󰊄 "*) action_summarize ;;
+        "󰗊 "*) action_translate ;;
+        "󰊢 "*) action_diff ;;
+        "󰜘 "*) action_commit ;;
+        "󰔡 "*) action_backend toggle ;;
+        "󰓅 "*) action_model next ;;
+        "󰐥 "*) action_service stop ;;
+        "󰐊 "*) action_service start ;;
+    esac
+}
+
 usage() {
-    echo "Uso: $(basename "$0") {ask|ask-tui|explain|error|summarize|translate|window|image|diff|commit|open|backend|model|service}"
+    echo "Uso: $(basename "$0") {menu|ask|ask-tui|explain|error|summarize|translate|window|image|diff|commit|open|backend|model|service}"
 }
 
 case "${1:-}" in
+    menu) menu ;;
     ask) shift; action_ask "$@" ;;
     ask-tui) action_ask_tui ;;
     explain) action_explain ;;

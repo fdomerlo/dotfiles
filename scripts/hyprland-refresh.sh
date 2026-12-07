@@ -4,7 +4,7 @@
 #
 # Re-enlaza los mismos destinos que scripts/hyprland.sh en ~/.config, elimina
 # symlinks rotos que apunten al repo y, si hay una sesión Hyprland activa,
-# recarga Hyprland, Waybar, swaync, swayosd e hypridle.
+# recarga Hyprland, el stack UI activo (Waybar/SwayNC o Quickshell) e hypridle.
 #
 # Uso:
 #   make refresh
@@ -43,21 +43,33 @@ echo "================================================================="
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
-    warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
+    if [ -d "$THEMES_DIR/atlas-dark" ]; then
+        ln -sfn atlas-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró atlas-dark por defecto."
+    else
+        ln -sfn cyber-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró cyber-dark por defecto."
+    fi
 fi
 
 link_file() {
     local src="$1" dest="$2"
     local src_real dest_real
 
-    [ -e "$src" ] || { warn "falta en el repo: ${src#"$REPO_DIR"/}"; return 0; }
+    [ -e "$src" ] || [ -L "$src" ] || { warn "falta en el repo: ${src#"$REPO_DIR"/}"; return 0; }
 
     mkdir -p "$(dirname "$dest")"
-    src_real="$(readlink -f -- "$src" 2>/dev/null || true)"
-    dest_real="$(readlink -f -- "$dest" 2>/dev/null || true)"
-    if [ -L "$dest" ] && [ -n "$dest_real" ] && [ "$dest_real" = "$src_real" ]; then
-        return 0
+    if [ -L "$dest" ]; then
+        local cur_raw
+        cur_raw="$(readlink -- "$dest" 2>/dev/null || true)"
+        if [ "$cur_raw" = "$src" ]; then
+            return 0
+        fi
+        src_real="$(readlink -f -- "$src" 2>/dev/null || true)"
+        dest_real="$(readlink -f -- "$dest" 2>/dev/null || true)"
+        if [ -n "$dest_real" ] && [ "$dest_real" = "$src_real" ]; then
+            return 0
+        fi
     fi
     if [ -e "$dest" ] || [ -L "$dest" ]; then
         mv "$dest" "$dest.bak.$STAMP"
@@ -149,6 +161,24 @@ done
 for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
+for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
+    [ -e "$f" ] || continue
+    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
+done
+
+QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
+if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
+    mkdir -p "$(dirname "$QS_LOCAL")"
+    printf '{}\n' >"$QS_LOCAL"
+    ok "$QS_LOCAL (override local vacío)"
+fi
+
+QT6CT_CONF="$CONFIG_HOME/qt6ct/qt6ct.conf"
+if [ ! -e "$QT6CT_CONF" ] && [ ! -L "$QT6CT_CONF" ] && [ -f "$HYPR_SRC/qt6ct/qt6ct.conf" ]; then
+    mkdir -p "$(dirname "$QT6CT_CONF")"
+    cp "$HYPR_SRC/qt6ct/qt6ct.conf" "$QT6CT_CONF"
+    ok "$QT6CT_CONF (semilla Qt6)"
+fi
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
 done
@@ -188,6 +218,12 @@ prune_stale_links() {
                "$CONFIG_HOME/fontconfig/conf.d" "$CONFIG_HOME/xdg-desktop-portal"; do
         [ -d "$dir" ] || continue
         while IFS= read -r -d '' link; do
+            local target
+            target="$(readlink "$link" 2>/dev/null || true)"
+            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/* cuando un tema Quickshell está activo).
+            if [ -n "$target" ] && [ -L "$target" ]; then
+                continue
+            fi
             rm -f "$link"
             warn "eliminado symlink roto: $link"
         done < <(find "$dir" -maxdepth 1 -type l -lname "$HYPR_SRC/*" -xtype l -print0 2>/dev/null)
@@ -251,33 +287,11 @@ if command -v systemctl >/dev/null 2>&1; then
     done
 fi
 
-# Waybar: reiniciar para releer config.jsonc y style.css.
-if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
-    qs kill >/dev/null 2>&1 || true
-    pkill -x qs 2>/dev/null || true
-    ok "Quickshell detenido (reemplazado por Waybar + SwayNC + Rofi)."
-fi
-
-pkill -x waybar 2>/dev/null || true
-sleep 0.3
-setsid "$CONFIG_HOME/hypr/scripts/start-waybar.sh" >/dev/null 2>&1 </dev/null &
-ok "Waybar reiniciado."
-
-# Notificaciones: recargar o iniciar swaync.
-if pgrep -x swaync >/dev/null 2>&1 && command -v swaync-client >/dev/null 2>&1; then
-    swaync-client -R >/dev/null 2>&1 || true
-    swaync-client -rs >/dev/null 2>&1 || true
-    ok "swaync recargado (config + CSS)."
-elif command -v swaync >/dev/null 2>&1; then
-    setsid swaync >/dev/null 2>&1 </dev/null &
-    ok "swaync iniciado."
-fi
-
-# SwayOSD: solo lee style.css al arrancar; reiniciar solo si estaba activo.
-if command -v swayosd-server >/dev/null 2>&1 && pgrep -x swayosd-server >/dev/null 2>&1; then
-    pkill -x swayosd-server 2>/dev/null || true
-    setsid swayosd-server >/dev/null 2>&1 </dev/null &
-    ok "swayosd reiniciado (CSS del tema)."
+# Orquestar el stack UI activo del tema actual (waybar | quickshell).
+if [ -x "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" ]; then
+    "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --restart
+    active_stack="$(bash "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --status 2>/dev/null | sed -n 's/.*stack=\([^ ]*\).*/\1/p' || true)"
+    ok "Stack UI sincronizado (${active_stack:-activo})."
 fi
 
 # Detener hyprsunset neutro heredado si la luz nocturna no está activa.

@@ -22,7 +22,7 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 ```bash
 sudo apt update && sudo apt install -y git make
-git clone -b testing https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
+git clone https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 
 # Instalación estándar (estación completa + Hyprland, GNOME como fallback)
@@ -58,7 +58,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`), `waybar`, `rofi` 2.0 Wayland nativo (Centro Unificado por pestañas + selector de ventanas, 0 MB en reposo), `fuzzel` (dmenus rápidos), `kitty`, `swaync`, `swayosd` (OSD de volumen/brillo tematizado por tema), `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `cyber-*` / `soft-*` / `atlas-*` / `folio-*` (claro/oscuro), fuentes Debian (`Inter`, `Atkinson Hyperlegible`, `EB Garamond`, `JetBrains Mono`) y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con stack por tema: `waybar` + `rofi` 2.0 (Centro Unificado y selector de ventanas) + `swaync` + `swayosd` **o** `quickshell` (shell QML residente en `qs-*`), además de `fuzzel`, `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `atlas-*` / `cyber-*` / `folio-*` / `soft-*` / `init-hud` / `qs-*`, fuentes Debian y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
@@ -81,7 +81,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
 | `devctl memory` | Estado de zRAM, swap y sysctls de memoria (sin root) |
-| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`cyber-*` / `soft-*` / `atlas-*` / `folio-*`, claro/oscuro) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`atlas-*`, `cyber-*`, `folio-*`, `soft-*`, `init-hud`, `qs-*`) |
 | `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
@@ -200,7 +200,8 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 
 | Atajo | Acción |
 | :--- | :--- |
-| `Super` / `Super+D` / `Super+Space` | **Centro Unificado (Rofi 2.0)** (`Apps`, `Dev & IA`, `Capturar`, `Estilo`, `Sistema`, `Ventanas` — cambia de pestaña con `Tab` / `Shift+Tab`) |
+| `Super` / `Super+D` / `Super+Space` | **Lanzador / Centro Unificado** (`Rofi 2.0` en temas Waybar o `Notch/Dashboard` en temas `qs-*`) |
+| `Super+I` | **Dashboard rápido** (pestaña `Dashboard` en Quickshell / `Centro Unificado` en Waybar) |
 | `Super+A` | **Selector rápido de ventanas** (Rofi 2.0 + `hyprctl`, búsqueda fuzzy por workspace, clase y título) |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
 | `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
@@ -211,7 +212,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Super+Shift+C` / `Super+Ctrl+Tab` | Calculadora / alternar con la última ventana |
 | `Super+1..0` / `Super+Shift+1..0` | Cambiar de workspace / mover ventana (`1–5` monitor 1, `6–0` monitor 2) |
 | `Super+Tab` / `Super+Shift+Tab` (`Av.Pág`/`Re.Pág`) | Ciclar workspaces cubriendo todos los monitores |
-| `Super+V` / `Super+Shift+T` / `Super+W` | Historial portapapeles / cambiar tema / siguiente wallpaper |
+| `Super+V` / `Super+Shift+T` (`Super+Alt+T`) / `Super+W` | Historial portapapeles / menú de apariencia y temas / siguiente wallpaper |
 | `Print` / `Ctrl+Print` / `Shift+Print` | Captura + `swappy` / captura directa al portapapeles / pantalla completa |
 | `Super+Shift+R` / `Super+Shift+P` / `Super+Ctrl+O` | Grabar pantalla / selector color HEX / OCR de región |
 | `Super+Shift+A` / `Super+Shift+I` / `Super+Ctrl+I` | Pestaña `Dev & IA` (acciones IA) / abrir TUI de OpenCode / explicar selección o portapapeles |
@@ -233,6 +234,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **`atlas-light`:** contraparte diurna de `atlas-dark` sobre porcelana fría (`#f4f7f9` / `#fbfcfd`) con cobalto profundo `#1f5fbf`, mismo lenguaje de alta señal y tipografía `Inter`, acento GTK `blue` (`prefer-light`).
 - **`folio-light`:** familia de lectura y estudio. Mesa de lectura diurna en papel marfil (`#f6f2e9` / `#fcf9f2`), tinta violeta `#4b3f72`, tipografía `Atkinson Hyperlegible` para UI y `EB Garamond` solo en la pantalla de bloqueo. Aire editorial (radio `18 px`, gaps `6/10`, Waybar `40 px` con set reducido de módulos), acento GTK `purple` (`prefer-light`).
 - **`folio-dark`:** contraparte nocturna de `folio-light` en tinta cálida (`#17151a` / `#1e1b22`) con lavanda `#c0aeeb`, misma calma tipográfica, contraste alto y acento GTK `purple` (`prefer-dark`).
+- **`init-hud` y Quickshell (`qs-dark`, `qs-light`, `qs-init-hud`):** `init-hud` corre sobre el stack Waybar + Rofi 2.0, mientras que la familia `qs-*` activa **Quickshell** (barra unificada / notch, dashboard, overview, popups M3 / FUI ECHO y centro de notificaciones integrado). Cambiar de un tema Waybar a un tema `qs-*` orquesta automáticamente el handoff limpio entre stacks sin daemons solapados.
 - **Sincronización CLI/TUI:** al alternar a un tema `*light*`, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
 
@@ -266,5 +268,5 @@ find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/k
 ├── scripts/          # Instaladores modulares, actualización (update.sh), salud (verify.sh) y scripts/lib/
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
-└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, rofi, waybar, kitty, fuzzel, swaync, swayosd, temas, scripts)
+└── hypr/             # Escritorio Hyprland 0.57 Lua (conf, quickshell, rofi, waybar, kitty, fuzzel, swaync, swayosd, temas, scripts)
 ```
