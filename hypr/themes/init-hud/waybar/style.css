@@ -100,7 +100,9 @@ window#waybar.fullscreen > box {
 
 #custom-launcher {
     background: transparent;
-    color: @cyan-core;
+    /*background: rgba(255, 158, 44, 0.3);*/
+    color: @amber-signal;
+    /*color: @cyan-core;*/
     border: none;
     border-bottom: 2px solid transparent;
     border-radius: 2px;
