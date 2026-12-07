@@ -21,6 +21,9 @@ USER_WALLPAPERS="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/wallpapers"
 PICTURES_ES="$HOME/Imágenes/Wallpapers"
 PICTURES_EN="$HOME/Pictures/Wallpapers"
 
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
+
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 STATE_FILE="$RUNTIME_DIR/hypr_current_wallpaper"
 PID_FILE="$RUNTIME_DIR/hypr_wallpaper_daemon.pid"
@@ -29,26 +32,18 @@ LOCK_FILE="$RUNTIME_DIR/hypr_wallpaper.lock"
 DEFAULT_INTERVAL=1800 # 30 minutos
 
 active_theme() {
-    local active_link="$HYPR_DIR/themes/active"
-    local resolved
-    resolved="$(readlink -f "$active_link" 2>/dev/null || true)"
-    [ -d "$resolved" ] || return 0
-    basename "$resolved"
+    desktop_active_theme
 }
 
 fallback_color() {
-    case "$(active_theme || true)" in
-        init-hud)     printf '#071017' ;;
-        cyber-light)  printf '#f2f6f7' ;;
-        soft-light)   printf '#f4efe6' ;;
-        soft-dark)    printf '#1a1816' ;;
-        atlas-light)  printf '#f4f7f9' ;;
-        atlas-dark)   printf '#0e1317' ;;
-        folio-light)  printf '#f6f2e9' ;;
-        folio-dark)   printf '#17151a' ;;
-        *light*)      printf '#f4f4f4' ;;
-        *)            printf '#0c1012' ;;
-    esac
+    local theme pol
+    theme="$(active_theme || true)"
+    pol="$(desktop_theme_polarity "$theme")"
+    if [ "$pol" = "light" ]; then
+        desktop_theme_prop "WALLPAPER_FALLBACK" "$theme" "#f4f4f4"
+    else
+        desktop_theme_prop "WALLPAPER_FALLBACK" "$theme" "#0c1012"
+    fi
 }
 
 collect_from_dirs() {

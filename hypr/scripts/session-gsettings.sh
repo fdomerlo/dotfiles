@@ -5,7 +5,7 @@
 # Shell estándar (sin overrides ni extensiones) como fallback limpio al salir.
 #
 # Uso:
-#   session-gsettings.sh apply   # esquema claro/oscuro, fuentes alineadas a Waybar, cursor Bibata y acento del tema
+#   session-gsettings.sh apply   # esquema claro/oscuro, fuentes del tema, cursor Bibata y acento
 #   session-gsettings.sh reset   # restaura los defaults estándar de GNOME
 # ==============================================================================
 set -euo pipefail
@@ -14,32 +14,24 @@ SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 HYPR_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
+
 active_theme() {
-    local link="$HYPR_DIR/themes/active"
-    [ -L "$link" ] || return 0
-    basename "$(readlink "$link")"
+    desktop_active_theme
 }
 
-# Acento de libadwaita por tema: así Nautilus, Configuración y Flatpaks dejan
-# de quedar azules cuando el escritorio usa otra paleta.
+# Acento de libadwaita por tema (desde theme.env).
 accent_for_theme() {
-    case "$1" in
-        cyber-dark|cyber-light|init-hud) printf 'teal' ;;
-        soft-light|soft-dark)            printf 'green' ;;
-        folio-dark|folio-light)          printf 'purple' ;;
-        atlas-dark|atlas-light)          printf 'blue' ;;
-        *)                               printf 'blue' ;;
-    esac
+    desktop_theme_prop "ACCENT_COLOR" "$1" "blue"
 }
 
-# Tipografía de interfaz alineada a la altura base de Waybar (96 DPI: 9pt=12px,
-# 9.75pt=13px, 10.5pt=14px) y familia por tema.
+# Tipografía de interfaz declarada en theme.env (ej. Inter 9.75 / Atkinson Hyperlegible 10.5).
 ui_font_for_theme() {
-    case "$1" in
-        init-hud)                                    printf 'Inter 9' ;;
-        folio-dark|folio-light|soft-dark|soft-light) printf 'Atkinson Hyperlegible 10.5' ;;
-        *)                                           printf 'Inter 9.75' ;;
-    esac
+    local family pt
+    family="$(desktop_theme_prop "FONT_UI" "$1" "Inter")"
+    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    printf '%s %s' "$family" "$pt"
 }
 
 document_font_for_theme() {
@@ -47,20 +39,18 @@ document_font_for_theme() {
 }
 
 mono_font_for_theme() {
-    case "$1" in
-        init-hud)                                    printf 'JetBrains Mono 9' ;;
-        folio-dark|folio-light|soft-dark|soft-light) printf 'JetBrains Mono 10.5' ;;
-        *)                                           printf 'JetBrains Mono 9.75' ;;
-    esac
+    local pt
+    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    printf 'JetBrains Mono %s' "$pt"
 }
 
-# Esquema claro/oscuro por tema. Los temas *light* declaran prefer-light y el
-# resto prefer-dark para que libadwaita y las apps GTK acompañen el escritorio.
+# Esquema claro/oscuro por tema.
 scheme_for_theme() {
-    case "$1" in
-        *light*) printf 'prefer-light' ;;
-        *)       printf 'prefer-dark' ;;
-    esac
+    if [ "$(desktop_theme_polarity "$1")" = "light" ]; then
+        printf 'prefer-light'
+    else
+        printf 'prefer-dark'
+    fi
 }
 
 config_home() {
@@ -156,8 +146,7 @@ apply_hyprland() {
         set_if_changed org.gnome.desktop.interface cursor-size "24" "24"
     fi
 
-    # Bluetooth vive únicamente en el módulo nativo de Waybar: evitar que blueman-applet
-    # lance blueman-tray (icono duplicado en la bandeja) cuando blueman-manager lo activa vía D-Bus.
+    # Bluetooth vive únicamente en la barra del sistema: evitar blueman-tray duplicado.
     if gsettings list-schemas 2>/dev/null | grep -qx 'org.blueman.general'; then
         set_if_changed org.blueman.general plugin-list "['!StatusIcon', '!ShowConnected']" "['!StatusIcon', '!ShowConnected']"
     fi

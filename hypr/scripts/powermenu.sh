@@ -11,8 +11,10 @@ set -euo pipefail
 command -v rofi >/dev/null 2>&1 || exit 1
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ACTIVE_LINK="$(cd "$SCRIPT_DIR/.." && pwd)/themes/active"
 THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/powermenu.rasi"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
 
 # Cerrar fuzzel si estuviera abierto y alternar si este powermenu ya está visible.
 pkill -x fuzzel 2>/dev/null || true
@@ -30,21 +32,8 @@ fi
 read -r HOST_NAME </proc/sys/kernel/hostname 2>/dev/null || HOST_NAME="workstation"
 HOST_NAME="${HOST_NAME%%.*}"
 
-active_theme=""
-if [ -L "$ACTIVE_LINK" ]; then
-    active_theme="$(basename "$(readlink "$ACTIVE_LINK")")"
-fi
-case "$active_theme" in
-    init-hud)
-        LABEL_FONT="JetBrains Mono 12px"
-        ;;
-    folio-dark|folio-light|soft-dark|soft-light)
-        LABEL_FONT="Atkinson Hyperlegible 14px"
-        ;;
-    *)
-        LABEL_FONT="Inter 13px"
-        ;;
-esac
+active_theme="$(desktop_active_theme)"
+LABEL_FONT="$(desktop_theme_prop "FONT_ROFI" "$active_theme" "Inter 13px")"
 
 card_markup() {
     local glyph="$1" label="$2"

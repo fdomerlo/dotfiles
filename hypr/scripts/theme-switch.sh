@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (atlas-*, cyber-*, folio-*, soft-* e init-hud).
+# Intercambiador de temas de Hyprland (Waybar/Rofi y Quickshell).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
-# clásicos (hypr/waybar/style.css, hypr/conf/appearance.lua, hypr/rofi/theme.rasi,
+# clásicos (hypr/conf/theme.lua, hypr/waybar/style.css, hypr/rofi/theme.rasi,
 # etc.) son symlinks a hypr/themes/active/<archivo>. Cambiar de tema solo mueve
 # el symlink "active" y sincroniza apps TUI/GTK/Qt, sin tocar archivos versionados.
 #
@@ -27,31 +27,31 @@ REPO_DIR="$(cd "$HYPR_DIR/.." && pwd)"
 THEMES_DIR="$HYPR_DIR/themes"
 ACTIVE_LINK="$THEMES_DIR/active"
 
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
+
 die() {
     printf 'Error: %s\n' "$*" >&2
     exit 1
 }
 
 polarity_for_theme() {
-    case "$1" in
-        *light*) printf 'light' ;;
-        *)       printf 'dark' ;;
-    esac
+    desktop_theme_polarity "$1"
 }
 
 family_for_theme() {
-    local t="$1"
-    t="${t%-dark}"
-    t="${t%-light}"
-    printf '%s' "$t"
+    desktop_theme_family "$1"
 }
 
 sync_btop_theme() {
-    local theme="$1" mode="$2"
+    local theme="$1" mode="$2" fam
+    fam="$(family_for_theme "$theme")"
     local btop_themes="${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes"
     local src="$REPO_DIR/shell/btop/themes/neutral.theme"
     if [ -f "$REPO_DIR/shell/btop/themes/${theme}.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/${theme}.theme"
+    elif [ -f "$REPO_DIR/shell/btop/themes/${fam}.theme" ]; then
+        src="$REPO_DIR/shell/btop/themes/${fam}.theme"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/neutral-light.theme"
     fi
@@ -62,11 +62,14 @@ sync_btop_theme() {
 }
 
 sync_mc_theme() {
-    local theme="$1" mode="$2"
+    local theme="$1" mode="$2" fam
+    fam="$(family_for_theme "$theme")"
     local mc_skins="${XDG_DATA_HOME:-$HOME/.local/share}/mc/skins"
     local src="$REPO_DIR/shell/mc/skins/nord.ini"
     if [ -f "$REPO_DIR/shell/mc/skins/${theme}.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/${theme}.ini"
+    elif [ -f "$REPO_DIR/shell/mc/skins/${fam}.ini" ]; then
+        src="$REPO_DIR/shell/mc/skins/${fam}.ini"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
     fi
@@ -76,11 +79,14 @@ sync_mc_theme() {
 }
 
 sync_tmux_theme() {
-    local theme="$1" mode="$2"
+    local theme="$1" mode="$2" fam
+    fam="$(family_for_theme "$theme")"
     local tmux_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/tmux"
     local src="$REPO_DIR/shell/tmux-theme-dark.conf"
     if [ -f "$REPO_DIR/shell/tmux-theme-${theme}.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-${theme}.conf"
+    elif [ -f "$REPO_DIR/shell/tmux-theme-${fam}.conf" ]; then
+        src="$REPO_DIR/shell/tmux-theme-${fam}.conf"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-light.conf"
     fi
@@ -93,15 +99,20 @@ sync_tmux_theme() {
 }
 
 sync_yazi_theme() {
-    local theme="$1"
+    local theme="$1" fam
+    fam="$(family_for_theme "$theme")"
     local yazi_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
     local src="$REPO_DIR/shell/yazi/theme.toml"
     mkdir -p "$yazi_cfg/flavors"
     if [ -d "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" ]; then
         ln -sfn "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" "$yazi_cfg/flavors/${theme}.yazi"
+    elif [ -d "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" ]; then
+        ln -sfn "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" "$yazi_cfg/flavors/${fam}.yazi"
     fi
     if [ -f "$REPO_DIR/shell/yazi/theme-${theme}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
+    elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
     fi
     [ -f "$src" ] || return 0
     ln -sfn "$src" "$yazi_cfg/theme.toml"
@@ -138,17 +149,10 @@ sync_gtk_css() {
 
 qt_fonts_for_theme() {
     local theme="$1"
-    case "$theme" in
-        init-hud)
-            printf '%s\n%s\n' "Inter" "9"
-            ;;
-        folio-dark|folio-light|soft-dark|soft-light)
-            printf '%s\n%s\n' "Atkinson Hyperlegible" "10.5"
-            ;;
-        *)
-            printf '%s\n%s\n' "Inter" "9.75"
-            ;;
-    esac
+    local ui_family ui_pt
+    ui_family="$(desktop_theme_prop "FONT_UI" "$theme" "Inter")"
+    ui_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "9.75")"
+    printf '%s\n%s\n' "$ui_family" "$ui_pt"
 }
 
 set_qt_conf_key() {
@@ -234,7 +238,7 @@ sync_all_apps() {
 }
 
 list_themes() {
-    find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort
+    desktop_list_themes
 }
 
 current_theme() {
@@ -243,6 +247,9 @@ current_theme() {
 }
 
 reload_desktop() {
+    local theme="$1" label
+    label="$(desktop_theme_label "$theme")"
+
     if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
         "$HYPR_DIR/scripts/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
     fi
@@ -267,7 +274,7 @@ reload_desktop() {
 
     "$HYPR_DIR/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
     "$HYPR_DIR/scripts/wallpaper.sh" --next >/dev/null 2>&1 || true
-    notify-send -a "Temas" -t 2000 "Tema aplicado" "$1" >/dev/null 2>&1 || true
+    notify-send -a "Temas" -t 2000 "Tema aplicado" "$label" >/dev/null 2>&1 || true
 }
 
 apply_theme() {
@@ -276,14 +283,18 @@ apply_theme() {
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
-    local missing=()
-    local f
-    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
-             rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
-             swaync/style.css swayosd/style.css \
-             waybar/config.jsonc waybar/style.css; do
+    local ui_stack missing=() f
+    ui_stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
+    for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
+    if [ "$ui_stack" = "waybar" ]; then
+        for f in rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
+                 swaync/style.css swayosd/style.css \
+                 waybar/config.jsonc waybar/style.css; do
+            [ -e "$theme_dir/$f" ] || missing+=("$f")
+        done
+    fi
     if [ "${#missing[@]}" -gt 0 ]; then
         die "al tema '$theme' le faltan: ${missing[*]}"
     fi
@@ -302,7 +313,7 @@ show_menu() {
     local current choice
     current="$(current_theme || true)"
     if command -v fuzzel >/dev/null 2>&1; then
-        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 10 2>/dev/null || true)"
+        choice="$(list_themes | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 36 --lines 12 2>/dev/null || true)"
     else
         die "fuzzel no está instalado"
     fi
@@ -329,12 +340,27 @@ toggle_theme() {
 
 apply_polarity() {
     local target_polarity="$1" reload="${2:-1}"
-    local current family candidate
+    local current stack family candidate t
     current="$(current_theme || echo "atlas-dark")"
+    stack="$(desktop_theme_prop "UI_STACK" "$current" "waybar")"
     family="$(family_for_theme "$current")"
-    candidate="${family}-${target_polarity}"
-    if [ ! -d "$THEMES_DIR/$candidate" ]; then
-        candidate="atlas-${target_polarity}"
+    candidate=""
+
+    while IFS= read -r t; do
+        if [ "$(desktop_theme_prop "UI_STACK" "$t" "waybar")" = "$stack" ] \
+           && [ "$(family_for_theme "$t")" = "$family" ] \
+           && [ "$(polarity_for_theme "$t")" = "$target_polarity" ]; then
+            candidate="$t"
+            break
+        fi
+    done < <(list_themes)
+
+    if [ -z "$candidate" ]; then
+        if [ "$stack" = "quickshell" ] && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
+            candidate="qs-${target_polarity}"
+        else
+            candidate="atlas-${target_polarity}"
+        fi
     fi
     apply_theme "$candidate" "$reload"
 }
