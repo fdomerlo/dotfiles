@@ -33,6 +33,7 @@ window {
     location: center;
     anchor: center;
     width: 1140px;
+    height: 530;
     background-color: @bg;
     border: 1px solid;
     border-color: @window-rim;
