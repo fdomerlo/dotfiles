@@ -5,7 +5,7 @@
 # Modos:
 #   (default)        : temperatura CPU + RAM en uso (todos los temas)
 #   --cpu-only       : solo temperatura de CPU (portable AMD/Intel/ARM)
-#   --hud            : formato táctico INIT ("CPU // 41°C" o "CPU // 41°C :: MEM :: 3.2G")
+#   --hud            : formato táctico INIT ("CPU::41°C" o "CPU::41°C MEM::3.2G")
 # ==============================================================================
 set -euo pipefail
 
@@ -130,9 +130,9 @@ if [ "$CPU_ONLY" = "1" ]; then
 
     if [ "$HUD_MODE" = "1" ]; then
         case "$class" in
-            critical) text="<span foreground='#ff2a4b' weight='bold'>CPU // ${temp_disp}</span>" ;;
-            warning)  text="<span foreground='#ff9e2c' weight='bold'>CPU // ${temp_disp}</span>" ;;
-            *)        text="<span foreground='#5c8291'>CPU //</span> <span foreground='#d8f3f8' weight='600'>${temp_disp}</span>" ;;
+            critical) text="<span foreground='#ff2a4b' weight='bold'>CPU::${temp_disp}</span>" ;;
+            warning)  text="<span foreground='#ff9e2c' weight='bold'>CPU::${temp_disp}</span>" ;;
+            *)        text="<span foreground='#5c8291'>CPU::</span><span foreground='#d8f3f8' weight='600'>${temp_disp}</span>" ;;
         esac
     else
         text="${temp_icon} ${temp_disp}"
@@ -170,7 +170,7 @@ else
     IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
 
     if [ "$HUD_MODE" = "1" ]; then
-        text="CPU // ${temp_disp}  ::  MEM :: ${mem_short}"
+        text="<span foreground='#5c8291'>CPU::</span><span foreground='#d8f3f8' weight='600'>${temp_disp}</span> <span foreground='#5c8291'>// MEM::</span><span foreground='#d8f3f8' weight='600'>${mem_short}</span>"
     else
         text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
     fi

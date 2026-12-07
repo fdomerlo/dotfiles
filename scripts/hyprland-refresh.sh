@@ -264,16 +264,16 @@ if [ -d /usr/share/icons/Bibata-Modern-Classic ] || [ -d "$HOME/.local/share/ico
     ok "Cursor aplicado: Bibata-Modern-Classic (24 px)."
 fi
 
-# Workspaces dinámicos: asegurar que el watcher esté activo y re-aplicar
-# antes de reiniciar Waybar para que los workspaces persistentes existan.
+# Workspaces dinámicos: reiniciar el watcher para tomar cambios (p. ej.
+# WS_PER_MONITOR) y re-aplicar de forma síncrona antes de reiniciar Waybar.
 if [ -x "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" ]; then
-    if ! pgrep -f "workspaces-init.sh.*--watch" >/dev/null 2>&1; then
-        setsid "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" --watch >/dev/null 2>&1 </dev/null &
-        ok "workspaces-init iniciado en segundo plano (--watch)."
-    else
-        "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" --once >/dev/null 2>&1 || true
-        ok "workspaces-init re-aplicado."
-    fi
+    for wpid in $(pgrep -f "workspaces-init.sh.*--watch" 2>/dev/null || true); do
+        pkill -P "$wpid" 2>/dev/null || true
+        kill "$wpid" 2>/dev/null || true
+    done
+    "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" --once >/dev/null 2>&1 || true
+    setsid "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" --watch >/dev/null 2>&1 </dev/null &
+    ok "workspaces-init re-aplicado y watcher activo (--watch)."
 fi
 
 # Enmascarar unidades systemd --user heredadas de Debian que compiten con autostart.lua.

@@ -13,6 +13,49 @@ local fileManager = "nautilus"
 local browser     = scripts .. "/browser.sh"
 local editor      = scripts .. "/editor.sh"
 
+-- Al pasar de tiling a flotante, ajusta un tamaño proporcional al área útil
+-- del monitor lógico (respetando escala y barras reservadas) y centra la ventana.
+local function toggle_float_centered()
+    local win = hl.get_active_window()
+    if not win then
+        return
+    end
+
+    local target = "address:" .. win.address
+    if win.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "unset", window = target }))
+        return
+    end
+
+    if win.fullscreen and win.fullscreen ~= 0 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0, action = "set", window = target }))
+    end
+
+    hl.dispatch(hl.dsp.window.float({ action = "set", window = target }))
+
+    local mon = win.monitor or hl.get_active_monitor()
+    if mon then
+        local scale = (mon.scale and mon.scale > 0) and mon.scale or 1
+        local raw_w, raw_h = mon.width or 1920, mon.height or 1080
+        if ((mon.transform or 0) % 2) == 1 then
+            raw_w, raw_h = raw_h, raw_w
+        end
+        local log_w = raw_w / scale
+        local log_h = raw_h / scale
+        local res = mon.reserved or {}
+        local usable_w = math.max(320, log_w - (res.left or 0) - (res.right or 0))
+        local usable_h = math.max(240, log_h - (res.top or 0) - (res.bottom or 0))
+
+        local target_w = math.floor(math.min(usable_w - 32, math.max(480, usable_w * 0.70)))
+        local target_h = math.floor(math.min(usable_h - 32, math.max(360, usable_h * 0.74)))
+        if target_w > 0 and target_h > 0 then
+            hl.dispatch(hl.dsp.window.resize({ x = target_w, y = target_h, window = target }))
+        end
+    end
+
+    hl.dispatch(hl.dsp.window.center({ window = target }))
+end
+
 -- Aplicaciones principales
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -- tmux new-session -A -s main"))
@@ -63,8 +106,8 @@ hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + CTRL + Q", hl.dsp.exec_cmd("hyprctl kill"))
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mod .. " + S", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mod .. " + S", toggle_float_centered)
+hl.bind(mod .. " + SHIFT + Space", toggle_float_centered)
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mod .. " + X", hl.dsp.exec_cmd(scripts .. "/powermenu.sh"))
 hl.bind(mod .. " + Escape", hl.dsp.reload_config())
@@ -130,7 +173,7 @@ for i = 1, 10 do
     hl.bind(mod .. " + SHIFT + " .. kp_nav, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 
--- Ciclo de workspaces entre monitores (con wrap global: 1..N*5).
+-- Ciclo de workspaces entre monitores (con wrap global: 1..N*6).
 -- Super+Tab / Super+Shift+Tab y Page_Down / Page_Up recorren los workspaces
 -- cubriendo todos los monitores conectados.
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(scripts .. "/workspace-cycle.sh next"))

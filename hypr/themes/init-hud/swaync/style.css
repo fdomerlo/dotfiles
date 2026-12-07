@@ -375,8 +375,30 @@
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button {
+  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: @text-color;
   background: @noti-bg-darker;
-  border: none;
+  border: 1px solid @hairline;
+  padding: 7px 10px;
+  margin: 2px;
+  box-shadow: none;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: @noti-bg-hover;
+  color: @amber-signal;
+  border-color: @amber-signal;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.active,
+.widget-buttons-grid > flowbox > flowboxchild > button:checked {
+  background: rgba(44, 234, 163, 0.14);
+  color: #2ceaa3;
+  border-color: #2ceaa3;
+  font-weight: 700;
 }
 
 .widget-menubar > box > .menu-button-bar > button,

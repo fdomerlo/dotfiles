@@ -16,8 +16,10 @@
   ],
   "modules-center": [],
   "modules-right": [
+    "custom/ai-service",
     "custom/recording",
     "custom/nightlight",
+    "custom/idle-inhibit",
     "custom/cpu-temp",
     "memory",
     "network",
@@ -25,10 +27,7 @@
     "bluetooth",
     "pulseaudio",
     "backlight",
-    "idle_inhibitor",
-    "power-profiles-daemon",
     "battery",
-    "custom/ai-service",
     "custom/theme",
     "tray",
     "custom/notification",
@@ -78,7 +77,8 @@
     "ignore-hidden": true
   },
   "custom/media": {
-    "format": "AUD // {text}",
+    "format": "<span foreground='#5c8291'>AUD::</span><span weight='600'>{text}</span>",
+    "escape": true,
     "max-length": 30,
     "exec": "playerctl -F metadata --format '{{artist}} - {{title}}' 2>/dev/null",
     "hide-empty-text": true,
@@ -90,9 +90,12 @@
     "tooltip-format": "Reproductor multimedia (Click: Pausa/Play)"
   },
   "hyprland/window": {
-    "format": "// {title}",
+    "format": "{title}",
     "max-length": 40,
-    "separate-outputs": true
+    "separate-outputs": true,
+    "rewrite": {
+      "(.+)": "<span foreground='#5c8291'>WIN::</span><span weight='600'>$1</span>"
+    }
   },
   "custom/ai-service": {
     "format": "{}",
@@ -115,7 +118,7 @@
   },
   "memory": {
     "interval": 5,
-    "format": "<span foreground='#5c8291'>:: MEM</span> <span weight='600'>{used:0.1f}G</span>",
+    "format": "<span foreground='#5c8291'>MEM::</span><span weight='600'>{used:0.1f}G</span>",
     "states": {
       "warning": 75,
       "critical": 90
@@ -126,9 +129,9 @@
   },
   "network": {
     "interval": 3,
-    "format-wifi": "NET // {bandwidthDownBits}",
-    "format-ethernet": "ETH // {bandwidthDownBits}",
-    "format-disconnected": "NET // OFF",
+    "format-wifi": "<span foreground='#5c8291'>NET::</span><span weight='600'>{bandwidthDownBits}</span>",
+    "format-ethernet": "<span foreground='#5c8291'>ETH::</span><span weight='600'>{bandwidthDownBits}</span>",
+    "format-disconnected": "<span foreground='#5c8291'>NET::</span><span weight='700'>OFF</span>",
     "tooltip-format": "{ifname} via {gwaddr} ({ipaddr})\nSSID: {essid} ({signalStrength}%)\n↓ {bandwidthDownBits}  ↑ {bandwidthUpBits}",
     "tooltip-format-ethernet": "{ifname} via {gwaddr} ({ipaddr})\n↓ {bandwidthDownBits}  ↑ {bandwidthUpBits}",
     "tooltip-format-disconnected": "Sin conexión de red",
@@ -144,28 +147,17 @@
     "tooltip": true,
     "return-type": "json"
   },
-  "power-profiles-daemon": {
-    "format": "{icon}",
-    "tooltip-format": "Perfil de energía: {profile}\nDriver: {driver}\nClick para alternar",
-    "tooltip": true,
-    "format-icons": {
-      "default": "󰾅",
-      "performance": "󰓅",
-      "balanced": "󰾅",
-      "power-saver": "󰌪"
-    }
-  },
-  "idle_inhibitor": {
-    "format": "{icon}",
-    "format-icons": {
-      "activated": "󰅶",
-      "deactivated": "󰾪"
-    },
-    "tooltip-format-activated": "Inhibidor de reposo: ACTIVO\nEl equipo no se bloqueará ni suspenderá automáticamente",
-    "tooltip-format-deactivated": "Inhibidor de reposo: inactivo\nClick para evitar bloqueo y suspensión automática"
+  "custom/idle-inhibit": {
+    "format": "{}",
+    "exec": "~/.config/hypr/scripts/idle-inhibit.sh status",
+    "return-type": "json",
+    "signal": 15,
+    "hide-empty-text": true,
+    "on-click": "~/.config/hypr/scripts/idle-inhibit.sh off --sync-swaync",
+    "tooltip": true
   },
   "backlight": {
-    "format": "LUM // {percent}%",
+    "format": "<span foreground='#5c8291'>LUM::</span><span weight='600'>{percent}%</span>",
     "on-scroll-up": "~/.config/hypr/scripts/osd.sh brightness raise",
     "on-scroll-down": "~/.config/hypr/scripts/osd.sh brightness lower",
     "tooltip-format": "Brillo: {percent}%"
@@ -175,14 +167,14 @@
       "warning": 30,
       "critical": 15
     },
-    "format": "PWR // {capacity}%",
-    "format-charging": "PWR+ // {capacity}%",
-    "format-plugged": "AC :: {capacity}%",
+    "format": "<span foreground='#5c8291'>PWR::</span><span weight='600'>{capacity}%</span>",
+    "format-charging": "<span foreground='#5c8291'>PWR+::</span><span weight='600'>{capacity}%</span>",
+    "format-plugged": "<span foreground='#5c8291'>AC::</span><span weight='600'>{capacity}%</span>",
     "tooltip-format": "{timeTo}\nConsumo: {power} W"
   },
   "pulseaudio": {
-    "format": "VOL // {volume}%",
-    "format-muted": "VOL // MUTE",
+    "format": "<span foreground='#5c8291'>VOL::</span><span weight='600'>{volume}%</span>",
+    "format-muted": "<span foreground='#5c8291'>VOL::</span><span weight='700'>MUTE</span>",
     "scroll-step": 5,
     "on-click": "pavucontrol",
     "tooltip": true,
@@ -193,8 +185,8 @@
     "format-disabled": "󰂲",
     "format-off": "󰂲",
     "format-no-controller": "",
-    "format-connected": "BT :: {device_alias}",
-    "format-connected-battery": "BT :: {device_alias} ({device_battery_percentage}%)",
+    "format-connected": "<span foreground='#5c8291'>BT::</span><span weight='600'>{device_alias}</span>",
+    "format-connected-battery": "<span foreground='#5c8291'>BT::</span><span weight='600'>{device_alias} ({device_battery_percentage}%)</span>",
     "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} conectados",
     "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} conectados\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",

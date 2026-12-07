@@ -224,41 +224,51 @@ def focused_monitor_size(monitors: list[dict]) -> tuple[int, int]:
 def compute_grid(n: int, mon_w: int, mon_h: int) -> tuple[int, int, int]:
     max_rows = 2 if mon_h < 820 else 3
     if n <= 1:
-        cols, lines, width = 1, 1, 440
+        cols, lines, width = 1, 1, 380
     elif n == 2:
-        cols, lines, width = 2, 1, 820
+        cols, lines, width = 2, 1, 680
     elif n == 3:
-        cols, lines, width = 3, 1, 1140
+        cols, lines, width = 3, 1, 960
     elif n == 4:
-        cols, lines, width = 2, 2, 820
+        cols, lines, width = 2, 2, 680
     elif n <= 6:
-        cols, lines, width = 3, 2, 1140
+        cols, lines, width = 3, 2, 960
     elif n <= 8:
-        if mon_w >= 1480:
-            cols, lines, width = 4, 2, 1360
+        if mon_w >= 1320:
+            cols, lines, width = 4, 2, 1160
         else:
-            cols, lines, width = 3, min(max_rows, math.ceil(n / 3)), 1140
-    elif n <= 10 and mon_w >= 1700:
-        # 5 columnas = 1 fila por monitor (WS 1-5 arriba, WS 6-10 abajo)
-        cols, lines, width = 5, 2, 1560
+            cols, lines, width = 3, min(max_rows, math.ceil(n / 3)), 960
+    elif n <= 10 and mon_w >= 1560:
+        cols, lines, width = 5, 2, 1340
+    elif n <= 12 and mon_w >= 1560:
+        # 6 columnas = 1 fila por monitor (WS 1-6 arriba, WS 7-12 abajo)
+        cols, lines, width = 6, 2, 1460
     else:
-        if mon_w >= 1700:
-            cols, width = 5, 1560
-        elif mon_w >= 1480:
-            cols, width = 4, 1360
+        if mon_w >= 1560:
+            cols, width = 6, 1460
+        elif mon_w >= 1320:
+            cols, width = 4, 1160
         else:
-            cols, width = 3, 1140
+            cols, width = 3, 960
         lines = min(max_rows, math.ceil(n / cols))
 
-    max_w = max(360, int(mon_w * 0.90))
+    max_w = max(360, int(mon_w * 0.88))
     return (cols, lines, min(width, max_w))
+
+
+def compute_window_height(lines: int, mon_h: int) -> int:
+    if lines <= 1:
+        return 285
+    if lines == 2:
+        return 450
+    return min(620, max(450, int(mon_h * 0.84)))
 
 
 def format_card(glyph: str, title: str, subtitle: str, badge: str) -> str:
     # Fijar la fuente y altura exacta en px para no heredar el tamaño dummy de element-text.
     return (
         f"<span font_desc='{CARD_FONT}'>"
-        f"<span font_desc='Symbols Nerd Font 36'>{html.escape(glyph)}</span>\n"
+        f"<span font_desc='Symbols Nerd Font 30'>{html.escape(glyph)}</span>\n"
         f"<span weight='bold'>{html.escape(title)}</span>\n"
         f"<span alpha='84%'>{html.escape(subtitle)}</span>\n"
         f"<span alpha='72%'>{html.escape(badge)}</span>"
@@ -353,8 +363,8 @@ def main() -> None:
     # Estimar límite de caracteres según columnas previstas antes de generar tarjetas
     est_items = sum(max(1, len(clients_by_ws.get(wid, []))) for wid in normal_ws_ids) + len(special_clients)
     cols, lines, width = compute_grid(max(est_items, 1), mon_w, mon_h)
-    title_limit = 22 if cols >= 5 else (26 if cols == 4 else 30)
-    app_limit = 18 if cols >= 5 else (22 if cols == 4 else 25)
+    title_limit = 18 if cols >= 6 else (20 if cols == 5 else (24 if cols == 4 else 26))
+    app_limit = 15 if cols >= 6 else (17 if cols == 5 else (20 if cols == 4 else 22))
 
     cache = load_app_cache()
     cards: list[str] = []
@@ -457,7 +467,7 @@ def main() -> None:
                 "-mesg",
                 header,
                 "-theme-str",
-                "window { width: 440px; } listview { columns: 1; lines: 1; }",
+                "window { width: 380px; height: 285px; } listview { columns: 1; lines: 1; }",
             ],
             format_card("󰖲", "Sin workspaces", "No se detectaron salidas activas", "Esc para cerrar"),
         )
@@ -465,6 +475,7 @@ def main() -> None:
 
     n = len(cards)
     cols, lines, width = compute_grid(n, mon_w, mon_h)
+    win_h = compute_window_height(lines, mon_h)
     win_count = len(clients)
     ws_count = len(normal_ws_ids)
 
@@ -489,7 +500,7 @@ def main() -> None:
         "-selected-row",
         str(selected_row),
         "-theme-str",
-        f"window {{ width: {width}px; }} listview {{ columns: {cols}; lines: {lines}; }}",
+        f"window {{ width: {width}px; height: {win_h}px; }} listview {{ columns: {cols}; lines: {lines}; }}",
     ]
     if active_indices:
         extra_args.extend(["-a", ",".join(str(i) for i in active_indices)])

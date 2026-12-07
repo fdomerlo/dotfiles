@@ -34,6 +34,7 @@
   "widgets": [
     "title",
     "dnd",
+    "buttons-grid",
     "mpris",
     "volume",
     "backlight",
@@ -49,6 +50,22 @@
     "dnd": {
       "text": "No molestar"
     },
+    "buttons-grid": {
+      "buttons-per-row": 2,
+      "actions": [
+        {
+          "label": "󰅶  Evitar reposo",
+          "type": "toggle",
+          "active": false,
+          "command": "bash -c '\"$HOME/.config/hypr/scripts/idle-inhibit.sh\" swaync-toggle'"
+        },
+        {
+          "label": "󰾅  Perfil energía",
+          "type": "normal",
+          "command": "bash -c '\"$HOME/.config/hypr/scripts/power-profile.sh\" cycle'"
+        }
+      ]
+    },
     "mpris": {
       "image-size": 96,
       "image-radius": 8
@@ -62,7 +79,7 @@
       "label": "Brillo"
     },
     "inhibitors": {
-      "text": "Evitar suspensión",
+      "text": "Inhibidores",
       "clear-all-button": true,
       "button-text": "Permitir"
     }

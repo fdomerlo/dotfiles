@@ -127,7 +127,7 @@ window#waybar.fullscreen > box {
 }
 
 #window {
-    color: @text-slate;
+    color: @text-ice;
     font-weight: 500;
     padding: 0 8px;
     background: transparent;
@@ -146,8 +146,7 @@ window#waybar.empty #window {
 #memory,
 #network,
 #custom-vpn,
-#power-profiles-daemon,
-#idle_inhibitor,
+#custom-idle-inhibit,
 #backlight,
 #battery,
 #pulseaudio,
@@ -173,8 +172,6 @@ window#waybar.empty #window {
 #memory:hover,
 #network:hover,
 #custom-vpn:hover,
-#power-profiles-daemon:hover,
-#idle_inhibitor:hover,
 #backlight:hover,
 #battery:hover,
 #pulseaudio:hover,
@@ -187,16 +184,16 @@ window#waybar.empty #window {
     color: @amber-signal;
 }
 
-/* Telemetría (CPU // TEMP :: MEM %) integrada sin caja de fondo */
+/* Telemetría (CPU::TEMP MEM::USO) integrada sin caja de fondo */
 
 #custom-cpu-temp {
-    padding-right: 3px;
-    margin-right: 0;
+    padding-right: 6px;
+    margin-right: 2px;
 }
 
 #memory {
-    padding-left: 3px;
-    margin-left: 0;
+    padding-left: 6px;
+    margin-left: 2px;
     color: @text-ice;
 }
 
@@ -234,8 +231,7 @@ window#waybar.empty #window {
 
 #custom-vpn,
 #battery.charging,
-#battery.plugged,
-#power-profiles-daemon.power-saver {
+#battery.plugged {
     color: @emerald-ok;
     background: rgba(44, 234, 163, 0.09);
 }
@@ -246,28 +242,22 @@ window#waybar.empty #window {
 
 /* Energía, inhibidor y periféricos */
 
-#power-profiles-daemon,
-#idle_inhibitor,
 #backlight,
 #battery,
 #pulseaudio,
 #bluetooth {
-    color: @text-muted;
+    color: @text-ice;
 }
 
-#power-profiles-daemon.performance {
-    color: @amber-signal;
-    background: rgba(255, 158, 44, 0.14);
-    border-bottom: 2px solid @amber-signal;
-}
-
-#idle_inhibitor {
-    color: @text-slate;
-}
-
-#idle_inhibitor.activated {
+#custom-idle-inhibit {
     color: @emerald-ok;
-    background: rgba(44, 234, 163, 0.10);
+    background: rgba(44, 234, 163, 0.12);
+    border-bottom: 2px solid @emerald-ok;
+}
+
+#custom-idle-inhibit:hover {
+    color: #071017;
+    background: @emerald-ok;
 }
 
 #battery.warning:not(.charging) {
@@ -294,7 +284,7 @@ window#waybar.empty #window {
 }
 
 #bluetooth.connected {
-    color: @cyan-core;
+    color: @text-ice;
 }
 
 /* Switch de tema / Smart Gaps */

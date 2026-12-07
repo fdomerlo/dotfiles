@@ -34,7 +34,7 @@
 window {
     location: center;
     anchor: center;
-    width: 740px;
+    width: 660px;
     background-color: @bg;
     border: 1px solid;
     border-color: @window-rim;
@@ -42,14 +42,14 @@ window {
 }
 
 mainbox {
-    padding: 20px 22px;
-    spacing: 14px;
+    padding: 16px 18px;
+    spacing: 11px;
     children: [ "textbox-header", "message", "listview" ];
 }
 
 textbox-header {
     expand: false;
-    padding: 0px 2px 8px 2px;
+    padding: 0px 2px 7px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
     /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
@@ -59,7 +59,7 @@ textbox-header {
 }
 
 message {
-    padding: 10px 14px;
+    padding: 8px 12px;
     background-color: @msg-bg;
     border: 0px;
     border-radius: 2px;
@@ -78,11 +78,11 @@ listview {
     dynamic: false;
     cycle: true;
     scrollbar: false;
-    spacing: 10px;
+    spacing: 8px;
 }
 
 element {
-    padding: 20px 8px;
+    padding: 15px 6px;
     border: 0px;
     border-radius: 2px;
     cursor: pointer;
@@ -131,7 +131,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "JetBrains Mono 44";
+    font: "JetBrains Mono 38";
     background-color: transparent;
     text-color: inherit;
     horizontal-align: 0.5;

@@ -196,9 +196,17 @@ list_estilo() {
 list_sistema() {
     printf '\0prompt\x1fSistema\n'
     printf '\0markup-rows\x1ftrue\n'
+
+    local pp_label="n/d" pp_glyph="󰾅"
+    if [ -x "$SCRIPTS/power-profile.sh" ]; then
+        pp_label="$("$SCRIPTS/power-profile.sh" label 2>/dev/null || echo "n/d")"
+        pp_glyph="$("$SCRIPTS/power-profile.sh" glyph 2>/dev/null || echo "󰾅")"
+    fi
+
     emit_row "network"       "󰤨" "Red y VPN (NetworkManager)"               ""              "red wifi network vpn nmcli internet"
     emit_row "audio"         "󰕾" "Audio (pavucontrol)"                      ""              "audio volumen sonido microfono pavucontrol pipewire"
     emit_row "bluetooth"     "󰂯" "Bluetooth (blueman)"                      ""              "bluetooth auriculares dispositivos blueman"
+    emit_row "power-profile" "$pp_glyph" "Perfil de energía (actual: $pp_label)" ""             "energia perfil power performance balanced ahorro rendimiento cpu"
     emit_row "clipboard"     "󰅌" "Historial del portapapeles"               "Super+V"       "portapapeles clipboard historial pegar cliphist"
     emit_row "file-search"   "󰈞" "Buscar archivos"                          "Super+Ctrl+F"  "buscar archivos ficheros fd search"
     emit_row "webapps"       "󰖟" "Web Apps / PWAs (instalar, abrir, quitar)" ""             "webapp pwa chrome instalar abrir quitar web"
@@ -258,6 +266,7 @@ run_action() {
         network)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Red:' "$SCRIPTS/network-menu.sh" ;;
         audio)         detach pavucontrol ;;
         bluetooth)     detach blueman-manager ;;
+        power-profile) detach "$SCRIPTS/power-profile.sh" cycle ;;
         clipboard)     detach_delayed 0.09 "$SCRIPTS/clipboard.sh" ;;
         file-search)   detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Archivo:' "$SCRIPTS/file-search.sh" ;;
         webapps)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Web Apps' "$SCRIPTS/webapp-install.sh" menu ;;
