@@ -21,14 +21,14 @@ window#osd image {
 window#osd label {
     color: #ede7dc;
     font-family: "Atkinson Hyperlegible", sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: bold;
 }
 
 window#osd label.title-4 {
     color: #ede7dc;
     font-family: "Atkinson Hyperlegible", sans-serif;
-    font-size: 11px;
+    font-size: 14px;
     font-weight: bold;
 }
 

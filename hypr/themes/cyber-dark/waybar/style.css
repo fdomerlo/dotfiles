@@ -236,7 +236,8 @@ window#waybar.empty #window {
     font-weight: bold;
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: #7c9398;
 }
 
@@ -331,7 +332,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #f7768e;
     padding: 0 11px;
-    font-size: 16px;
+    font-size: 13px;
 }
 
 #custom-power:hover {

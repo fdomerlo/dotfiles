@@ -1,5 +1,5 @@
 /* ==============================================================================
- * Rofi 2.0 - Powermenu Init-HUD (FUI ECHO)
+ * Rofi 2.0 - Powermenu Init-HUD (INIT ECHO)
  * ============================================================================== */
 
 * {
@@ -23,7 +23,7 @@
     danger-sel:    #ff2a4bff;
     danger-sel-fg: #ffffffff;
 
-    font: "JetBrains Mono 11";
+    font: "JetBrains Mono 12px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -52,9 +52,10 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 10";
+    /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
+    font: "JetBrains Mono Bold 13px";
     text-color: @cyan-core;
-    content: "◈ FUI // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
+    content: "◈ INIT // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
 }
 
 message {

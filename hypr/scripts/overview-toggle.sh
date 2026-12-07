@@ -13,6 +13,10 @@ command -v rofi >/dev/null 2>&1 || exit 0
 command -v hyprctl >/dev/null 2>&1 || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ACTIVE_LINK="$(cd "$SCRIPT_DIR/.." && pwd)/themes/active"
+ACTIVE_THEME=""
+[ -L "$ACTIVE_LINK" ] && ACTIVE_THEME="$(basename "$(readlink "$ACTIVE_LINK")")"
 THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/overview.rasi"
 
 # Cerrar fuzzel si estuviera abierto y alternar si este selector ya está visible.
@@ -29,7 +33,7 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
     sleep 0.05
 fi
 
-exec python3 - "$THEME" <<'PY'
+exec python3 - "$THEME" "$ACTIVE_THEME" <<'PY'
 import html
 import json
 import math
@@ -39,6 +43,13 @@ import sys
 from pathlib import Path
 
 THEME = sys.argv[1]
+ACTIVE_THEME = sys.argv[2] if len(sys.argv) > 2 else ""
+if ACTIVE_THEME == "init-hud":
+    CARD_FONT = "JetBrains Mono 12px"
+elif ACTIVE_THEME in ("folio-dark", "folio-light", "soft-dark", "soft-light"):
+    CARD_FONT = "Atkinson Hyperlegible 14px"
+else:
+    CARD_FONT = "Inter 13px"
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 APPS_CACHE = RUNTIME_DIR / "rofi-apps-cache.json"
 
@@ -231,13 +242,13 @@ def compute_grid(n: int, mon_w: int, mon_h: int) -> tuple[int, int, int]:
 
 
 def format_card(glyph: str, title: str, subtitle: str, badge: str) -> str:
-    # Envolver en 11pt para que los saltos de línea no hereden el tamaño dummy de element-text.
+    # Fijar la fuente y altura exacta en px para no heredar el tamaño dummy de element-text.
     return (
-        "<span size='11264'>"
+        f"<span font_desc='{CARD_FONT}'>"
         f"<span font_desc='Symbols Nerd Font 36'>{html.escape(glyph)}</span>\n"
-        f"<span size='13312' weight='bold'>{html.escape(title)}</span>\n"
-        f"<span size='10240' alpha='84%'>{html.escape(subtitle)}</span>\n"
-        f"<span size='9216' alpha='72%'>{html.escape(badge)}</span>"
+        f"<span weight='bold'>{html.escape(title)}</span>\n"
+        f"<span alpha='84%'>{html.escape(subtitle)}</span>\n"
+        f"<span alpha='72%'>{html.escape(badge)}</span>"
         "</span>"
     )
 

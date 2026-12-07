@@ -76,7 +76,7 @@ window#waybar.fullscreen > box {
     background: transparent;
     border-radius: 999px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
+    font-size: 13px;
     transition: all 0.20s cubic-bezier(0.05, 0.7, 0.1, 1.0);
 }
 
@@ -244,7 +244,8 @@ window#waybar.empty #window {
     font-weight: 600;
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: #72777f;
 }
 
@@ -324,7 +325,7 @@ window#waybar.empty #window {
 #custom-clock {
     background: #ffffff;
     color: #181c20;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     padding: 0 12px;
 }
@@ -347,7 +348,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #42474e;
     padding: 0 10px;
-    font-size: 15.5px;
+    font-size: 13px;
 }
 
 #custom-power:hover {
@@ -367,6 +368,6 @@ tooltip {
 tooltip label {
     color: #181c20;
     font-family: "Inter", sans-serif;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 400;
 }

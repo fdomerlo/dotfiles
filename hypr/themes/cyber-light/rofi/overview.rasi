@@ -21,7 +21,7 @@
     empty-border:  #00667a20;
     empty-fg:      #4f666dff;
 
-    font: "Inter 11";
+    font: "Inter 13px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;

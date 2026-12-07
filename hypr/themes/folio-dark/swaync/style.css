@@ -119,7 +119,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: bold;
   background: transparent;
   color: @text-color;
@@ -127,7 +127,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: normal;
   background: transparent;
   color: @text-color-disabled;
@@ -136,7 +136,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: normal;
   background: transparent;
   color: @text-color;
@@ -267,11 +267,11 @@
 .widget-title {
   color: @text-color;
   margin: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .widget-title > button {
-  font-size: 11.5px;
+  font-size: 14px;
   padding: 5px 12px;
   color: @accent;
   text-shadow: none;
@@ -288,7 +288,7 @@
 .widget-dnd {
   color: @text-color;
   margin: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .widget-dnd > switch {
@@ -313,7 +313,7 @@
 }
 
 .widget-label > label {
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 /* Mpris widget (superficie elevada coherente con folio-dark) */
@@ -341,11 +341,11 @@
 
 .widget-mpris .widget-mpris-player .widget-mpris-title {
   font-weight: bold;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-subtitle {
-  font-size: 11.5px;
+  font-size: 14px;
 }
 
 .widget-mpris .widget-mpris-player > box > button:hover {
@@ -398,11 +398,11 @@
 
 .widget-inhibitors {
   margin: 8px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .widget-inhibitors > button {
-  font-size: 11.5px;
+  font-size: 14px;
   padding: 5px 12px;
   color: @text-color;
   text-shadow: none;
@@ -420,7 +420,7 @@
 
 * {
     font-family: "Atkinson Hyperlegible", "Symbols Nerd Font", sans-serif;
-    font-size: 13.5px;
+    font-size: 14px;
 }
 
 .control-center {

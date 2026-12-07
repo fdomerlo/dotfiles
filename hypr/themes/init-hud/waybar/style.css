@@ -1,5 +1,5 @@
 /* ==============================================================================
-   Waybar - Init-HUD (FUI ECHO · Territory Studio / Cantina Creative)
+   Waybar - Init-HUD (INIT ECHO · Territory Studio / Cantina Creative)
    Barra limpia sobre #071017 con hairline inferior, workspaces cero-padded
    con barra activa ámbar (#FF9E2C) y tipografía entera nítida (12px).
    ============================================================================== */
@@ -288,7 +288,8 @@ window#waybar.empty #window {
     background: rgba(45, 10, 18, 0.85);
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: @text-slate;
 }
 

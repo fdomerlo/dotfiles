@@ -225,7 +225,8 @@ window#waybar.empty #window {
     font-weight: 600;
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: #746c61;
 }
 
@@ -291,7 +292,7 @@ window#waybar.empty #window {
 
 #custom-clock {
     color: #ede7dc;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 500;
 }
 
@@ -312,7 +313,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #91887c;
     padding: 0 10px;
-    font-size: 15.5px;
+    font-size: 14px;
 }
 
 #custom-power:hover {
@@ -332,6 +333,6 @@ tooltip {
 tooltip label {
     color: #ede7dc;
     font-family: "Atkinson Hyperlegible", sans-serif;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 400;
 }

@@ -159,28 +159,6 @@ if [ -f "$HYPR_SRC/wallpapers/default.png" ]; then
     link_file "$HYPR_SRC/wallpapers/default.png" "$CONFIG_HOME/hypr/wallpapers/default.png"
 fi
 
-# Esquema GTK3/GTK4 (claro/oscuro segun tema), fuente Inter y cursor Bibata-Modern-Classic.
-set_gtk_setting() {
-    local file="$1" key="$2" value="$3"
-    if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$file"; then
-        sed -i -E "s|^[[:space:]]*${key}[[:space:]]*=.*|${key} = ${value}|" "$file"
-    else
-        grep -q '^\[Settings\]' "$file" || sed -i '1i [Settings]' "$file"
-        sed -i "/^\[Settings\]/a ${key} = ${value}" "$file"
-    fi
-}
-
-for gtk_ver in gtk-3.0 gtk-4.0; do
-    mkdir -p "$CONFIG_HOME/$gtk_ver"
-    settings="$CONFIG_HOME/$gtk_ver/settings.ini"
-    [ -f "$settings" ] || printf '[Settings]\n' >"$settings"
-    set_gtk_setting "$settings" gtk-theme-name Adwaita
-    # El modo claro/oscuro lo resuelve session-gsettings.sh segun el tema activo.
-    set_gtk_setting "$settings" gtk-font-name "Inter 11"
-    set_gtk_setting "$settings" gtk-cursor-theme-name Bibata-Modern-Classic
-    set_gtk_setting "$settings" gtk-cursor-theme-size 24
-done
-
 # Eliminar symlinks rotos que apunten al repo (scripts/configs retirados,
 # incluidos los antiguos *.conf de Hyprland 0.55 y quickshell/).
 prune_stale_links() {
@@ -204,6 +182,14 @@ prune_stale_links() {
 }
 prune_stale_links
 
+# Sincronizar apps TUI/GTK/Qt y fuentes del tema activo (incluso sin recargar Hyprland).
+if [ -x "$CONFIG_HOME/hypr/scripts/theme-switch.sh" ]; then
+    "$CONFIG_HOME/hypr/scripts/theme-switch.sh" sync-apps >/dev/null 2>&1 || true
+fi
+if [ -x "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" ]; then
+    "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
+fi
+
 if [ "$NO_RELOAD" = "1" ]; then
     echo "✔ Configuración sincronizada (sin recargar la sesión)."
     exit 0
@@ -224,12 +210,6 @@ fi
 echo "==> Recargando Hyprland..."
 hyprctl reload >/dev/null 2>&1 || warn "hyprctl reload falló."
 
-if [ -x "$CONFIG_HOME/hypr/scripts/theme-switch.sh" ]; then
-    "$CONFIG_HOME/hypr/scripts/theme-switch.sh" sync-apps >/dev/null 2>&1 || true
-fi
-if [ -x "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" ]; then
-    "$CONFIG_HOME/hypr/scripts/session-gsettings.sh" apply >/dev/null 2>&1 || true
-fi
 if [ -d /usr/share/icons/Bibata-Modern-Classic ] || [ -d "$HOME/.local/share/icons/Bibata-Modern-Classic" ]; then
     hyprctl setcursor Bibata-Modern-Classic 24 >/dev/null 2>&1 || true
     ok "Cursor aplicado: Bibata-Modern-Classic (24 px)."

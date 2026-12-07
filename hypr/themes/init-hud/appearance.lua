@@ -1,6 +1,6 @@
 -- ==============================================================================
--- Apariencia, animaciones e input base (Init-HUD · Tactical Cyber-HUD / FUI)
--- Geometría FUI (2px), gradiente cian-turquesa, cristal táctico y Smart Gaps.
+-- Apariencia, animaciones e input base (Init-HUD · Tactical Cyber-HUD / INIT)
+-- Geometría INIT (2px), gradiente cian-turquesa, cristal táctico y Smart Gaps.
 -- ==============================================================================
 
 local home = os.getenv("HOME") or ""
@@ -12,7 +12,7 @@ hl.config({
         gaps_out    = 8,
         border_size = 1,
         col = {
-            -- Filo cristal FUI ultra-sutil en foco; casi inexistente en reposo.
+            -- Filo cristal INIT ultra-sutil en foco; casi inexistente en reposo.
             active_border   = { colors = { "rgba(2de2e655)", "rgba(ff9e2c30)" }, angle = 45 },
             inactive_border = "rgba(1b425422)",
         },

@@ -25,7 +25,7 @@
     danger-sel:    #9b3a3aff;
     danger-sel-fg: #fcf9f2ff;
 
-    font: "Atkinson Hyperlegible 11";
+    font: "Atkinson Hyperlegible 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;

@@ -1,5 +1,5 @@
 /* ==============================================================================
-   GTK3 / GTK4 / libadwaita - Init-HUD (FUI ECHO · Territory Studio / Cantina)
+   GTK3 / GTK4 / libadwaita - Init-HUD (INIT ECHO · Territory Studio / Cantina)
    Superficies #071017 / #0d1e2a, acentos #2de2e6 / #ff9e2c, hairlines sutiles
    y radio táctico de 2px. Solo activo en Hyprland; GNOME fallback queda intacto.
    ============================================================================== */
@@ -67,7 +67,7 @@
 @define-color borders rgba(45, 226, 230, 0.14);
 @define-color unfocused_borders rgba(45, 226, 230, 0.08);
 
-/* --- Geometría FUI (2px) y hairlines sutiles --- */
+/* --- Geometría INIT (2px) y hairlines sutiles --- */
 window,
 dialog,
 popover > contents,

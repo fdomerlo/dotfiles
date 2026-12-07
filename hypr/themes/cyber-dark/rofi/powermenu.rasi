@@ -25,7 +25,7 @@
     danger-sel:    #f7768eff;
     danger-sel-fg: #111619ff;
 
-    font: "Inter 11";
+    font: "Inter 13px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;

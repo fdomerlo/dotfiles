@@ -5,7 +5,7 @@
 # Modos:
 #   (default)        : temperatura CPU + RAM en uso (todos los temas)
 #   --cpu-only       : solo temperatura de CPU (portable AMD/Intel/ARM)
-#   --hud            : formato táctico FUI ("CPU // 41°C" o "CPU // 41°C :: MEM :: 3.2G")
+#   --hud            : formato táctico INIT ("CPU // 41°C" o "CPU // 41°C :: MEM :: 3.2G")
 # ==============================================================================
 set -euo pipefail
 

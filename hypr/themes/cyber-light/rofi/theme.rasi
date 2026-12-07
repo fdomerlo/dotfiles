@@ -16,7 +16,7 @@
     urgent:      #b5233dff;
     border-col:  #00667acc;
 
-    font: "Inter 11";
+    font: "Inter 13px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -53,7 +53,7 @@ inputbar {
 }
 
 prompt {
-    font: "Inter Bold 11.5";
+    font: "Inter Bold 13px";
     text-color: @accent;
     vertical-align: 0.5;
 }
@@ -61,13 +61,13 @@ prompt {
 textbox-prompt-colon {
     expand: false;
     str: "›";
-    font: "Inter 12";
+    font: "Inter 13px";
     text-color: @fg-muted;
     vertical-align: 0.5;
 }
 
 entry {
-    font: "Inter 11.5";
+    font: "Inter 13px";
     placeholder: "Buscar aplicaciones, ventanas o acciones...";
     placeholder-color: @fg-muted;
     text-color: @fg;
@@ -161,7 +161,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "Inter 11";
+    font: "Inter 13px";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
@@ -178,7 +178,7 @@ textbox-hints {
     padding: 10px 8px 0px 8px;
     border: 1px 0px 0px 0px;
     border-color: @divider;
-    font: "Inter 9.5";
+    font: "Inter 13px";
     text-color: @fg-muted;
     horizontal-align: 0.5;
     vertical-align: 0.5;

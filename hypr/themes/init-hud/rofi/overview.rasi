@@ -1,5 +1,5 @@
 /* ==============================================================================
- * Rofi 2.0 - Matriz táctica de workspaces Init-HUD (FUI ECHO)
+ * Rofi 2.0 - Matriz táctica de workspaces Init-HUD (INIT ECHO)
  * ============================================================================== */
 
 * {
@@ -21,7 +21,7 @@
     empty-bg:      #0d1e2a28;
     empty-fg:      #5c8291ff;
 
-    font: "JetBrains Mono 11";
+    font: "JetBrains Mono 12px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -50,9 +50,9 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 10";
+    font: "JetBrains Mono Bold 12px";
     text-color: @cyan-core;
-    content: "◈ FUI // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
+    content: "◈ INIT // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
 }
 
 message {

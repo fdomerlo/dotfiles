@@ -21,7 +21,7 @@
     empty-border:  #ede7dc0d;
     empty-fg:      #91887cff;
 
-    font: "Atkinson Hyperlegible 11";
+    font: "Atkinson Hyperlegible 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;

@@ -21,14 +21,14 @@ window#osd image {
 window#osd label {
     color: #e0e2e8;
     font-family: "Inter", sans-serif;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: bold;
 }
 
 window#osd label.title-4 {
     color: #e0e2e8;
     font-family: "Inter", sans-serif;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: bold;
 }
 

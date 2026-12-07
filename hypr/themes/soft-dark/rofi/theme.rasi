@@ -16,7 +16,7 @@
     urgent:      #d97c76ff;
     border-col:  #8fb5a333;
 
-    font: "Atkinson Hyperlegible 11.5";
+    font: "Atkinson Hyperlegible 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -53,7 +53,7 @@ inputbar {
 }
 
 prompt {
-    font: "Atkinson Hyperlegible Bold 11.5";
+    font: "Atkinson Hyperlegible Bold 14px";
     text-color: @accent;
     vertical-align: 0.5;
 }
@@ -61,13 +61,13 @@ prompt {
 textbox-prompt-colon {
     expand: false;
     str: "·";
-    font: "Atkinson Hyperlegible Bold 12";
+    font: "Atkinson Hyperlegible Bold 14px";
     text-color: @fg-muted;
     vertical-align: 0.5;
 }
 
 entry {
-    font: "Atkinson Hyperlegible 11.5";
+    font: "Atkinson Hyperlegible 14px";
     placeholder: "Buscar aplicaciones, ventanas o acciones...";
     placeholder-color: @fg-muted;
     text-color: @fg;
@@ -161,7 +161,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "Atkinson Hyperlegible 11.5";
+    font: "Atkinson Hyperlegible 14px";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
@@ -178,7 +178,7 @@ textbox-hints {
     padding: 10px 8px 0px 8px;
     border: 1px 0px 0px 0px;
     border-color: @divider;
-    font: "Atkinson Hyperlegible 9.5";
+    font: "Atkinson Hyperlegible 14px";
     text-color: @fg-muted;
     horizontal-align: 0.5;
     vertical-align: 0.5;

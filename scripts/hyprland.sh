@@ -219,28 +219,7 @@ if [ -f "$HYPR_SRC/wallpapers/default.png" ]; then
 fi
 ok "Directorio de wallpapers: $CONFIG_HOME/hypr/wallpapers"
 
-# Esquema GTK3/GTK4 (claro/oscuro segun tema), fuente Inter y cursor Bibata-Modern-Classic para apps en Hyprland.
-set_gtk_setting() {
-    local file="$1" key="$2" value="$3"
-    if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$file"; then
-        sed -i -E "s|^[[:space:]]*${key}[[:space:]]*=.*|${key} = ${value}|" "$file"
-    else
-        grep -q '^\[Settings\]' "$file" || sed -i '1i [Settings]' "$file"
-        sed -i "/^\[Settings\]/a ${key} = ${value}" "$file"
-    fi
-}
-
-for gtk_ver in gtk-3.0 gtk-4.0; do
-    mkdir -p "$CONFIG_HOME/$gtk_ver"
-    settings="$CONFIG_HOME/$gtk_ver/settings.ini"
-    [ -f "$settings" ] || printf '[Settings]\n' >"$settings"
-    set_gtk_setting "$settings" gtk-theme-name Adwaita
-    set_gtk_setting "$settings" gtk-font-name "Inter 11"
-    set_gtk_setting "$settings" gtk-cursor-theme-name Bibata-Modern-Classic
-    set_gtk_setting "$settings" gtk-cursor-theme-size 24
-done
-
-# Aplicar esquema claro/oscuro y acento GTK/libadwaita segun el tema activo.
+# Aplicar esquema claro/oscuro, acento y tipografía GTK/libadwaita/Qt según el tema activo.
 if [ -x "$CONFIG_HOME/hypr/scripts/theme-switch.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/theme-switch.sh" sync-apps >/dev/null 2>&1 || true
 fi

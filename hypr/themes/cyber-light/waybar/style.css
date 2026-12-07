@@ -182,13 +182,13 @@ window#waybar.empty #window {
 
 #custom-sysmon.warning {
     color: #8a4f00;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 #custom-sysmon.critical {
     color: #b5233d;
     font-weight: bold;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 #power-profiles-daemon {
@@ -247,7 +247,8 @@ window#waybar.empty #window {
     font-weight: bold;
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: #50676e;
 }
 
@@ -342,7 +343,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #b5233d;
     padding: 0 11px;
-    font-size: 16px;
+    font-size: 13px;
 }
 
 #custom-power:hover {
@@ -363,5 +364,5 @@ tooltip {
 tooltip label {
     color: #162328;
     /*font-family: "JetBrains Mono", monospace;*/
-    font-size: 13.5px;
+    font-size: 13px;
 }

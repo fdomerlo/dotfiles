@@ -14,7 +14,7 @@
 #   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
-#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, GTK y Qt6
+#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, GTK y Qt5/Qt6
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -136,27 +136,61 @@ sync_gtk_css() {
     fi
 }
 
-sync_qt6ct_theme() {
-    local theme="$1" mode="$2"
-    local qt_dir="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct"
-    local qt_conf="$qt_dir/qt6ct.conf"
+qt_fonts_for_theme() {
+    local theme="$1"
+    case "$theme" in
+        init-hud)
+            printf '%s\n%s\n' "Inter" "9"
+            ;;
+        folio-dark|folio-light|soft-dark|soft-light)
+            printf '%s\n%s\n' "Atkinson Hyperlegible" "10.5"
+            ;;
+        *)
+            printf '%s\n%s\n' "Inter" "9.75"
+            ;;
+    esac
+}
+
+set_qt_conf_key() {
+    local file="$1" section="$2" key="$3" value="$4"
+    if grep -qE "^[[:space:]]*${key}=" "$file"; then
+        grep -qxF "${key}=${value}" "$file" \
+            || sed -i "s|^[[:space:]]*${key}=.*|${key}=${value}|" "$file"
+    elif grep -qF "[$section]" "$file"; then
+        sed -i "/^\[${section}\]/a ${key}=${value}" "$file"
+    else
+        printf '\n[%s]\n%s=%s\n' "$section" "$key" "$value" >>"$file"
+    fi
+}
+
+sync_qt_tool_theme() {
+    local tool="$1" theme="$2" mode="$3"
+    local qt_dir="${XDG_CONFIG_HOME:-$HOME/.config}/$tool"
+    local qt_conf="$qt_dir/${tool}.conf"
     local colors_dir="$qt_dir/colors"
     local active_colors="$colors_dir/active.conf"
-    local src=""
+    local src="" share_dir="/usr/share/$tool"
 
     if [ -f "$THEMES_DIR/$theme/qt6ct-colors.conf" ]; then
         src="$THEMES_DIR/$theme/qt6ct-colors.conf"
-    elif [ "$mode" = "light" ] && [ -f /usr/share/qt6ct/colors/airy.conf ]; then
-        src="/usr/share/qt6ct/colors/airy.conf"
-    elif [ -f /usr/share/qt6ct/colors/darker.conf ]; then
-        src="/usr/share/qt6ct/colors/darker.conf"
+    elif [ "$mode" = "light" ] && [ -f "$share_dir/colors/airy.conf" ]; then
+        src="$share_dir/colors/airy.conf"
+    elif [ -f "$share_dir/colors/darker.conf" ]; then
+        src="$share_dir/colors/darker.conf"
     fi
 
     [ -n "$src" ] || return 0
     mkdir -p "$colors_dir"
     ln -sfn "$src" "$active_colors"
 
-    if [ ! -f "$qt_conf" ] && command -v qt6ct >/dev/null 2>&1; then
+    local ui_family ui_pt general_val fixed_val
+    mapfile -t _qt_font < <(qt_fonts_for_theme "$theme")
+    ui_family="${_qt_font[0]}"
+    ui_pt="${_qt_font[1]}"
+    general_val="\"${ui_family},${ui_pt},-1,5,400,0,0,0,0,0,0,0,0,0,0,1\""
+    fixed_val="\"JetBrains Mono,${ui_pt},-1,5,400,0,0,0,0,0,0,0,0,0,0,1\""
+
+    if [ ! -f "$qt_conf" ] && command -v "$tool" >/dev/null 2>&1; then
         cat >"$qt_conf" <<EOF
 [Appearance]
 color_scheme_path=$active_colors
@@ -166,21 +200,24 @@ standard_dialogs=gtk3
 style=Fusion
 
 [Fonts]
-fixed="JetBrains Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
-general="Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+fixed=$fixed_val
+general=$general_val
 EOF
         return 0
     fi
 
     if [ -f "$qt_conf" ]; then
-        if grep -qE '^[[:space:]]*color_scheme_path=' "$qt_conf"; then
-            grep -qx "color_scheme_path=$active_colors" "$qt_conf"                 || sed -i "s|^[[:space:]]*color_scheme_path=.*|color_scheme_path=$active_colors|" "$qt_conf"
-        else
-            sed -i "/^\[Appearance\]/a color_scheme_path=$active_colors" "$qt_conf"
-        fi
-        if grep -qE '^[[:space:]]*custom_palette=' "$qt_conf"; then
-            grep -qx "custom_palette=true" "$qt_conf"                 || sed -i "s|^[[:space:]]*custom_palette=.*|custom_palette=true|" "$qt_conf"
-        fi
+        set_qt_conf_key "$qt_conf" "Appearance" "color_scheme_path" "$active_colors"
+        set_qt_conf_key "$qt_conf" "Appearance" "custom_palette" "true"
+        set_qt_conf_key "$qt_conf" "Fonts" "fixed" "$fixed_val"
+        set_qt_conf_key "$qt_conf" "Fonts" "general" "$general_val"
+    fi
+}
+
+sync_qt6ct_theme() {
+    sync_qt_tool_theme "qt6ct" "$1" "$2"
+    if command -v qt5ct >/dev/null 2>&1 || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct" ]; then
+        sync_qt_tool_theme "qt5ct" "$1" "$2"
     fi
 }
 
@@ -241,7 +278,10 @@ apply_theme() {
 
     local missing=()
     local f
-    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini              rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi              swaync/style.css swayosd/style.css              waybar/config.jsonc waybar/style.css; do
+    for f in appearance.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
+             rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
+             swaync/style.css swayosd/style.css \
+             waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
     if [ "${#missing[@]}" -gt 0 ]; then

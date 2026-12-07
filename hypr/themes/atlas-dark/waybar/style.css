@@ -76,7 +76,7 @@ window#waybar.fullscreen > box {
     background: transparent;
     border-radius: 999px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 13px;
     transition: all 0.20s cubic-bezier(0.05, 0.7, 0.1, 1.0);
 }
 
@@ -243,7 +243,8 @@ window#waybar.empty #window {
     font-weight: 600;
 }
 
-#bluetooth.disabled {
+#bluetooth.disabled,
+#bluetooth.off {
     color: #8c9198;
 }
 
@@ -344,7 +345,7 @@ window#waybar.empty #window {
 #custom-power {
     color: #c2c7cf;
     padding: 0 10px;
-    font-size: 16px;
+    font-size: 13px;
 }
 
 #custom-power:hover {
