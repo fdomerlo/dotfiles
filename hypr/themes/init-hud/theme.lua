@@ -6,7 +6,7 @@
 hl.config({
     general = {
         gaps_in     = 4,
-        gaps_out    = 8,
+        gaps_out    = { top = 0, right = 8, bottom = 10, left = 8 },
         border_size = 1,
         col = {
             -- Filo cristal INIT ultra-sutil en foco; casi inexistente en reposo.

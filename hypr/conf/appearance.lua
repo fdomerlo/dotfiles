@@ -141,7 +141,7 @@ hl.layer_rule({
     name         = "waybar-surface",
     match        = { namespace = "^(waybar)$" },
     blur         = true,
-    ignore_alpha = 0.2,
+    ignore_alpha = 0.79,
     blur_popups  = true,
     animation    = "slide top",
 })

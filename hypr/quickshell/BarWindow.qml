@@ -982,7 +982,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 Text {
-                                    text: Theme.isHud ? "CPU //" : ""
+                                    text: Theme.isHud ? "CPU" : ""
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
                                     font.pixelSize: Theme.isHud ? 11 : 13
                                     font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
