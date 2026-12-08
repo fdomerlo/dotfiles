@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -445,7 +444,7 @@ PanelWindow {
             }
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-            RowLayout {
+            Row {
                 id: leftCluster
                 anchors.centerIn: parent
                 spacing: 5
@@ -454,23 +453,26 @@ PanelWindow {
                 Item {
                     id: barAppsSlot
                     visible: !barWin.notchMode
-                    Layout.preferredWidth: appsBtn.targetWidth
-                    Layout.preferredHeight: appsBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: appsBtn.targetWidth
+                    height: appsBtn.targetHeight
                 }
 
                 // Separador entre Apps y Workspaces en modo barra
                 Rectangle {
                     visible: !barWin.notchMode && barWin.monitorWorkspaces.length > 0
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 Item {
                     id: wsContainer
                     visible: barWin.monitorWorkspaces.length > 0
-                    Layout.preferredWidth: wsRow.implicitWidth
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: wsRow.implicitWidth
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
 
                     MouseArea {
                         anchors.fill: parent
@@ -630,7 +632,7 @@ PanelWindow {
             }
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-            RowLayout {
+            Row {
                 id: centerCluster
                 anchors.centerIn: parent
                 spacing: 5
@@ -638,11 +640,14 @@ PanelWindow {
                 // Slot Apps / Overview (Notch) -> se mueve a leftIsland en modo barra
                 Item {
                     id: notchAppsSlot
-                    Layout.preferredWidth: appsBtn.targetWidth
-                    Layout.preferredHeight: appsBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: appsBtn.targetWidth
+                    height: appsBtn.targetHeight
 
                     Rectangle {
                         id: appsBtn
+                        x: 0
+                        y: 0
                         readonly property int targetWidth: 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
@@ -695,12 +700,15 @@ PanelWindow {
                 // Slot Dev & IA (Notch) -> se mueve a rightIsland en modo barra
                 Item {
                     id: notchAiSlot
-                    Layout.preferredWidth: aiBtn.targetWidth
-                    Layout.preferredHeight: aiBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: aiBtn.targetWidth
+                    height: aiBtn.targetHeight
 
                     // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
                     Rectangle {
                         id: aiBtn
+                        x: 0
+                        y: 0
                         readonly property int targetWidth: 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
@@ -766,20 +774,24 @@ PanelWindow {
 
                 // Separador sutil de 1 px dentro de la isla unificada
                 Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Slot Reloj / Dashboard (Notch) -> se mueve a rightIsland en modo barra
                 Item {
                     id: notchClockSlot
-                    Layout.preferredWidth: centerClock.targetWidth
-                    Layout.preferredHeight: centerClock.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: centerClock.targetWidth
+                    height: centerClock.targetHeight
 
                     // Reloj / Dashboard / Media / Sistema
                     Rectangle {
                         id: centerClock
+                        x: 0
+                        y: 0
                         readonly property int targetWidth: clockRow.implicitWidth + 26
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
@@ -838,9 +850,9 @@ PanelWindow {
 
                             Text {
                                 visible: Theme.isHud
-                                text: "//"
+                                text: "::"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: 11
                                 color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -932,8 +944,9 @@ PanelWindow {
                 // Separador sutil de 1 px dentro de la isla unificada
                 Rectangle {
                     visible: barWin.showTelemetry
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
@@ -941,12 +954,15 @@ PanelWindow {
                 Item {
                     id: notchSysSlot
                     visible: barWin.showTelemetry
-                    Layout.preferredWidth: sysBtn.targetWidth
-                    Layout.preferredHeight: sysBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: sysBtn.targetWidth
+                    height: sysBtn.targetHeight
 
                     // Botón Sistema / Telemetría (temperatura CPU + RAM usada)
                     Rectangle {
                         id: sysBtn
+                        x: 0
+                        y: 0
                         visible: barWin.showTelemetry
                         readonly property int targetWidth: sysRow.implicitWidth + 18
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
@@ -1104,7 +1120,7 @@ PanelWindow {
             }
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-            RowLayout {
+            Row {
                 id: rightCluster
                 anchors.centerIn: parent
                 spacing: 5
@@ -1113,15 +1129,17 @@ PanelWindow {
                 Item {
                     id: barSysSlot
                     visible: !barWin.notchMode && barWin.showTelemetry
-                    Layout.preferredWidth: sysBtn.targetWidth
-                    Layout.preferredHeight: sysBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: sysBtn.targetWidth
+                    height: sysBtn.targetHeight
                 }
 
                 // Separador sutil de 1 px (Sistema | IA en modo barra)
                 Rectangle {
                     visible: !barWin.notchMode && barWin.showTelemetry
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
@@ -1129,23 +1147,26 @@ PanelWindow {
                 Item {
                     id: barAiSlot
                     visible: !barWin.notchMode
-                    Layout.preferredWidth: aiBtn.targetWidth
-                    Layout.preferredHeight: aiBtn.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: aiBtn.targetWidth
+                    height: aiBtn.targetHeight
                 }
 
                 // Separador sutil de 1 px (IA | Apariencia en modo barra)
                 Rectangle {
                     visible: !barWin.notchMode
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Popout de Apariencia (clic izq) / Toggle inmediato Claro-Oscuro (clic der)
                 Rectangle {
                     id: themeBtn
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: 34
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: 34
                     radius: Theme.radiusFull
                     color: "transparent"
 
@@ -1194,16 +1215,18 @@ PanelWindow {
 
                 // Separador sutil de 1 px
                 Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Notificaciones (clic izq.: Centro · clic der.: No Molestar)
                 Rectangle {
                     id: notifBtn
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: notifRow.implicitWidth + 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: notifRow.implicitWidth + 20
                     radius: Theme.radiusFull
                     color: "transparent"
 
@@ -1281,8 +1304,9 @@ PanelWindow {
                 // Separador sutil de 1 px (Notificaciones | Reloj en modo barra)
                 Rectangle {
                     visible: !barWin.notchMode
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
@@ -1290,22 +1314,25 @@ PanelWindow {
                 Item {
                     id: barClockSlot
                     visible: !barWin.notchMode
-                    Layout.preferredWidth: centerClock.targetWidth
-                    Layout.preferredHeight: centerClock.targetHeight
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: centerClock.targetWidth
+                    height: centerClock.targetHeight
                 }
 
                 // Separador sutil de 1 px
                 Rectangle {
-                    Layout.preferredWidth: 1
-                    Layout.preferredHeight: Math.max(12, barWin.pillH - 14)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Botón Power / Cierre de sesión (tinte rojo + texto Off en modo barra; compacto en modo notch)
                 Rectangle {
                     id: pwrBtn
-                    Layout.preferredHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    Layout.preferredWidth: barWin.notchMode ? 34 : (pwrRow.implicitWidth + 20)
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: barWin.notchMode ? 34 : (pwrRow.implicitWidth + 20)
                     radius: Theme.radiusFull
                     color: barWin.isPowerHere
                         ? Theme.error

@@ -146,8 +146,7 @@ window#waybar.empty #window {
 
 /* --- Módulos Derecha (datos limpios sobre la barra sin cajas pesadas) --- */
 
-#custom-cpu-temp,
-#memory,
+#custom-sysmon,
 #network,
 #custom-vpn,
 #custom-idle-inhibit,
@@ -172,8 +171,7 @@ window#waybar.empty #window {
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-#custom-cpu-temp:hover,
-#memory:hover,
+#custom-sysmon:hover,
 #network:hover,
 #custom-vpn:hover,
 #backlight:hover,
@@ -188,36 +186,22 @@ window#waybar.empty #window {
     color: @amber-signal;
 }
 
-/* Telemetría (CPU::TEMP MEM::USO) integrada sin caja de fondo */
+/* Telemetría (SYS::TEMP · USO) integrada sin caja de fondo */
 
-#custom-cpu-temp {
-    padding-right: 6px;
-    margin-right: 2px;
-}
-
-#memory {
-    padding-left: 6px;
-    margin-left: 2px;
-    color: @text-ice;
-}
-
-#custom-cpu-temp,
-#memory,
+#custom-sysmon,
 #network {
     background: transparent;
     letter-spacing: 0.3px;
 }
 
-#custom-cpu-temp.warning,
-#memory.warning {
+#custom-sysmon.warning {
     color: @amber-signal;
     background: rgba(255, 158, 44, 0.14);
     border-bottom: 2px solid @amber-signal;
     font-weight: 700;
 }
 
-#custom-cpu-temp.critical,
-#memory.critical {
+#custom-sysmon.critical {
     color: @crimson-alert;
     background: rgba(45, 10, 18, 0.85);
     border-bottom: 2px solid @crimson-alert;

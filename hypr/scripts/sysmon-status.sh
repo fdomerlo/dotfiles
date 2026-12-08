@@ -5,7 +5,7 @@
 # Modos:
 #   (default)        : temperatura CPU + RAM en uso (todos los temas)
 #   --cpu-only       : solo temperatura de CPU (portable AMD/Intel/ARM)
-#   --hud            : formato táctico INIT ("CPU::41°C" o "CPU::41°C MEM::3.2G")
+#   --hud            : formato táctico INIT ("CPU::41°C" o "SYS::41°C · 3.3G")
 # ==============================================================================
 set -euo pipefail
 
@@ -96,12 +96,15 @@ read_cpu_temp() {
 
 read_cpu_temp || true
 
+cpu_state="normal"
 if [ -n "$CPU_TEMP_C" ]; then
     temp_disp="${CPU_TEMP_C}°C"
     if [ "$CPU_TEMP_C" -ge 85 ]; then
         temp_icon="󰸁"
+        cpu_state="critical"
     elif [ "$CPU_TEMP_C" -ge 75 ]; then
         temp_icon="󱃂"
+        cpu_state="warning"
     elif [ "$CPU_TEMP_C" -ge 55 ]; then
         temp_icon="󰔏"
     else
@@ -121,18 +124,13 @@ else
 fi
 
 if [ "$CPU_ONLY" = "1" ]; then
-    class="normal"
-    if [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; then
-        class="critical"
-    elif [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; then
-        class="warning"
-    fi
+    class="$cpu_state"
 
     if [ "$HUD_MODE" = "1" ]; then
         case "$class" in
             critical) text="<span foreground='#ff2a4b' weight='bold'>CPU::${temp_disp}</span>" ;;
             warning)  text="<span foreground='#ff9e2c' weight='bold'>CPU::${temp_disp}</span>" ;;
-            *)        text="<span foreground='#5c8291'>CPU::</span><span foreground='#d8f3f8' weight='600'>${temp_disp}</span>" ;;
+            *)        text="<span foreground='#5c8291'>CPU::</span><span weight='600'>${temp_disp}</span>" ;;
         esac
     else
         text="${temp_icon} ${temp_disp}"
@@ -150,7 +148,7 @@ else
                 mu = mt - ma
                 mp = int((mu * 100) / mt)
                 ms = sprintf("%.1fG", mu / 1048576)
-                mf = sprintf("%.2f / %.2f GiB (%d%%)", mu / 1048576, mt / 1048576, mp)
+                mf = sprintf("%.1f / %.1f GiB (%d%%)", mu / 1048576, mt / 1048576, mp)
             } else {
                 mp = 0
                 ms = "--G"
@@ -159,7 +157,7 @@ else
             if (st > 0) {
                 su = st - sf
                 sp = int((su * 100) / st)
-                swf = sprintf("%.2f / %.2f GiB (%d%%)", su / 1048576, st / 1048576, sp)
+                swf = sprintf("%.1f / %.1f GiB (%d%%)", su / 1048576, st / 1048576, sp)
             } else {
                 swf = "desactivada"
             }
@@ -169,20 +167,37 @@ else
 
     IFS='|' read -r mem_short mem_full mem_pct swap_full <<<"$mem_stats"
 
+    mem_state="normal"
+    if [ "$mem_pct" -ge 90 ]; then
+        mem_state="critical"
+    elif [ "$mem_pct" -ge 75 ]; then
+        mem_state="warning"
+    fi
+
+    class="normal"
+    if [ "$cpu_state" = "critical" ] || [ "$mem_state" = "critical" ]; then
+        class="critical"
+    elif [ "$cpu_state" = "warning" ] || [ "$mem_state" = "warning" ]; then
+        class="warning"
+    fi
+
     if [ "$HUD_MODE" = "1" ]; then
-        text="<span foreground='#5c8291'>CPU::</span><span foreground='#d8f3f8' weight='600'>${temp_disp}</span> <span foreground='#5c8291'>// MEM::</span><span foreground='#d8f3f8' weight='600'>${mem_short}</span>"
+        case "$cpu_state" in
+            critical) cpu_span="<span foreground='#ff2a4b' weight='700'>${temp_disp}</span>" ;;
+            warning)  cpu_span="<span foreground='#ff9e2c' weight='700'>${temp_disp}</span>" ;;
+            *)        cpu_span="<span weight='600'>${temp_disp}</span>" ;;
+        esac
+        case "$mem_state" in
+            critical) mem_span="<span foreground='#ff2a4b' weight='700'>${mem_short}</span>" ;;
+            warning)  mem_span="<span foreground='#ff9e2c' weight='700'>${mem_short}</span>" ;;
+            *)        mem_span="<span weight='600'>${mem_short}</span>" ;;
+        esac
+        text="<span foreground='#5c8291'>SYS::</span>${cpu_span}<span foreground='#5c8291'> · </span>${mem_span}"
     else
         text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
     fi
 
-    class="normal"
-    if { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 85 ]; } || [ "$mem_pct" -ge 95 ]; then
-        class="critical"
-    elif { [ -n "$CPU_TEMP_C" ] && [ "$CPU_TEMP_C" -ge 75 ]; } || [ "$mem_pct" -ge 85 ]; then
-        class="warning"
-    fi
-
-    tooltip="${temp_line}"$'\n'"Memoria RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click para abrir btop"
+    tooltip="${temp_line}"$'\n'"RAM: ${mem_full}"$'\n'"Swap: ${swap_full}"$'\n'"Carga: ${load_avg}"$'\n'"Click: abrir btop"
 fi
 
 esc_text="${text//\\/\\\\}"
@@ -191,4 +206,5 @@ esc_tip="${tooltip//\\/\\\\}"
 esc_tip="${esc_tip//\"/\\\"}"
 esc_tip="${esc_tip//$'\n'/\\n}"
 
-printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n'     "$esc_text" "$class" "$esc_tip"
+printf '{"text": "%s", "class": "%s", "tooltip": "%s"}\n' \
+    "$esc_text" "$class" "$esc_tip"

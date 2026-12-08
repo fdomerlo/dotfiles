@@ -16,6 +16,18 @@ has_ppd() {
 }
 
 get_current() {
+    local raw=""
+    if command -v busctl >/dev/null 2>&1; then
+        raw="$(busctl get-property org.freedesktop.UPower.PowerProfiles \
+            /org/freedesktop/UPower/PowerProfiles \
+            org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null || true)"
+        if [[ "$raw" == s\ \"*\" ]]; then
+            raw="${raw#s \"}"
+            raw="${raw%\"}"
+            printf '%s\n' "$raw"
+            return 0
+        fi
+    fi
     if ! has_ppd; then
         printf 'n/d\n'
         return 1

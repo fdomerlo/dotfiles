@@ -20,8 +20,7 @@
     "custom/recording",
     "custom/nightlight",
     "custom/idle-inhibit",
-    "custom/cpu-temp",
-    "memory",
+    "custom/sysmon",
     "network",
     "custom/vpn",
     "bluetooth",
@@ -108,24 +107,13 @@
     "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
     "tooltip": true
   },
-  "custom/cpu-temp": {
+  "custom/sysmon": {
     "format": "{}",
-    "exec": "~/.config/hypr/scripts/sysmon-status.sh --cpu-only --hud",
+    "exec": "~/.config/hypr/scripts/sysmon-status.sh --hud",
     "return-type": "json",
     "interval": 5,
     "on-click": "kitty -- btop",
     "tooltip": true
-  },
-  "memory": {
-    "interval": 5,
-    "format": "<span foreground='#5c8291'>MEM::</span><span weight='600'>{used:0.1f}G</span>",
-    "states": {
-      "warning": 75,
-      "critical": 90
-    },
-    "tooltip": true,
-    "tooltip-format": "RAM: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB\nClick: abrir btop",
-    "on-click": "kitty -- btop"
   },
   "network": {
     "interval": 3,

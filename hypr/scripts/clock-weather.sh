@@ -97,7 +97,7 @@ def main():
         hud_time = f"{dt.hour:02d}:{dt.minute:02d}"
         bar_date = (
             f"<span foreground='#98bec9'>{hud_date}</span>"
-            f" <span foreground='#5c8291'>//</span> "
+            f" <span foreground='#5c8291'>·</span> "
             f"<span foreground='#d8f3f8' weight='bold'>{hud_time}</span>"
         )
     else:

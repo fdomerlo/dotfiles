@@ -12,26 +12,20 @@
 set -euo pipefail
 
 exec python3 - "$@" <<'PY'
-import configparser
-import hashlib
 import json
 import os
-import shlex
-import shutil
-import subprocess
 import sys
-import time
-from pathlib import Path
 
 RETV = os.environ.get("ROFI_RETV", "0")
 INFO = os.environ.get("ROFI_INFO", "")
 
-XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-XDG_CACHE_HOME = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+HOME = os.path.expanduser("~")
+XDG_DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
+XDG_CACHE_HOME = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
 
-CACHE_FILE = RUNTIME_DIR / "rofi-apps-cache.json"
-MRU_FILE = XDG_CACHE_HOME / "rofi-apps-mru.json"
+CACHE_FILE = os.path.join(RUNTIME_DIR, "rofi-apps-cache.json")
+MRU_FILE = os.path.join(XDG_CACHE_HOME, "rofi-apps-mru.json")
 TERMINAL_BIN = "kitty"
 
 # Mapeo de glifos Nerd Font monocromos por identidad de app (prioridad alta)
@@ -159,32 +153,36 @@ if not launched:
 
 def load_mru() -> dict:
     try:
-        return json.loads(MRU_FILE.read_text(encoding="utf-8"))
+        with open(MRU_FILE, encoding="utf-8") as f:
+            return json.load(f)
     except Exception:
         return {}
 
 
 def save_mru(mru: dict) -> None:
     try:
-        MRU_FILE.parent.mkdir(parents=True, exist_ok=True)
-        MRU_FILE.write_text(json.dumps(mru), encoding="utf-8")
+        os.makedirs(os.path.dirname(MRU_FILE), exist_ok=True)
+        with open(MRU_FILE, "w", encoding="utf-8") as f:
+            json.dump(mru, f)
     except Exception:
         pass
 
 
 def strip_field_codes(exec_str: str) -> list[str]:
+    import shlex
     parts = shlex.split(exec_str)
-    out = []
-    for p in parts:
-        if p in ("%f", "%F", "%u", "%U", "%d", "%D", "%n", "%N", "%i", "%c", "%k", "%v", "%m"):
-            continue
-        out.append(p)
-    return out
+    return [
+        p for p in parts
+        if p not in ("%f", "%F", "%u", "%U", "%d", "%D", "%n", "%N", "%i", "%c", "%k", "%v", "%m")
+    ]
 
 
 def launch_desktop(desktop_path: str) -> None:
-    path = Path(desktop_path)
-    if not path.is_file():
+    import configparser
+    import subprocess
+    import time
+
+    if not os.path.isfile(desktop_path):
         return
 
     mru = load_mru()
@@ -196,12 +194,12 @@ def launch_desktop(desktop_path: str) -> None:
     work_dir = None
     try:
         cp = configparser.RawConfigParser(interpolation=None, strict=False)
-        cp.read(path, encoding="utf-8")
+        cp.read(desktop_path, encoding="utf-8")
         if cp.has_section("Desktop Entry"):
             terminal = cp.get("Desktop Entry", "Terminal", fallback="false").strip().lower() == "true"
             exec_line = cp.get("Desktop Entry", "Exec", fallback="").strip()
             raw_path = cp.get("Desktop Entry", "Path", fallback="").strip()
-            if raw_path and Path(raw_path).is_dir():
+            if raw_path and os.path.isdir(raw_path):
                 work_dir = raw_path
     except Exception:
         pass
@@ -222,7 +220,7 @@ def launch_desktop(desktop_path: str) -> None:
 
     fallback_cmd = [p for p in strip_field_codes(exec_line) if p not in ("@@u", "@@")] if exec_line else []
     subprocess.Popen(
-        [sys.executable, "-c", _DETACHED_LAUNCH_HELPER, str(path), *fallback_cmd],
+        [sys.executable, "-c", _DETACHED_LAUNCH_HELPER, desktop_path, *fallback_cmd],
         cwd=work_dir,
         stdin=devnull,
         stdout=devnull,
@@ -232,10 +230,10 @@ def launch_desktop(desktop_path: str) -> None:
     )
 
 
-def app_dirs() -> list[Path]:
+def app_dirs() -> list[str]:
     dirs = [
-        XDG_DATA_HOME / "applications",
-        XDG_DATA_HOME / "flatpak/exports/share/applications",
+        os.path.join(XDG_DATA_HOME, "applications"),
+        os.path.join(XDG_DATA_HOME, "flatpak/exports/share/applications"),
     ]
     xdg_data_dirs = os.environ.get(
         "XDG_DATA_DIRS",
@@ -243,26 +241,25 @@ def app_dirs() -> list[Path]:
     )
     for d in xdg_data_dirs.split(":"):
         if d:
-            p = Path(d) / "applications"
+            p = os.path.join(d, "applications")
             if p not in dirs:
                 dirs.append(p)
-    extra = Path("/var/lib/flatpak/exports/share/applications")
+    extra = "/var/lib/flatpak/exports/share/applications"
     if extra not in dirs:
         dirs.append(extra)
-    return [d for d in dirs if d.is_dir()]
+    return [d for d in dirs if os.path.isdir(d)]
 
 
-def dirs_fingerprint(dirs: list[Path]) -> str:
-    h = hashlib.sha256()
+def dirs_fingerprint(dirs: list[str]) -> str:
     lang = os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
-    h.update(f"v1|{lang}|".encode())
+    parts = [f"v2|{lang}"]
     for d in dirs:
         try:
-            st = d.stat()
-            h.update(f"{d}:{st.st_mtime_ns}:{st.st_ctime_ns}|".encode())
+            st = os.stat(d)
+            parts.append(f"{d}:{st.st_mtime_ns}:{st.st_ctime_ns}")
         except OSError:
             pass
-    return h.hexdigest()
+    return "|".join(parts)
 
 
 def localized_get(sec, key: str) -> str:
@@ -291,24 +288,27 @@ def pango_escape(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def scan_apps(dirs: list[Path]) -> list[dict]:
+def scan_apps(dirs: list[str]) -> list[dict]:
+    import configparser
+    import shutil
+
     seen_ids: set[str] = set()
     entries: list[dict] = []
 
     for base in dirs:
         try:
-            files = sorted(base.glob("*.desktop"))
+            names = sorted(n for n in os.listdir(base) if n.endswith(".desktop"))
         except OSError:
             continue
-        for f in files:
-            desktop_id = f.name
+        for desktop_id in names:
             if desktop_id in seen_ids:
                 continue
             seen_ids.add(desktop_id)
+            fpath = os.path.join(base, desktop_id)
 
             cp = configparser.RawConfigParser(interpolation=None, strict=False)
             try:
-                cp.read(f, encoding="utf-8")
+                cp.read(fpath, encoding="utf-8")
             except Exception:
                 continue
             if not cp.has_section("Desktop Entry"):
@@ -324,7 +324,7 @@ def scan_apps(dirs: list[Path]) -> list[dict]:
             if not sec.get("Exec", "").strip():
                 continue
             try_exec = sec.get("TryExec", "").strip()
-            if try_exec and not (Path(try_exec).is_file() or shutil.which(try_exec)):
+            if try_exec and not (os.path.isfile(try_exec) or shutil.which(try_exec)):
                 continue
 
             only_in = [x for x in sec.get("OnlyShowIn", "").split(";") if x]
@@ -349,7 +349,7 @@ def scan_apps(dirs: list[Path]) -> list[dict]:
                 if p
             )
             entries.append({
-                "path": str(f),
+                "path": fpath,
                 "name": name,
                 "glyph": glyph,
                 "meta": meta,
@@ -362,7 +362,8 @@ def load_catalog() -> list[dict]:
     dirs = app_dirs()
     fp = dirs_fingerprint(dirs)
     try:
-        cached = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        with open(CACHE_FILE, encoding="utf-8") as f:
+            cached = json.load(f)
         if cached.get("fp") == fp and isinstance(cached.get("entries"), list):
             return cached["entries"]
     except Exception:
@@ -370,7 +371,8 @@ def load_catalog() -> list[dict]:
 
     entries = scan_apps(dirs)
     try:
-        CACHE_FILE.write_text(json.dumps({"fp": fp, "entries": entries}), encoding="utf-8")
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"fp": fp, "entries": entries}, f)
     except Exception:
         pass
     return entries

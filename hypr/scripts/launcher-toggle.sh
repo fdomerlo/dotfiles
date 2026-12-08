@@ -66,14 +66,25 @@ fi
 
 command -v rofi >/dev/null 2>&1 || exit 0
 
-# Cerrar fuzzel si hubiera algún submenú abierto para evitar superposición de foco.
-pkill -x fuzzel 2>/dev/null || true
-
-# Si Rofi ya está abierto, cerrarlo (comportamiento toggle de la tecla Super).
-if pgrep -x rofi >/dev/null 2>&1; then
-    pkill -x rofi 2>/dev/null || true
-    exit 0
-fi
+# Una sola pasada sobre /proc: cierra fuzzel si hubiera un submenú abierto y
+# alterna Rofi si ya está visible (ahorra dos escaneos pkill/pgrep).
+rofi_open=0
+for comm_file in /proc/[0-9]*/comm; do
+    [ -O "$comm_file" ] || continue
+    IFS= read -r proc_name <"$comm_file" 2>/dev/null || continue
+    case "$proc_name" in
+        fuzzel)
+            pid="${comm_file#/proc/}"
+            kill "${pid%/comm}" 2>/dev/null || true
+            ;;
+        rofi)
+            pid="${comm_file#/proc/}"
+            kill "${pid%/comm}" 2>/dev/null || true
+            rofi_open=1
+            ;;
+    esac
+done
+[ "$rofi_open" -eq 1 ] && exit 0
 
 case "$tab" in
     todo|all|"") mode="todo" ;;

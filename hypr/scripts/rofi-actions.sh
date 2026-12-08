@@ -12,25 +12,21 @@
 set -euo pipefail
 
 CATEGORY="${1:-}"
-SCRIPTS="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+SCRIPTS="$CONFIG_HOME/hypr/scripts"
 RETV="${ROFI_RETV:-0}"
 INFO="${ROFI_INFO:-}"
-
-# Escape mínimo para Pango markup
-pango_escape() {
-    local s="$1"
-    s="${s//&/&amp;}"
-    s="${s//</&lt;}"
-    s="${s//>/&gt;}"
-    printf '%s' "$s"
-}
 
 emit_row() {
     local id="$1" glyph="$2" title="$3" shortcut="$4" keywords="$5"
     local t_esc s_esc display
-    t_esc="$(pango_escape "$title")"
+    t_esc="${title//&/&amp;}"
+    t_esc="${t_esc//</&lt;}"
+    t_esc="${t_esc//>/&gt;}"
     if [ -n "$shortcut" ]; then
-        s_esc="$(pango_escape "$shortcut")"
+        s_esc="${shortcut//&/&amp;}"
+        s_esc="${s_esc//</&lt;}"
+        s_esc="${s_esc//>/&gt;}"
         display="${glyph}  ${t_esc}   <span alpha='55%' size='small'>[${s_esc}]</span>"
     else
         display="${glyph}  ${t_esc}"
@@ -55,22 +51,12 @@ detach_term_hold() {
         >/dev/null 2>&1 </dev/null
 }
 
-ai_agy_model_label() {
-    case "${1,,}" in
-        hydrogen-low|low|flash-low|gemini-4-hydrogen-low)               printf 'Hydrogen Low\n' ;;
-        hydrogen-medium|hydrogen-med|medium|med|flash-medium|flash-med|gemini-4-hydrogen-medium) printf 'Hydrogen Med\n' ;;
-        hydrogen-high|high|flash-high|gemini-4-hydrogen-high)           printf 'Hydrogen High\n' ;;
-        default|pro)                                                    printf 'Default (Pro)\n' ;;
-        *)                                                              printf 'Hydrogen (auto)\n' ;;
-    esac
-}
-
 list_dev() {
     printf '\0prompt\x1fDev & IA\n'
     printf '\0markup-rows\x1ftrue\n'
 
-    local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/ai-backend.json"
-    local qs_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/local.json"
+    local cfg="$CONFIG_HOME/opencode/ai-backend.json"
+    local qs_cfg="$CONFIG_HOME/quickshell/local.json"
     local backend="${AI_BACKEND:-}" model="${AI_AGY_MODEL:-}"
     local src=""
     if [ -f "$cfg" ] && [ -f "$qs_cfg" ]; then
@@ -84,9 +70,11 @@ list_dev() {
     elif [ -f "$qs_cfg" ]; then
         src="$qs_cfg"
     fi
-    if [ -n "$src" ] && command -v jq >/dev/null 2>&1; then
-        [ -z "$backend" ] && backend="$(jq -r '.aiBackend // empty' "$src" 2>/dev/null || true)"
-        [ -z "$model" ] && model="$(jq -r '.aiAgyModel // empty' "$src" 2>/dev/null || true)"
+    if [ -n "$src" ] && { [ -z "$backend" ] || [ -z "$model" ]; } && command -v jq >/dev/null 2>&1; then
+        local jq_b="" jq_m=""
+        IFS=$'\t' read -r jq_b jq_m < <(jq -r '[(.aiBackend // ""), (.aiAgyModel // "")] | @tsv' "$src" 2>/dev/null || true)
+        [ -z "$backend" ] && backend="$jq_b"
+        [ -z "$model" ] && model="$jq_m"
     fi
 
     local is_agy=0 backend_label="OpenCode" open_title="Abrir OpenCode"
@@ -97,13 +85,31 @@ list_dev() {
             open_title="Abrir Antigravity"
             ;;
     esac
-    local model_label
-    model_label="$(ai_agy_model_label "${model:-hydrogen}")"
 
-    local svc_on=0
-    if pgrep -u "$USER" -f '(^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$)' >/dev/null 2>&1; then
-        svc_on=1
-    fi
+    local model_label="Hydrogen (auto)"
+    case "${model,,}" in
+        hydrogen-low|low|flash-low|gemini-4-hydrogen-low)
+            model_label="Hydrogen Low" ;;
+        hydrogen-medium|hydrogen-med|medium|med|flash-medium|flash-med|gemini-4-hydrogen-medium)
+            model_label="Hydrogen Med" ;;
+        hydrogen-high|high|flash-high|gemini-4-hydrogen-high)
+            model_label="Hydrogen High" ;;
+        default|pro)
+            model_label="Default (Pro)" ;;
+    esac
+
+    local svc_on=0 comm_file proc_name cmdline
+    for comm_file in /proc/[0-9]*/comm; do
+        [ -O "$comm_file" ] || continue
+        IFS= read -r proc_name <"$comm_file" 2>/dev/null || continue
+        if [ "$proc_name" = "opencode" ]; then
+            cmdline="$(tr '\0' ' ' <"${comm_file%/comm}/cmdline" 2>/dev/null || true)"
+            if [[ "$cmdline" =~ (^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$) ]]; then
+                svc_on=1
+                break
+            fi
+        fi
+    done
 
     emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          ""              "ia ai preguntar ask consulta asistente prompt rapido"
     emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI rápida)"             ""              "ia ai preguntar tui mini hydrogen rapido chat"
@@ -144,7 +150,8 @@ list_capturar() {
     printf '\0markup-rows\x1ftrue\n'
 
     local rec_glyph="󰑋" rec_title="Grabar pantalla (monitor actual)"
-    if pgrep -x wf-recorder >/dev/null 2>&1; then
+    local rec_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-recording.state"
+    if [ -f "$rec_state" ] && pgrep -x wf-recorder >/dev/null 2>&1; then
         rec_glyph="󰓛"
         rec_title="Detener grabación en curso"
     fi
@@ -162,25 +169,47 @@ list_estilo() {
     printf '\0prompt\x1fEstilo\n'
     printf '\0markup-rows\x1ftrue\n'
 
-    local theme_label="ninguno" theme_count="0" theme_keywords=""
-    if [ -x "$SCRIPTS/theme-switch.sh" ]; then
+    local theme_label="ninguno" theme_count=0 theme_keywords=""
+    local script_real themes_dir active_target d name
+    script_real="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+    themes_dir="${script_real%/*/*}/themes"
+    if [ -d "$themes_dir" ]; then
+        if [ -L "$themes_dir/active" ]; then
+            active_target="$(readlink "$themes_dir/active" 2>/dev/null || true)"
+            active_target="${active_target%/}"
+            active_target="${active_target##*/}"
+            [ -n "$active_target" ] && theme_label="$active_target"
+        fi
+        for d in "$themes_dir"/*/; do
+            [ -d "$d" ] || continue
+            name="${d%/}"
+            name="${name##*/}"
+            [ "$name" = "active" ] && continue
+            theme_keywords+="${name} "
+            theme_count=$((theme_count + 1))
+        done
+    elif [ -x "$SCRIPTS/theme-switch.sh" ]; then
         theme_label="$("$SCRIPTS/theme-switch.sh" current 2>/dev/null || echo "ninguno")"
         theme_keywords="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | tr '\n' ' ' || true)"
         theme_count="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | wc -l | tr -d ' ' || echo "0")"
     fi
 
-    local sg_mode="auto" sg_label="Automático (Smart Gaps)"
-    if [ -x "$SCRIPTS/smart-gaps-sync.sh" ]; then
-        sg_mode="$("$SCRIPTS/smart-gaps-sync.sh" status 2>/dev/null || echo "auto")"
+    local sg_mode="auto" sg_label="Automático (Smart Gaps)" sg_file="$CONFIG_HOME/hypr/smart-gaps.mode"
+    if [ -r "$sg_file" ]; then
+        IFS= read -r sg_mode < "$sg_file" || sg_mode="auto"
+        sg_mode="${sg_mode//[[:space:]]/}"
     fi
-    if [ "$sg_mode" = "isla" ]; then
-        sg_label="Siempre Isla (gaps y barra flotante)"
-    fi
+    case "${sg_mode,,}" in
+        isla|islands|island|notch|off|false|0)
+            sg_label="Siempre Isla (gaps y barra flotante)"
+            ;;
+    esac
 
-    local nl_title="Activar luz nocturna (4000K)"
+    local nl_title="Activar luz nocturna (4000K)" nl_val=""
     local nl_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight.state"
-    if [ -f "$nl_state" ] && grep -qx 'on' "$nl_state" 2>/dev/null; then
-        nl_title="Desactivar luz nocturna (4000K)"
+    if [ -r "$nl_state" ]; then
+        IFS= read -r nl_val < "$nl_state" || nl_val=""
+        [ "$nl_val" = "on" ] && nl_title="Desactivar luz nocturna (4000K)"
     fi
 
     emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper quickshell"
@@ -197,11 +226,25 @@ list_sistema() {
     printf '\0prompt\x1fSistema\n'
     printf '\0markup-rows\x1ftrue\n'
 
-    local pp_label="n/d" pp_glyph="󰾅"
-    if [ -x "$SCRIPTS/power-profile.sh" ]; then
-        pp_label="$("$SCRIPTS/power-profile.sh" label 2>/dev/null || echo "n/d")"
-        pp_glyph="$("$SCRIPTS/power-profile.sh" glyph 2>/dev/null || echo "󰾅")"
+    local pp_prof="" pp_raw="" pp_label="n/d" pp_glyph="󰾅"
+    if command -v busctl >/dev/null 2>&1; then
+        pp_raw="$(busctl get-property org.freedesktop.UPower.PowerProfiles \
+            /org/freedesktop/UPower/PowerProfiles \
+            org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null || true)"
+        if [[ "$pp_raw" == s\ \"*\" ]]; then
+            pp_prof="${pp_raw#s \"}"
+            pp_prof="${pp_prof%\"}"
+        fi
     fi
+    if [ -z "$pp_prof" ] && [ -x "$SCRIPTS/power-profile.sh" ]; then
+        pp_prof="$("$SCRIPTS/power-profile.sh" current 2>/dev/null || echo "n/d")"
+    fi
+    case "$pp_prof" in
+        performance) pp_label="Rendimiento"; pp_glyph="󰓅" ;;
+        balanced)    pp_label="Equilibrado"; pp_glyph="󰾅" ;;
+        power-saver) pp_label="Ahorro";      pp_glyph="󰌪" ;;
+        *)           pp_label="${pp_prof:-n/d}"; pp_glyph="󰾅" ;;
+    esac
 
     emit_row "network"       "󰤨" "Red y VPN (NetworkManager)"               ""              "red wifi network vpn nmcli internet"
     emit_row "audio"         "󰕾" "Audio (pavucontrol)"                      ""              "audio volumen sonido microfono pavucontrol pipewire"

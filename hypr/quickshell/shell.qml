@@ -17,6 +17,7 @@ ShellRoot {
     property int hyprLayoutTick: 0
 
     property string activeThemeName: Theme.modeName
+    property bool _modeSetByIpc: false
     property bool recordingActive: false
     property bool nightlightActive: false
     property var pendingCmd: null
@@ -442,8 +443,11 @@ ShellRoot {
             "sh", "-c",
             "t=$(\"$HOME/.config/hypr/scripts/theme-switch.sh\" current 2>/dev/null || readlink \"$HOME/.config/hypr/themes/active\" 2>/dev/null || true); " +
             "t=${t##*/}; " +
-            "q=''; if [ -r \"$HOME/.config/hypr/themes/$t/theme.env\" ]; then " +
-            "q=$(awk -F= '/^[[:space:]]*QS_THEME=/{gsub(/[\"''' ]/,\"\",$2); print $2; exit}' \"$HOME/.config/hypr/themes/$t/theme.env\" 2>/dev/null || true); fi; " +
+            "sw=$(readlink -f \"$HOME/.config/hypr/scripts/theme-switch.sh\" 2>/dev/null || true); " +
+            "td=${sw:+${sw%/*/*}/themes}; " +
+            "[ -n \"$td\" ] && [ -d \"$td\" ] || td=\"$HOME/.config/hypr/themes\"; " +
+            "q=''; if [ -r \"$td/$t/theme.env\" ]; then " +
+            "q=$(sed -n \"s/^[[:space:]]*QS_THEME=[[:space:]]*//p\" \"$td/$t/theme.env\" 2>/dev/null | head -n1 | tr -d \"\\\"' \\t\\r\"); fi; " +
             "case \"${q:-$t}\" in init-hud|qs-init-hud) m=init-hud ;; *light*) m=light ;; *) m=dark ;; esac; " +
             "printf '%s|%s\\n' \"$m\" \"$t\""
         ]
@@ -453,8 +457,12 @@ ShellRoot {
                 const parts = String(text || "").trim().split("|");
                 const mode = parts[0] || "dark";
                 const actual = parts[1] || "";
-                Theme.setMode(mode);
-                root.activeThemeName = actual || Theme.modeName;
+                if (!root._modeSetByIpc) {
+                    Theme.setMode(mode);
+                    root.activeThemeName = actual || Theme.modeName;
+                } else if (actual) {
+                    root.activeThemeName = actual;
+                }
             }
         }
     }
@@ -1377,6 +1385,7 @@ ShellRoot {
         target: "theme"
 
         function setMode(mode: string): void {
+            root._modeSetByIpc = true;
             Theme.setMode(mode);
             root.activeThemeName = Theme.modeName;
             if (!launcherStateProbe.running)
@@ -1384,6 +1393,7 @@ ShellRoot {
         }
 
         function toggle(): void {
+            root._modeSetByIpc = true;
             Theme.toggleMode();
             root.activeThemeName = Theme.modeName;
         }

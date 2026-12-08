@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/rofi-actions.sh" estilo "$@"
+dir="${BASH_SOURCE[0]%/*}"
+[ "$dir" = "${BASH_SOURCE[0]}" ] && dir="."
+exec "$dir/rofi-actions.sh" estilo "$@"

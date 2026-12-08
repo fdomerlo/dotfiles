@@ -57,34 +57,6 @@ if [ -z "$clients_tsv" ]; then
     exit 0
 fi
 
-pango_escape() {
-    local s="$1"
-    s="${s//&/&amp;}"
-    s="${s//</&lt;}"
-    s="${s//>/&gt;}"
-    printf '%s' "$s"
-}
-
-glyph_for_class() {
-    case "${1,,}" in
-        *firefox*|*chrome*|*chromium*|*brave*|*vivaldi*|*epiphany*|*zen*) printf '󰖟' ;;
-        *kitty*|*alacritty*|*wezterm*|*tmux*|*terminal*|*tui-float*) printf '󰆍' ;;
-        *zed*|*code*|*codium*|*nvim*|*neovim*|*antigravity*|*cursor*|*sublime*) printf '󰅩' ;;
-        *dbeaver*|*bruno*|*postman*|*insomnia*|*pgadmin*) printf '󰆼' ;;
-        *wireshark*|*remmina*|*rustdesk*|*nm-connection*) printf '󰤨' ;;
-        *nautilus*|*thunar*|*dolphin*|*nemo*|*yazi*) printf '󰉋' ;;
-        *obsidian*|*libreoffice*|*evince*|*papers*|*okular*|*zathura*) printf '󰈙' ;;
-        *pavucontrol*|*vlc*|*mpv*|*spotify*|*obs*|*audacity*) printf '󰎆' ;;
-        *gimp*|*inkscape*|*blender*|*krita*|*swappy*|*loupe*|*imv*) printf '󰏘' ;;
-        *keepass*|*bitwarden*|*seahorse*) printf '󰒃' ;;
-        *thunderbird*|*slack*|*discord*|*telegram*|*signal*) printf '󰍡' ;;
-        *blueman*) printf '󰂯' ;;
-        *calculator*) printf '󰪚' ;;
-        *settings*|*control-center*|*timeshift*|*gparted*|*btop*) printf '󰒓' ;;
-        *) printf '󱂬' ;;
-    esac
-}
-
 while IFS=$'\t' read -r addr ws_id ws_name cls title; do
     [ -n "$addr" ] || continue
     if [[ "$ws_name" == special:* ]]; then
@@ -92,9 +64,29 @@ while IFS=$'\t' read -r addr ws_id ws_name cls title; do
     else
         ws_tag="[WS ${ws_id}]"
     fi
-    glyph="$(glyph_for_class "$cls")"
-    cls_esc="$(pango_escape "$cls")"
-    title_esc="$(pango_escape "$title")"
+    case "${cls,,}" in
+        *firefox*|*chrome*|*chromium*|*brave*|*vivaldi*|*epiphany*|*zen*) glyph='󰖟' ;;
+        *kitty*|*alacritty*|*wezterm*|*tmux*|*terminal*|*tui-float*) glyph='󰆍' ;;
+        *zed*|*code*|*codium*|*nvim*|*neovim*|*antigravity*|*cursor*|*sublime*) glyph='󰅩' ;;
+        *dbeaver*|*bruno*|*postman*|*insomnia*|*pgadmin*) glyph='󰆼' ;;
+        *wireshark*|*remmina*|*rustdesk*|*nm-connection*) glyph='󰤨' ;;
+        *nautilus*|*thunar*|*dolphin*|*nemo*|*yazi*) glyph='󰉋' ;;
+        *obsidian*|*libreoffice*|*evince*|*papers*|*okular*|*zathura*) glyph='󰈙' ;;
+        *pavucontrol*|*vlc*|*mpv*|*spotify*|*obs*|*audacity*) glyph='󰎆' ;;
+        *gimp*|*inkscape*|*blender*|*krita*|*swappy*|*loupe*|*imv*) glyph='󰏘' ;;
+        *keepass*|*bitwarden*|*seahorse*) glyph='󰒃' ;;
+        *thunderbird*|*slack*|*discord*|*telegram*|*signal*) glyph='󰍡' ;;
+        *blueman*) glyph='󰂯' ;;
+        *calculator*) glyph='󰪚' ;;
+        *settings*|*control-center*|*timeshift*|*gparted*|*btop*) glyph='󰒓' ;;
+        *) glyph='󱂬' ;;
+    esac
+    cls_esc="${cls//&/&amp;}"
+    cls_esc="${cls_esc//</&lt;}"
+    cls_esc="${cls_esc//>/&gt;}"
+    title_esc="${title//&/&amp;}"
+    title_esc="${title_esc//</&lt;}"
+    title_esc="${title_esc//>/&gt;}"
     display="${glyph}  <b>${cls_esc}</b>  <span alpha='55%' size='small'>${ws_tag}</span>  <span alpha='78%'>${title_esc}</span>"
     meta="ws${ws_id} ${ws_name} ${cls} ${title}"
     printf '%s\0info\x1faddr:%s\x1fmeta\x1f%s\n' \
