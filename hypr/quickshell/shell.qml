@@ -346,6 +346,11 @@ ShellRoot {
         id: systemState
     }
 
+    AlertEngine {
+        id: alertEngine
+        sysState: systemState
+    }
+
     property bool osdPipewireArmed: false
 
     Timer {
@@ -1154,6 +1159,39 @@ ShellRoot {
         return best;
     }
 
+    function orderedScreens() {
+        const screens = Quickshell.screens || [];
+        const list = [];
+        for (let i = 0; i < screens.length; i++) {
+            if (screens[i])
+                list.push(screens[i]);
+        }
+        list.sort((a, b) => compareScreenKeys(screenSortKey(a), screenSortKey(b)));
+        return list;
+    }
+
+    function resolveSecondaryScreen() {
+        const list = orderedScreens();
+        if (list.length === 0)
+            return null;
+        if (list.length === 1)
+            return list[0];
+        return list[1];
+    }
+
+    function shouldShowDesktopWidgetsOn(scr) {
+        if (!scr || !systemState || !systemState.showDesktopWidgets)
+            return false;
+        const mode = String(systemState.desktopWidgetsMonitor || "secondary").trim().toLowerCase();
+        if (mode === "all")
+            return true;
+        if (mode === "primary")
+            return scr === resolvePrimaryScreen();
+        if (mode === "secondary")
+            return scr === resolveSecondaryScreen();
+        return String(scr.name || "").toLowerCase() === mode;
+    }
+
     function resolveFocusedScreen() {
         const screens = Quickshell.screens || [];
         const focused = Hyprland.focusedMonitor;
@@ -1639,6 +1677,59 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "widgets"
+
+        function toggle(): void {
+            systemState.toggleDesktopWidgets();
+        }
+
+        function show(): void {
+            systemState.setShowDesktopWidgets(true);
+        }
+
+        function hide(): void {
+            systemState.setShowDesktopWidgets(false);
+        }
+
+        function status(): string {
+            return JSON.stringify({
+                visible: systemState.showDesktopWidgets,
+                position: systemState.desktopWidgetsPosition,
+                monitor: systemState.desktopWidgetsMonitor
+            });
+        }
+    }
+
+    IpcHandler {
+        target: "alerts"
+
+        function test(): void {
+            alertEngine.triggerTestAlert();
+        }
+
+        function status(): string {
+            return JSON.stringify({
+                enabled: alertEngine.enabled,
+                telemetryReady: systemState.telemetryReady
+            });
+        }
+    }
+
+    // Widgets laterales de escritorio en capa inferior (monitor secundario en multi-monitor)
+    Variants {
+        model: Quickshell.screens
+
+        DesktopWidgetsWindow {
+            required property var modelData
+            screen: modelData
+            sysState: systemState
+            barHeight: root.effectiveBarHeight(modelData)
+            activeOnScreen: root.shouldShowDesktopWidgetsOn(modelData)
+            position: systemState.desktopWidgetsPosition
+        }
+    }
+
     // Fondo compartido de oscurecimiento bajo los popouts modales (sin parpadeo al cambiar entre ellos)
     Variants {
         model: Quickshell.screens
@@ -1740,6 +1831,8 @@ ShellRoot {
             barStyle: systemState.barStyle
             activeThemeName: root.activeThemeName
             barHitTester: root.hitTestBar
+            desktopWidgetsVisible: systemState.showDesktopWidgets
+            onDesktopWidgetsToggled: systemState.toggleDesktopWidgets()
             onBarStyleSelected: mode => systemState.setBarStyle(mode)
             onCloseRequested: root.closeAppearance()
             onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)

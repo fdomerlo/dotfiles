@@ -6,6 +6,7 @@ Item {
     id: wave
 
     property var values: []
+    property int totalSlots: 30
     property color lineColor: Theme.primary
     property real warnThreshold: 75
     property real critThreshold: 88
@@ -54,7 +55,7 @@ Item {
                 ctx.stroke();
             }
 
-            // Guías verticales sutiles cada 6 muestras
+            // Guías verticales sutiles
             ctx.strokeStyle = Qt.alpha(Theme.outline, 0.18);
             for (let gxIdx = 1; gxIdx < 4; gxIdx++) {
                 const gx = Math.round(w * (gxIdx / 4.0)) + 0.5;
@@ -65,12 +66,12 @@ Item {
             }
 
             const raw = wave.values || [];
-            const totalSlots = 24;
+            const slots = Math.max(4, wave.totalSlots);
             const pts = [];
-            const offset = Math.max(0, totalSlots - raw.length);
-            for (let i = 0; i < totalSlots; i++) {
+            const offset = Math.max(0, slots - raw.length);
+            for (let i = 0; i < slots; i++) {
                 const v = i >= offset ? Math.max(0, Math.min(100, Number(raw[i - offset] || 0))) : 0;
-                const x = (i / (totalSlots - 1)) * (w - 4) + 2;
+                const x = (i / (slots - 1)) * (w - 4) + 2;
                 const y = padTop + usableH * (1.0 - v / 100.0);
                 pts.push({ x: x, y: y, v: v });
             }

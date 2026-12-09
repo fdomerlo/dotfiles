@@ -3337,11 +3337,20 @@ PanelWindow {
                                             }
                                             Item { Layout.fillWidth: true }
                                             Text {
+                                                visible: Boolean(dashWin.sysState && dashWin.sysState.cpuFreqGhz > 0)
+                                                text: (dashWin.sysState ? dashWin.sysState.cpuFreqGhz.toFixed(2) : "0.00") + " GHz"
+                                                font.family: Theme.monoFontFamily
+                                                font.features: ({ "tnum": 1 })
+                                                font.pixelSize: 11
+                                                color: (dashWin.sysState && dashWin.sysState.cpuThrottling) ? Theme.error : Theme.fgSubtle
+                                            }
+                                            Text {
                                                 visible: dashWin.sysState && dashWin.sysState.cpuTempC >= 0
                                                 text: (dashWin.sysState ? dashWin.sysState.cpuTempC : 0) + "°C"
                                                 font.family: Theme.monoFontFamily
+                                                font.features: ({ "tnum": 1 })
                                                 font.pixelSize: 12
-                                                color: (dashWin.sysState && dashWin.sysState.cpuTempC >= 80) ? Theme.error : Theme.fgSubtle
+                                                color: (dashWin.sysState && (dashWin.sysState.cpuTempC >= 82 || dashWin.sysState.cpuThrottling)) ? Theme.error : Theme.fgSubtle
                                             }
                                         }
 
@@ -3464,11 +3473,12 @@ PanelWindow {
                                         Text {
                                             Layout.fillWidth: true
                                             text: (dashWin.sysState && dashWin.sysState.swapTotalGiB > 0)
-                                                ? ("Swap/zRAM: " + dashWin.sysState.swapUsedGiB.toFixed(1) + " / " + dashWin.sysState.swapTotalGiB.toFixed(1) + " GiB")
-                                                : "Sin swap activo"
+                                                ? ("Disp " + dashWin.sysState.memAvailableGiB.toFixed(1) + "G · Swap " + dashWin.sysState.swapUsedGiB.toFixed(1) + "/" + dashWin.sysState.swapTotalGiB.toFixed(1) + "G")
+                                                : ("Disp " + (dashWin.sysState ? dashWin.sysState.memAvailableGiB.toFixed(1) : "0.0") + "G · Sin swap")
                                             font.family: Theme.monoFontFamily
+                                            font.features: ({ "tnum": 1 })
                                             font.pixelSize: 11
-                                            color: Theme.fgMuted
+                                            color: (dashWin.sysState && (dashWin.sysState.swapInKBs > 10 || dashWin.sysState.swapOutKBs > 10)) ? Theme.hudAmber : Theme.fgMuted
                                             elide: Text.ElideRight
                                         }
 
@@ -3546,45 +3556,25 @@ PanelWindow {
                                             }
                                         }
 
-                                        ColumnLayout {
+                                        StorageBar {
                                             Layout.fillWidth: true
-                                            spacing: 4
+                                            label: "Raíz /"
+                                            usedText: dashWin.sysState ? dashWin.sysState.diskUsed : "0G"
+                                            totalText: dashWin.sysState ? dashWin.sysState.diskTotal : "0G"
+                                            percent: dashWin.sysState ? dashWin.sysState.diskPercent : 0
+                                        }
 
-                                            RowLayout {
-                                                Layout.fillWidth: true
-                                                Text {
-                                                    text: "Raíz /"
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
-                                                    color: Theme.fgMuted
-                                                }
-                                                Item { Layout.fillWidth: true }
-                                                Text {
-                                                    text: (dashWin.sysState ? dashWin.sysState.diskUsed : "0G") + " / " +
-                                                          (dashWin.sysState ? dashWin.sysState.diskTotal : "0G") + " (" +
-                                                          (dashWin.sysState ? dashWin.sysState.diskPercent : 0) + "%)"
-                                                    font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 12
-                                                    font.weight: Font.Medium
-                                                    color: Theme.fg
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                Layout.fillWidth: true
-                                                height: 8
-                                                radius: 4
-                                                color: Theme.surfaceContainerHighest
-                                                Rectangle {
-                                                    anchors.left: parent.left
-                                                    anchors.top: parent.top
-                                                    anchors.bottom: parent.bottom
-                                                    readonly property int pct: dashWin.sysState ? dashWin.sysState.diskPercent : 0
-                                                    width: Math.max(8, parent.width * Math.min(1.0, pct / 100.0))
-                                                    radius: 4
-                                                    color: pct >= 90 ? Theme.error : Theme.tertiary
-                                                }
-                                            }
+                                        Text {
+                                            visible: Boolean(dashWin.sysState && dashWin.sysState.nvmeTempC >= 0)
+                                            text: "NVMe " + (dashWin.sysState ? dashWin.sysState.nvmeTempC : 0) + "°C · R " +
+                                                  (dashWin.sysState ? dashWin.sysState.diskReadMBs.toFixed(1) : "0.0") + " / W " +
+                                                  (dashWin.sysState ? dashWin.sysState.diskWriteMBs.toFixed(1) : "0.0") + " MB/s"
+                                            font.family: Theme.monoFontFamily
+                                            font.features: ({ "tnum": 1 })
+                                            font.pixelSize: 10
+                                            color: (dashWin.sysState && dashWin.sysState.nvmeTempC >= 70) ? Theme.error : Theme.fgSubtle
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
                                         }
 
                                         Item { Layout.fillHeight: true }
@@ -3614,6 +3604,167 @@ PanelWindow {
                                                 onClicked: {
                                                     dashWin.closeRequested();
                                                     Quickshell.execDetached(["kitty", "--", "btop"]);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Fila extendida: GPU (VRAM/Core/Watts) + PSI & I/O/Red/Servicios
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+
+                                // Tarjeta GPU (si existe dGPU)
+                                Rectangle {
+                                    visible: Boolean(dashWin.sysState && dashWin.sysState.gpuAvailable)
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 140
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainer
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 12
+
+                                        TelemetryDonut {
+                                            Layout.alignment: Qt.AlignVCenter
+                                            implicitWidth: 94
+                                            implicitHeight: 94
+                                            centerPixelSize: 15
+                                            subPixelSize: 10
+                                            labelPixelSize: 9
+                                            primaryRatio: (dashWin.sysState && dashWin.sysState.gpuVramTotalMiB > 0)
+                                                ? (dashWin.sysState.gpuVramUsedMiB / dashWin.sysState.gpuVramTotalMiB)
+                                                : 0
+                                            warnThreshold: 0.80
+                                            critThreshold: 0.92
+                                            centerText: dashWin.sysState
+                                                ? ((dashWin.sysState.gpuVramUsedMiB / 1024.0).toFixed(1) + "G")
+                                                : "0G"
+                                            subText: dashWin.sysState
+                                                ? ("/ " + (dashWin.sysState.gpuVramTotalMiB / 1024.0).toFixed(1) + "G")
+                                                : ""
+                                            label: "VRAM"
+                                            baseColor: Theme.primary
+                                        }
+
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+                                            spacing: 4
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                Text {
+                                                    text: (dashWin.sysState && dashWin.sysState.gpuName) ? dashWin.sysState.gpuName : "GPU"
+                                                    font.family: Theme.monoFontFamily
+                                                    font.pixelSize: 11
+                                                    font.weight: Font.Bold
+                                                    color: Theme.primary
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                                Text {
+                                                    text: (dashWin.sysState ? dashWin.sysState.gpuCorePct : 0) + "% · " +
+                                                          ((dashWin.sysState && dashWin.sysState.gpuTempC >= 0) ? (dashWin.sysState.gpuTempC + "°C") : "--") +
+                                                          ((dashWin.sysState && dashWin.sysState.gpuPowerW >= 0) ? (" · " + Math.round(dashWin.sysState.gpuPowerW) + "W") : "")
+                                                    font.family: Theme.monoFontFamily
+                                                    font.features: ({ "tnum": 1 })
+                                                    font.pixelSize: 10
+                                                    color: (dashWin.sysState && dashWin.sysState.gpuTempC >= 82) ? Theme.error : Theme.fgMuted
+                                                }
+                                            }
+
+                                            HudWaveGraph {
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                values: dashWin.sysState ? dashWin.sysState.gpuHistory : []
+                                                lineColor: Theme.primary
+                                                warnThreshold: 80
+                                                critThreshold: 92
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Tarjeta Contención (PSI), Red/NVMe espejo y Servicios críticos
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 140
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainer
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 6
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 10
+
+                                            PsiEqualizer {
+                                                cpuPsi: dashWin.sysState ? dashWin.sysState.psiCpuAvg10 : 0
+                                                memPsi: dashWin.sysState ? dashWin.sysState.psiMemAvg10 : 0
+                                                ioPsi: dashWin.sysState ? dashWin.sysState.psiIoAvg10 : 0
+                                                implicitHeight: 42
+                                            }
+
+                                            ColumnLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 2
+
+                                                Text {
+                                                    text: "PSI (avg10)  C:" + (dashWin.sysState ? dashWin.sysState.psiCpuAvg10.toFixed(1) : "0.0") +
+                                                          "  M:" + (dashWin.sysState ? dashWin.sysState.psiMemAvg10.toFixed(1) : "0.0") +
+                                                          "  I:" + (dashWin.sysState ? dashWin.sysState.psiIoAvg10.toFixed(1) : "0.0")
+                                                    font.family: Theme.monoFontFamily
+                                                    font.features: ({ "tnum": 1 })
+                                                    font.pixelSize: 10
+                                                    font.weight: Font.DemiBold
+                                                    color: Theme.fg
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+
+                                                Text {
+                                                    text: "NET ↓" + (dashWin.sysState ? dashWin.sysState.netRxKBs.toFixed(0) : "0") +
+                                                          " ↑" + (dashWin.sysState ? dashWin.sysState.netTxKBs.toFixed(0) : "0") + " KB/s"
+                                                    font.family: Theme.monoFontFamily
+                                                    font.features: ({ "tnum": 1 })
+                                                    font.pixelSize: 10
+                                                    color: Theme.fgMuted
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                            }
+                                        }
+
+                                        MirrorSparkline {
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 28
+                                            topValues: dashWin.sysState ? dashWin.sysState.netRxHistory : []
+                                            bottomValues: dashWin.sysState ? dashWin.sysState.netTxHistory : []
+                                            minScale: 64.0
+                                            topColor: Theme.primary
+                                            bottomColor: Theme.tertiary
+                                        }
+
+                                        Flow {
+                                            Layout.fillWidth: true
+                                            spacing: 6
+
+                                            Repeater {
+                                                model: dashWin.sysState ? dashWin.sysState.services : []
+
+                                                ServicePill {
+                                                    required property var modelData
+                                                    label: String(modelData.label || "")
+                                                    status: String(modelData.status || "idle")
+                                                    detail: String(modelData.detail || "")
                                                 }
                                             }
                                         }

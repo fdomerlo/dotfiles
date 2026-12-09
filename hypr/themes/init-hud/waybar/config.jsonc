@@ -111,8 +111,9 @@
     "format": "{}",
     "exec": "~/.config/hypr/scripts/sysmon-status.sh --hud",
     "return-type": "json",
-    "interval": 5,
+    "interval": 2,
     "on-click": "kitty -- btop",
+    "on-click-right": "~/.config/hypr/scripts/widgets-toggle.sh toggle",
     "tooltip": true
   },
   "network": {

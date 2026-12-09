@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Monitor unificado de temperatura de CPU y memoria RAM para Waybar (JSON).
+# Monitor unificado de temperatura de CPU, RAM, VRAM y mini-PSI para Waybar (JSON).
+#
+# Si /dev/shm/hypr-telemetry-$UID.json está fresco (escrito por
+# desktop-widgets-gtk.py / telemetry-collector.py), lo lee en memoria sin
+# lanzar subprocesos extra (GPU/VRAM, PSI, NVMe, servicios críticos).
+# Si no está disponible, hace fallback directo a /proc y /sys.
 #
 # Modos:
 #   (default)        : temperatura CPU + RAM en uso (todos los temas)
 #   --cpu-only       : solo temperatura de CPU (portable AMD/Intel/ARM)
-#   --hud            : formato táctico INIT ("CPU::41°C" o "SYS::41°C · 3.3G")
+#   --hud            : formato táctico INIT ("SYS::41°C · 3.3G  VRAM::19% ▁▁▁")
 # ==============================================================================
 set -euo pipefail
 
@@ -20,6 +25,143 @@ for arg in "$@"; do
         --hud)      HUD_MODE=1 ;;
     esac
 done
+
+SHM_FILE="/dev/shm/hypr-telemetry-$(id -u).json"
+if [ "$CPU_ONLY" = "0" ] && [ -r "$SHM_FILE" ] && command -v python3 >/dev/null 2>&1; then
+    if python3 - "$SHM_FILE" "$HUD_MODE" <<'PY'
+import json
+import os
+import sys
+import time
+
+shm_path = sys.argv[1]
+hud_mode = sys.argv[2] == "1"
+
+try:
+    if (time.time() - os.path.getmtime(shm_path)) > 12.0:
+        sys.exit(1)
+    with open(shm_path, "r", encoding="utf-8") as f:
+        d = json.load(f)
+except Exception:
+    sys.exit(1)
+
+cpu_temp = int(d.get("cpuTempC") if d.get("cpuTempC") is not None else -1)
+cpu_pct = int(d.get("cpuUsage") or 0)
+cpu_freq = float(d.get("cpuFreqGhz") or 0.0)
+cpu_throt = bool(d.get("cpuThrottling"))
+load_avg = str(d.get("loadAvg") or "n/d")
+
+mem_used = float(d.get("memUsedGiB") or 0.0)
+mem_tot = float(d.get("memTotalGiB") or 0.0)
+mem_avail = float(d.get("memAvailableGiB") or 0.0)
+swap_used = float(d.get("swapUsedGiB") or 0.0)
+swap_tot = float(d.get("swapTotalGiB") or 0.0)
+mem_pct = int(round((mem_used * 100.0) / mem_tot)) if mem_tot > 0 else 0
+
+gpu_ok = bool(d.get("gpuAvailable"))
+vram_pct = int(d.get("gpuVramPct") or 0)
+gpu_core = int(d.get("gpuCorePct") or 0)
+gpu_temp = int(d.get("gpuTempC") if d.get("gpuTempC") is not None else -1)
+gpu_w = float(d.get("gpuPowerW") if d.get("gpuPowerW") is not None else -1.0)
+vram_used_g = float(d.get("gpuVramUsedMiB") or 0.0) / 1024.0
+vram_tot_g = float(d.get("gpuVramTotalMiB") or 0.0) / 1024.0
+
+psi_c = float(d.get("psiCpuAvg10") or 0.0)
+psi_m = float(d.get("psiMemAvg10") or 0.0)
+psi_i = float(d.get("psiIoAvg10") or 0.0)
+max_psi = max(psi_c, psi_m, psi_i)
+
+nvme_t = int(d.get("nvmeTempC") if d.get("nvmeTempC") is not None else -1)
+d_read = float(d.get("diskReadMBs") or 0.0)
+d_write = float(d.get("diskWriteMBs") or 0.0)
+
+svcs = d.get("services") or []
+down_svcs = [s.get("label", "") for s in svcs if isinstance(s, dict) and s.get("critical") and s.get("status") == "down"]
+
+temp_disp = f"{cpu_temp}°C" if cpu_temp >= 0 else "--°C"
+mem_short = f"{mem_used:.1f}G"
+
+cpu_state = "critical" if (cpu_temp >= 85 or cpu_throt) else ("warning" if cpu_temp >= 75 else "normal")
+mem_state = "critical" if mem_pct >= 90 else ("warning" if mem_pct >= 75 else "normal")
+vram_state = "critical" if (gpu_ok and vram_pct >= 92) else ("warning" if (gpu_ok and vram_pct >= 80) else "normal")
+psi_state = "critical" if max_psi >= 20.0 else ("warning" if max_psi >= 5.0 else "normal")
+
+overall = "normal"
+if "critical" in (cpu_state, mem_state, vram_state, psi_state) or down_svcs:
+    overall = "critical"
+elif "warning" in (cpu_state, mem_state, vram_state, psi_state):
+    overall = "warning"
+
+def color_for(st, default_span=""):
+    if st == "critical":
+        return "#ff2a4b"
+    if st == "warning":
+        return "#ff9e2c"
+    return default_span
+
+def psi_glyph(val):
+    blocks = "▁▂▃▄▅▆▇█"
+    if val <= 0.1:
+        idx = 0
+    elif val >= 40.0:
+        idx = 7
+    else:
+        idx = max(1, min(7, int((val / 40.0) ** 0.5 * 7)))
+    if val >= 20.0:
+        col = "#ff2a4b"
+    elif val >= 5.0:
+        col = "#ff9e2c"
+    elif val >= 1.0:
+        col = "#2de2e6"
+    else:
+        col = "#5c8291"
+    return f"<span foreground='{col}'>{blocks[idx]}</span>"
+
+if hud_mode:
+    c_col = color_for(cpu_state)
+    m_col = color_for(mem_state)
+    c_span = f"<span foreground='{c_col}' weight='700'>{temp_disp}</span>" if c_col else f"<span weight='600'>{temp_disp}</span>"
+    m_span = f"<span foreground='{m_col}' weight='700'>{mem_short}</span>" if m_col else f"<span weight='600'>{mem_short}</span>"
+    parts = [f"<span foreground='#5c8291'>SYS::</span>{c_span}<span foreground='#5c8291'> · </span>{m_span}"]
+
+    if gpu_ok:
+        v_col = color_for(vram_state, "#2de2e6")
+        parts.append(f"<span foreground='#5c8291'>VRAM::</span><span foreground='{v_col}' weight='700'>{vram_pct}%</span>")
+
+    parts.append(psi_glyph(psi_c) + psi_glyph(psi_m) + psi_glyph(psi_i))
+    if down_svcs:
+        parts.append("<span foreground='#ff2a4b' weight='700'>●</span>")
+    text = "  ".join(parts)
+else:
+    temp_icon = "󰸁" if cpu_temp >= 85 else ("󱃂" if cpu_temp >= 75 else ("󰔏" if cpu_temp >= 55 else "󱃃"))
+    text = f"{temp_icon} {temp_disp}   󰍛 {mem_short}"
+    if gpu_ok:
+        text += f"   󰢮 {vram_pct}%"
+
+tip_lines = [
+    f"CPU: {cpu_pct}% · {temp_disp} ({cpu_freq:.2f} GHz) · carga {load_avg}" + (" [THROTTLING]" if cpu_throt else ""),
+    f"RAM: {mem_used:.1f} / {mem_tot:.1f} GiB ({mem_pct}%) · Disp {mem_avail:.1f} GiB",
+    f"Swap: {swap_used:.1f} / {swap_tot:.1f} GiB" if swap_tot > 0 else "Swap: desactivada",
+]
+if gpu_ok:
+    g_extra = f" · {gpu_temp}°C" if gpu_temp >= 0 else ""
+    if gpu_w >= 0:
+        g_extra += f" · {round(gpu_w)}W"
+    tip_lines.append(f"GPU: {gpu_core}% · VRAM {vram_used_g:.1f}/{vram_tot_g:.1f}G ({vram_pct}%){g_extra}")
+nvme_txt = f"{nvme_t}°C · " if nvme_t >= 0 else ""
+tip_lines.append(f"NVMe: {nvme_txt}R {d_read:.1f} / W {d_write:.1f} MB/s")
+tip_lines.append(f"PSI (avg10): C {psi_c:.1f} · M {psi_m:.1f} · I {psi_i:.1f}")
+if svcs:
+    svc_str = " · ".join(f"{s.get('label','')}({s.get('status','')})" for s in svcs if isinstance(s, dict))
+    tip_lines.append(f"Servicios: {svc_str}")
+tip_lines.append("Click izq.: btop · Click der.: widgets de escritorio")
+
+print(json.dumps({"text": text, "class": overall, "tooltip": "\n".join(tip_lines)}, ensure_ascii=False))
+PY
+    then
+        exit 0
+    fi
+fi
 
 CPU_TEMP_C=""
 CPU_SENSOR="n/d"

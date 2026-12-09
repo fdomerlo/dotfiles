@@ -15,8 +15,10 @@ PanelWindow {
     property string barStyle: "bar"
     property string activeThemeName: ""
     property var barHitTester: null
+    property bool desktopWidgetsVisible: true
 
     signal closeRequested()
+    signal desktopWidgetsToggled()
     signal barStyleSelected(string style)
     signal barMenuHovered(var scr, string target)
     signal barMenuClicked(var scr, string target, int button)
@@ -604,6 +606,78 @@ PanelWindow {
                                     }
                                 }
                             }
+                        }
+                    }
+
+                    // Panel lateral de widgets de escritorio
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 48
+                        radius: Theme.radiusMedium
+                        color: dwM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 10
+
+                            Text {
+                                text: "󰕮"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 15
+                                color: appWin.desktopWidgetsVisible ? Theme.primary : Theme.fgSubtle
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+
+                                Text {
+                                    text: "Widgets de escritorio"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: Theme.fg
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+
+                                Text {
+                                    text: "Telemetría lateral (GPU, RAM, PSI, I/O)"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                    color: Theme.fgSubtle
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: dwStateTxt.implicitWidth + 14
+                                radius: Theme.radiusFull
+                                color: appWin.desktopWidgetsVisible ? Theme.primaryContainer : Theme.surfaceContainerHigh
+
+                                Text {
+                                    id: dwStateTxt
+                                    anchors.centerIn: parent
+                                    text: appWin.desktopWidgetsVisible ? "Activo" : "Oculto"
+                                    font.family: Theme.monoFontFamily
+                                    font.pixelSize: 10
+                                    font.weight: Font.DemiBold
+                                    color: appWin.desktopWidgetsVisible ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: dwM
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: appWin.desktopWidgetsToggled()
                         }
                     }
 

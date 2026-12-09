@@ -5,31 +5,85 @@ import Quickshell.Io
 Item {
     id: sys
 
-    // Telemetría compartida entre todos los monitores (una sola sonda global).
+    // Telemetría compartida entre todos los monitores (una sola sonda residente).
+    property bool telemetryReady: false
+
+    // CPU & Planificación
     property int cpuUsage: 0
-    property real memUsedGiB: 0.0
-    property real memTotalGiB: 0.0
-    property real swapUsedGiB: 0.0
-    property real swapTotalGiB: 0.0
+    property real cpuFreqGhz: 0.0
+    property real cpuMaxFreqGhz: 0.0
     property int cpuTempC: -1
+    property int cpuThrottleCount: 0
+    property bool cpuThrottling: false
     property string loadAvg: "0.00"
     property string uptimeText: "0m"
+    property real psiCpuAvg10: 0.0
+    property real psiCpuAvg60: 0.0
 
+    // Memoria RAM, caché, zRAM / Swap y PSI
+    property real memUsedGiB: 0.0
+    property real memTotalGiB: 0.0
+    property real memAvailableGiB: 0.0
+    property real memCacheGiB: 0.0
+    property real swapUsedGiB: 0.0
+    property real swapTotalGiB: 0.0
+    property real zramOrigMiB: 0.0
+    property real zramComprMiB: 0.0
+    property real zramUsedMiB: 0.0
+    property real zramLimitMiB: 0.0
+    property real swapInKBs: 0.0
+    property real swapOutKBs: 0.0
+    property real psiMemAvg10: 0.0
+    property real psiMemFullAvg10: 0.0
+
+    // GPU (VRAM, cómputo, térmica y energía; autodetectado)
+    property bool gpuAvailable: false
+    property string gpuVendor: ""
+    property string gpuName: ""
+    property real gpuVramUsedMiB: 0.0
+    property real gpuVramTotalMiB: 0.0
+    property int gpuVramPct: 0
+    property int gpuCorePct: 0
+    property int gpuTempC: -1
+    property real gpuPowerW: -1.0
+    property real gpuPowerLimitW: -1.0
+
+    // Almacenamiento e I/O
     property string diskUsed: "0G"
     property string diskTotal: "0G"
     property int diskPercent: 0
+    property real diskReadMBs: 0.0
+    property real diskWriteMBs: 0.0
+    property int diskBusyPct: 0
+    property int nvmeTempC: -1
+    property real psiIoAvg10: 0.0
+    property real psiIoFullAvg10: 0.0
 
-    property var cpuHistory: []
-    property var memHistory: []
-
-    property bool hasBacklight: false
-    property int brightnessPercent: 0
-
-    // Red: "wifi", "ethernet", "disconnected"
+    // Red y túneles
     property bool netReady: false
     property string netKind: "disconnected"
     property string netLabel: ""
     property string vpnName: ""
+    property real netRxKBs: 0.0
+    property real netTxKBs: 0.0
+    property int sshTunnelCount: 0
+
+    // Servicios críticos / estado
+    property var services: []
+    property bool hasDownCriticalService: false
+
+    // Historiales circulares (30 muestras ≈ 60 s a 2 s/tick)
+    property var cpuHistory: []
+    property var memHistory: []
+    property var gpuHistory: []
+    property var gpuVramHistory: []
+    property var diskReadHistory: []
+    property var diskWriteHistory: []
+    property var netRxHistory: []
+    property var netTxHistory: []
+
+    property bool hasBacklight: false
+    property int brightnessPercent: 0
 
     property bool aiActive: false
     property string aiDetail: ""
@@ -59,6 +113,7 @@ Item {
     property string weatherError: ""
     property string _weatherConfigSig: ""
     readonly property string weatherScriptPath: (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/weather.sh"
+    readonly property string telemetryScriptPath: (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/telemetry-collector.py"
 
     // Overrides locales opcionales (~/.config/quickshell/local.json)
     property int barHeight: 42
@@ -67,9 +122,10 @@ Item {
     property string barStyle: "bar" // "bar" | "notch" | "auto"
     property string aiBackend: "opencode" // "opencode" | "agy"
     property string aiAgyModel: "hydrogen"
-
-    property real _prevCpuTotal: 0
-    property real _prevCpuIdle: 0
+    property bool showDesktopWidgets: true
+    property string desktopWidgetsPosition: "right" // "right" | "left"
+    property string desktopWidgetsMonitor: "secondary" // "secondary" | "primary" | "all" | <nombre>
+    property bool alertsEnabled: true
 
     readonly property string localConfigPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/local.json"
 
@@ -132,6 +188,14 @@ Item {
                 sys.aiBackend = cfg.aiBackend;
             if (typeof cfg.aiAgyModel === "string" && cfg.aiAgyModel.trim().length > 0)
                 sys.aiAgyModel = cfg.aiAgyModel.trim();
+            if (typeof cfg.showDesktopWidgets === "boolean")
+                sys.showDesktopWidgets = cfg.showDesktopWidgets;
+            if (cfg.desktopWidgetsPosition === "left" || cfg.desktopWidgetsPosition === "right")
+                sys.desktopWidgetsPosition = cfg.desktopWidgetsPosition;
+            if (typeof cfg.desktopWidgetsMonitor === "string" && cfg.desktopWidgetsMonitor.trim().length > 0)
+                sys.desktopWidgetsMonitor = cfg.desktopWidgetsMonitor.trim();
+            if (typeof cfg.alertsEnabled === "boolean")
+                sys.alertsEnabled = cfg.alertsEnabled;
             const weatherSig = JSON.stringify([cfg.weatherLocation || "", cfg.weatherLat, cfg.weatherLon, cfg.weatherCity || ""]);
             if (sys._weatherConfigSig === "") {
                 sys._weatherConfigSig = weatherSig;
@@ -155,10 +219,10 @@ Item {
     function updateLocalConfigKey(key, value) {
         Quickshell.execDetached([
             "python3", "-c",
-            "import json, os, sys; p, k, v = sys.argv[1], sys.argv[2], sys.argv[3]; os.makedirs(os.path.dirname(p), exist_ok=True)\ntry:\n with open(p, encoding='utf-8') as f: d = json.load(f)\n if not isinstance(d, dict): d = {}\nexcept Exception: d = {}\nd[k] = v\ntmp = p + '.tmp'\nwith open(tmp, 'w', encoding='utf-8') as f: json.dump(d, f, indent=2); f.write('\\n')\nos.replace(tmp, p)\n",
+            "import json, os, sys; p, k, v = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]); os.makedirs(os.path.dirname(p), exist_ok=True)\ntry:\n with open(p, encoding='utf-8') as f: d = json.load(f)\n if not isinstance(d, dict): d = {}\nexcept Exception: d = {}\nd[k] = v\ntmp = p + '.tmp'\nwith open(tmp, 'w', encoding='utf-8') as f: json.dump(d, f, indent=2); f.write('\\n')\nos.replace(tmp, p)\n",
             sys.localConfigPath,
             key,
-            value
+            JSON.stringify(value)
         ]);
     }
 
@@ -187,9 +251,34 @@ Item {
         updateLocalConfigKey("aiAgyModel", norm);
     }
 
-    function pushHistory(arr, value) {
-        const next = (arr || []).slice(-23);
+    function setShowDesktopWidgets(enabled) {
+        const v = Boolean(enabled);
+        sys.showDesktopWidgets = v;
+        updateLocalConfigKey("showDesktopWidgets", v);
+    }
+
+    function toggleDesktopWidgets() {
+        setShowDesktopWidgets(!sys.showDesktopWidgets);
+    }
+
+    function setDesktopWidgetsPosition(pos) {
+        const norm = (String(pos || "").trim().toLowerCase() === "left") ? "left" : "right";
+        sys.desktopWidgetsPosition = norm;
+        updateLocalConfigKey("desktopWidgetsPosition", norm);
+    }
+
+    function pushHistory(arr, value, maxLen) {
+        const cap = maxLen || 30;
+        const next = (arr || []).slice(-(cap - 1));
         next.push(Math.max(0, Math.min(100, Math.round(value))));
+        return next;
+    }
+
+    function pushRawHistory(arr, value, maxLen) {
+        const cap = maxLen || 30;
+        const next = (arr || []).slice(-(cap - 1));
+        const num = Number(value);
+        next.push(isNaN(num) || num < 0 ? 0 : num);
         return next;
     }
 
@@ -205,155 +294,150 @@ Item {
         return Math.max(1, m) + "m";
     }
 
-    // Sonda rápida (cada 2 s): /proc/stat + /proc/meminfo + uptime + load + temp + flags + backlight
-    Process {
-        id: fastProbe
-        command: [
-            "sh", "-c",
-            "awk 'NR==1 {idle=$5+$6; total=0; for(i=2;i<=NF;i++) total+=$i; printf \"CPU|%d|%d\\n\", total, idle}' /proc/stat; " +
-            "awk '/^MemTotal:/ {t=$2} /^MemAvailable:/ {a=$2} /^SwapTotal:/ {st=$2} /^SwapFree:/ {sf=$2} END {printf \"MEM|%d|%d|%d|%d\\n\", t, (t-a), st, (st-sf)}' /proc/meminfo; " +
-            "awk '{printf \"UP|%d\\n\", $1}' /proc/uptime; " +
-            "awk '{printf \"LOAD|%s\\n\", $1}' /proc/loadavg; " +
-            "temp=-1; for h in /sys/class/hwmon/hwmon*; do " +
-            "  n=$(cat \"$h/name\" 2>/dev/null || true); " +
-            "  case \"$n\" in k10temp|coretemp|zenpower|cpu_thermal) " +
-            "    if [ -r \"$h/temp1_input\" ]; then v=$(cat \"$h/temp1_input\" 2>/dev/null || echo 0); [ \"$v\" -gt 0 ] 2>/dev/null && temp=$((v/1000)) && break; fi ;; " +
-            "  esac; " +
-            "done; " +
-            "if [ \"$temp\" -lt 0 ]; then " +
-            "  for z in /sys/class/thermal/thermal_zone*; do " +
-            "    t=$(cat \"$z/type\" 2>/dev/null || true); " +
-            "    case \"$t\" in x86_pkg_temp|cpu*|acpitz) " +
-            "      v=$(cat \"$z/temp\" 2>/dev/null || echo 0); [ \"$v\" -gt 0 ] 2>/dev/null && temp=$((v/1000)) && break ;; " +
-            "    esac; " +
-            "  done; " +
-            "fi; " +
-            "nl=0; [ -f \"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr-nightlight.state\" ] && pgrep -x hyprsunset >/dev/null 2>&1 && nl=1; " +
-            "rec=0; pgrep -x wf-recorder >/dev/null 2>&1 && rec=1; " +
-            "br=''; if command -v brightnessctl >/dev/null 2>&1; then br=$(brightnessctl -c backlight -m 2>/dev/null | head -n1 | awk -F',' '{gsub(/%/,\"\",$4); print $4}'); fi; " +
-            "printf 'FLAGS|%s|%s|%s|%s\\n' \"$nl\" \"$rec\" \"$br\" \"$temp\""
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = String(text || "").trim().split("\n");
-                for (let i = 0; i < lines.length; i++) {
-                    const p = lines[i].split("|");
-                    if (p[0] === "CPU" && p.length >= 3) {
-                        const total = Number(p[1]) || 0;
-                        const idle = Number(p[2]) || 0;
-                        if (sys._prevCpuTotal > 0 && total > sys._prevCpuTotal) {
-                            const dt = total - sys._prevCpuTotal;
-                            const di = idle - sys._prevCpuIdle;
-                            sys.cpuUsage = Math.max(0, Math.min(100, Math.round(((dt - di) / dt) * 100)));
-                        }
-                        sys._prevCpuTotal = total;
-                        sys._prevCpuIdle = idle;
-                        sys.cpuHistory = sys.pushHistory(sys.cpuHistory, sys.cpuUsage);
-                    } else if (p[0] === "MEM" && p.length >= 5) {
-                        const totalKb = Number(p[1]) || 0;
-                        const usedKb = Number(p[2]) || 0;
-                        const swapTotalKb = Number(p[3]) || 0;
-                        const swapUsedKb = Number(p[4]) || 0;
-                        sys.memTotalGiB = totalKb / (1024 * 1024);
-                        sys.memUsedGiB = usedKb / (1024 * 1024);
-                        sys.swapTotalGiB = swapTotalKb / (1024 * 1024);
-                        sys.swapUsedGiB = Math.max(0, swapUsedKb / (1024 * 1024));
-                        const memPct = totalKb > 0 ? (usedKb * 100 / totalKb) : 0;
-                        sys.memHistory = sys.pushHistory(sys.memHistory, memPct);
-                    } else if (p[0] === "UP" && p.length >= 2) {
-                        sys.uptimeText = sys.formatUptime(Number(p[1]) || 0);
-                    } else if (p[0] === "LOAD" && p.length >= 2) {
-                        sys.loadAvg = p[1] || "0.00";
-                    } else if (p[0] === "FLAGS" && p.length >= 5) {
-                        sys.nightlightActive = (p[1] === "1");
-                        sys.recordingActive = (p[2] === "1");
-                        const br = parseInt(p[3], 10);
-                        if (!isNaN(br)) {
-                            sys.hasBacklight = true;
-                            sys.brightnessPercent = Math.max(0, Math.min(100, br));
-                        } else {
-                            sys.hasBacklight = false;
-                        }
-                        const tp = parseInt(p[4], 10);
-                        sys.cpuTempC = isNaN(tp) ? -1 : tp;
-                    }
+    function applyTelemetryLine(line, recordHistory) {
+        const raw = String(line || "").trim();
+        if (!raw)
+            return;
+        let d = null;
+        try {
+            d = JSON.parse(raw);
+        } catch (e) {
+            return;
+        }
+        if (!d || typeof d !== "object")
+            return;
+
+        const pushHist = recordHistory !== false;
+
+        // CPU
+        sys.cpuUsage = Math.max(0, Math.min(100, Math.round(Number(d.cpuUsage) || 0)));
+        sys.cpuFreqGhz = Number(d.cpuFreqGhz) || 0.0;
+        sys.cpuMaxFreqGhz = Number(d.cpuMaxFreqGhz) || 0.0;
+        sys.cpuTempC = (d.cpuTempC !== undefined && d.cpuTempC !== null) ? Math.round(Number(d.cpuTempC)) : -1;
+        sys.cpuThrottleCount = Math.max(0, Math.round(Number(d.cpuThrottleCount) || 0));
+        sys.cpuThrottling = Boolean(d.cpuThrottling);
+        sys.loadAvg = String(d.loadAvg || "0.00");
+        sys.uptimeText = formatUptime(Number(d.uptimeSec) || 0);
+        sys.psiCpuAvg10 = Number(d.psiCpuAvg10) || 0.0;
+        sys.psiCpuAvg60 = Number(d.psiCpuAvg60) || 0.0;
+
+        // Memoria & Swap/zRAM
+        sys.memTotalGiB = Number(d.memTotalGiB) || 0.0;
+        sys.memAvailableGiB = Number(d.memAvailableGiB) || 0.0;
+        sys.memUsedGiB = Number(d.memUsedGiB) || 0.0;
+        sys.memCacheGiB = Number(d.memCacheGiB) || 0.0;
+        sys.swapTotalGiB = Number(d.swapTotalGiB) || 0.0;
+        sys.swapUsedGiB = Number(d.swapUsedGiB) || 0.0;
+        sys.zramOrigMiB = Number(d.zramOrigMiB) || 0.0;
+        sys.zramComprMiB = Number(d.zramComprMiB) || 0.0;
+        sys.zramUsedMiB = Number(d.zramUsedMiB) || 0.0;
+        sys.zramLimitMiB = Number(d.zramLimitMiB) || 0.0;
+        sys.swapInKBs = Number(d.swapInKBs) || 0.0;
+        sys.swapOutKBs = Number(d.swapOutKBs) || 0.0;
+        sys.psiMemAvg10 = Number(d.psiMemAvg10) || 0.0;
+        sys.psiMemFullAvg10 = Number(d.psiMemFullAvg10) || 0.0;
+
+        // GPU
+        sys.gpuAvailable = Boolean(d.gpuAvailable);
+        sys.gpuVendor = String(d.gpuVendor || "");
+        sys.gpuName = String(d.gpuName || "");
+        sys.gpuVramUsedMiB = Number(d.gpuVramUsedMiB) || 0.0;
+        sys.gpuVramTotalMiB = Number(d.gpuVramTotalMiB) || 0.0;
+        sys.gpuVramPct = Math.max(0, Math.min(100, Math.round(Number(d.gpuVramPct) || 0)));
+        sys.gpuCorePct = Math.max(0, Math.min(100, Math.round(Number(d.gpuCorePct) || 0)));
+        sys.gpuTempC = (d.gpuTempC !== undefined && d.gpuTempC !== null) ? Math.round(Number(d.gpuTempC)) : -1;
+        sys.gpuPowerW = (d.gpuPowerW !== undefined && d.gpuPowerW !== null) ? Number(d.gpuPowerW) : -1.0;
+        sys.gpuPowerLimitW = (d.gpuPowerLimitW !== undefined && d.gpuPowerLimitW !== null) ? Number(d.gpuPowerLimitW) : -1.0;
+
+        // Disco & I/O
+        sys.diskPercent = Math.max(0, Math.min(100, Math.round(Number(d.diskPercent) || 0)));
+        sys.diskUsed = String(d.diskUsed || "0G");
+        sys.diskTotal = String(d.diskTotal || "0G");
+        sys.diskReadMBs = Number(d.diskReadMBs) || 0.0;
+        sys.diskWriteMBs = Number(d.diskWriteMBs) || 0.0;
+        sys.diskBusyPct = Math.max(0, Math.min(100, Math.round(Number(d.diskBusyPct) || 0)));
+        sys.nvmeTempC = (d.nvmeTempC !== undefined && d.nvmeTempC !== null) ? Math.round(Number(d.nvmeTempC)) : -1;
+        sys.psiIoAvg10 = Number(d.psiIoAvg10) || 0.0;
+        sys.psiIoFullAvg10 = Number(d.psiIoFullAvg10) || 0.0;
+
+        // Red
+        sys.netReady = Boolean(d.netReady);
+        sys.netKind = String(d.netKind || "disconnected");
+        sys.netLabel = String(d.netLabel || "");
+        sys.vpnName = String(d.vpnName || "");
+        sys.netRxKBs = Number(d.netRxKBs) || 0.0;
+        sys.netTxKBs = Number(d.netTxKBs) || 0.0;
+        sys.sshTunnelCount = Math.max(0, Math.round(Number(d.sshTunnelCount) || 0));
+
+        // Flags y servicios
+        sys.hasBacklight = Boolean(d.hasBacklight);
+        sys.brightnessPercent = Math.max(0, Math.min(100, Math.round(Number(d.brightnessPercent) || 0)));
+        sys.nightlightActive = Boolean(d.nightlightActive);
+        sys.recordingActive = Boolean(d.recordingActive);
+        sys.aiActive = Boolean(d.aiActive);
+        sys.aiDetail = String(d.aiDetail || "");
+
+        if (Array.isArray(d.services)) {
+            sys.services = d.services;
+            let anyDown = false;
+            for (let i = 0; i < d.services.length; i++) {
+                const sv = d.services[i];
+                if (sv && sv.critical && sv.status === "down") {
+                    anyDown = true;
+                    break;
                 }
             }
+            sys.hasDownCriticalService = anyDown;
         }
+
+        if (pushHist) {
+            sys.cpuHistory = pushHistory(sys.cpuHistory, sys.cpuUsage, 30);
+            const memPct = sys.memTotalGiB > 0 ? (sys.memUsedGiB * 100.0 / sys.memTotalGiB) : 0;
+            sys.memHistory = pushHistory(sys.memHistory, memPct, 30);
+            sys.gpuHistory = pushHistory(sys.gpuHistory, sys.gpuCorePct, 30);
+            sys.gpuVramHistory = pushHistory(sys.gpuVramHistory, sys.gpuVramPct, 30);
+            sys.diskReadHistory = pushRawHistory(sys.diskReadHistory, sys.diskReadMBs, 30);
+            sys.diskWriteHistory = pushRawHistory(sys.diskWriteHistory, sys.diskWriteMBs, 30);
+            sys.netRxHistory = pushRawHistory(sys.netRxHistory, sys.netRxKBs, 30);
+            sys.netTxHistory = pushRawHistory(sys.netTxHistory, sys.netTxKBs, 30);
+        }
+
+        if (sys.netReady && sys.netKind !== "disconnected" && !sys.weatherReady && !sys.weatherLoading)
+            sys.refreshWeather(false);
+
+        sys.telemetryReady = true;
     }
 
-    // Sonda lenta (cada 4 s o bajo demanda vía IPC): Red (nmcli), VPN, Disco y Servicio IA (OpenCode)
+    // Sonda residente unificada (lee /proc y /sys en memoria cada 2 s)
     Process {
-        id: slowProbe
-        command: [
-            "sh", "-c",
-            "kind='disconnected'; label=''; vpn=''; " +
-            "if command -v nmcli >/dev/null 2>&1; then " +
-            "  while IFS=: read -r name type dev; do " +
-            "    [ -n \"$type\" ] || continue; " +
-            "    case \"$type\" in " +
-            "      vpn|wireguard) [ -z \"$vpn\" ] && vpn=\"$name\" ;; " +
-            "      802-3-ethernet) kind='ethernet'; label=\"${dev:-$name}\" ;; " +
-            "      802-11-wireless) if [ \"$kind\" != 'ethernet' ]; then kind='wifi'; label=\"$name\"; fi ;; " +
-            "    esac; " +
-            "  done <<EOF\n$(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null || true)\nEOF\n" +
-            "fi; " +
-            "dfline=$(df -h -P / 2>/dev/null | awk 'NR==2 {gsub(/%/,\"\",$5); printf \"%s|%s|%s\", $5, $3, $2}'); " +
-            "ai=0; aidet=''; " +
-            "pid=$(pgrep -u \"$USER\" -f '(^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$)' 2>/dev/null | head -n1 || true); " +
-            "if [ -n \"$pid\" ]; then " +
-            "  ai=1; " +
-            "  rss=$(ps -o rss= -p \"$pid\" 2>/dev/null | tr -d ' ' || true); " +
-            "  [ -n \"$rss\" ] && aidet=\"$(((rss + 512) / 1024)) MiB\"; " +
-            "fi; " +
-            "printf 'NET|%s|%s|%s\\nDISK|%s\\nAI|%s|%s\\n' \"$kind\" \"$label\" \"$vpn\" \"$dfline\" \"$ai\" \"$aidet\""
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = String(text || "").trim().split("\n");
-                for (let i = 0; i < lines.length; i++) {
-                    const p = lines[i].split("|");
-                    if (p[0] === "NET" && p.length >= 4) {
-                        sys.netReady = true;
-                        sys.netKind = p[1] || "disconnected";
-                        sys.netLabel = p[2] || "";
-                        sys.vpnName = p[3] || "";
-                        if (sys.netKind !== "disconnected" && !sys.weatherReady && !sys.weatherLoading)
-                            sys.refreshWeather(false);
-                    } else if (p[0] === "DISK" && p.length >= 4) {
-                        sys.diskPercent = parseInt(p[1], 10) || 0;
-                        sys.diskUsed = p[2] || "0G";
-                        sys.diskTotal = p[3] || "0G";
-                    } else if (p[0] === "AI" && p.length >= 3) {
-                        sys.aiActive = (p[1] === "1");
-                        sys.aiDetail = p[2] || "";
-                    }
-                }
-            }
+        id: telemetryStream
+        command: ["python3", "-u", sys.telemetryScriptPath, "--interval", "2.0"]
+        running: true
+        stdout: SplitParser {
+            onRead: data => sys.applyTelemetryLine(data, true)
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (!telemetryRestartTimer.running)
+                telemetryRestartTimer.restart();
         }
     }
 
     Timer {
-        id: fastTimer
+        id: telemetryRestartTimer
         interval: 2000
-        repeat: true
-        running: true
-        triggeredOnStart: true
+        repeat: false
         onTriggered: {
-            if (!fastProbe.running)
-                fastProbe.running = true;
+            if (!telemetryStream.running)
+                telemetryStream.running = true;
         }
     }
 
-    Timer {
-        id: slowTimer
-        interval: 4000
-        repeat: true
-        running: true
-        triggeredOnStart: true
-        onTriggered: {
-            if (!slowProbe.running)
-                slowProbe.running = true;
+    // Sonda puntual bajo demanda (refreshAll / refreshSlow)
+    Process {
+        id: onceProbe
+        command: ["python3", sys.telemetryScriptPath, "--once"]
+        stdout: StdioCollector {
+            onStreamFinished: sys.applyTelemetryLine(text, false)
         }
     }
 
@@ -414,16 +498,14 @@ Item {
     }
 
     function refreshAll() {
-        if (!fastProbe.running)
-            fastProbe.running = true;
-        if (!slowProbe.running)
-            slowProbe.running = true;
+        if (!onceProbe.running)
+            onceProbe.running = true;
         if (!sys.weatherReady && !sys.weatherLoading)
             sys.refreshWeather(false);
     }
 
     function refreshSlow() {
-        if (!slowProbe.running)
-            slowProbe.running = true;
+        if (!onceProbe.running)
+            onceProbe.running = true;
     }
 }

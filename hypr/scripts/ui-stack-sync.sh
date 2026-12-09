@@ -38,9 +38,24 @@ wait_proc_gone() {
     done
 }
 
+stop_gtk_widgets() {
+    local runtime pid
+    runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -r "$runtime/hypr-desktop-widgets.pid" ]; then
+        pid="$(tr -d '[:space:]' <"$runtime/hypr-desktop-widgets.pid" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" >/dev/null 2>&1 || true
+        fi
+    fi
+    for pid in $(pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' 2>/dev/null || true); do
+        [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
+    done
+}
+
 stop_waybar_stack() {
     local pattern pid
     pkill -f '[s]waync-state.sh' >/dev/null 2>&1 || true
+    stop_gtk_widgets
     pkill -x waybar >/dev/null 2>&1 || true
     pkill -x swaync >/dev/null 2>&1 || true
     pkill -x swayosd-server >/dev/null 2>&1 || true
@@ -150,6 +165,16 @@ start_waybar_stack() {
         fi
         if ! pgrep -x swayosd-server >/dev/null 2>&1; then
             setsid swayosd-server >/dev/null 2>&1 </dev/null &
+        fi
+    fi
+
+    if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
+        if [ "$mode" = "restart" ]; then
+            stop_gtk_widgets
+            sleep 0.15
+        fi
+        if ! pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' >/dev/null 2>&1; then
+            setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" >/dev/null 2>&1 </dev/null &
         fi
     fi
 }

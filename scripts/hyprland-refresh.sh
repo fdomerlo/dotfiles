@@ -128,7 +128,8 @@ if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.co
 else
     link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
 fi
-for f in "$HYPR_SRC"/scripts/*.sh; do
+for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
+    [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/waybar/*; do

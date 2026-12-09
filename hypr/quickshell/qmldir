@@ -18,3 +18,11 @@ WorkspacePreviewPopup 1.0 WorkspacePreviewPopup.qml
 HudBrackets 1.0 HudBrackets.qml
 HudGauge 1.0 HudGauge.qml
 HudWaveGraph 1.0 HudWaveGraph.qml
+TelemetryDonut 1.0 TelemetryDonut.qml
+MirrorSparkline 1.0 MirrorSparkline.qml
+PsiEqualizer 1.0 PsiEqualizer.qml
+ThermalMeter 1.0 ThermalMeter.qml
+StorageBar 1.0 StorageBar.qml
+ServicePill 1.0 ServicePill.qml
+DesktopWidgetsWindow 1.0 DesktopWidgetsWindow.qml
+AlertEngine 1.0 AlertEngine.qml

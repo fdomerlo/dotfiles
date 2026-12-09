@@ -76,6 +76,11 @@ PanelWindow {
     readonly property bool showTelemetry: !sysState || sysState.showTelemetry
     readonly property bool aiActive: Boolean(sysState && sysState.aiActive)
     readonly property int cpuTempC: sysState ? sysState.cpuTempC : -1
+    readonly property bool cpuThrottling: Boolean(sysState && sysState.cpuThrottling)
+    readonly property bool hasGpu: Boolean(sysState && sysState.gpuAvailable)
+    readonly property int gpuVramPct: sysState ? sysState.gpuVramPct : 0
+    readonly property int gpuTempC: sysState ? sysState.gpuTempC : -1
+    readonly property bool hasDownService: Boolean(sysState && sysState.hasDownCriticalService)
     readonly property int memPercent: (sysState && sysState.memTotalGiB > 0) ? Math.round((sysState.memUsedGiB / sysState.memTotalGiB) * 100) : 0
     readonly property bool isNotifCenterHere: notifCenterOpen && (!notifCenterScreen || notifCenterScreen === screen)
     readonly property bool isAppearanceHere: appearanceOpen && (!appearanceScreen || appearanceScreen === screen)
@@ -992,6 +997,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             spacing: 7
 
+                            // CPU Temp
                             Row {
                                 visible: barWin.cpuTempC >= 0
                                 spacing: 4
@@ -1005,19 +1011,20 @@ PanelWindow {
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
                                         : (Theme.isHud
-                                            ? (barWin.cpuTempC >= 85 ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
-                                            : (barWin.cpuTempC >= 80 ? Theme.error : Theme.primary))
+                                            ? ((barWin.cpuTempC >= 85 || barWin.cpuThrottling) ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
+                                            : ((barWin.cpuTempC >= 80 || barWin.cpuThrottling) ? Theme.error : Theme.primary))
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
                                 Text {
                                     text: Theme.isHud ? (barWin.cpuTempC + "°C") : (barWin.cpuTempC + "°")
                                     font.family: Theme.monoFontFamily
+                                    font.features: ({ "tnum": 1 })
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
-                                        : (barWin.cpuTempC >= 85
+                                        : ((barWin.cpuTempC >= 85 || barWin.cpuThrottling)
                                             ? Theme.error
                                             : ((Theme.isHud && barWin.cpuTempC >= 75)
                                                 ? Theme.hudAmber
@@ -1027,7 +1034,7 @@ PanelWindow {
                             }
 
                             Text {
-                                visible: Theme.isHud && barWin.cpuTempC >= 0
+                                visible: Theme.isHud && barWin.cpuTempC >= 0 && barWin.hasGpu
                                 text: "::"
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: 11
@@ -1035,6 +1042,52 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
+                            // GPU VRAM % (condicional a dGPU)
+                            Row {
+                                visible: barWin.hasGpu
+                                spacing: 4
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    text: Theme.isHud ? "VRAM" : "󰢮"
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.gpuVramPct >= 92
+                                            ? Theme.error
+                                            : (barWin.gpuVramPct >= 80
+                                                ? Theme.hudAmber
+                                                : (Theme.isHud ? Theme.fgSubtle : Theme.primary)))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: barWin.gpuVramPct + "%"
+                                    font.family: Theme.monoFontFamily
+                                    font.features: ({ "tnum": 1 })
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.gpuVramPct >= 92
+                                            ? Theme.error
+                                            : (barWin.gpuVramPct >= 80 ? Theme.hudAmber : Theme.fg))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+                            }
+
+                            Text {
+                                visible: Theme.isHud && (barWin.cpuTempC >= 0 || barWin.hasGpu)
+                                text: "::"
+                                font.family: Theme.monoFontFamily
+                                font.pixelSize: 11
+                                color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // RAM usada
                             Row {
                                 spacing: 4
                                 anchors.verticalCenter: parent.verticalCenter
@@ -1057,6 +1110,7 @@ PanelWindow {
                                         ? (barWin.sysState.memUsedGiB.toFixed(1) + "G")
                                         : "--G"
                                     font.family: Theme.monoFontFamily
+                                    font.features: ({ "tnum": 1 })
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                     color: barWin.isNotchSysHere
@@ -1066,6 +1120,26 @@ PanelWindow {
                                             : ((Theme.isHud && barWin.memPercent >= 75) ? Theme.hudAmber : Theme.fg))
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
+                            }
+
+                            // Mini-PSI (3 barritas C/M/I: tenues en reposo, ámbar/rojo bajo contención)
+                            PsiEqualizer {
+                                visible: Boolean(barWin.sysState && barWin.sysState.telemetryReady)
+                                compact: true
+                                cpuPsi: barWin.sysState ? barWin.sysState.psiCpuAvg10 : 0
+                                memPsi: barWin.sysState ? barWin.sysState.psiMemAvg10 : 0
+                                ioPsi: barWin.sysState ? barWin.sysState.psiIoAvg10 : 0
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Alerta puntual si cae un servicio crítico (ej. podman.socket)
+                            Rectangle {
+                                visible: barWin.hasDownService
+                                width: 6
+                                height: 6
+                                radius: 3
+                                color: barWin.isNotchSysHere ? Theme.fgOnPrimary : Theme.error
+                                anchors.verticalCenter: parent.verticalCenter
                             }
                         }
 

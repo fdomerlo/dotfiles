@@ -189,7 +189,8 @@ fi
 for f in "$HYPR_SRC"/hypridle.conf "$HYPR_SRC"/hyprlock.conf; do
     link_file "$f" "$CONFIG_HOME/hypr/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/scripts/*.sh; do
+for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
+    [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/waybar/*; do

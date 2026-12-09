@@ -72,6 +72,16 @@ else
     nl_short="OFF"
 fi
 
+w_short="ON"
+w_label="Ocultar widgets de escritorio"
+if [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
+    w_json="$("$SCRIPT_DIR/widgets-toggle.sh" status 2>/dev/null || true)"
+    if printf '%s' "$w_json" | grep -qE '"visible"[[:space:]]*:[[:space:]]*false'; then
+        w_short="OFF"
+        w_label="Mostrar widgets de escritorio"
+    fi
+fi
+
 declare -a ROW_LABELS=()
 declare -a ROW_ACTIONS=()
 
@@ -85,6 +95,7 @@ add_row "󰕮  ${mark_auto} Smart Gaps: Automático   <span alpha='55%' size='sm
 add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='small'>[gaps y barra flotante]</span>" "sg_isla"
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
+add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
 
 while IFS='|' read -r t stack _ label _; do
     [ -n "$t" ] || continue
@@ -107,10 +118,10 @@ done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 if [ "$current_theme" = "init-hud" ] || [ "$current_theme" = "qs-init-hud" ]; then
     header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
     mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-    theme_override="window { width: 640px; height: 660px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 11; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
+    theme_override="window { width: 640px; height: 700px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
 else
     mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
-    theme_override="window { width: 620px; height: 660px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 11; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+    theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
 fi
 
 idx="$(printf '%s\n' "${ROW_LABELS[@]}" | rofi \
@@ -148,6 +159,9 @@ case "$action" in
         ;;
     nightlight)
         exec "$SCRIPT_DIR/nightlight-toggle.sh"
+        ;;
+    widgets_toggle)
+        exec "$SCRIPT_DIR/widgets-toggle.sh" toggle
         ;;
     theme:*)
         exec "$SCRIPT_DIR/theme-switch.sh" "${action#theme:}"
