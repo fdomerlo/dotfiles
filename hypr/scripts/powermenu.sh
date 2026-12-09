@@ -59,6 +59,7 @@ card_markup() {
 }
 
 run_rofi_grid() {
+    local rpid
     rofi \
         -no-config \
         -dmenu \
@@ -80,7 +81,12 @@ run_rofi_grid() {
         -me-select-entry "" \
         -me-accept-entry "MousePrimary" \
         -theme "$THEME" \
-        "$@"
+        "$@" &
+    rpid=$!
+    if [ -x "$SCRIPT_DIR/rofi-focus-guard.py" ]; then
+        "$SCRIPT_DIR/rofi-focus-guard.py" "$rpid" >/dev/null 2>&1 </dev/null &
+    fi
+    wait "$rpid" 2>/dev/null
 }
 
 show_main_menu() {

@@ -93,4 +93,9 @@ case "$tab" in
     *) mode="todo" ;;
 esac
 
-exec rofi -show "$mode"
+rofi -show "$mode" &
+rofi_pid=$!
+if [ -x "$SCRIPT_DIR/rofi-focus-guard.py" ]; then
+    "$SCRIPT_DIR/rofi-focus-guard.py" "$rofi_pid" >/dev/null 2>&1 </dev/null &
+fi
+wait "$rofi_pid" 2>/dev/null || true

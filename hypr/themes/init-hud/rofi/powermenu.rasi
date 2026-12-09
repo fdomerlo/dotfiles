@@ -3,11 +3,11 @@
  * ============================================================================== */
 
 * {
-    bg:            #071017f5;
-    msg-bg:        #0d1e2a90;
-    card-bg:       #0d1e2a66;
+    bg:            #071017cc;
+    msg-bg:        #0d1e2a78;
+    card-bg:       #0d1e2a5c;
     hairline:      #2de2e628;
-    window-rim:    #2de2e638;
+    window-rim:    #2de2e64d;
     fg:            #d8f3f8ff;
     fg-muted:      #5c8291ff;
     cyan-core:     #2de2e6ff;

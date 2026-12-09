@@ -52,7 +52,7 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
     sleep 0.05
 fi
 
-exec python3 - "$THEME" "$CARD_FONT" <<'PY'
+exec python3 - "$THEME" "$CARD_FONT" "$SCRIPT_DIR/rofi-focus-guard.py" <<'PY'
 import html
 import json
 import math
@@ -63,6 +63,7 @@ from pathlib import Path
 
 THEME = sys.argv[1]
 CARD_FONT = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else "Inter 13px"
+FOCUS_GUARD = sys.argv[3] if len(sys.argv) > 3 else ""
 RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 APPS_CACHE = RUNTIME_DIR / "rofi-apps-cache.json"
 
@@ -315,8 +316,23 @@ def run_rofi(args: list[str], options_str: str) -> str:
         THEME,
         *args,
     ]
-    res = subprocess.run(cmd, input=options_str, capture_output=True, text=True, check=False)
-    return res.stdout.strip()
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    if FOCUS_GUARD and os.path.exists(FOCUS_GUARD):
+        subprocess.Popen(
+            [sys.executable, FOCUS_GUARD, str(proc.pid)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    out, _ = proc.communicate(options_str)
+    return (out or "").strip()
 
 
 def main() -> None:

@@ -156,6 +156,12 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name    = "rofi-backdrop-noanim",
+    match   = { namespace = "^(rofi-backdrop)$" },
+    no_anim = true,
+})
+
+hl.layer_rule({
     name         = "fuzzel-launcher",
     match        = { namespace = "^(fuzzel)$" },
     blur         = true,
@@ -185,6 +191,14 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "fade",
+})
+
+hl.layer_rule({
+    name         = "hypr-desktop-widgets",
+    match        = { namespace = "^(hypr-desktop-widgets)$" },
+    blur         = true,
+    ignore_alpha = 0.25,
+    no_anim      = true,
 })
 
 -- Stack Quickshell

@@ -4,13 +4,13 @@
  * ============================================================================== */
 
 * {
-    bg:          #071017f5;
-    bg-panel:    #0d1e2a90;
+    bg:          #071017cc;
+    bg-panel:    #0d1e2a78;
     bg-row:      #0d1e2a38;
     bg-sel:      #ff9e2c1a;
     bg-wash:     #ff9e2c16;
     hairline:    #2de2e628;
-    window-rim:  #2de2e638;
+    window-rim:  #2de2e64d;
     cyan-core:   #2de2e6ff;
     teal-mid:    #168794d9;
     fg:          #d8f3f8ff;

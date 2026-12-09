@@ -4,12 +4,12 @@
    borde direccional izquierdo de 2px (cian -> ámbar en foco -> carmesí crítico).
    ============================================================================== */
 
-@define-color cc-bg rgba(7, 16, 23, 0.97);
+@define-color cc-bg rgba(7, 16, 23, 0.80);
 @define-color hairline rgba(45, 226, 230, 0.22);
-@define-color noti-bg rgb(13, 30, 42);
+@define-color noti-bg rgba(13, 30, 42, 0.78);
 @define-color noti-bg-opaque rgb(13, 30, 42);
 @define-color noti-bg-darker rgb(7, 16, 23);
-@define-color noti-bg-hover rgb(19, 41, 57);
+@define-color noti-bg-hover rgba(19, 41, 57, 0.86);
 @define-color noti-bg-hover-opaque rgb(19, 41, 57);
 @define-color noti-bg-focus rgba(255, 158, 44, 0.08);
 @define-color noti-close-bg rgba(13, 30, 42, 0.72);
@@ -18,7 +18,7 @@
 @define-color text-muted #98bec9;
 @define-color text-color-disabled #5c8291;
 @define-color bg-selected rgba(255, 158, 44, 0.16);
-@define-color noti-bg-alt rgba(13, 30, 42, 0.94);
+@define-color noti-bg-alt rgba(13, 30, 42, 0.82);
 @define-color cyan-core #2de2e6;
 @define-color cyan-soft rgba(45, 226, 230, 0.75);
 @define-color teal-mid #168794;
@@ -235,9 +235,14 @@
 }
 
 .control-center {
-  background: @cc-bg;
+  background-color: @cc-bg;
+  background-image:
+    linear-gradient(rgba(45, 226, 230, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 226, 230, 0.032) 1px, transparent 1px);
+  background-size: 18px 18px;
   color: @text-color;
   border: 1px solid @hairline;
+  border-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='0.5' y='0.5' width='23' height='23' fill='none' stroke='%232de2e6' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M0.5 7V0.5H7 M17 0.5H23.5V7 M0.5 17V23.5H7 M17 23.5H23.5V17' fill='none' stroke='%232de2e6' stroke-opacity='0.68' stroke-width='1.5'/%3E%3C/svg%3E") 8 / 8px stretch;
   border-top: 2px solid @amber-signal;
   padding: 8px;
 }

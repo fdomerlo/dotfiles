@@ -34,15 +34,20 @@ window#waybar {
     border-radius: 0px;
 }
 
-/* Chasis HUD limpio: superficie sólida/translúcida con hairline cian sutil */
+/* Chasis HUD translúcido: cristal (>0.79 para blur) + micro-retícula + marco SVG */
 window#waybar > box {
     min-height: 30px;
     margin: 8px;
     padding: 4px 8px;
-    background: @bg-abyss;
-    /*border: 1px solid @hairline;*/
+    background-color: rgba(7, 16, 23, 0.80);
+    background-image:
+        linear-gradient(rgba(45, 226, 230, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 226, 230, 0.035) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid @hairline;
+    border-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='0.5' y='0.5' width='23' height='23' fill='none' stroke='%232de2e6' stroke-opacity='0.22' stroke-width='1'/%3E%3Cpath d='M0.5 7V0.5H7 M17 0.5H23.5V7 M0.5 17V23.5H7 M17 23.5H23.5V17' fill='none' stroke='%232de2e6' stroke-opacity='0.68' stroke-width='1.5'/%3E%3C/svg%3E") 8 / 8px stretch;
     border-radius: 2px;
-    box-shadow: 0 1px 2px rgba(7, 16, 23, 0.65), 0 2px 5px rgba(7, 16, 23, 0.52);
+    box-shadow: 0 1px 2px rgba(7, 16, 23, 0.55), 0 2px 6px rgba(7, 16, 23, 0.45);
     transition: margin 0.16s ease-out, background 0.16s ease-out, box-shadow 0.16s ease-out;
 }
 
@@ -51,9 +56,14 @@ window#waybar.solo > box,
 window#waybar.fullscreen > box {
     margin: 0;
     padding: 4px 8px;
-    background: @bg-abyss;
+    background-color: rgba(7, 16, 23, 0.82);
+    background-image:
+        linear-gradient(rgba(45, 226, 230, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 226, 230, 0.03) 1px, transparent 1px);
+    background-size: 16px 16px;
     border: none;
-    border-bottom: 1px solid @hairline;
+    border-image: none;
+    border-bottom: 1px solid rgba(45, 226, 230, 0.30);
     border-radius: 0px;
     box-shadow: none;
 }

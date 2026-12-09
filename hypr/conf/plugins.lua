@@ -6,7 +6,11 @@
 
 local mod = "SUPER"
 local home = os.getenv("HOME") or ""
-local scripts = home .. "/.config/hypr/scripts"
+local config_home = os.getenv("XDG_CONFIG_HOME")
+if not config_home or config_home == "" then
+    config_home = home .. "/.config"
+end
+local scripts = config_home .. "/hypr/scripts"
 
 -- 1. Ergonomía nativa de ventanas con mouse (Hyprland 0.57+, sin ABI externo)
 hl.config({
@@ -30,8 +34,152 @@ hl.bind(mod .. " + mouse:274",       hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + mouse_down",      hl.dsp.exec_cmd(scripts .. "/workspace-cycle.sh next"))
 hl.bind(mod .. " + mouse_up",        hl.dsp.exec_cmd(scripts .. "/workspace-cycle.sh prev"))
 
--- 2. Plugins externos (p. ej. hyprbars):
--- Los plugins C++ quedan deshabilitados por defecto para evitar desfases de ABI
--- entre versiones menores de Hyprland en Testing/Forky. Si se compila o alinea
--- libhyprbars.so para la versión activa, puede cargarse desde conf/local.lua
--- mediante `hl.plugin.load("/ruta/a/libhyprbars.so")`.
+-- 2. Barra de título FUI (hyprbars) solo para ventanas flotantes / centradas.
+-- Carga el binario empaquetado por Debian Testing (con ABI validado por APT)
+-- solo si está presente, evitando errores si aún no se instaló el paquete.
+-- IMPORTANTE: hl.plugin.load() debe invocarse en cada evaluación de config
+-- (no omitirlo si ya figura en hl.get_loaded_plugins()), porque Hyprland
+-- reconstruye la lista declarativa de plugins en cada reload y descargaría el
+-- plugin si no aparece, provocando un bucle infinito carga/descarga/reload.
+local function file_exists(path)
+    local f = io.open(path, "r")
+    if f then
+        f:close()
+        return true
+    end
+    return false
+end
+
+local function load_plugin_if_present(path)
+    if not file_exists(path) then
+        return false
+    end
+    local ok = pcall(hl.plugin.load, path)
+    return ok
+end
+
+local function active_theme_family()
+    local env_path = config_home .. "/hypr/themes/active/theme.env"
+    local f = io.open(env_path, "r")
+    if not f then
+        return "init-hud", "dark"
+    end
+    local fam, pol = "init-hud", "dark"
+    for line in f:lines() do
+        local k, v = line:match("^([A-Z0-9_]+)=(.+)$")
+        if k == "FAMILY" then
+            fam = v:gsub('^"(.*)"$', "%1")
+        elseif k == "POLARITY" then
+            pol = v:gsub('^"(.*)"$', "%1")
+        end
+    end
+    f:close()
+    return fam, pol
+end
+
+local hyprbars_paths = {
+    "/usr/lib/x86_64-linux-gnu/hyprland/plugins/libhyprbars.so",
+    "/usr/lib/aarch64-linux-gnu/hyprland/plugins/libhyprbars.so",
+    "/usr/lib/hyprland/plugins/libhyprbars.so",
+}
+
+local hyprbars_declared = false
+for _, p in ipairs(hyprbars_paths) do
+    if load_plugin_if_present(p) then
+        hyprbars_declared = true
+        break
+    end
+end
+
+if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
+    local fam, pol = active_theme_family()
+    local is_hud = (fam == "init-hud" or fam == "qs-init-hud")
+
+    local bar_bg = "rgba(13, 30, 42, 0.90)"
+    local bar_fg = "rgb(216, 243, 248)"
+    local bar_font = "JetBrains Mono"
+    local inactive_btn = "rgba(27, 66, 84, 0.45)"
+
+    if not is_hud and pol == "light" then
+        bar_bg = "rgba(241, 244, 249, 0.92)"
+        bar_fg = "rgb(23, 28, 36)"
+        bar_font = "Inter"
+        inactive_btn = "rgba(180, 190, 205, 0.55)"
+    elseif not is_hud then
+        bar_bg = "rgba(17, 21, 28, 0.90)"
+        bar_fg = "rgb(230, 236, 244)"
+        bar_font = "Inter"
+        inactive_btn = "rgba(64, 74, 92, 0.55)"
+    end
+
+    hl.config({
+        plugin = {
+            hyprbars = {
+                enabled                    = true,
+                bar_height                 = 24,
+                bar_color                  = bar_bg,
+                bar_blur                   = true,
+                ["col.text"]               = bar_fg,
+                bar_title_enabled          = true,
+                bar_text_size              = 11,
+                bar_text_weight            = "bold",
+                bar_text_font              = bar_font,
+                bar_text_align             = "left",
+                bar_buttons_alignment      = "right",
+                bar_part_of_window         = true,
+                bar_precedence_over_border = false,
+                bar_padding                = 10,
+                bar_button_padding         = 6,
+                icon_on_hover              = false,
+                buttons_on_hover           = false,
+                inactive_button_color      = inactive_btn,
+                on_double_click            = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+            },
+        },
+    })
+
+    -- Botones R -> L estilo Init-HUD: Cerrar · Maximizar · Volver a mosaico
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgba(255, 42, 75, 0.24)",
+        fg_color = "rgb(255, 110, 130)",
+        size     = 14,
+        icon     = "󰖭",
+        action   = "hyprctl dispatch 'hl.dsp.window.close()'",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgba(45, 226, 230, 0.18)",
+        fg_color = "rgb(45, 226, 230)",
+        size     = 14,
+        icon     = "󰖯",
+        action   = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = "rgba(255, 158, 44, 0.18)",
+        fg_color = "rgb(255, 158, 44)",
+        size     = 14,
+        icon     = "󰐃",
+        action   = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']],
+    })
+
+    -- Mostrar barra solo en ventanas flotantes/centradas no maximizadas
+    hl.window_rule({
+        name  = "hyprbars-hide-tiled",
+        match = { float = false },
+        ["hyprbars:no_bar"] = true,
+    })
+    hl.window_rule({
+        name  = "hyprbars-hide-fullscreen",
+        match = { fullscreen = true },
+        ["hyprbars:no_bar"] = true,
+    })
+    hl.window_rule({
+        name  = "hyprbars-hide-pip",
+        match = { title = "^(Picture-in-Picture)$" },
+        ["hyprbars:no_bar"] = true,
+    })
+    hl.window_rule({
+        name  = "hyprbars-hide-yazi-drag",
+        match = { class = "^(org\\.dotfiles\\.yazi-drag|yazi-drag)$" },
+        ["hyprbars:no_bar"] = true,
+    })
+end

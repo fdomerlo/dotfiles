@@ -5,10 +5,14 @@
 window#osd {
     padding: 10px 16px;
     border-radius: 2px;
-    border: 1px solid rgba(45, 226, 230, 0.24);
+    border: 1px solid rgba(45, 226, 230, 0.28);
     border-left: 2px solid #2de2e6;
     border-right: 2px solid #ff9e2c;
-    background: rgba(7, 16, 23, 0.97);
+    background-color: rgba(7, 16, 23, 0.80);
+    background-image:
+        linear-gradient(rgba(45, 226, 230, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 226, 230, 0.035) 1px, transparent 1px);
+    background-size: 16px 16px;
 }
 
 window#osd #container {

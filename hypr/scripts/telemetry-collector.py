@@ -5,7 +5,7 @@ Recolector unificado y residente de telemetría para Quickshell (~/.dotfiles).
 Lee directamente /proc y /sys en memoria (sin lanzar subprocesos por tick para
 CPU, RAM, PSI, vmstat, I/O de disco, red o sensores hwmon) y emite una línea
 NDJSON por intervalo hacia stdout para ser consumida por SystemState.qml vía
-SplitParser.
+SplitParser y por desktop-widgets-gtk.py.
 
 Uso:
   telemetry-collector.py [--interval 2.0] [--once]
@@ -27,6 +27,10 @@ import time
 from typing import Any
 
 PAGE_SIZE_KB = resource.getpagesize() / 1024.0
+try:
+    CLK_TCK = float(os.sysconf("SC_CLK_TCK"))
+except (OSError, ValueError):
+    CLK_TCK = 100.0
 VIRTUAL_NET_PREFIXES = (
     "lo",
     "veth",
@@ -99,12 +103,8 @@ def parse_psi(path: str) -> tuple[float, float, float, float]:
     return some_10, some_60, some_300, full_10
 
 
-def read_cpu_stat() -> tuple[int, int]:
-    line = read_text("/proc/stat").splitlines()[0] if os.path.exists("/proc/stat") else ""
-    parts = line.split()
-    if len(parts) < 5 or parts[0] != "cpu":
-        return 0, 0
-    nums = []
+def _parse_cpu_line(parts: list[str]) -> tuple[int, int]:
+    nums: list[int] = []
     for p in parts[1:]:
         try:
             nums.append(int(p))
@@ -113,6 +113,35 @@ def read_cpu_stat() -> tuple[int, int]:
     idle = (nums[3] if len(nums) > 3 else 0) + (nums[4] if len(nums) > 4 else 0)
     total = sum(nums)
     return total, idle
+
+
+def read_cpu_stat() -> tuple[int, int]:
+    lines = read_text("/proc/stat").splitlines() if os.path.exists("/proc/stat") else []
+    if not lines:
+        return 0, 0
+    parts = lines[0].split()
+    if len(parts) < 5 or parts[0] != "cpu":
+        return 0, 0
+    return _parse_cpu_line(parts)
+
+
+def read_cpu_stats() -> tuple[tuple[int, int], list[tuple[int, int]]]:
+    """Lee total agregado + lista por hilo lógico (cpu0..cpuN) en un único read."""
+    raw = read_text("/proc/stat")
+    agg = (0, 0)
+    cores: list[tuple[int, int]] = []
+    for line in raw.splitlines():
+        if not line.startswith("cpu"):
+            break
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        tag = parts[0]
+        if tag == "cpu":
+            agg = _parse_cpu_line(parts)
+        elif tag[3:].isdigit():
+            cores.append(_parse_cpu_line(parts))
+    return agg, cores
 
 
 def discover_hwmon() -> dict[str, list[str]]:
@@ -424,7 +453,12 @@ def read_gpu_metrics(gpu_info: dict[str, Any]) -> dict[str, Any]:
     return empty
 
 
-def scan_procs(uid: int) -> dict[str, Any]:
+def scan_procs(
+    uid: int,
+    prev_ticks: dict[str, int] | None = None,
+    dt: float = 1.0,
+    num_cores: int = 1,
+) -> dict[str, Any]:
     nightlight = False
     recording = False
     opencode_pid: str | None = None
@@ -432,6 +466,10 @@ def scan_procs(uid: int) -> dict[str, Any]:
     conmon_count = 0
     proc_names: set[str] = set()
     cmdlines_user: list[str] = []
+    cur_ticks: dict[str, int] = {}
+    top_candidates: list[tuple[float, float, int, str]] = []
+    self_pid = str(os.getpid())
+    max_cpu_pct = 100.0 * max(1, num_cores)
 
     for pid in os.listdir("/proc"):
         if not pid.isdigit():
@@ -441,9 +479,34 @@ def scan_procs(uid: int) -> dict[str, Any]:
             st = os.stat(pdir)
         except OSError:
             continue
-        comm = read_text(f"{pdir}/comm").strip()
+
+        raw_stat = read_text(f"{pdir}/stat")
+        if not raw_stat:
+            continue
+        lp = raw_stat.find("(")
+        rp = raw_stat.rfind(")")
+        if lp < 0 or rp <= lp:
+            continue
+        comm = raw_stat[lp + 1 : rp].strip()
         if comm:
             proc_names.add(comm)
+
+        fields = raw_stat[rp + 2 :].split()
+        if len(fields) > 21 and pid != self_pid:
+            try:
+                ticks = int(fields[11]) + int(fields[12])
+                rss_pages = int(fields[21])
+                cur_ticks[pid] = ticks
+                if rss_pages > 0 and comm:
+                    rss_mib = round((rss_pages * PAGE_SIZE_KB) / 1024.0, 1)
+                    cpu_pct = 0.0
+                    if prev_ticks is not None and pid in prev_ticks and dt > 0.05:
+                        delta = max(0, ticks - prev_ticks[pid])
+                        cpu_pct = min(max_cpu_pct, ((delta / CLK_TCK) / dt) * 100.0)
+                    top_candidates.append((round(cpu_pct, 1), rss_mib, int(pid), comm))
+            except ValueError:
+                pass
+
         if st.st_uid != uid:
             continue
         if comm == "hyprsunset":
@@ -466,6 +529,12 @@ def scan_procs(uid: int) -> dict[str, Any]:
                     opencode_pid = pid
                 if comm == "ssh" and any(fl in raw_cmd.split() for fl in ("-L", "-R", "-D", "-W", "-N")):
                     ssh_tunnels += 1
+
+    top_candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    top_procs = [
+        {"pid": pid_i, "name": name, "cpuPct": cpu_p, "rssMiB": rss_m}
+        for cpu_p, rss_m, pid_i, name in top_candidates[:5]
+    ]
 
     ai_detail = ""
     if opencode_pid is not None:
@@ -491,6 +560,8 @@ def scan_procs(uid: int) -> dict[str, Any]:
         "conmonCount": conmon_count,
         "procNames": proc_names,
         "cmdlinesUser": cmdlines_user,
+        "procTicks": cur_ticks,
+        "topProcs": top_procs,
     }
 
 
@@ -742,11 +813,12 @@ def main() -> int:
     phys_devs = list_physical_block_devs()
     gpu_info = discover_gpu()
 
-    prev_cpu_total, prev_cpu_idle = read_cpu_stat()
+    (prev_cpu_total, prev_cpu_idle), prev_core_stats = read_cpu_stats()
     prev_pswpin, prev_pswpout = read_vmstat_swap()
     prev_r_sec, prev_w_sec, prev_io_ticks = read_disk_counters(phys_devs)
     prev_rx, prev_tx = read_net_counters()
     prev_throttle = read_cpu_freq_and_throttle()[2]
+    prev_proc_ticks = scan_procs(uid)["procTicks"]
     prev_ts = time.monotonic()
 
     if args.once:
@@ -768,12 +840,23 @@ def main() -> int:
         now = time.monotonic()
         dt = max(0.1, now - prev_ts)
 
-        # CPU
-        cpu_total, cpu_idle = read_cpu_stat()
+        # CPU (agregado + por hilo lógico)
+        (cpu_total, cpu_idle), core_stats = read_cpu_stats()
         dt_cpu = max(1, cpu_total - prev_cpu_total)
         di_cpu = max(0, cpu_idle - prev_cpu_idle)
         cpu_pct = max(0, min(100, int(round(((dt_cpu - di_cpu) * 100.0) / dt_cpu))))
         prev_cpu_total, prev_cpu_idle = cpu_total, cpu_idle
+
+        cpu_cores: list[int] = []
+        for idx, (ct, ci) in enumerate(core_stats):
+            if idx < len(prev_core_stats):
+                pt, pi = prev_core_stats[idx]
+                dt_c = max(1, ct - pt)
+                di_c = max(0, ci - pi)
+                cpu_cores.append(max(0, min(100, int(round(((dt_c - di_c) * 100.0) / dt_c)))))
+            else:
+                cpu_cores.append(0)
+        prev_core_stats = core_stats
 
         cpu_freq, cpu_max_freq, throttle_cnt = read_cpu_freq_and_throttle()
         cpu_throttling = throttle_cnt > prev_throttle
@@ -781,7 +864,19 @@ def main() -> int:
         cpu_temp = read_cpu_temp(hwmons)
 
         load_raw = read_text("/proc/loadavg").split()
-        load_avg = load_raw[0] if load_raw else "0.00"
+        load_avg = load_raw[0] if len(load_raw) > 0 else "0.00"
+        load_avg5 = load_raw[1] if len(load_raw) > 1 else "0.00"
+        load_avg15 = load_raw[2] if len(load_raw) > 2 else "0.00"
+        proc_running = 0
+        proc_total = 0
+        if len(load_raw) > 3 and "/" in load_raw[3]:
+            r_s, _, t_s = load_raw[3].partition("/")
+            try:
+                proc_running = int(r_s)
+                proc_total = int(t_s)
+            except ValueError:
+                pass
+
         uptime_raw = read_text("/proc/uptime").split()
         uptime_sec = int(float(uptime_raw[0])) if uptime_raw else 0
         psi_cpu_10, psi_cpu_60, _, _ = parse_psi("/proc/pressure/cpu")
@@ -812,8 +907,9 @@ def main() -> int:
         # GPU
         gpu_metrics = read_gpu_metrics(gpu_info)
 
-        # Flags ligeros y procesos de sesión
-        proc_info = scan_procs(uid)
+        # Flags ligeros y procesos (top cargas + sesión)
+        proc_info = scan_procs(uid, prev_ticks=prev_proc_ticks, dt=dt, num_cores=max(1, len(cpu_cores)))
+        prev_proc_ticks = proc_info["procTicks"]
         has_bl, br_pct = read_backlight()
 
         # Sonda lenta cada 2 ticks (~4 s) o en el primer tick
@@ -836,12 +932,19 @@ def main() -> int:
         payload: dict[str, Any] = {
             "ts": round(time.time(), 2),
             "cpuUsage": cpu_pct,
+            "cpuCores": cpu_cores,
+            "cpuThreads": len(cpu_cores),
             "cpuFreqGhz": cpu_freq,
             "cpuMaxFreqGhz": cpu_max_freq,
             "cpuTempC": cpu_temp,
             "cpuThrottleCount": throttle_cnt,
             "cpuThrottling": cpu_throttling,
             "loadAvg": load_avg,
+            "loadAvg5": load_avg5,
+            "loadAvg15": load_avg15,
+            "procRunning": proc_running,
+            "procTotal": proc_total,
+            "topProcs": proc_info["topProcs"],
             "uptimeSec": uptime_sec,
             "psiCpuAvg10": round(psi_cpu_10, 2),
             "psiCpuAvg60": round(psi_cpu_60, 2),

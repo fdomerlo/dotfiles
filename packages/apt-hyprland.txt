@@ -3,6 +3,7 @@
 # Consumido por scripts/hyprland-packages.sh, scripts/hyprland.sh y update.sh.
 # ==============================================================================
 
+hyprland-plugin-hyprbars
 waybar
 rofi
 fuzzel

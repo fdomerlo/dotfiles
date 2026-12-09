@@ -4,7 +4,7 @@
 # (Waybar/GTK4 o Quickshell) manteniendo ambos stacks desacoplados.
 #
 # Uso:
-#   widgets-toggle.sh [toggle|show|hide|status|alerts-test]
+#   widgets-toggle.sh [toggle|show|hide|status|alerts-test|edit]
 # ==============================================================================
 set -euo pipefail
 
@@ -27,6 +27,13 @@ if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
         hide)        exec qs ipc call widgets hide ;;
         status)      exec qs ipc call widgets status ;;
         alerts-test) exec qs ipc call alerts test ;;
+        edit)
+            command -v notify-send >/dev/null 2>&1 && \
+                notify-send -a Sistema -t 4500 \
+                    "Editor Bento no disponible en Quickshell" \
+                    "La edición visual de tarjetas aplica a temas GTK4/Waybar (init-hud)." || true
+            exit 0
+            ;;
     esac
 fi
 
@@ -42,6 +49,7 @@ data = {
     "showDesktopWidgets": True,
     "desktopWidgetsMonitor": "secondary",
     "desktopWidgetsPosition": "right",
+    "desktopWidgetsLayout": "bento",
     "alertsEnabled": True,
 }
 try:
@@ -62,6 +70,7 @@ elif mode == "status":
     print(json.dumps({
         "visible": bool(data.get("showDesktopWidgets", True)),
         "position": data.get("desktopWidgetsPosition", "right"),
+        "layout": data.get("desktopWidgetsLayout", "bento"),
         "monitor": data.get("desktopWidgetsMonitor", "secondary"),
         "alertsEnabled": bool(data.get("alertsEnabled", True)),
     }))
@@ -92,6 +101,14 @@ case "$action" in
     status)
         update_gtk_cfg status
         ;;
+    edit)
+        if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
+            setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" --edit-layout >/dev/null 2>&1 </dev/null &
+        else
+            echo "No se encontró $SCRIPT_DIR/desktop-widgets-gtk.py" >&2
+            exit 1
+        fi
+        ;;
     alerts-test)
         if ! signal_daemon USR2; then
             command -v notify-send >/dev/null 2>&1 && \
@@ -109,7 +126,7 @@ case "$action" in
         fi
         ;;
     *)
-        echo "Uso: $(basename "$0") {toggle|show|hide|status|alerts-test}" >&2
+        echo "Uso: $(basename "$0") {toggle|show|hide|status|alerts-test|edit}" >&2
         exit 2
         ;;
 esac

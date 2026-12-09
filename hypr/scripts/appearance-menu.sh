@@ -38,6 +38,7 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
 fi
 
 current_theme="$(desktop_active_theme)"
+current_stack="$(desktop_active_stack)"
 current_pol="$(desktop_theme_polarity "$current_theme")"
 
 if [ "$current_pol" = "light" ]; then
@@ -96,6 +97,9 @@ add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='s
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
+if [ "$current_stack" != "quickshell" ] && [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
+    add_row "󰙵  Editar distribución de widgets   <span alpha='55%' size='small'>[Bento FUI]</span>" "widgets_edit"
+fi
 
 while IFS='|' read -r t stack _ label _; do
     [ -n "$t" ] || continue
@@ -124,21 +128,29 @@ else
     theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
 fi
 
-idx="$(printf '%s\n' "${ROW_LABELS[@]}" | rofi \
-    -no-config \
-    -dmenu \
-    -i \
-    -markup-rows \
-    -format i \
-    -p "Apariencia" \
-    -mesg "$mesg_text" \
-    -hover-select \
-    -me-select-entry "" \
-    -me-accept-entry "MousePrimary" \
-    -kb-row-up "Up,Control+p" \
-    -kb-row-down "Down,Control+n" \
-    -theme "$ROFI_THEME" \
-    -theme-str "$theme_override" 2>/dev/null || true)"
+idx="$(
+    rofi \
+        -no-config \
+        -dmenu \
+        -i \
+        -markup-rows \
+        -format i \
+        -p "Apariencia" \
+        -mesg "$mesg_text" \
+        -hover-select \
+        -me-select-entry "" \
+        -me-accept-entry "MousePrimary" \
+        -kb-row-up "Up,Control+p" \
+        -kb-row-down "Down,Control+n" \
+        -theme "$ROFI_THEME" \
+        -theme-str "$theme_override" \
+        < <(printf '%s\n' "${ROW_LABELS[@]}") 2>/dev/null &
+    rpid=$!
+    if [ -x "$SCRIPT_DIR/rofi-focus-guard.py" ]; then
+        "$SCRIPT_DIR/rofi-focus-guard.py" "$rpid" >/dev/null 2>&1 </dev/null &
+    fi
+    wait "$rpid" 2>/dev/null || true
+)"
 
 [ -n "$idx" ] || exit 0
 action="${ROW_ACTIONS[$idx]:-}"
@@ -162,6 +174,9 @@ case "$action" in
         ;;
     widgets_toggle)
         exec "$SCRIPT_DIR/widgets-toggle.sh" toggle
+        ;;
+    widgets_edit)
+        exec "$SCRIPT_DIR/widgets-toggle.sh" edit
         ;;
     theme:*)
         exec "$SCRIPT_DIR/theme-switch.sh" "${action#theme:}"
