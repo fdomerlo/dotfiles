@@ -10,7 +10,7 @@
 #      purga la pila docker-ce/containerd.io/docker.io si está instalada y
 #      deshabilita sus servicios. Este repo es podman-only.
 #   2. Deduplica fuentes de terceros: si existe .sources (DEB822),
-#      elimina el legacy .list duplicado (VS Code, Google Chrome y legacy).
+#      elimina el legacy .list duplicado (Mozilla, VS Code, Google Chrome y legacy).
 #   3. Limpia repositorios legacy no aplicables en Debian Testing:
 #      - Elimina debian-backports.sources heredado de Debian Stable.
 #      - Elimina debian-fasttrack.sources (repo discontinuado en estos dotfiles).
@@ -85,6 +85,12 @@ systemctl disable --now docker.service docker.socket containerd.service 2>/dev/n
 # ------------------------------------------------------------------------------
 # 2. Fuentes de terceros: deduplicar legacy .list si ya existe el .sources DEB822
 # ------------------------------------------------------------------------------
+if [ -f "$SOURCES_D/mozilla.sources" ] && [ -f "$SOURCES_D/mozilla.list" ]; then
+    echo "  Deduplicando Mozilla: eliminando mozilla.list (se conserva mozilla.sources DEB822)..."
+    rm -f "$SOURCES_D/mozilla.list"
+    ok "Mozilla deduplicado."
+fi
+
 if [ -f "$SOURCES_D/vscode.sources" ] && [ -f "$SOURCES_D/vscode.list" ]; then
     echo "  Deduplicando VS Code: eliminando vscode.list (se conserva vscode.sources DEB822)..."
     rm -f "$SOURCES_D/vscode.list"

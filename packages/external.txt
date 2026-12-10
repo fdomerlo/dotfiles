@@ -10,6 +10,7 @@ sdkman|devtools|~/.sdkman|https://get.sdkman.io|auto
 go|devtools|~/.local/bin/go|https://go.dev/dl/|auto
 yazi|devtools|~/.local/bin/yazi|https://github.com/sxyazi/yazi/releases/latest|auto
 lazydocker|devtools|~/.local/bin/lazydocker|https://github.com/jesseduffield/lazydocker/releases/latest|auto
+firefox|tooling|/usr/bin/firefox|https://packages.mozilla.org/apt|apt
 code|tooling|/usr/bin/code|https://packages.microsoft.com/repos/code|apt
 google-chrome|tooling|/usr/bin/google-chrome|https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb|apt
 zed|tooling|~/.local/bin/zed|https://zed.dev/install.sh|auto

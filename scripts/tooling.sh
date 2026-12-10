@@ -19,7 +19,50 @@ echo "================================================================="
 echo "==> Instalando navegadores y editores (Firefox, Chrome, VS Code, Zed, Neovim)..."
 echo "================================================================="
 
-# 1. Visual Studio Code (APT Oficial en formato canónico DEB822 para Debian)
+# 1. Mozilla Firefox (APT oficial de Mozilla en formato canónico DEB822 + Pin-Priority 1000)
+MOZ_KEYRING="/etc/apt/keyrings/packages.mozilla.org.asc"
+MOZ_SOURCES="/etc/apt/sources.list.d/mozilla.sources"
+MOZ_LIST="/etc/apt/sources.list.d/mozilla.list"
+MOZ_PREF="/etc/apt/preferences.d/mozilla"
+MOZ_APT_DIRTY=0
+
+if [ ! -f "$MOZ_KEYRING" ]; then
+    echo "==> Importando clave oficial del repositorio APT de Mozilla..."
+    sudo install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg | sudo tee "$MOZ_KEYRING" > /dev/null
+    sudo chmod a+r "$MOZ_KEYRING"
+    MOZ_APT_DIRTY=1
+fi
+
+if [ ! -f "$MOZ_SOURCES" ] && [ ! -f "$MOZ_LIST" ]; then
+    echo "==> Configurando repositorio oficial de Mozilla (DEB822)..."
+    sudo tee "$MOZ_SOURCES" > /dev/null <<'EOF'
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: mozilla
+Components: main
+Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc
+EOF
+    MOZ_APT_DIRTY=1
+fi
+
+MOZ_PREF_CONTENT=$'Package: *\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n'
+if [ ! -f "$MOZ_PREF" ] || ! printf '%s' "$MOZ_PREF_CONTENT" | cmp -s - "$MOZ_PREF"; then
+    echo "==> Configurando prioridad APT (Pin-Priority: 1000) para packages.mozilla.org..."
+    printf '%s' "$MOZ_PREF_CONTENT" | sudo tee "$MOZ_PREF" > /dev/null
+    MOZ_APT_DIRTY=1
+fi
+
+if ! dpkg -s firefox &>/dev/null || ! dpkg -s firefox-l10n-es-ar &>/dev/null; then
+    echo "==> Instalando Firefox + paquete de idioma es-AR (Mozilla APT)..."
+    sudo apt-get update -y
+    sudo apt-get install -y firefox firefox-l10n-es-ar
+else
+    [ "$MOZ_APT_DIRTY" -eq 1 ] && sudo apt-get update -y
+    echo "✔ Firefox y firefox-l10n-es-ar (Mozilla APT) ya están instalados"
+fi
+
+# 2. Visual Studio Code (APT Oficial en formato canónico DEB822 para Debian)
 if [ ! -f "/etc/apt/sources.list.d/vscode.sources" ] && [ ! -f "/etc/apt/sources.list.d/vscode.list" ]; then
     echo "==> Configurando repositorio oficial de Microsoft VS Code (DEB822)..."
     sudo install -m 0755 -d /etc/apt/keyrings
@@ -43,7 +86,7 @@ else
     echo "✔ Visual Studio Code ya está instalado"
 fi
 
-# 2. Google Chrome Stable (solo disponible oficialmente para amd64; motor para Web Apps/PWAs)
+# 3. Google Chrome Stable (solo disponible oficialmente para amd64; motor para Web Apps/PWAs)
 if ! command -v google-chrome &> /dev/null; then
     DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
     if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
@@ -63,7 +106,7 @@ else
     echo "✔ Google Chrome ya está instalado"
 fi
 
-# 3. Zed Editor (Instalación nativa oficial de usuario)
+# 4. Zed Editor (Instalación nativa oficial de usuario)
 if ! command -v zed &> /dev/null && [ ! -f "$HOME/.local/bin/zed" ]; then
     echo "==> Instalando Zed Editor..."
     curl -f https://zed.dev/install.sh | sh
@@ -72,7 +115,7 @@ else
     echo "✔ Zed ya está instalado"
 fi
 
-# 4. Neovim (Editor de terminal extensible en espacio de usuario / APT)
+# 5. Neovim (Editor de terminal extensible en espacio de usuario / APT)
 if ! command -v nvim &> /dev/null && [ ! -f "$HOME/.local/bin/nvim" ]; then
     echo "==> Instalando Neovim..."
     DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
@@ -126,7 +169,7 @@ if [ -f "$HOME/.local/share/neovim/share/applications/nvim.desktop" ]; then
     update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 fi
 
-# 5. Herramientas Sysadmin APT (Remmina RDP/VNC + Wireshark sin root)
+# 6. Herramientas Sysadmin APT (Remmina RDP/VNC + Wireshark sin root)
 SYSADMIN_APT=()
 for spkg in remmina remmina-plugin-rdp remmina-plugin-vnc remmina-plugin-secret wireshark tshark; do
     if ! dpkg -s "$spkg" &>/dev/null; then
@@ -148,7 +191,7 @@ else
     echo "✔ Remmina y Wireshark ya están instalados"
 fi
 
-# 6. Suite de Aplicaciones Flatpak (manifiesto packages/flatpak.txt, incluye Firefox)
+# 7. Suite de Aplicaciones Flatpak (manifiesto packages/flatpak.txt)
 if command -v flatpak &> /dev/null; then
     FLATPAK_APPS=()
     read_manifest "$REPO_DIR/packages/flatpak.txt" FLATPAK_APPS
@@ -164,7 +207,7 @@ if command -v flatpak &> /dev/null; then
     done
 fi
 
-# 7. Navegador predeterminado: Firefox (Flatpak o nativo), manteniendo Google Chrome para PWAs
+# 8. Navegador predeterminado: Firefox (nativo priorizado sobre Flatpak), manteniendo Google Chrome para PWAs
 set_default_browser_desktop() {
     local desktop_id="$1"
     xdg-settings set default-web-browser "$desktop_id" 2>/dev/null || true
@@ -174,12 +217,12 @@ set_default_browser_desktop() {
 }
 
 if command -v xdg-settings &> /dev/null; then
-    if command -v flatpak &> /dev/null && flatpak info org.mozilla.firefox &> /dev/null; then
-        set_default_browser_desktop org.mozilla.firefox.desktop
-        echo "✔ Firefox (Flatpak) configurado como navegador predeterminado (Google Chrome disponible para PWAs)"
-    elif command -v firefox &> /dev/null; then
+    if command -v firefox &> /dev/null; then
         set_default_browser_desktop firefox.desktop
         echo "✔ Firefox configurado como navegador predeterminado (Google Chrome disponible para PWAs)"
+    elif command -v flatpak &> /dev/null && flatpak info org.mozilla.firefox &> /dev/null; then
+        set_default_browser_desktop org.mozilla.firefox.desktop
+        echo "✔ Firefox (Flatpak) configurado como navegador predeterminado (Google Chrome disponible para PWAs)"
     elif command -v firefox-esr &> /dev/null; then
         set_default_browser_desktop firefox-esr.desktop
         echo "✔ Firefox ESR configurado como navegador predeterminado (Google Chrome disponible para PWAs)"

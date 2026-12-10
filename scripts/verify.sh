@@ -351,9 +351,9 @@ else
 fi
 
 echo -n "  -> firefox (navegador default): "
-if (command -v flatpak &>/dev/null && flatpak info org.mozilla.firefox &>/dev/null) || command -v firefox &>/dev/null || command -v firefox-esr &>/dev/null; then
+if command -v firefox &>/dev/null || (command -v flatpak &>/dev/null && flatpak info org.mozilla.firefox &>/dev/null) || command -v firefox-esr &>/dev/null; then
     DEF_BROWSER="$(xdg-settings get default-web-browser 2>/dev/null || true)"
-    if [[ "$DEF_BROWSER" == *firefox* ]]; then
+    if [[ "${DEF_BROWSER,,}" == *firefox* ]]; then
         check_status 0 "Presente y predeterminado ($DEF_BROWSER)"
     else
         check_optional "Presente, pero default actual es '${DEF_BROWSER:-ninguno}' (ejecuta 'make tooling')"
@@ -385,6 +385,10 @@ apt_ok=0
 SOURCES_D="/etc/apt/sources.list.d"
 [ -e "$SOURCES_D/docker.list" ] && { echo -e "\n  -> Persiste fuente activa: docker.list"; apt_ok=1; }
 [ -e "$SOURCES_D/docker.sources" ] && { echo -e "\n  -> Persiste fuente activa: docker.sources"; apt_ok=1; }
+if [ -f "$SOURCES_D/mozilla.list" ] && [ -f "$SOURCES_D/mozilla.sources" ]; then
+    echo -e "\n  -> Mozilla duplicado (mozilla.list + mozilla.sources)"
+    apt_ok=1
+fi
 if [ -f "$SOURCES_D/vscode.list" ] && [ -f "$SOURCES_D/vscode.sources" ]; then
     echo -e "\n  -> VS Code duplicado (vscode.list + vscode.sources)"
     apt_ok=1

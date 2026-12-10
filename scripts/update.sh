@@ -89,6 +89,9 @@ if command -v apt-get &>/dev/null; then
         if [ "$pkg" = "code" ] && [ ! -f /etc/apt/sources.list.d/vscode.list ] && [ ! -f /etc/apt/sources.list.d/vscode.sources ]; then
             continue
         fi
+        if { [ "$pkg" = "firefox" ] || [ "$pkg" = "firefox-l10n-es-ar" ]; } && [ ! -f /etc/apt/sources.list.d/mozilla.list ] && [ ! -f /etc/apt/sources.list.d/mozilla.sources ]; then
+            continue
+        fi
         if dpkg -s "$pkg" &>/dev/null; then
             TO_UPGRADE+=("$pkg")
         fi
@@ -310,7 +313,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 3. Editores/navegadores nativos (APT ya cubrió code/chrome/nvim; aquí Zed y user-space nvim)
+# 3. Editores/navegadores nativos (APT ya cubrió firefox/code/chrome/nvim; aquí Zed y user-space nvim)
 # ------------------------------------------------------------------------------
 step "Actualizando Zed editor..."
 if command -v zed &>/dev/null || [ -f "$HOME/.local/bin/zed" ]; then

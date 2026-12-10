@@ -18,6 +18,8 @@ libfuse2
 pipewire
 
 # Repositorios externos / paquetes .deb de terceros (scripts/tooling.sh)
+firefox
+firefox-l10n-es-ar
 code
 google-chrome-stable
 
