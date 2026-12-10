@@ -16,7 +16,7 @@ hl.monitor({
 
 -- Cierre de tapa: bloquea de inmediato; systemd-logind (/etc/systemd/logind.conf.d/)
 -- ejecuta suspend al cerrar la tapa.
-hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("pidof hyprlock || hyprlock --immediate"), { locked = true })
+hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("pidof hyprlock || hyprlock --grace 0"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "enable" }),                        { locked = true })
 
 -- Ajustes opcionales de touchpad para notebook:

@@ -260,7 +260,7 @@ render_stream() {
     printf '[MON %s] procs_run=%s/%s · cpu_temp=%s\n' "$ts" "$PROCS_RUN" "$PROCS_TOT" "$CPU_TEMP"
     printf '[NET // IO]  %s\n' "$net_stat"
     printf '[TOP // MEM] %s\n' "$top_procs"
-    printf '[SEC // PAM] pam_unix: armed · lock: hyprlock · dpms: 600s\n'
+    printf '[SEC // PAM] pam_unix: armed · lock: hyprlock · sleep: 900/1200s\n'
 }
 
 render_soc() {
@@ -355,7 +355,6 @@ render_soc_feed() {
     local now ts login_info
     now="$(date +%s)"
     ts="$(date +"%H:%M:%S")"
-    login_info="$(last_login_line)"
 
     exec 9>"$LOCK_FILE"
     flock -w 1 9 2>/dev/null || true
@@ -367,6 +366,7 @@ render_soc_feed() {
 
     # Si es un bloqueo nuevo (>8s desde el último refresco) o no existe buffer, reiniciar feed
     if [ ! -f "$FEED_LOG" ] || [ $((now - prev_ts)) -gt 8 ]; then
+        login_info="$(last_login_line)"
         {
             printf '[SEC %s] ext-session-lock-v1 acquired · pam_unix armed\n' "$ts"
             printf '[NET %s] %s %s · vpn %s\n' "$ts" "$NET_IFACE" "$NET_IP" "$VPN_SHORT"
@@ -384,7 +384,7 @@ render_soc_feed() {
 
     local tcp_est kvm_tag
     tcp_est="$(ss -Ht state established 2>/dev/null | wc -l || echo 0)"
-    kvm_tag="$([ -c /dev/kvm ] && printf '%dVMs' "$VM_RUNNING" || printf 'off')"
+    kvm_tag="$( [ -c /dev/kvm ] && printf '%dVMs' "$VM_RUNNING" || printf 'off' )"
 
     printf '[SOC // %s] %s · up %s\n' "$HOST_NAME" "$KERNEL_REL" "$UPTIME_STR"
     printf 'MEM %s · SWAP %s · CPU %s · LOAD %s\n' "$MEM_COMPACT" "$SWAP_COMPACT" "$CPU_TEMP" "${LOAD_STR%% *}"
@@ -440,7 +440,7 @@ render_matrix_right() {
 
     printf '// SECURITY & PROCESS WATCH · %s\n' "$ts"
     printf '[SEC] auth.pam     pam_unix: armed · guard: hyprlock\n'
-    printf '[SEC] lock.policy  idle=300s · dpms=600s · sleep=900/1200s\n'
+    printf '[SEC] lock.policy  idle=300s · dpms=off · sleep=900/1200s\n'
     printf '[SEC] auth.last    %s\n' "${login_info:-unknown}"
     printf '[SEC] virt.kvm     %s · running_vms=%d\n' "$kvm_state" "$VM_RUNNING"
     printf '[NET] sockets      tcp_established=%s\n' "$tcp_est"
