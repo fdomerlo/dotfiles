@@ -116,16 +116,18 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local is_hud = (fam == "init-hud" or fam == "qs-init-hud")
     local is_light = (pol == "light")
 
-    local bar_bg = "rgba(13, 30, 42, 0.90)"
-    local bar_fg = "rgb(216, 243, 248)"
+    -- Chasis cristal Init-HUD: superficie de panel (no la base del abismo) para
+    -- que la barra se lea como cabecera incluso sobre apps oscuras.
+    local bar_bg = "rgba(13, 30, 42, 0.88)"
+    local bar_fg = "rgb(d8f3f8)"
     local bar_font = "JetBrains Mono"
-    local inactive_btn = "rgba(27, 66, 84, 0.45)"
+    local inactive_btn = "rgba(27, 66, 84, 0.40)"
 
     if is_hud and is_light then
-        bar_bg = "rgba(232, 239, 243, 0.92)"
+        bar_bg = "rgba(232, 239, 243, 0.90)"
         bar_fg = "rgb(15, 33, 43)"
         bar_font = "JetBrains Mono"
-        inactive_btn = "rgba(141, 178, 191, 0.50)"
+        inactive_btn = "rgba(141, 178, 191, 0.45)"
     elseif not is_hud and is_light then
         bar_bg = "rgba(241, 244, 249, 0.92)"
         bar_fg = "rgb(23, 28, 36)"
@@ -138,24 +140,41 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
         inactive_btn = "rgba(64, 74, 92, 0.55)"
     end
 
+    -- Geometría HUD (28 px, mono 12 semibold) para Init-HUD; los temas QS
+    -- conservan la barra compacta original (24 px, bold 11).
+    local bar_height = 28
+    local bar_text_size = 12
+    local bar_text_weight = "semibold"
+    local bar_padding = 12
+    local bar_button_padding = 7
+    local bar_button_size = 13
+    if not is_hud then
+        bar_height = 24
+        bar_text_size = 11
+        bar_text_weight = "bold"
+        bar_padding = 10
+        bar_button_padding = 6
+        bar_button_size = 14
+    end
+
     hl.config({
         plugin = {
             hyprbars = {
                 enabled                    = true,
-                bar_height                 = 24,
+                bar_height                 = bar_height,
                 bar_color                  = bar_bg,
                 bar_blur                   = true,
                 ["col.text"]               = bar_fg,
                 bar_title_enabled          = true,
-                bar_text_size              = 11,
-                bar_text_weight            = "bold",
+                bar_text_size              = bar_text_size,
+                bar_text_weight            = bar_text_weight,
                 bar_text_font              = bar_font,
                 bar_text_align             = "left",
                 bar_buttons_alignment      = "right",
                 bar_part_of_window         = true,
                 bar_precedence_over_border = false,
-                bar_padding                = 10,
-                bar_button_padding         = 6,
+                bar_padding                = bar_padding,
+                bar_button_padding         = bar_button_padding,
                 icon_on_hover              = false,
                 buttons_on_hover           = false,
                 inactive_button_color      = inactive_btn,
@@ -175,21 +194,21 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     hl.plugin.hyprbars.add_button({
         bg_color = close_bg,
         fg_color = close_fg,
-        size     = 14,
+        size     = bar_button_size,
         icon     = "󰖭",
         action   = "hyprctl dispatch 'hl.dsp.window.close()'",
     })
     hl.plugin.hyprbars.add_button({
         bg_color = max_bg,
         fg_color = max_fg,
-        size     = 14,
+        size     = bar_button_size,
         icon     = "󰖯",
         action   = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
     })
     hl.plugin.hyprbars.add_button({
         bg_color = pin_bg,
         fg_color = pin_fg,
-        size     = 14,
+        size     = bar_button_size,
         icon     = "󰐃",
         action   = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']],
     })
@@ -215,4 +234,51 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
         match = { class = "^(org\\.dotfiles\\.yazi-drag|yazi-drag)$" },
         ["hyprbars:no_bar"] = true,
     })
+
+    -- Señal de modal transitorio: los TUI de diagnóstico, la consola de IA y el
+    -- selector de archivos usan título ámbar y un cristal algo más denso; el
+    -- scratchpad se identifica en cian. Solo aplica a la familia Init-HUD.
+    if is_hud then
+        local modal_title = is_light and "rgb(b85600)" or "rgb(ff9e2c)"
+        local modal_bar   = is_light and "rgba(232, 239, 243, 0.94)" or "rgba(13, 30, 42, 0.94)"
+        local scratch_title = is_light and "rgb(005f70)" or "rgb(2de2e6)"
+
+        hl.window_rule({
+            name  = "hyprbars-modal-signal",
+            match = { class = "^(tui-float|ai-float|yazi-filechooser)$" },
+            ["hyprbars:title_color"] = modal_title,
+            ["hyprbars:bar_color"]   = modal_bar,
+        })
+        hl.window_rule({
+            name  = "hyprbars-scratchpad-signal",
+            match = { class = "^(scratchpad)$" },
+            ["hyprbars:title_color"] = scratch_title,
+        })
+    end
+
+    -- Apps que ya dibujan su propia headerbar (CSD): al flotarlas con Super+S
+    -- no duplicamos el título con una segunda barra. Extender esta lista si
+    -- aparece otra app con doble título.
+    local csd_classes = {
+        "pavucontrol",
+        "nm-connection-editor",
+        "blueman-manager",
+        "org\\.gnome\\.seahorse\\.Application|seahorse",
+        "org\\.gnome\\.Calculator|gnome-calculator",
+        "file-roller|ark",
+        "swappy",
+        "hyprpolkitagent",
+        "org\\.gnome\\.Nautilus",
+        "google-chrome",
+        "dev\\.zed\\.Zed",
+        "code",
+        "firefox|firefox-esr|Navigator",
+    }
+    for i, cls in ipairs(csd_classes) do
+        hl.window_rule({
+            name  = "hyprbars-csd-" .. i,
+            match = { class = "^(" .. cls .. ")$" },
+            ["hyprbars:no_bar"] = true,
+        })
+    end
 end
