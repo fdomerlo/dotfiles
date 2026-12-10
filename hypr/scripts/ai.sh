@@ -493,7 +493,7 @@ launch_ai_terminal() {
 
     local size w h
     size="$(monitor_window_size "$pct_w" "$pct_h" || true)"
-    local -a common_args=(--class=ai-float --title="$title")
+    local -a common_args=(--class=ai-float --title="◈ $title")
     if [ -n "$size" ]; then
         w="${size%x*}"
         h="${size#*x}"

@@ -46,7 +46,7 @@ detach_delayed() {
 
 detach_term_hold() {
     local title="$1" cmd="$2"
-    setsid -f kitty --class=tui-float --title="$title" -- bash -lc \
+    setsid -f kitty --class=tui-float --title="◈ $title" -- bash -lc \
         "$cmd; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
         >/dev/null 2>&1 </dev/null
 }

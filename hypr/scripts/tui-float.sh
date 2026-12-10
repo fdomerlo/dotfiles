@@ -11,6 +11,8 @@
 # -o initial_window_width/height.
 #
 # El porcentaje se puede ajustar por invocación con TUI_FLOAT_PCT.
+# La etiqueta de la barra Init-HUD se puede fijar con TUI_FLOAT_TITLE; por
+# defecto se usa el nombre del comando en mayúsculas.
 # ==============================================================================
 set -euo pipefail
 
@@ -20,6 +22,7 @@ if [ "$#" -lt 1 ]; then
 fi
 
 pct="${TUI_FLOAT_PCT:-85}"
+label="${TUI_FLOAT_TITLE:-$(basename -- "$1")}"
 mw=""
 mh=""
 if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
@@ -27,7 +30,7 @@ if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
         jq -r '.[] | select(.focused) | "\(.width) \(.height)"' | head -n1)"
 fi
 
-args=(--class=tui-float)
+args=(--class=tui-float --title="◈ ${label^^}")
 if [[ "${mw:-}" =~ ^[0-9]+$ ]] && [[ "${mh:-}" =~ ^[0-9]+$ ]]; then
     args+=(
         -o remember_window_size=no

@@ -24,7 +24,7 @@ count_scratchpads() {
 }
 
 if [ "$(count_scratchpads)" = "0" ]; then
-    kitty --class="$CLASS" >/dev/null 2>&1 &
+    kitty --class="$CLASS" --title="◈ SCRATCHPAD" >/dev/null 2>&1 &
     for _ in $(seq 1 40); do
         [ "$(count_scratchpads)" != "0" ] && break
         sleep 0.05

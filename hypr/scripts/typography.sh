@@ -261,7 +261,7 @@ cmd_menu() {
 
     if [ "$key" = "monitors" ]; then
         if command -v kitty >/dev/null 2>&1 && [ -x "$SCRIPT_DIR/monitor-scale.sh" ]; then
-            setsid kitty --class=tui-float --title="Escala de monitores (local.lua)" -- bash -lc \
+            setsid kitty --class=tui-float --title="◈ Escala de monitores (local.lua)" -- bash -lc \
                 "\"$SCRIPT_DIR/monitor-scale.sh\" --lua; echo; echo 'Tip: para igualar 101.6 PPI de escritorio en una laptop usá: monitor-scale.sh --logical-ppi 101.6 --lua'; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
                 >/dev/null 2>&1 </dev/null &
         else
