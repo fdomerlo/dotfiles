@@ -35,7 +35,7 @@ command -v hyprctl >/dev/null 2>&1 || exit 0
 command -v python3 >/dev/null 2>&1 || exit 0
 
 ACTIVE_THEME="$(desktop_active_theme)"
-CARD_FONT="$(desktop_theme_prop "FONT_ROFI" "$ACTIVE_THEME" "Inter 13px")"
+CARD_FONT="$(desktop_scaled_font_desc "$(desktop_theme_prop "FONT_ROFI" "$ACTIVE_THEME" "Inter 13px")")"
 THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/overview.rasi"
 
 # Cerrar fuzzel si estuviera abierto y alternar si este selector ya está visible.

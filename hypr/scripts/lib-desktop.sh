@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Utilidades compartidas para resolver el tema activo, sus metadatos (theme.env)
-# y el stack de interfaz activo (waybar | quickshell).
+# Utilidades compartidas para resolver el tema activo, sus metadatos (theme.env),
+# el stack de interfaz activo (waybar | quickshell) y la escala tipográfica local.
 # Pensado para ser cargado con `source` desde hypr/scripts/*.sh.
 # ==============================================================================
 
@@ -123,4 +123,120 @@ desktop_list_themes() {
         [ "$name" = "active" ] && continue
         printf '%s\n' "$name"
     done | sort
+}
+
+# ------------------------------------------------------------------------------
+# Escala tipográfica local por estación (~/.config/hypr/typography.json)
+# ------------------------------------------------------------------------------
+
+desktop_typography_file() {
+    printf '%s/hypr/typography.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+}
+
+desktop_font_scale() {
+    local cfg raw=""
+    cfg="$(desktop_typography_file)"
+    if [ -r "$cfg" ]; then
+        if command -v jq >/dev/null 2>&1; then
+            raw="$(jq -r '.fontScale // empty' "$cfg" 2>/dev/null || true)"
+        else
+            raw="$(sed -nE 's/.*"fontScale"[[:space:]]*:[[:space:]]*([0-9]+(\.[0-9]+)?).*/\1/p' "$cfg" | head -n1 || true)"
+        fi
+    fi
+    LC_ALL=C awk -v v="${raw:-1.0}" 'BEGIN {
+        if (v !~ /^[0-9]+([.][0-9]+)?$/) v = 1.0
+        else v = v + 0
+        if (v < 0.85) v = 0.85
+        if (v > 1.80) v = 1.80
+        printf "%.2f\n", v
+    }'
+}
+
+desktop_font_scale_active() {
+    local scale="${1:-$(desktop_font_scale)}"
+    LC_ALL=C awk -v s="$scale" 'BEGIN { exit ((s + 0) <= 0.995 || (s + 0) >= 1.005) ? 0 : 1 }'
+}
+
+desktop_scaled_pt() {
+    local base="${1:-10}"
+    local scale="${2:-$(desktop_font_scale)}"
+    LC_ALL=C awk -v b="$base" -v s="$scale" 'BEGIN {
+        if (b !~ /^[0-9]+([.][0-9]+)?$/) b = 10
+        if (s !~ /^[0-9]+([.][0-9]+)?$/) s = 1.0
+        val = int((b + 0) * (s + 0) * 4.0 + 0.5) / 4.0
+        if (val < 7.0) val = 7.0
+        out = sprintf("%.2f", val)
+        sub(/0+$/, "", out)
+        sub(/\.$/, "", out)
+        printf "%s\n", out
+    }'
+}
+
+desktop_scaled_px() {
+    local base="${1:-12}"
+    local scale="${2:-$(desktop_font_scale)}"
+    LC_ALL=C awk -v b="$base" -v s="$scale" 'BEGIN {
+        if (b !~ /^[0-9]+([.][0-9]+)?$/) b = 12
+        if (s !~ /^[0-9]+([.][0-9]+)?$/) s = 1.0
+        val = int((b + 0) * (s + 0) + 0.5)
+        if (val < 6) val = 6
+        printf "%d\n", val
+    }'
+}
+
+desktop_scaled_font_desc() {
+    local desc="$1"
+    local scale="${2:-$(desktop_font_scale)}"
+    if [[ "$desc" =~ ^(.*[[:space:]])([0-9]+([.][0-9]+)?)(px|pt)?$ ]]; then
+        local prefix="${BASH_REMATCH[1]}"
+        local num="${BASH_REMATCH[2]}"
+        local unit="${BASH_REMATCH[4]}"
+        local scaled
+        if [ "$unit" = "px" ]; then
+            scaled="$(desktop_scaled_px "$num" "$scale")"
+            printf '%s%spx\n' "$prefix" "$scaled"
+        else
+            scaled="$(desktop_scaled_pt "$num" "$scale")"
+            printf '%s%s%s\n' "$prefix" "$scaled" "$unit"
+        fi
+    else
+        printf '%s\n' "$desc"
+    fi
+}
+
+desktop_scale_css_stream() {
+    local scale="${1:-$(desktop_font_scale)}"
+    local island_mode="${2:-0}"
+    local scale_on=0
+    if desktop_font_scale_active "$scale"; then
+        scale_on=1
+    fi
+    LC_ALL=C awk -v s="$scale" -v scale_on="$scale_on" -v island="$island_mode" '
+        {
+            line = $0
+            if (island == 1) {
+                gsub(/window#waybar\.solo > box/, "window#waybar.solo-disabled > box", line)
+            }
+            if (scale_on == 1) {
+                if (match(line, /font-size:[ \t]*[0-9]+(\.[0-9]+)?px/)) {
+                    num = substr(line, RSTART, RLENGTH)
+                    sub(/^font-size:[ \t]*/, "", num)
+                    sub(/px$/, "", num)
+                    v = int((num + 0) * (s + 0) + 0.5)
+                    if (v < 8) v = 8
+                    line = substr(line, 1, RSTART - 1) "font-size: " v "px" substr(line, RSTART + RLENGTH)
+                }
+                if (match(line, /min-height:[ \t]*[0-9]+(\.[0-9]+)?px/)) {
+                    num = substr(line, RSTART, RLENGTH)
+                    sub(/^min-height:[ \t]*/, "", num)
+                    sub(/px$/, "", num)
+                    if ((num + 0) >= 24) {
+                        v = int((num + 0) * (s + 0) + 0.5)
+                        line = substr(line, 1, RSTART - 1) "min-height: " v "px" substr(line, RSTART + RLENGTH)
+                    }
+                }
+            }
+            print line
+        }
+    '
 }

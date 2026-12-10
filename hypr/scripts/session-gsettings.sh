@@ -26,11 +26,12 @@ accent_for_theme() {
     desktop_theme_prop "ACCENT_COLOR" "$1" "blue"
 }
 
-# Tipografía de interfaz declarada en theme.env (ej. Inter 9.75 / Atkinson Hyperlegible 10.5).
+# Tipografía de interfaz declarada en theme.env escalada por la estación (~/.config/hypr/typography.json).
 ui_font_for_theme() {
-    local family pt
+    local family base_pt pt
     family="$(desktop_theme_prop "FONT_UI" "$1" "Inter")"
-    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    pt="$(desktop_scaled_pt "$base_pt")"
     printf '%s %s' "$family" "$pt"
 }
 
@@ -39,8 +40,9 @@ document_font_for_theme() {
 }
 
 mono_font_for_theme() {
-    local pt
-    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    local base_pt pt
+    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "9.75")"
+    pt="$(desktop_scaled_pt "$base_pt")"
     printf 'JetBrains Mono %s' "$pt"
 }
 

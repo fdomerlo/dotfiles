@@ -40,6 +40,9 @@ fi
 current_theme="$(desktop_active_theme)"
 current_stack="$(desktop_active_stack)"
 current_pol="$(desktop_theme_polarity "$current_theme")"
+font_scale="$(desktop_font_scale)"
+base_pt="$(desktop_theme_prop "FONT_UI_PT" "$current_theme" "9.75")"
+eff_pt="$(desktop_scaled_pt "$base_pt" "$font_scale")"
 
 if [ "$current_pol" = "light" ]; then
     polarity_action="Cambiar a modo Oscuro"
@@ -99,6 +102,9 @@ add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span
 add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
 if [ "$current_stack" != "quickshell" ] && [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
     add_row "󰙵  Editar distribución de widgets   <span alpha='55%' size='small'>[Bento FUI]</span>" "widgets_edit"
+fi
+if [ -x "$SCRIPT_DIR/typography.sh" ]; then
+    add_row "󰛖  Escala tipográfica de estación   <span alpha='55%' size='small'>[${font_scale}x · ${eff_pt}pt]</span>" "typography_menu"
 fi
 
 while IFS='|' read -r t stack _ label _; do
@@ -177,6 +183,9 @@ case "$action" in
         ;;
     widgets_edit)
         exec "$SCRIPT_DIR/widgets-toggle.sh" edit
+        ;;
+    typography_menu)
+        exec "$SCRIPT_DIR/toggle-menu.sh" 'Tipografía' "$SCRIPT_DIR/typography.sh" menu
         ;;
     theme:*)
         exec "$SCRIPT_DIR/theme-switch.sh" "${action#theme:}"

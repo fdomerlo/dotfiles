@@ -26,6 +26,7 @@ import fcntl
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -68,6 +69,7 @@ COLLECTOR_PATH = os.path.join(SCRIPT_DIR, "telemetry-collector.py")
 CONFIG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
 RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
 WIDGETS_CFG_PATH = os.path.join(CONFIG_HOME, "hypr", "widgets.json")
+TYPOGRAPHY_CFG_PATH = os.path.join(CONFIG_HOME, "hypr", "typography.json")
 SHM_TELEMETRY_PATH = f"/dev/shm/hypr-telemetry-{os.getuid()}.json"
 PID_FILE = os.path.join(RUNTIME_DIR, "hypr-desktop-widgets.pid")
 LOCK_FILE = os.path.join(RUNTIME_DIR, "hypr-desktop-widgets.lock")
@@ -620,6 +622,31 @@ def sanitize_bento_cards(raw_cards: Any, align_left: bool = False) -> dict[str, 
             "visible": vis,
         }
     return out
+
+
+def load_typography_scale() -> float:
+    scale = 1.0
+    try:
+        with open(TYPOGRAPHY_CFG_PATH, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict) and loaded.get("fontScale") is not None:
+            scale = float(loaded["fontScale"])
+    except Exception:
+        pass
+    return max(0.85, min(1.80, scale))
+
+
+def scale_css_fonts(css: str, scale: float) -> str:
+    if abs(scale - 1.0) < 0.005:
+        return css
+
+    def _repl(m: re.Match[str]) -> str:
+        val = float(m.group(1)) * scale
+        rounded = round(val * 2.0) / 2.0
+        txt = f"{rounded:.1f}".rstrip("0").rstrip(".")
+        return f"font-size: {txt}px"
+
+    return re.sub(r"font-size:\s*([0-9]+(?:\.[0-9]+)?)px", _repl, css)
 
 
 def load_widgets_config() -> dict[str, Any]:
@@ -1757,12 +1784,13 @@ class MirrorSparklineArea(Gtk.DrawingArea):
 class PsiEqualizerArea(Gtk.DrawingArea):
     """Ecualizador vertical de 3 barras PSI (CPU / MEM / IO)."""
 
-    def __init__(self, height: int = 68) -> None:
+    def __init__(self, height: int = 68, font_scale: float = 1.0) -> None:
         super().__init__()
+        self.font_scale = max(0.85, min(1.80, float(font_scale or 1.0)))
         self.cpu_psi = 0.0
         self.mem_psi = 0.0
         self.io_psi = 0.0
-        self.set_size_request(48, height)
+        self.set_size_request(max(48, round(48 * self.font_scale)), height)
         self.set_valign(Gtk.Align.CENTER)
         self.set_draw_func(self._draw)
 
@@ -1775,11 +1803,11 @@ class PsiEqualizerArea(Gtk.DrawingArea):
     def _draw(self, _area: Gtk.DrawingArea, cr: cairo.Context, w: int, h: int) -> None:
         bar_w = 10.0
         gap = 7.0
-        bar_h = max(14.0, h - 14.0)
+        bar_h = max(14.0, h - round(14.0 * self.font_scale))
         items = [("C", self.cpu_psi), ("M", self.mem_psi), ("I", self.io_psi)]
 
         cr.select_font_face("JetBrains Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(9.5)
+        cr.set_font_size(round(9.5 * self.font_scale, 2))
 
         for idx, (key, val) in enumerate(items):
             x = idx * (bar_w + gap)
@@ -2040,6 +2068,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             self.cfg.get("bentoCards"), align_left=align_left
         )
         self.bento_gap = int(self.cfg.get("bentoGap") or 8)
+        self.font_scale = load_typography_scale()
         self.set_hexpand(True)
         self.set_vexpand(self.layout_mode == "strip")
 
@@ -2225,7 +2254,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             pill_lbl=self.psi_summary_lbl,
         )
 
-        self.psi_eq = PsiEqualizerArea(height=62 if self.layout_mode == "bento" else 54)
+        self.psi_eq = PsiEqualizerArea(height=62 if self.layout_mode == "bento" else 54, font_scale=self.font_scale)
         psi_sep = Gtk.Box()
         psi_sep.set_size_request(1, -1)
         psi_sep.set_margin_top(2)
@@ -2727,6 +2756,8 @@ class DesktopWidgetsApp(Gtk.Application):
         self.preview = preview
         self.interval = interval
         self.cfg = load_widgets_config()
+        self.font_scale = load_typography_scale()
+        self._css_provider: Gtk.CssProvider | None = None
         self.alerts = AlertWatcher()
         self.alerts.enabled = bool(self.cfg.get("alertsEnabled", True))
 
@@ -2747,15 +2778,12 @@ class DesktopWidgetsApp(Gtk.Application):
     def do_activate(self) -> None:
         self.hold()
 
-        provider = Gtk.CssProvider()
-        if hasattr(provider, "load_from_string"):
-            provider.load_from_string(CSS_STYLES)
-        else:
-            provider.load_from_data(CSS_STYLES.encode("utf-8"))
+        self._css_provider = Gtk.CssProvider()
+        self._apply_css()
         dpy = Gdk.Display.get_default()
         if dpy is not None:
             Gtk.StyleContext.add_provider_for_display(
-                dpy, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
+                dpy, self._css_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
             )
 
         self._rebuild_windows()
@@ -2779,8 +2807,19 @@ class DesktopWidgetsApp(Gtk.Application):
         self._rebuild_windows()
         return False
 
+    def _apply_css(self) -> None:
+        if self._css_provider is None:
+            return
+        css = scale_css_fonts(CSS_STYLES, self.font_scale)
+        if hasattr(self._css_provider, "load_from_string"):
+            self._css_provider.load_from_string(css)
+        else:
+            self._css_provider.load_from_data(css.encode("utf-8"))
+
     def _on_sigusr1(self) -> bool:
         self.cfg = load_widgets_config()
+        self.font_scale = load_typography_scale()
+        self._apply_css()
         self.alerts.enabled = bool(self.cfg.get("alertsEnabled", True))
         self._rebuild_windows()
         return True

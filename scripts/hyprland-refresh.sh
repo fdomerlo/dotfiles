@@ -151,6 +151,7 @@ for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/kitty/*; do
+    [ "$(basename "$f")" = "local.conf" ] && continue
     link_file "$f" "$CONFIG_HOME/kitty/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/swappy/*; do

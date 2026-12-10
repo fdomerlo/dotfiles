@@ -10,6 +10,7 @@
 #   ui-stack-sync.sh --start
 #   ui-stack-sync.sh --restart
 #   ui-stack-sync.sh --switch <prev_stack> <new_stack>
+#   ui-stack-sync.sh --reload-fonts
 #   ui-stack-sync.sh --status
 # ==============================================================================
 set -euo pipefail
@@ -124,8 +125,51 @@ wait_swaync_ready() {
     return 0
 }
 
-start_waybar_stack() {
+sync_swaync_stack() {
     local mode="${1:-start}" started_swaync=0
+    command -v swaync >/dev/null 2>&1 || return 0
+
+    local font_scale swaync_css swaync_runtime wants_runtime=0 has_runtime=0 pid
+    font_scale="$(desktop_font_scale)"
+    swaync_css="$CONFIG_HOME/swaync/style.css"
+    swaync_runtime="$CONFIG_HOME/swaync/runtime-style.css"
+    if desktop_font_scale_active "$font_scale" && [ -r "$swaync_css" ]; then
+        desktop_scale_css_stream "$font_scale" 0 <"$swaync_css" >"$swaync_runtime"
+        wants_runtime=1
+    fi
+
+    if pgrep -x swaync >/dev/null 2>&1; then
+        for pid in $(pgrep -x swaync 2>/dev/null || true); do
+            if tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "runtime-style.css"; then
+                has_runtime=1
+                break
+            fi
+        done
+        if [ "$wants_runtime" -ne "$has_runtime" ]; then
+            pkill -x swaync >/dev/null 2>&1 || true
+            wait_proc_gone swaync
+        elif [ "$mode" = "restart" ] && command -v swaync-client >/dev/null 2>&1; then
+            swaync-client -R >/dev/null 2>&1 || true
+            swaync-client -rs >/dev/null 2>&1 || true
+        fi
+    fi
+
+    if ! pgrep -x swaync >/dev/null 2>&1; then
+        if [ "$wants_runtime" -eq 1 ]; then
+            setsid swaync -s "$swaync_runtime" >/dev/null 2>&1 </dev/null &
+        else
+            setsid swaync >/dev/null 2>&1 </dev/null &
+        fi
+        started_swaync=1
+    fi
+
+    if [ "$started_swaync" = "1" ]; then
+        wait_swaync_ready
+    fi
+}
+
+start_waybar_stack() {
+    local mode="${1:-start}"
     has_hypr_session || return 0
 
     if [ -x "$SCRIPT_DIR/smart-gaps-sync.sh" ]; then
@@ -140,19 +184,7 @@ start_waybar_stack() {
         setsid "$SCRIPT_DIR/start-waybar.sh" >/dev/null 2>&1 </dev/null &
     fi
 
-    if pgrep -x swaync >/dev/null 2>&1; then
-        if [ "$mode" = "restart" ] && command -v swaync-client >/dev/null 2>&1; then
-            swaync-client -R >/dev/null 2>&1 || true
-            swaync-client -rs >/dev/null 2>&1 || true
-        fi
-    elif command -v swaync >/dev/null 2>&1; then
-        setsid swaync >/dev/null 2>&1 </dev/null &
-        started_swaync=1
-    fi
-
-    if [ "$started_swaync" = "1" ]; then
-        wait_swaync_ready
-    fi
+    sync_swaync_stack "$mode"
 
     if [ -x "$SCRIPT_DIR/swaync-state.sh" ] && ! pgrep -f '[s]waync-state.sh' >/dev/null 2>&1; then
         setsid "$SCRIPT_DIR/swaync-state.sh" >/dev/null 2>&1 </dev/null &
@@ -263,6 +295,36 @@ cmd_switch() {
     fi
 }
 
+cmd_reload_fonts() {
+    local theme stack pid runtime
+    theme="$(desktop_active_theme)"
+    stack="$(desktop_theme_stack "$theme")"
+    has_hypr_session || exit 0
+
+    if [ "$stack" = "quickshell" ]; then
+        if pgrep -x qs >/dev/null 2>&1 && command -v qs >/dev/null 2>&1; then
+            qs ipc call system refresh >/dev/null 2>&1 || true
+        fi
+        return 0
+    fi
+
+    pkill -x waybar >/dev/null 2>&1 || true
+    wait_proc_gone waybar
+    if [ -x "$SCRIPT_DIR/start-waybar.sh" ]; then
+        setsid "$SCRIPT_DIR/start-waybar.sh" >/dev/null 2>&1 </dev/null &
+    fi
+
+    sync_swaync_stack "restart"
+
+    runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    if [ -r "$runtime/hypr-desktop-widgets.pid" ]; then
+        pid="$(tr -d '[:space:]' <"$runtime/hypr-desktop-widgets.pid" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            kill -USR1 "$pid" >/dev/null 2>&1 || true
+        fi
+    fi
+}
+
 cmd_status() {
     local theme stack active_proc="ninguno"
     theme="$(desktop_active_theme)"
@@ -286,11 +348,14 @@ case "${1:-}" in
         shift
         cmd_switch "${1:-}" "${2:-}"
         ;;
+    --reload-fonts)
+        cmd_reload_fonts
+        ;;
     --status)
         cmd_status
         ;;
     *)
-        echo "Uso: $(basename "$0") {--start|--restart|--switch <prev> <new>|--status}" >&2
+        echo "Uso: $(basename "$0") {--start|--restart|--switch <prev> <new>|--reload-fonts|--status}" >&2
         exit 2
         ;;
 esac
