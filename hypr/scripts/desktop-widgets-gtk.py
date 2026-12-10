@@ -80,7 +80,7 @@ ACTIVE_THEME_LINK_PATHS = (
 )
 WIDGET_OPACITY_MIN = 0.60
 WIDGET_OPACITY_MAX = 1.00
-WIDGET_OPACITY_DEFAULT = 0.84
+WIDGET_OPACITY_DEFAULT = 0.80
 
 DARK_PALETTE: dict[str, Any] = {
     "is_light": False,
@@ -189,6 +189,24 @@ window.desktop-widgets-win > overlay {
 
 .hud-card-body {
     padding: 8px 12px 8px 12px;
+}
+
+/* Visor de altura fija: recorta el contenido en vez de estirar la fila Bento. */
+.hud-card-viewport {
+    background: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+}
+.hud-card-viewport viewport {
+    background: none;
+    background-color: transparent;
+}
+.hud-card-viewport scrollbar {
+    min-width: 0px;
+    min-height: 0px;
+    opacity: 0;
 }
 
 .hud-hdr {
@@ -612,6 +630,24 @@ window.desktop-widgets-win > overlay {
     padding: 8px 12px 8px 12px;
 }
 
+/* Visor de altura fija: recorta el contenido en vez de estirar la fila Bento. */
+.hud-card-viewport {
+    background: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+}
+.hud-card-viewport viewport {
+    background: none;
+    background-color: transparent;
+}
+.hud-card-viewport scrollbar {
+    min-width: 0px;
+    min-height: 0px;
+    opacity: 0;
+}
+
 .hud-hdr {
     font-family: "JetBrains Mono", "Inter", monospace;
     font-size: 11px;
@@ -1008,8 +1044,11 @@ def build_editor_css(is_light: bool) -> str:
     return LIGHT_EDITOR_CSS_STYLES if is_light else EDITOR_CSS_STYLES
 
 
-BENTO_COLS = 24
+BENTO_COLS = 40
 BENTO_MAX_ROWS = 12
+BENTO_EMPTY_ROW_H = 148.0
+BENTO_MAX_WIDTH_MIN = 720
+BENTO_MAX_WIDTH_MAX = 7680
 CARD_ORDER: tuple[str, ...] = ("cpu", "mem", "psi", "disk", "net", "gpu", "proc")
 CARD_META: dict[str, dict[str, Any]] = {
     "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 172},
@@ -1020,6 +1059,58 @@ CARD_META: dict[str, dict[str, Any]] = {
     "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "accent_key": "cyan", "est_h": 168},
     "proc": {"hdr": "PROC // TOP_LOAD", "name": "Top Procesos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 162},
 }
+
+# Posición libre del bloque Bento dentro del monitor (márgenes en píxeles).
+WIDGET_MARGIN_X_DEFAULT = 14
+WIDGET_MARGIN_Y_DEFAULT = 60
+WIDGET_MARGIN_Y_MIN = 48  # reserva superior de la barra (Waybar)
+
+
+def card_nominal_height(cid: str, spec: dict[str, Any]) -> int:
+    """Altura fija de una tarjeta Bento (px).
+
+    Con ``minHeight`` el usuario fija la altura exacta; sin él se usa la altura
+    nominal del diseño. Fijar la altura evita que el contenido (texto que
+    envuelve al angostar la tarjeta) reflote el bento y desplace al resto.
+    """
+    try:
+        mh = int(spec.get("minHeight") or 0)
+    except (TypeError, ValueError):
+        mh = 0
+    if mh > 0:
+        return max(70, min(600, mh))
+    return max(70, int(CARD_META[cid]["est_h"]))
+
+
+def bento_row_heights(
+    cards: dict[str, dict[str, Any]],
+    gap: float,
+) -> list[float]:
+    """Altura nominal (px) de cada fila del bento, sin depender del contenido."""
+    max_row = 0
+    for cid in CARD_ORDER:
+        sp = cards[cid]
+        if sp.get("visible", True):
+            max_row = max(max_row, int(sp["row"]) + int(sp["rowSpan"]) - 1)
+    num_rows = min(BENTO_MAX_ROWS, max(1, max_row + 1))
+    row_h = [0.0] * num_rows
+    for cid in CARD_ORDER:
+        sp = cards[cid]
+        if not sp.get("visible", True):
+            continue
+        r = int(sp["row"])
+        rs = int(sp["rowSpan"])
+        desired = float(card_nominal_height(cid, sp))
+        if rs == 1 and 0 <= r < num_rows:
+            row_h[r] = max(row_h[r], desired)
+        elif rs > 1:
+            per_r = max(40.0, (desired - gap * (rs - 1)) / rs)
+            for rr in range(r, min(num_rows, r + rs)):
+                row_h[rr] = max(row_h[rr], per_r)
+    for idx in range(num_rows):
+        if row_h[idx] <= 0.0:
+            row_h[idx] = BENTO_EMPTY_ROW_H
+    return row_h
 
 
 def apply_active_palette(polarity: str | None = None) -> str:
@@ -1049,52 +1140,52 @@ BENTO_PRESETS: list[tuple[str, str, dict[str, dict[str, Any]]]] = [
         "asym_5r",
         "Asimétrico 5F (Actual)",
         {
-            "cpu": {"col": 9, "row": 0, "colSpan": 15, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "mem": {"col": 0, "row": 1, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "psi": {"col": 10, "row": 1, "colSpan": 14, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "disk": {"col": 5, "row": 2, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "net": {"col": 15, "row": 2, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "gpu": {"col": 12, "row": 3, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "proc": {"col": 14, "row": 4, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "cpu": {"col": 29, "row": 0, "colSpan": 11, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "mem": {"col": 32, "row": 2, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "psi": {"col": 30, "row": 1, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "disk": {"col": 19, "row": 2, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": False},
+            "net": {"col": 31, "row": 5, "colSpan": 9, "rowSpan": 1, "minHeight": 140, "visible": False},
+            "gpu": {"col": 31, "row": 3, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "proc": {"col": 33, "row": 4, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
         },
     ),
     (
         "cascade_4r",
         "Cascada 4F (1·3·2·1)",
         {
-            "cpu": {"col": 8, "row": 0, "colSpan": 16, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "mem": {"col": 0, "row": 1, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "psi": {"col": 8, "row": 1, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "proc": {"col": 17, "row": 1, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "disk": {"col": 6, "row": 2, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "net": {"col": 15, "row": 2, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "gpu": {"col": 13, "row": 3, "colSpan": 11, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "cpu": {"col": 13, "row": 0, "colSpan": 27, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "mem": {"col": 0, "row": 1, "colSpan": 13, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "psi": {"col": 13, "row": 1, "colSpan": 15, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "proc": {"col": 28, "row": 1, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "disk": {"col": 10, "row": 2, "colSpan": 15, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "net": {"col": 25, "row": 2, "colSpan": 15, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "gpu": {"col": 22, "row": 3, "colSpan": 18, "rowSpan": 1, "minHeight": 0, "visible": True},
         },
     ),
     (
         "stepped_3r",
         "Escalonado 3F",
         {
-            "cpu": {"col": 0, "row": 0, "colSpan": 14, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "gpu": {"col": 14, "row": 0, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "mem": {"col": 4, "row": 1, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "psi": {"col": 11, "row": 1, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "proc": {"col": 18, "row": 1, "colSpan": 6, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "disk": {"col": 9, "row": 2, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "net": {"col": 17, "row": 2, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "cpu": {"col": 0, "row": 0, "colSpan": 23, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "gpu": {"col": 23, "row": 0, "colSpan": 17, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "mem": {"col": 7, "row": 1, "colSpan": 11, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "psi": {"col": 18, "row": 1, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "proc": {"col": 30, "row": 1, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "disk": {"col": 15, "row": 2, "colSpan": 13, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "net": {"col": 28, "row": 2, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
         },
     ),
     (
         "compact_rect",
         "Bloque Rectangular",
         {
-            "cpu": {"col": 0, "row": 0, "colSpan": 14, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "gpu": {"col": 14, "row": 0, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "mem": {"col": 0, "row": 1, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "psi": {"col": 8, "row": 1, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "proc": {"col": 17, "row": 1, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "disk": {"col": 0, "row": 2, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "net": {"col": 12, "row": 2, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "cpu": {"col": 0, "row": 0, "colSpan": 23, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "gpu": {"col": 23, "row": 0, "colSpan": 17, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "mem": {"col": 0, "row": 1, "colSpan": 13, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "psi": {"col": 13, "row": 1, "colSpan": 15, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "proc": {"col": 28, "row": 1, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "disk": {"col": 0, "row": 2, "colSpan": 20, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "net": {"col": 20, "row": 2, "colSpan": 20, "rowSpan": 1, "minHeight": 0, "visible": True},
         },
     ),
 ]
@@ -1122,10 +1213,14 @@ def default_bento_cards(align_left: bool = False, preset: str = "asym_5r") -> di
     return mirror_bento_cards(cloned) if align_left else cloned
 
 
-def sanitize_bento_cards(raw_cards: Any, align_left: bool = False) -> dict[str, dict[str, Any]]:
+def sanitize_bento_cards(
+    raw_cards: Any, align_left: bool = False, source_cols: int = BENTO_COLS
+) -> dict[str, dict[str, Any]]:
     defaults = default_bento_cards(align_left=align_left)
     if not isinstance(raw_cards, dict):
         return defaults
+    src_cols = max(8, int(source_cols or BENTO_COLS))
+    scale_ratio = float(BENTO_COLS) / float(src_cols)
     out: dict[str, dict[str, Any]] = {}
     for cid in CARD_ORDER:
         d = defaults[cid]
@@ -1134,12 +1229,18 @@ def sanitize_bento_cards(raw_cards: Any, align_left: bool = False) -> dict[str, 
             out[cid] = d
             continue
         try:
-            cspan = max(4, min(BENTO_COLS, int(item.get("colSpan", d["colSpan"]))))
+            raw_col = int(item.get("col", d["col"]))
+            raw_cspan = int(item.get("colSpan", d["colSpan"]))
+            if src_cols != BENTO_COLS:
+                col_s = round(raw_col * scale_ratio)
+                end_s = round((raw_col + raw_cspan) * scale_ratio)
+                cspan = max(4, min(BENTO_COLS, end_s - col_s))
+                col = max(0, min(BENTO_COLS - cspan, col_s))
+            else:
+                cspan = max(4, min(BENTO_COLS, raw_cspan))
+                col = max(0, min(BENTO_COLS - cspan, raw_col))
         except (TypeError, ValueError):
             cspan = d["colSpan"]
-        try:
-            col = max(0, min(BENTO_COLS - cspan, int(item.get("col", d["col"]))))
-        except (TypeError, ValueError):
             col = max(0, min(BENTO_COLS - cspan, d["col"]))
         try:
             row = max(0, min(BENTO_MAX_ROWS - 1, int(item.get("row", d["row"]))))
@@ -1198,9 +1299,13 @@ def load_widgets_config() -> dict[str, Any]:
         "desktopWidgetsPosition": "right",
         "desktopWidgetsLayout": "bento",
         "alertsEnabled": True,
+        "bentoFullWidth": True,
+        "bentoCols": BENTO_COLS,
         "bentoMaxWidth": 1152,
         "bentoGap": 8,
         "widgetOpacity": WIDGET_OPACITY_DEFAULT,
+        "desktopWidgetsMarginX": WIDGET_MARGIN_X_DEFAULT,
+        "desktopWidgetsMarginY": WIDGET_MARGIN_Y_DEFAULT,
     }
     raw: dict[str, Any] = {}
     try:
@@ -1213,19 +1318,41 @@ def load_widgets_config() -> dict[str, Any]:
                     cfg[k] = loaded[k]
     except Exception:
         pass
+    if "bentoFullWidth" in raw:
+        cfg["bentoFullWidth"] = bool(raw["bentoFullWidth"])
+    elif "bentoCards" in raw or "bentoMaxWidth" in raw:
+        cfg["bentoFullWidth"] = False
+    else:
+        cfg["bentoFullWidth"] = True
     try:
-        cfg["bentoMaxWidth"] = max(720, min(1760, int(cfg.get("bentoMaxWidth") or 1152)))
+        src_cols = int(raw.get("bentoCols") or (24 if isinstance(raw.get("bentoCards"), dict) else BENTO_COLS))
+    except (TypeError, ValueError):
+        src_cols = 24 if isinstance(raw.get("bentoCards"), dict) else BENTO_COLS
+    cfg["bentoCols"] = BENTO_COLS
+    try:
+        cfg["bentoMaxWidth"] = max(BENTO_MAX_WIDTH_MIN, min(BENTO_MAX_WIDTH_MAX, int(cfg.get("bentoMaxWidth") or 1152)))
     except (TypeError, ValueError):
         cfg["bentoMaxWidth"] = 1152
     try:
         cfg["bentoGap"] = max(4, min(24, int(cfg.get("bentoGap") or 8)))
     except (TypeError, ValueError):
         cfg["bentoGap"] = 8
+    for key, default in (
+        ("desktopWidgetsMarginX", WIDGET_MARGIN_X_DEFAULT),
+        ("desktopWidgetsMarginY", WIDGET_MARGIN_Y_DEFAULT),
+    ):
+        try:
+            val = max(0, min(10000, int(cfg.get(key, default))))
+        except (TypeError, ValueError):
+            val = default
+        if key == "desktopWidgetsMarginY":
+            val = max(WIDGET_MARGIN_Y_MIN, val)
+        cfg[key] = val
     cfg["widgetOpacity"] = clamp_widget_opacity(cfg.get("widgetOpacity"))
 
     align_left = str(cfg.get("desktopWidgetsPosition") or "right").strip().lower() == "left"
     cfg["hasCustomBentoCards"] = isinstance(raw.get("bentoCards"), dict)
-    cfg["bentoCards"] = sanitize_bento_cards(raw.get("bentoCards"), align_left=align_left)
+    cfg["bentoCards"] = sanitize_bento_cards(raw.get("bentoCards"), align_left=align_left, source_cols=src_cols)
     return cfg
 
 
@@ -1243,10 +1370,27 @@ def save_widgets_config(updates: dict[str, Any]) -> dict[str, Any]:
     for k in ("showDesktopWidgets", "desktopWidgetsMonitor", "desktopWidgetsPosition", "desktopWidgetsLayout", "alertsEnabled"):
         if k in updates:
             data[k] = updates[k]
+    if "bentoFullWidth" in updates:
+        data["bentoFullWidth"] = bool(updates["bentoFullWidth"])
+    data["bentoCols"] = BENTO_COLS
     if "bentoMaxWidth" in updates:
-        data["bentoMaxWidth"] = max(720, min(1760, int(updates["bentoMaxWidth"])))
+        data["bentoMaxWidth"] = max(BENTO_MAX_WIDTH_MIN, min(BENTO_MAX_WIDTH_MAX, int(updates["bentoMaxWidth"])))
     if "bentoGap" in updates:
         data["bentoGap"] = max(4, min(24, int(updates["bentoGap"])))
+    for key, default in (
+        ("desktopWidgetsMarginX", WIDGET_MARGIN_X_DEFAULT),
+        ("desktopWidgetsMarginY", WIDGET_MARGIN_Y_DEFAULT),
+    ):
+        if key in updates:
+            val = max(0, min(10000, int(updates[key])))
+        else:
+            try:
+                val = max(0, min(10000, int(data.get(key, default))))
+            except (TypeError, ValueError):
+                val = default
+        if key == "desktopWidgetsMarginY":
+            val = max(WIDGET_MARGIN_Y_MIN, val)
+        data[key] = val
     if "widgetOpacity" in updates:
         data["widgetOpacity"] = clamp_widget_opacity(updates["widgetOpacity"])
     if "bentoCards" in updates:
@@ -1534,19 +1678,19 @@ def _trace_chamfer_path(
 
 
 class BentoCrosshairBackdrop(Gtk.DrawingArea):
-    """Cruces de registro (+) FUI alineadas dinámicamente a las tarjetas visibles del Gtk.Grid."""
+    """Cruces de registro (+) FUI alineadas a las tarjetas visibles del bento."""
 
     def __init__(self, gap: int = 8) -> None:
         super().__init__()
         self.gap = float(gap)
-        self.grid: Gtk.Grid | None = None
+        self.grid: Gtk.Widget | None = None
         self.cards: list[Gtk.Widget] = []
         self.set_can_target(False)
         self.set_hexpand(True)
         self.set_vexpand(True)
         self.set_draw_func(self._draw)
 
-    def bind_layout(self, grid: Gtk.Grid, cards: list[Gtk.Widget]) -> None:
+    def bind_layout(self, grid: Gtk.Widget, cards: list[Gtk.Widget]) -> None:
         self.grid = grid
         self.cards = list(cards)
         self.queue_draw()
@@ -2614,11 +2758,13 @@ class TelemetryCardsPanel(Gtk.Overlay):
         layout_mode: str = "bento",
         align_left: bool = False,
         cfg: dict[str, Any] | None = None,
+        panel_width: int | None = None,
     ) -> None:
         super().__init__()
         self.layout_mode = "strip" if layout_mode == "strip" else "bento"
         self.align_left = align_left
         self.cfg = cfg if cfg is not None else load_widgets_config()
+        self.panel_width = int(panel_width or 0)
         self.cards_cfg: dict[str, dict[str, Any]] = sanitize_bento_cards(
             self.cfg.get("bentoCards"), align_left=align_left
         )
@@ -2629,7 +2775,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         self.set_vexpand(self.layout_mode == "strip")
 
         self.crosshair_bg: BentoCrosshairBackdrop | None = None
-        self.grid: Gtk.Grid | None = None
+        self.grid: Gtk.Widget | None = None
 
         # ------------------------------------------------------------------
         # 1. MÓDULO CPU (SYS // CPU_CORE) + Matriz de Hilos
@@ -2948,7 +3094,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         self.net_card = wrap_hud_card(net_hdr, net_body, C_CYAN, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
-        # Ensamblado Bento configurable (24 cols) o Tira vertical
+        # Ensamblado Bento configurable (40 cols) o Tira vertical
         # ------------------------------------------------------------------
         self.card_widgets: dict[str, Gtk.Widget] = {
             "cpu": self.cpu_card,
@@ -2963,38 +3109,73 @@ class TelemetryCardsPanel(Gtk.Overlay):
             self.crosshair_bg = BentoCrosshairBackdrop(gap=self.bento_gap)
             self.set_child(self.crosshair_bg)
 
-            grid = Gtk.Grid()
-            grid.set_row_spacing(self.bento_gap)
-            grid.set_column_spacing(self.bento_gap)
-            grid.set_column_homogeneous(True)
-            grid.set_row_homogeneous(False)
-            grid.set_hexpand(True)
-            grid.set_vexpand(False)
+            # Posicionamiento absoluto en píxeles: replica exactamente la
+            # retícula de columnas del editor. Gtk.Grid colapsa las columnas
+            # vacías aunque sean homogéneas, y con tarjetas en col>0 el bloque
+            # se recortaba/estiraba como si empezara en la columna 0.
+            fixed = Gtk.Fixed()
+            fixed.set_hexpand(False)
+            fixed.set_vexpand(False)
+
+            gap_px = float(self.bento_gap)
+            target_w = self.panel_width
+            if target_w <= 0:
+                if bool(self.cfg.get("bentoFullWidth", True)):
+                    target_w = 1920
+                else:
+                    target_w = max(BENTO_MAX_WIDTH_MIN, min(BENTO_MAX_WIDTH_MAX, int(self.cfg.get("bentoMaxWidth") or 1152)))
+            col_w_px = (float(target_w) - (BENTO_COLS - 1) * gap_px) / float(BENTO_COLS)
+            col_step_px = col_w_px + gap_px
+            row_h_real = bento_row_heights(self.cards_cfg, gap_px)
+            row_tops: list[float] = []
+            acc_y = 0.0
+            for rh in row_h_real:
+                row_tops.append(acc_y)
+                acc_y += rh + gap_px
+            block_h = max(0.0, acc_y - gap_px) if row_h_real else 0.0
+            fixed.set_size_request(int(round(target_w)), int(round(block_h)))
 
             attached_cards: list[Gtk.Widget] = []
             for cid in CARD_ORDER:
                 card = self.card_widgets[cid]
                 spec = self.cards_cfg[cid]
                 vis = bool(spec.get("visible", True))
-                min_h = int(spec.get("minHeight") or 0)
-                if min_h > 0:
-                    card.set_size_request(-1, min_h)
-                else:
-                    card.set_size_request(-1, -1)
-                card.set_visible(vis)
-                grid.attach(
-                    card,
-                    int(spec["col"]),
-                    int(spec["row"]),
-                    int(spec["colSpan"]),
-                    int(spec["rowSpan"]),
-                )
-                attached_cards.append(card)
+                target_h = card_nominal_height(cid, spec)
+                cspan = int(spec["colSpan"])
+                card_w = max(24, int(round(cspan * col_w_px + max(0, cspan - 1) * gap_px)))
+                cx = int(round(int(spec["col"]) * col_step_px))
+                row_idx = int(spec["row"])
+                cy = int(round(row_tops[row_idx])) if 0 <= row_idx < len(row_tops) else 0
 
-            self.grid = grid
-            self.crosshair_bg.bind_layout(grid, attached_cards)
-            self.add_overlay(grid)
-            self.set_measure_overlay(grid, True)
+                # Altura fija + visor recortado: al achicar una tarjeta no
+                # reflota el contenido ni arrastra a las demás de su fila.
+                card.set_size_request(-1, target_h)
+                card.set_visible(vis)
+                viewport = Gtk.ScrolledWindow()
+                viewport.add_css_class("hud-card-viewport")
+                viewport.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+                viewport.set_propagate_natural_width(False)
+                viewport.set_propagate_natural_height(True)
+                viewport.set_max_content_width(card_w)
+                viewport.set_max_content_height(target_h)
+                viewport.set_min_content_width(0)
+                viewport.set_min_content_height(0)
+                viewport.set_size_request(card_w, target_h)
+                viewport.set_overlay_scrolling(True)
+                viewport.set_has_frame(False)
+                viewport.set_hexpand(False)
+                viewport.set_vexpand(False)
+                viewport.set_valign(Gtk.Align.START)
+                viewport.set_halign(Gtk.Align.FILL)
+                viewport.set_child(card)
+                viewport.set_visible(vis)
+                fixed.put(viewport, cx, cy)
+                attached_cards.append(viewport)
+
+            self.grid = fixed
+            self.crosshair_bg.bind_layout(fixed, attached_cards)
+            self.add_overlay(fixed)
+            self.set_measure_overlay(fixed, True)
         else:
             strip = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
             strip.set_valign(Gtk.Align.START)
@@ -3468,15 +3649,24 @@ class DesktopWidgetsApp(Gtk.Application):
                 pass
         self.windows.clear()
 
-    def _bento_width_for_monitor(self, mon: Gdk.Monitor | None) -> int:
-        mon_w = 1920
+    @staticmethod
+    def _monitor_dims(mon: Gdk.Monitor | None) -> tuple[int, int]:
+        mon_w, mon_h = 1920, 1080
         if mon is not None:
             geom = mon.get_geometry()
             if geom.width > 0:
                 mon_w = int(geom.width)
+            if geom.height > 0:
+                mon_h = int(geom.height)
+        return mon_w, mon_h
+
+    def _bento_width_for_monitor(self, mon: Gdk.Monitor | None) -> int:
+        mon_w, _mon_h = self._monitor_dims(mon)
+        if bool(self.cfg.get("bentoFullWidth", True)):
+            return max(320, mon_w)
         req_w = int(self.cfg.get("bentoMaxWidth") or 1152)
-        req_w = max(720, min(1760, req_w))
-        return min(req_w, max(640, mon_w - 40))
+        req_w = max(BENTO_MAX_WIDTH_MIN, min(BENTO_MAX_WIDTH_MAX, req_w))
+        return min(req_w, max(320, mon_w))
 
     def _rebuild_windows(self) -> None:
         self._clear_windows()
@@ -3496,7 +3686,9 @@ class DesktopWidgetsApp(Gtk.Application):
             if layout_mode == "bento":
                 target_w = self._bento_width_for_monitor(None)
                 win.set_default_size(target_w, -1)
-                panel = TelemetryCardsPanel(layout_mode="bento", align_left=is_left, cfg=self.cfg)
+                panel = TelemetryCardsPanel(
+                    layout_mode="bento", align_left=is_left, cfg=self.cfg, panel_width=target_w
+                )
                 panel.set_size_request(target_w, -1)
                 panel.set_valign(Gtk.Align.CENTER)
                 panel.set_margin_top(12)
@@ -3537,29 +3729,45 @@ class DesktopWidgetsApp(Gtk.Application):
             Gtk4LayerShell.set_monitor(win, mon)
 
             if layout_mode == "bento":
+                mon_w, mon_h = self._monitor_dims(mon)
                 target_w = self._bento_width_for_monitor(mon)
+                margin_x = max(0, int(self.cfg.get("desktopWidgetsMarginX") or 0))
+                margin_y = max(WIDGET_MARGIN_Y_MIN, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
+                margin_x = min(margin_x, max(0, mon_w - target_w))
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.TOP, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.BOTTOM, False)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.LEFT, is_left)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.RIGHT, not is_left)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, 60)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, 14 if is_left else 0)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else 14)
-                panel = TelemetryCardsPanel(layout_mode="bento", align_left=is_left, cfg=self.cfg)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, margin_y)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, margin_x if is_left else 0)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else margin_x)
+                panel = TelemetryCardsPanel(
+                    layout_mode="bento", align_left=is_left, cfg=self.cfg, panel_width=target_w
+                )
                 panel.set_size_request(target_w, -1)
                 panel.set_valign(Gtk.Align.START)
                 panel.set_halign(Gtk.Align.START if is_left else Gtk.Align.END)
+                _min_h, panel_nat_h, _mb, _nb = panel.measure(Gtk.Orientation.VERTICAL, target_w)
+                if panel_nat_h > 0:
+                    margin_y = max(
+                        WIDGET_MARGIN_Y_MIN,
+                        min(margin_y, max(WIDGET_MARGIN_Y_MIN, mon_h - int(panel_nat_h) - 8)),
+                    )
+                    Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, margin_y)
                 win.set_default_size(target_w, -1)
             else:
+                mon_w, mon_h = self._monitor_dims(mon)
+                margin_x = max(0, int(self.cfg.get("desktopWidgetsMarginX") or 0))
+                margin_y = max(WIDGET_MARGIN_Y_MIN, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
                 win.set_size_request(396, -1)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.TOP, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.BOTTOM, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.LEFT, is_left)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.RIGHT, not is_left)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, 60)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, min(margin_y, max(0, mon_h - 120)))
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.BOTTOM, 14)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, 18 if is_left else 0)
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else 18)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, margin_x if is_left else 0)
+                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else margin_x)
                 panel = TelemetryCardsPanel(layout_mode="strip", cfg=self.cfg)
                 panel.set_size_request(396, -1)
 
@@ -3753,7 +3961,7 @@ def _card_overlaps(cards: dict[str, dict[str, Any]]) -> set[str]:
 
 
 class BentoCanvasArea(Gtk.DrawingArea):
-    """Lienzo interactivo 24 cols FUI para mover y redimensionar tarjetas con el mouse."""
+    """Lienzo interactivo FUI para mover y redimensionar tarjetas con el mouse."""
 
     def __init__(self, on_change_cb: Any, on_select_cb: Any) -> None:
         super().__init__()
@@ -3798,35 +4006,38 @@ class BentoCanvasArea(Gtk.DrawingArea):
 
     def _compute_geometry(self, w: int, h: int) -> dict[str, Any]:
         cards = self.cfg["bentoCards"]
-        max_w = min(int(self.cfg.get("bentoMaxWidth") or 1152), max(640, self.mon_w - 40))
+        full_w = bool(self.cfg.get("bentoFullWidth", True))
+        max_w = (
+            max(320, self.mon_w)
+            if full_w
+            else min(int(self.cfg.get("bentoMaxWidth") or 1152), max(320, self.mon_w))
+        )
         gap_px = float(self.cfg.get("bentoGap") or 8)
         align_left = str(self.cfg.get("desktopWidgetsPosition") or "right").strip().lower() == "left"
 
-        max_row = 5
-        for cid in CARD_ORDER:
-            sp = cards[cid]
-            if sp.get("visible", True):
-                max_row = max(max_row, int(sp["row"]) + int(sp["rowSpan"]) - 1)
-        num_rows = min(BENTO_MAX_ROWS, max(6, max_row + 1))
+        margin_x = 0 if full_w else max(0, int(self.cfg.get("desktopWidgetsMarginX") or 0))
+        margin_y = max(0, int(self.cfg.get("desktopWidgetsMarginY") or 0))
+        margin_x = min(margin_x, max(0, self.mon_w - max_w))
 
-        # Estima la altura real por fila en píxeles de pantalla
-        row_h_real = [120.0] * num_rows
-        for cid in CARD_ORDER:
-            sp = cards[cid]
-            if not sp.get("visible", True):
-                continue
-            r = int(sp["row"])
-            rs = int(sp["rowSpan"])
-            est = float(max(CARD_META[cid]["est_h"], int(sp.get("minHeight") or 0)))
-            if rs == 1 and 0 <= r < num_rows:
-                row_h_real[r] = max(row_h_real[r], est)
-            elif rs > 1:
-                per_r = max(90.0, (est - gap_px * (rs - 1)) / rs)
-                for rr in range(r, min(num_rows, r + rs)):
-                    row_h_real[rr] = max(row_h_real[rr], per_r)
-
-        total_bento_h = sum(row_h_real) + gap_px * max(0, num_rows - 1)
-        virt_h = max(float(self.mon_h), 60.0 + total_bento_h + 24.0)
+        # Altura real por fila: la tarjeta conserva su altura nominal (o su
+        # minHeight exacto) y no crece por el texto al angostarse.
+        row_h_real = bento_row_heights(cards, gap_px)
+        total_bento_h = sum(row_h_real) + gap_px * max(0, len(row_h_real) - 1)
+        margin_y = max(
+            float(WIDGET_MARGIN_Y_MIN),
+            min(float(margin_y), max(float(WIDGET_MARGIN_Y_MIN), self.mon_h - total_bento_h - 8.0)),
+        )
+        # Extender la retícula visual del editor hasta el borde inferior útil del monitor.
+        grid_row_h_real = list(row_h_real)
+        avail_screen_h = max(0.0, float(self.mon_h) - float(margin_y) - 8.0)
+        while len(grid_row_h_real) < BENTO_MAX_ROWS:
+            cur_grid_h = sum(grid_row_h_real) + gap_px * max(0, len(grid_row_h_real) - 1)
+            if cur_grid_h + gap_px + BENTO_EMPTY_ROW_H <= avail_screen_h:
+                grid_row_h_real.append(BENTO_EMPTY_ROW_H)
+            else:
+                break
+        total_grid_h = sum(grid_row_h_real) + gap_px * max(0, len(grid_row_h_real) - 1)
+        virt_h = max(float(self.mon_h), total_bento_h + margin_y + 24.0)
 
         pad = 16.0
         avail_w = max(200.0, float(w) - 2.0 * pad)
@@ -3842,13 +4053,13 @@ class BentoCanvasArea(Gtk.DrawingArea):
         gap_sc = gap_px * scale
         col_w_sc = (bw - (BENTO_COLS - 1) * gap_sc) / float(BENTO_COLS)
         col_step = col_w_sc + gap_sc
-        bx = sx + (14.0 * scale if align_left else (sw - (14.0 + float(max_w)) * scale))
-        by = sy + 60.0 * scale
+        bx = sx + (float(margin_x) * scale if align_left else (sw - (margin_x + float(max_w)) * scale))
+        by = sy + float(margin_y) * scale
 
         row_tops: list[float] = []
         row_heights_sc: list[float] = []
         cur_y = by
-        for rh in row_h_real:
+        for rh in grid_row_h_real:
             row_tops.append(cur_y)
             rh_sc = rh * scale
             row_heights_sc.append(rh_sc)
@@ -3865,14 +4076,10 @@ class BentoCanvasArea(Gtk.DrawingArea):
             rs = int(sp["rowSpan"])
             if r >= len(row_tops):
                 continue
-            r_end = min(len(row_tops) - 1, r + rs - 1)
             cx = bx + c * col_step
             cw = cs * col_w_sc + max(0, cs - 1) * gap_sc
             cy = row_tops[r]
-            ch = (row_tops[r_end] + row_heights_sc[r_end]) - cy
-            min_h = int(sp.get("minHeight") or 0)
-            if min_h > 0:
-                ch = max(ch, float(min_h) * scale)
+            ch = float(card_nominal_height(cid, sp)) * scale
             rects[cid] = (cx, cy, cw, ch)
 
         return {
@@ -3884,7 +4091,8 @@ class BentoCanvasArea(Gtk.DrawingArea):
             "bx": bx,
             "by": by,
             "bw": bw,
-            "bh": cur_y - gap_sc - by,
+            "bh": total_grid_h * scale,
+            "bh_cards": total_bento_h * scale,
             "gap_sc": gap_sc,
             "col_w_sc": col_w_sc,
             "col_step": col_step,
@@ -3892,6 +4100,8 @@ class BentoCanvasArea(Gtk.DrawingArea):
             "row_heights_sc": row_heights_sc,
             "rects": rects,
             "max_w": max_w,
+            "margin_x": margin_x,
+            "margin_y": margin_y,
         }
 
     def _hit_test(self, px: float, py: float) -> tuple[str | None, str]:
@@ -3927,10 +4137,16 @@ class BentoCanvasArea(Gtk.DrawingArea):
                 return cid, "b"
             if x <= px <= x + cw and y <= py <= y + ch:
                 return cid, "move"
+        # Fondo del monitor (o hueco entre tarjetas): mover todo el bloque Bento.
+        g = self._geom_cache
+        if g:
+            sx, sy, sw, sh = g["sx"], g["sy"], g["sw"], g["sh"]
+            if sx <= px <= sx + sw and sy <= py <= sy + sh:
+                return "__block__", "block"
         return None, ""
 
     def _cursor_for_mode(self, mode: str, dragging: bool = False) -> str:
-        if mode == "move":
+        if mode in ("move", "block"):
             return "grabbing" if dragging else "grab"
         if mode in ("l", "r"):
             return "ew-resize"
@@ -3965,9 +4181,26 @@ class BentoCanvasArea(Gtk.DrawingArea):
         if cid is None or not mode:
             self._drag = None
             return
+        g = self._geom_cache
+        if cid == "__block__":
+            scale = float(g.get("scale") or 0.5)
+            self._drag = {
+                "cid": cid,
+                "mode": mode,
+                "start_margin_x": int(self.cfg.get("desktopWidgetsMarginX") or 0),
+                "start_margin_y": int(self.cfg.get("desktopWidgetsMarginY") or 0),
+                "scale": scale,
+                "align_left": str(self.cfg.get("desktopWidgetsPosition") or "right").lower() == "left",
+                "max_w": int(g.get("max_w") or 0),
+                "block_h": float(g.get("bh_cards") or g.get("bh") or 0) / max(0.1, scale),
+                "mon_w": self.mon_w,
+                "mon_h": self.mon_h,
+            }
+            self.set_cursor(Gdk.Cursor.new_from_name(self._cursor_for_mode(mode, dragging=True), None))
+            self.queue_draw()
+            return
         self.selected_id = cid
         self.on_select_cb(cid)
-        g = self._geom_cache
         rect = self._card_rects[cid]
         self._drag = {
             "cid": cid,
@@ -3988,6 +4221,23 @@ class BentoCanvasArea(Gtk.DrawingArea):
             return
         cid = self._drag["cid"]
         mode = self._drag["mode"]
+
+        if mode == "block":
+            scale = max(0.1, self._drag["scale"])
+            base_x = int(self._drag["start_margin_x"])
+            base_y = int(self._drag["start_margin_y"])
+            new_x = base_x + ((dx / scale) if self._drag["align_left"] else (-dx / scale))
+            new_y = base_y + (dy / scale)
+            max_x = max(0, int(self._drag["mon_w"]) - int(self._drag["max_w"]))
+            max_y = max(WIDGET_MARGIN_Y_MIN, int(self._drag["mon_h"]) - int(round(self._drag["block_h"])) - 8)
+            self.cfg["desktopWidgetsMarginX"] = int(round(max(0.0, min(float(max_x), new_x))))
+            self.cfg["desktopWidgetsMarginY"] = int(
+                round(max(float(WIDGET_MARGIN_Y_MIN), min(float(max_y), new_y)))
+            )
+            self.on_change_cb()
+            self.queue_draw()
+            return
+
         st = self._drag["start_spec"]
         sp = self.cfg["bentoCards"][cid]
         col_step = max(4.0, self._drag["col_step"])
@@ -4007,11 +4257,15 @@ class BentoCanvasArea(Gtk.DrawingArea):
             gap_sc = self._drag["gap_sc"]
             target_y = start_rect[1] + dy
             if row_tops:
-                avg_step = (sum(row_hs) / len(row_hs)) + gap_sc
+                extra_step = (BENTO_EMPTY_ROW_H * scale) + gap_sc
                 best_row = s_row
                 best_dist = 1e9
                 for r_idx in range(BENTO_MAX_ROWS - s_rspan + 1):
-                    ry = row_tops[r_idx] if r_idx < len(row_tops) else (row_tops[-1] + (r_idx - len(row_tops) + 1) * avg_step)
+                    if r_idx < len(row_tops):
+                        ry = row_tops[r_idx]
+                    else:
+                        last_bottom = row_tops[-1] + row_hs[-1] + gap_sc
+                        ry = last_bottom + (r_idx - len(row_tops)) * extra_step
                     dist = abs(target_y - ry)
                     if dist < best_dist:
                         best_dist = dist
@@ -4090,8 +4344,15 @@ class BentoCanvasArea(Gtk.DrawingArea):
         cr.set_source_rgba(*rgba(C_FG_SUBTLE, 0.88))
         cr.move_to(sx + 10.0, sy + sh - 8.0)
         cr.show_text(
-            f"{self.mon_name} · {self.mon_w}×{self.mon_h}  //  BENTO {g['max_w']}px · GAP {self.cfg.get('bentoGap', 8)}px · OPAC {round(base_op * 100)}%"
+            f"{self.mon_name} · {self.mon_w}×{self.mon_h}  //  BENTO {g['max_w']}px · GAP {self.cfg.get('bentoGap', 8)}px"
+            f" · MX {g.get('margin_x', 0)} · MY {g.get('margin_y', 0)} · OPAC {round(base_op * 100)}%"
         )
+
+        # Marco del bloque Bento: referencia para arrastrarlo por el monitor.
+        cr.set_source_rgba(*rgba(C_AMBER, 0.34))
+        cr.set_line_width(1.0)
+        cr.rectangle(bx - 0.5, by - 0.5, bw + 1.0, max(1.0, bh) + 1.0)
+        cr.stroke()
 
         # Franja superior simulada de Waybar
         wb_y = sy + 6.0 * scale
@@ -4108,7 +4369,7 @@ class BentoCanvasArea(Gtk.DrawingArea):
         cr.move_to(sx + 20.0 * scale, wb_y + wb_h * 0.65)
         cr.show_text("WAYBAR // TOP_RESERVE")
 
-        # Retícula 24 columnas del contenedor Bento
+        # Retícula del contenedor Bento
         cr.set_source_rgba(*rgba(C_CYAN, 0.06))
         cr.rectangle(bx, by, bw, max(60.0, bh))
         cr.fill()
@@ -4119,7 +4380,7 @@ class BentoCanvasArea(Gtk.DrawingArea):
             cr.set_source_rgba(*rgba(C_CYAN, 0.12 if c % 4 == 0 else 0.04))
             cr.rectangle(cx, by, col_w_sc, max(60.0, bh))
             cr.fill()
-            if c % 2 == 0:
+            if c % (4 if BENTO_COLS > 24 else 2) == 0:
                 cr.set_font_size(8.0)
                 cr.set_source_rgba(*rgba(C_FG_SUBTLE, 0.72))
                 cr.move_to(cx + 2.0, by - 4.0)
@@ -4305,7 +4566,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
             btn.connect("clicked", self._on_chip_clicked, cid)
             self.card_chips[cid] = btn
             chips_bar.append(btn)
-        hint_lbl = Gtk.Label(label="Arrastrar cuerpo = mover · bordes/esquinas = tamaño", xalign=1.0)
+        hint_lbl = Gtk.Label(label="Arrastrar cuerpo = mover tarjeta · bordes = tamaño · fondo = mover bloque", xalign=1.0)
         hint_lbl.add_css_class("fui-ed-hint")
         hint_lbl.set_hexpand(True)
         chips_bar.append(hint_lbl)
@@ -4347,8 +4608,8 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self.spin_rspan = self._make_spin(1, 6, 1)
         self.spin_minh = self._make_spin(0, 520, 10)
 
-        card_box.append(self._labeled_row("Columna (0–20):", self.spin_col))
-        card_box.append(self._labeled_row("Fila (0–11):", self.spin_row))
+        card_box.append(self._labeled_row(f"Columna (0–{BENTO_COLS - 4}):", self.spin_col))
+        card_box.append(self._labeled_row(f"Fila (0–{BENTO_MAX_ROWS - 1}):", self.spin_row))
 
         self.lbl_px_width = Gtk.Label(label="≈ -- px", xalign=1.0)
         self.lbl_px_width.add_css_class("fui-ed-hint")
@@ -4382,6 +4643,10 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         glob_hdr.add_css_class("fui-ed-sec")
         glob_box.append(glob_hdr)
 
+        self.lbl_monitor_info = Gtk.Label(label="Pantalla: --", xalign=0.0)
+        self.lbl_monitor_info.add_css_class("fui-ed-hint")
+        glob_box.append(self.lbl_monitor_info)
+
         show_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         show_lbl = Gtk.Label(label="Mostrar widgets", xalign=0.0)
         show_lbl.add_css_class("fui-ed-lbl")
@@ -4392,9 +4657,19 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         show_row.append(self.sw_show_all)
         glob_box.append(show_row)
 
-        self.pos_combo = Gtk.DropDown.new_from_strings(["Superior Derecha", "Superior Izquierda"])
+        full_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        full_lbl = Gtk.Label(label="Ancho completo (100%)", xalign=0.0)
+        full_lbl.add_css_class("fui-ed-lbl")
+        full_lbl.set_hexpand(True)
+        self.sw_full_width = Gtk.Switch()
+        self.sw_full_width.connect("notify::active", self._on_global_changed)
+        full_row.append(full_lbl)
+        full_row.append(self.sw_full_width)
+        glob_box.append(full_row)
+
+        self.pos_combo = Gtk.DropDown.new_from_strings(["Derecha", "Izquierda"])
         self.pos_combo.connect("notify::selected", self._on_global_changed)
-        glob_box.append(self._labeled_row("Esquina:", self.pos_combo))
+        glob_box.append(self._labeled_row("Anclaje horizontal:", self.pos_combo))
 
         self._mon_choices = ["secondary", "primary", "all"] + [
             m["name"] for m in self.monitors_meta if m["name"] not in ("secondary", "primary", "all")
@@ -4404,10 +4679,22 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self.mon_combo.connect("notify::selected", self._on_global_changed)
         glob_box.append(self._labeled_row("Monitor:", self.mon_combo))
 
-        self.spin_maxw = self._make_spin(720, 1760, 16)
+        self.spin_margin_x = self._make_spin(0, 4000, 2)
+        self.spin_margin_y = self._make_spin(0, 4000, 2)
+        glob_box.append(self._labeled_row("Margen X (px):", self.spin_margin_x))
+        glob_box.append(self._labeled_row("Margen Y (px):", self.spin_margin_y))
+
+        self.spin_maxw = self._make_spin(BENTO_MAX_WIDTH_MIN, BENTO_MAX_WIDTH_MAX, 16)
         self.spin_gap = self._make_spin(4, 24, 1)
         glob_box.append(self._labeled_row("Ancho máx (px):", self.spin_maxw))
         glob_box.append(self._labeled_row("Gap (px):", self.spin_gap))
+        pos_hint = Gtk.Label(
+            label="Arrastrá el fondo del monitor para mover el bloque a cualquier posición.",
+            xalign=0.0,
+        )
+        pos_hint.add_css_class("fui-ed-hint")
+        pos_hint.set_wrap(True)
+        glob_box.append(pos_hint)
 
         op_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         op_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -4419,7 +4706,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self.scale_opacity.set_increments(1, 5)
         self.scale_opacity.set_hexpand(True)
         self.scale_opacity.connect("value-changed", self._on_opacity_changed)
-        self.lbl_opacity_val = Gtk.Label(label="84%", xalign=1.0)
+        self.lbl_opacity_val = Gtk.Label(label=f"{round(WIDGET_OPACITY_DEFAULT * 100)}%", xalign=1.0)
         self.lbl_opacity_val.add_css_class("fui-ed-sec")
         self.lbl_opacity_val.set_width_chars(4)
         op_row.append(op_lbl)
@@ -4510,18 +4797,43 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
 
             max_w = int(self.cfg.get("bentoMaxWidth") or 1152)
             gap = int(self.cfg.get("bentoGap") or 8)
-            col_w = (max_w - (BENTO_COLS - 1) * gap) / float(BENTO_COLS)
-            px_w = round(cspan * col_w + max(0, cspan - 1) * gap)
-            self.lbl_px_width.set_text(f"≈ {px_w}px")
+            full_w = bool(self.cfg.get("bentoFullWidth", True))
 
             self.sw_show_all.set_active(bool(self.cfg.get("showDesktopWidgets", True)))
+            self.sw_full_width.set_active(full_w)
             pos = str(self.cfg.get("desktopWidgetsPosition") or "right").lower()
             self.pos_combo.set_selected(1 if pos == "left" else 0)
             mon_pref = str(self.cfg.get("desktopWidgetsMonitor") or "secondary")
             mon_idx = self._mon_choices.index(mon_pref) if mon_pref in self._mon_choices else 0
             self.mon_combo.set_selected(mon_idx)
-            self.spin_maxw.set_value(max_w)
+
+            mw, mh, mname = self._target_monitor_dims()
+            max_w_cap = max(BENTO_MAX_WIDTH_MIN, min(BENTO_MAX_WIDTH_MAX, mw))
+            self.spin_maxw.set_range(BENTO_MAX_WIDTH_MIN, max_w_cap)
+            self.spin_maxw.set_sensitive(True)
+            self.spin_margin_x.set_sensitive(not full_w)
+            self.pos_combo.set_sensitive(not full_w)
+            if full_w:
+                eff_w = max(320, mw)
+                margin_x = 0
+            else:
+                max_w = min(max_w, max_w_cap)
+                eff_w = max_w
+                margin_x = min(int(self.cfg.get("desktopWidgetsMarginX") or 0), max(0, mw - max_w))
+
+            col_w = (eff_w - (BENTO_COLS - 1) * gap) / float(BENTO_COLS)
+            px_w = round(cspan * col_w + max(0, cspan - 1) * gap)
+            self.lbl_px_width.set_text(f"≈ {px_w}px")
+
+            row_h = bento_row_heights(self.cfg["bentoCards"], float(gap))
+            block_h = sum(row_h) + gap * max(0, len(row_h) - 1)
+            self.spin_margin_x.set_range(0, max(0, mw - eff_w))
+            self.spin_margin_x.set_value(margin_x)
+            self.spin_margin_y.set_range(WIDGET_MARGIN_Y_MIN, max(WIDGET_MARGIN_Y_MIN, int(mh - block_h - 8)))
+            self.spin_margin_y.set_value(int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
+            self.spin_maxw.set_value(min(eff_w, max_w_cap))
             self.spin_gap.set_value(gap)
+            self.lbl_monitor_info.set_text(f"Pantalla detectada: {mname} · {mw}×{mh} px")
             op_pct = round(clamp_widget_opacity(self.cfg.get("widgetOpacity")) * 100)
             self.scale_opacity.set_value(op_pct)
             self.lbl_opacity_val.set_text(f"{op_pct}%")
@@ -4535,7 +4847,6 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
                 eye = "●" if vis else "○"
                 btn.set_label(f"{mark}{eye} {cid.upper()}")
 
-            mw, mh, mname = self._target_monitor_dims()
             self.canvas.set_state(self.cfg, self.selected_id, mw, mh, mname)
             self._update_overlap_status()
         finally:
@@ -4581,9 +4892,16 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
     def _on_spin_changed(self, spin: Gtk.SpinButton) -> None:
         if self._syncing_ui:
             return
-        if spin in (self.spin_maxw, self.spin_gap):
-            self.cfg["bentoMaxWidth"] = int(self.spin_maxw.get_value())
+        if spin is self.spin_maxw:
+            mw, _mh, _mname = self._target_monitor_dims()
+            val = int(self.spin_maxw.get_value())
+            self.cfg["bentoMaxWidth"] = val
+            self.cfg["bentoFullWidth"] = val >= mw
+        elif spin is self.spin_gap:
             self.cfg["bentoGap"] = int(self.spin_gap.get_value())
+        elif spin in (self.spin_margin_x, self.spin_margin_y):
+            self.cfg["desktopWidgetsMarginX"] = int(self.spin_margin_x.get_value())
+            self.cfg["desktopWidgetsMarginY"] = int(self.spin_margin_y.get_value())
         else:
             sp = self.cfg["bentoCards"][self.selected_id]
             cspan = max(4, min(BENTO_COLS, int(self.spin_cspan.get_value())))
@@ -4616,6 +4934,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         if self._syncing_ui:
             return
         self.cfg["showDesktopWidgets"] = bool(self.sw_show_all.get_active())
+        self.cfg["bentoFullWidth"] = bool(self.sw_full_width.get_active())
         self.cfg["desktopWidgetsPosition"] = "left" if int(self.pos_combo.get_selected()) == 1 else "right"
         mon_idx = int(self.mon_combo.get_selected())
         if 0 <= mon_idx < len(self._mon_choices):
@@ -4642,16 +4961,27 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self._sync_ui_from_cfg()
 
     def _on_apply_preset(self, _btn: Gtk.Button, preset_id: str) -> None:
-        align_left = str(self.cfg.get("desktopWidgetsPosition") or "right").lower() == "left"
+        align_left = (
+            not bool(self.cfg.get("bentoFullWidth", True))
+            and str(self.cfg.get("desktopWidgetsPosition") or "right").lower() == "left"
+        )
         self.cfg["bentoCards"] = default_bento_cards(align_left=align_left, preset=preset_id)
         self._sync_ui_from_cfg()
 
     def _on_reset_clicked(self, _btn: Gtk.Button) -> None:
-        align_left = str(self.cfg.get("desktopWidgetsPosition") or "right").lower() == "left"
+        self.cfg["showDesktopWidgets"] = True
+        self.cfg["desktopWidgetsMonitor"] = "secondary"
+        self.cfg["desktopWidgetsPosition"] = "right"
+        self.cfg["desktopWidgetsLayout"] = "bento"
+        self.cfg["alertsEnabled"] = True
+        self.cfg["bentoFullWidth"] = True
+        self.cfg["bentoCols"] = BENTO_COLS
         self.cfg["bentoMaxWidth"] = 1152
         self.cfg["bentoGap"] = 8
+        self.cfg["desktopWidgetsMarginX"] = WIDGET_MARGIN_X_DEFAULT
+        self.cfg["desktopWidgetsMarginY"] = WIDGET_MARGIN_Y_DEFAULT
         self.cfg["widgetOpacity"] = WIDGET_OPACITY_DEFAULT
-        self.cfg["bentoCards"] = default_bento_cards(align_left=align_left, preset="asym_5r")
+        self.cfg["bentoCards"] = default_bento_cards(align_left=False, preset="asym_5r")
         self._sync_ui_from_cfg()
 
     def _persist_and_signal(self) -> str:
@@ -4661,8 +4991,12 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
                 "desktopWidgetsMonitor": str(self.cfg.get("desktopWidgetsMonitor") or "secondary"),
                 "desktopWidgetsPosition": str(self.cfg.get("desktopWidgetsPosition") or "right"),
                 "desktopWidgetsLayout": "bento",
+                "bentoFullWidth": bool(self.cfg.get("bentoFullWidth", True)),
+                "bentoCols": BENTO_COLS,
                 "bentoMaxWidth": int(self.cfg.get("bentoMaxWidth") or 1152),
                 "bentoGap": int(self.cfg.get("bentoGap") or 8),
+                "desktopWidgetsMarginX": int(self.cfg.get("desktopWidgetsMarginX") or 0),
+                "desktopWidgetsMarginY": int(self.cfg.get("desktopWidgetsMarginY") or 0),
                 "widgetOpacity": clamp_widget_opacity(self.cfg.get("widgetOpacity")),
                 "bentoCards": self.cfg["bentoCards"],
             }

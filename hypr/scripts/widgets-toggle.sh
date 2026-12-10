@@ -51,6 +51,8 @@ data = {
     "desktopWidgetsPosition": "right",
     "desktopWidgetsLayout": "bento",
     "alertsEnabled": True,
+    "desktopWidgetsMarginX": 14,
+    "desktopWidgetsMarginY": 60,
 }
 try:
     with open(path, "r", encoding="utf-8") as f:
@@ -72,6 +74,8 @@ elif mode == "status":
         "position": data.get("desktopWidgetsPosition", "right"),
         "layout": data.get("desktopWidgetsLayout", "bento"),
         "monitor": data.get("desktopWidgetsMonitor", "secondary"),
+        "marginX": data.get("desktopWidgetsMarginX", 14),
+        "marginY": data.get("desktopWidgetsMarginY", 60),
         "alertsEnabled": bool(data.get("alertsEnabled", True)),
     }))
     sys.exit(0)
