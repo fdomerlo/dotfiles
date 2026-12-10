@@ -565,7 +565,16 @@ def scan_procs(
     }
 
 
+def is_laptop_station() -> bool:
+    if glob.glob("/sys/class/power_supply/BAT*"):
+        return True
+    chassis = read_text("/sys/class/dmi/id/chassis_type")
+    return chassis in {"8", "9", "10", "11", "14", "30", "31", "32"}
+
+
 def read_backlight() -> tuple[bool, int]:
+    if not is_laptop_station():
+        return False, 0
     for bdir in sorted(glob.glob("/sys/class/backlight/*")):
         cur = read_int(os.path.join(bdir, "brightness"), -1)
         mx = read_int(os.path.join(bdir, "max_brightness"), -1)

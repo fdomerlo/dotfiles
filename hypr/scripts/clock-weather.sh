@@ -163,7 +163,7 @@ def main():
             f"{glyph} {temp_c}°C · {cond} ({city}{stale_suffix})",
             f"Sensación: {feels}°C · Mín {tmin}°C / Máx {tmax}°C",
             f"Humedad: {humidity}% · Viento: {wind} km/h",
-            "Click izq.: Calendario · Click der.: Actualizar clima",
+            "Click izq.: SuperProductivity · Click der.: Actualizar clima",
         ]
         cls = "stale" if is_stale else "ok"
     else:
@@ -173,7 +173,7 @@ def main():
             full_date,
             "",
             status_line,
-            "Click izq.: Calendario · Click der.: Reintentar clima",
+            "Click izq.: SuperProductivity · Click der.: Reintentar clima",
         ]
         cls = "offline"
 

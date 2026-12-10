@@ -125,11 +125,57 @@ wait_swaync_ready() {
     return 0
 }
 
+station_has_backlight() {
+    local profile="desktop"
+    if [ -x "$SCRIPT_DIR/station-profile.sh" ]; then
+        profile="$("$SCRIPT_DIR/station-profile.sh" detect 2>/dev/null || echo desktop)"
+    fi
+    [ "$profile" = "laptop" ] && compgen -G "/sys/class/backlight/*" >/dev/null 2>&1
+}
+
+build_swaync_desktop_config() {
+    local src="$1" dst="$2"
+    python3 - "$src" "$dst" <<'PY'
+import json
+import os
+import sys
+
+src, dst = sys.argv[1], sys.argv[2]
+with open(src, "r", encoding="utf-8") as f:
+    data = json.load(f)
+
+widgets = data.get("widgets")
+if isinstance(widgets, list):
+    data["widgets"] = [w for w in widgets if w != "backlight"]
+
+wcfg = data.get("widget-config")
+if isinstance(wcfg, dict) and "backlight" in wcfg:
+    del wcfg["backlight"]
+
+rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+try:
+    with open(dst, "r", encoding="utf-8") as f:
+        if f.read() == rendered:
+            print("unchanged")
+            sys.exit(0)
+except OSError:
+    pass
+
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+tmp = f"{dst}.tmp.{os.getpid()}"
+with open(tmp, "w", encoding="utf-8") as f:
+    f.write(rendered)
+os.replace(tmp, dst)
+print("changed")
+PY
+}
+
 sync_swaync_stack() {
     local mode="${1:-start}" started_swaync=0
     command -v swaync >/dev/null 2>&1 || return 0
 
     local font_scale swaync_css swaync_runtime wants_runtime=0 has_runtime=0 pid
+    local swaync_cfg swaync_runtime_cfg wants_runtime_cfg=0 has_runtime_cfg=0 cfg_changed=0
     font_scale="$(desktop_font_scale)"
     swaync_css="$CONFIG_HOME/swaync/style.css"
     swaync_runtime="$CONFIG_HOME/swaync/runtime-style.css"
@@ -138,28 +184,42 @@ sync_swaync_stack() {
         wants_runtime=1
     fi
 
+    swaync_cfg="$CONFIG_HOME/swaync/config.json"
+    swaync_runtime_cfg="$CONFIG_HOME/swaync/runtime-config.json"
+    if ! station_has_backlight && [ -r "$swaync_cfg" ]; then
+        if [ "$(build_swaync_desktop_config "$swaync_cfg" "$swaync_runtime_cfg")" = "changed" ]; then
+            cfg_changed=1
+        fi
+        wants_runtime_cfg=1
+    elif [ -e "$swaync_runtime_cfg" ]; then
+        rm -f "$swaync_runtime_cfg"
+    fi
+
     if pgrep -x swaync >/dev/null 2>&1; then
+        local cmdline
         for pid in $(pgrep -x swaync 2>/dev/null || true); do
-            if tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "runtime-style.css"; then
+            cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
+            if grep -Fq -- "runtime-style.css" <<<"$cmdline"; then
                 has_runtime=1
-                break
+            fi
+            if grep -Fq -- "runtime-config.json" <<<"$cmdline"; then
+                has_runtime_cfg=1
             fi
         done
-        if [ "$wants_runtime" -ne "$has_runtime" ]; then
+        if [ "$wants_runtime" -ne "$has_runtime" ] || [ "$wants_runtime_cfg" -ne "$has_runtime_cfg" ]; then
             pkill -x swaync >/dev/null 2>&1 || true
             wait_proc_gone swaync
-        elif [ "$mode" = "restart" ] && command -v swaync-client >/dev/null 2>&1; then
+        elif { [ "$mode" = "restart" ] || [ "$cfg_changed" -eq 1 ]; } && command -v swaync-client >/dev/null 2>&1; then
             swaync-client -R >/dev/null 2>&1 || true
             swaync-client -rs >/dev/null 2>&1 || true
         fi
     fi
 
     if ! pgrep -x swaync >/dev/null 2>&1; then
-        if [ "$wants_runtime" -eq 1 ]; then
-            setsid swaync -s "$swaync_runtime" >/dev/null 2>&1 </dev/null &
-        else
-            setsid swaync >/dev/null 2>&1 </dev/null &
-        fi
+        local -a swaync_args=()
+        [ "$wants_runtime_cfg" -eq 1 ] && swaync_args+=(-c "$swaync_runtime_cfg")
+        [ "$wants_runtime" -eq 1 ] && swaync_args+=(-s "$swaync_runtime")
+        setsid swaync "${swaync_args[@]}" >/dev/null 2>&1 </dev/null &
         started_swaync=1
     fi
 
