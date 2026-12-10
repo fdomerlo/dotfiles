@@ -11,7 +11,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-HYPR_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
 ROFI_THEME="$CONFIG_HOME/rofi/theme.rasi"
@@ -46,8 +45,10 @@ eff_pt="$(desktop_scaled_pt "$base_pt" "$font_scale")"
 
 if [ "$current_pol" = "light" ]; then
     polarity_action="Cambiar a modo Oscuro"
+    active_col="#00768a"
 else
     polarity_action="Cambiar a modo Claro"
+    active_col="#2de2e6"
 fi
 
 sg_mode="auto"
@@ -115,24 +116,30 @@ while IFS='|' read -r t stack _ label _; do
         stack_tag="Waybar"
     fi
     if [ "$t" = "$current_theme" ]; then
-        if [ "$current_theme" = "init-hud" ] || [ "$current_theme" = "qs-init-hud" ]; then
-            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='#2de2e6' size='small'>[ACTIVO]</span>" "theme:${t}"
-        else
-            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
-        fi
+        case "$current_theme" in
+            init-hud|init-hud-light|qs-init-hud)
+                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
+                ;;
+            *)
+                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
+                ;;
+        esac
     else
         add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[${stack_tag} · ${label}]</span>" "theme:${t}"
     fi
 done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
-if [ "$current_theme" = "init-hud" ] || [ "$current_theme" = "qs-init-hud" ]; then
-    header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
-    mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-    theme_override="window { width: 640px; height: 700px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
-else
-    mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
-    theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
-fi
+case "$current_theme" in
+    init-hud|init-hud-light|qs-init-hud)
+        header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
+        mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
+        theme_override="window { width: 640px; height: 700px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
+        ;;
+    *)
+        mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
+        theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+        ;;
+esac
 
 idx="$(
     rofi \

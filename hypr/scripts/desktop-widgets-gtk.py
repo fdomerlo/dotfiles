@@ -74,16 +74,93 @@ SHM_TELEMETRY_PATH = f"/dev/shm/hypr-telemetry-{os.getuid()}.json"
 PID_FILE = os.path.join(RUNTIME_DIR, "hypr-desktop-widgets.pid")
 LOCK_FILE = os.path.join(RUNTIME_DIR, "hypr-desktop-widgets.lock")
 
-# Paleta INIT // HUD (exacta a init-hud / Theme.qml)
-C_BG_CARD = (13 / 255.0, 30 / 255.0, 42 / 255.0, 0.90)
-C_CYAN = (45 / 255.0, 226 / 255.0, 230 / 255.0)
-C_EMERALD = (44 / 255.0, 234 / 255.0, 163 / 255.0)
-C_AMBER = (255 / 255.0, 158 / 255.0, 44 / 255.0)
-C_CRIMSON = (255 / 255.0, 42 / 255.0, 75 / 255.0)
-C_OUTLINE = (27 / 255.0, 66 / 255.0, 84 / 255.0)
-C_FG = (216 / 255.0, 243 / 255.0, 248 / 255.0)
-C_FG_MUTED = (152 / 255.0, 190 / 255.0, 201 / 255.0)
-C_FG_SUBTLE = (92 / 255.0, 130 / 255.0, 145 / 255.0)
+ACTIVE_THEME_LINK_PATHS = (
+    os.path.join(os.path.dirname(SCRIPT_DIR), "themes", "active"),
+    os.path.join(CONFIG_HOME, "hypr", "themes", "active"),
+)
+WIDGET_OPACITY_MIN = 0.60
+WIDGET_OPACITY_MAX = 1.00
+WIDGET_OPACITY_DEFAULT = 0.84
+
+DARK_PALETTE: dict[str, Any] = {
+    "is_light": False,
+    "card_rgb": (7 / 255.0, 16 / 255.0, 23 / 255.0),
+    "bg_card": (13 / 255.0, 30 / 255.0, 42 / 255.0, 0.90),
+    "editor_bg": (5 / 255.0, 11 / 255.0, 17 / 255.0),
+    "monitor_bg": (9 / 255.0, 19 / 255.0, 28 / 255.0),
+    "editor_card_rgb": (13 / 255.0, 30 / 255.0, 42 / 255.0),
+    "cyan": (45 / 255.0, 226 / 255.0, 230 / 255.0),
+    "emerald": (44 / 255.0, 234 / 255.0, 163 / 255.0),
+    "amber": (255 / 255.0, 158 / 255.0, 44 / 255.0),
+    "crimson": (255 / 255.0, 42 / 255.0, 75 / 255.0),
+    "outline": (27 / 255.0, 66 / 255.0, 84 / 255.0),
+    "fg": (216 / 255.0, 243 / 255.0, 248 / 255.0),
+    "fg_muted": (152 / 255.0, 190 / 255.0, 201 / 255.0),
+    "fg_subtle": (92 / 255.0, 130 / 255.0, 145 / 255.0),
+}
+
+LIGHT_PALETTE: dict[str, Any] = {
+    "is_light": True,
+    "card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
+    "bg_card": (243 / 255.0, 247 / 255.0, 249 / 255.0, 0.92),
+    "editor_bg": (221 / 255.0, 230 / 255.0, 236 / 255.0),
+    "monitor_bg": (232 / 255.0, 239 / 255.0, 243 / 255.0),
+    "editor_card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
+    "cyan": (0 / 255.0, 118 / 255.0, 138 / 255.0),
+    "emerald": (11 / 255.0, 128 / 255.0, 87 / 255.0),
+    "amber": (184 / 255.0, 86 / 255.0, 0 / 255.0),
+    "crimson": (204 / 255.0, 25 / 255.0, 59 / 255.0),
+    "outline": (141 / 255.0, 178 / 255.0, 191 / 255.0),
+    "fg": (15 / 255.0, 33 / 255.0, 43 / 255.0),
+    "fg_muted": (53 / 255.0, 83 / 255.0, 98 / 255.0),
+    "fg_subtle": (79 / 255.0, 111 / 255.0, 126 / 255.0),
+}
+
+PALETTE: dict[str, Any] = dict(DARK_PALETTE)
+
+# Paleta INIT // HUD activa (se actualiza dinámicamente vía apply_active_palette)
+C_BG_CARD = DARK_PALETTE["bg_card"]
+C_CYAN = DARK_PALETTE["cyan"]
+C_EMERALD = DARK_PALETTE["emerald"]
+C_AMBER = DARK_PALETTE["amber"]
+C_CRIMSON = DARK_PALETTE["crimson"]
+C_OUTLINE = DARK_PALETTE["outline"]
+C_FG = DARK_PALETTE["fg"]
+C_FG_MUTED = DARK_PALETTE["fg_muted"]
+C_FG_SUBTLE = DARK_PALETTE["fg_subtle"]
+
+
+def detect_theme_polarity() -> str:
+    for link_path in ACTIVE_THEME_LINK_PATHS:
+        env_path = os.path.join(link_path, "theme.env")
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                for raw in f:
+                    line = raw.strip()
+                    if line.startswith("POLARITY="):
+                        val = line.split("=", 1)[1].strip().strip('"').strip("'").lower()
+                        if val in ("light", "dark"):
+                            return val
+        except OSError:
+            pass
+        try:
+            if os.path.lexists(link_path):
+                target = os.path.basename(os.path.realpath(link_path)).lower()
+                if "light" in target:
+                    return "light"
+        except OSError:
+            pass
+    return "dark"
+
+
+def clamp_widget_opacity(val: Any) -> float:
+    try:
+        op = float(val)
+    except (TypeError, ValueError):
+        return WIDGET_OPACITY_DEFAULT
+    if not math.isfinite(op):
+        return WIDGET_OPACITY_DEFAULT
+    return round(max(WIDGET_OPACITY_MIN, min(WIDGET_OPACITY_MAX, op)), 2)
 
 CSS_STYLES = """
 window.desktop-widgets-win,
@@ -487,20 +564,485 @@ window.fui-editor-win switch slider {
 window.fui-editor-win switch:checked slider {
     background-color: #2de2e6;
 }
+window.fui-editor-win scale trough {
+    background-color: #0a1620;
+    border: 1px solid #1b4254;
+    border-radius: 2px;
+    min-height: 6px;
+}
+window.fui-editor-win scale highlight {
+    background-color: #2de2e6;
+    border-radius: 2px;
+}
+window.fui-editor-win scale slider {
+    background-color: #d8f3f8;
+    border: 1px solid #2de2e6;
+    border-radius: 2px;
+    min-width: 12px;
+    min-height: 16px;
+}
 """
+
+LIGHT_CSS_STYLES = """
+window.desktop-widgets-win,
+window.desktop-widgets-win.background,
+window.desktop-widgets-win > box,
+window.desktop-widgets-win > overlay {
+    background: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.hud-card {
+    background: none;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+}
+
+.hud-card-hdr {
+    padding: 6px 16px 5px 12px;
+    background-color: transparent;
+    border: none;
+}
+
+.hud-card-body {
+    padding: 8px 12px 8px 12px;
+}
+
+.hud-hdr {
+    font-family: "JetBrains Mono", "Inter", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+.hdr-primary { color: #00768a; }
+.hdr-secondary { color: #0b8057; }
+.hdr-amber { color: #b85600; }
+.hdr-crimson { color: #cc193b; }
+
+.hud-tag-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 118, 138, 0.36);
+    background-color: rgba(0, 118, 138, 0.10);
+    color: #0f212b;
+}
+.hud-tag-pill.pill-amber {
+    border-color: rgba(184, 86, 0, 0.45);
+    background-color: rgba(184, 86, 0, 0.12);
+    color: #8c4100;
+}
+.hud-tag-pill.pill-emerald {
+    border-color: rgba(11, 128, 87, 0.42);
+    background-color: rgba(11, 128, 87, 0.12);
+    color: #0b8057;
+}
+.hud-tag-pill.pill-crimson {
+    border-color: rgba(204, 25, 59, 0.65);
+    background-color: rgba(204, 25, 59, 0.14);
+    color: #9c0f2b;
+}
+
+.hud-badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+
+.hud-sub {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+
+.hud-subtle {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+    color: #4f6f7e;
+}
+
+.hud-model {
+    font-family: "Inter", "JetBrains Mono", sans-serif;
+    font-size: 10.5px;
+    color: #355362;
+}
+
+.hud-big {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 23px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f212b;
+}
+
+.hud-med {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f212b;
+}
+
+.hud-ruler-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #355362;
+}
+
+.hud-ruler-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f212b;
+}
+
+.hud-donut-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f212b;
+}
+
+.hud-donut-sub {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+
+.hud-donut-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #4f6f7e;
+}
+
+.hud-therm-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #4f6f7e;
+}
+
+.hud-therm-sub {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+
+.hud-therm-val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #0f212b;
+}
+
+.hud-proc-name {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #0f212b;
+}
+
+.hud-proc-cpu {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+
+.hud-proc-mem {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+    color: #4f6f7e;
+}
+
+.hud-pill {
+    border-radius: 2px;
+    padding: 3px 7px;
+    border: 1px solid rgba(141, 178, 191, 0.72);
+    background-color: rgba(221, 230, 236, 0.90);
+}
+.hud-pill.ok {
+    border-color: rgba(11, 128, 87, 0.40);
+    background-color: rgba(235, 247, 242, 0.94);
+}
+.hud-pill.warn {
+    border-color: rgba(184, 86, 0, 0.45);
+    background-color: rgba(250, 238, 224, 0.94);
+}
+.hud-pill.down {
+    border-color: #cc193b;
+    background-color: #fae0e5;
+}
+.hud-pill-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #4f6f7e;
+}
+.hud-pill.ok .hud-pill-lbl { color: #0f212b; }
+.hud-pill.warn .hud-pill-lbl { color: #964600; }
+.hud-pill.down .hud-pill-lbl { color: #9c0f2b; font-weight: 700; }
+
+.hud-pill-det {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+    color: #355362;
+}
+.hud-pill.warn .hud-pill-det { color: #964600; }
+.hud-pill.down .hud-pill-det { color: #9c0f2b; }
+
+.text-ok { color: #0b8057; }
+.text-primary { color: #00768a; }
+.text-amber { color: #b85600; }
+.text-crimson { color: #cc193b; }
+.hud-vsep { background-color: rgba(0, 118, 138, 0.22); }
+.hud-hsep { background-color: rgba(0, 118, 138, 0.16); }
+flowboxchild { padding: 0; margin: 0; background: transparent; }
+"""
+
+LIGHT_EDITOR_CSS_STYLES = """
+window.fui-editor-win {
+    background-color: #e8eff3;
+    color: #0f212b;
+}
+.fui-ed-topbar {
+    background-color: #dde6ec;
+    border-bottom: 1px solid #8db2bf;
+    padding: 10px 14px;
+}
+.fui-ed-footer {
+    background-color: #dde6ec;
+    border-top: 1px solid #8db2bf;
+    padding: 10px 14px;
+}
+.fui-ed-panel {
+    background-color: rgba(243, 247, 249, 0.96);
+    border: 1px solid #8db2bf;
+    border-radius: 3px;
+    padding: 10px 12px;
+}
+.fui-ed-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: #00768a;
+}
+.fui-ed-sec {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #00768a;
+}
+.fui-ed-lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: #355362;
+}
+.fui-ed-hint {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: #4f6f7e;
+}
+.fui-ed-status {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #355362;
+}
+.fui-ed-status.ok { color: #0b8057; }
+.fui-ed-status.warn { color: #b85600; }
+.fui-ed-btn {
+    background-image: none;
+    background-color: #dde6ec;
+    color: #0f212b;
+    border: 1px solid #8db2bf;
+    border-radius: 2px;
+    padding: 5px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+}
+.fui-ed-btn:hover {
+    background-color: #d2e3ea;
+    border-color: #00768a;
+}
+.fui-ed-btn-primary {
+    background-image: none;
+    background-color: #005f70;
+    color: #ffffff;
+    border: 1px solid #005f70;
+    border-radius: 2px;
+    padding: 6px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+}
+.fui-ed-btn-primary:hover {
+    background-color: #00768a;
+}
+.fui-ed-btn-emerald {
+    background-image: none;
+    background-color: rgba(11, 128, 87, 0.12);
+    color: #0b8057;
+    border: 1px solid rgba(11, 128, 87, 0.55);
+    border-radius: 2px;
+    padding: 6px 12px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+}
+.fui-ed-btn-emerald:hover {
+    background-color: rgba(11, 128, 87, 0.22);
+}
+.fui-ed-btn-warn {
+    background-image: none;
+    background-color: rgba(184, 86, 0, 0.10);
+    color: #964600;
+    border: 1px solid rgba(184, 86, 0, 0.45);
+    border-radius: 2px;
+    padding: 5px 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+}
+.fui-ed-chip-on {
+    background-image: none;
+    background-color: rgba(0, 118, 138, 0.14);
+    color: #0f212b;
+    border: 1px solid rgba(0, 118, 138, 0.55);
+    border-radius: 2px;
+    padding: 3px 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+}
+.fui-ed-chip-off {
+    background-image: none;
+    background-color: #dde6ec;
+    color: #4f6f7e;
+    border: 1px solid #b5cdd6;
+    border-radius: 2px;
+    padding: 3px 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+}
+window.fui-editor-win spinbutton,
+window.fui-editor-win dropdown > button {
+    background-image: none;
+    background-color: #f3f7f9;
+    color: #0f212b;
+    border: 1px solid #8db2bf;
+    border-radius: 2px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+}
+window.fui-editor-win switch {
+    background-color: #dde6ec;
+    border: 1px solid #8db2bf;
+    border-radius: 12px;
+}
+window.fui-editor-win switch:checked {
+    background-color: rgba(0, 118, 138, 0.28);
+    border-color: #00768a;
+}
+window.fui-editor-win switch slider {
+    background-color: #4f6f7e;
+    border-radius: 10px;
+}
+window.fui-editor-win switch:checked slider {
+    background-color: #00768a;
+}
+window.fui-editor-win scale trough {
+    background-color: #dde6ec;
+    border: 1px solid #8db2bf;
+    border-radius: 2px;
+    min-height: 6px;
+}
+window.fui-editor-win scale highlight {
+    background-color: #00768a;
+    border-radius: 2px;
+}
+window.fui-editor-win scale slider {
+    background-color: #005f70;
+    border: 1px solid #005f70;
+    border-radius: 2px;
+    min-width: 12px;
+    min-height: 16px;
+}
+"""
+
+
+def build_widget_css(is_light: bool) -> str:
+    return LIGHT_CSS_STYLES if is_light else CSS_STYLES
+
+
+def build_editor_css(is_light: bool) -> str:
+    return LIGHT_EDITOR_CSS_STYLES if is_light else EDITOR_CSS_STYLES
+
 
 BENTO_COLS = 24
 BENTO_MAX_ROWS = 12
 CARD_ORDER: tuple[str, ...] = ("cpu", "mem", "psi", "disk", "net", "gpu", "proc")
 CARD_META: dict[str, dict[str, Any]] = {
-    "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "est_h": 172},
-    "mem": {"hdr": "MEM // ZRAM_POOL", "name": "RAM + zRAM", "accent": C_EMERALD, "est_h": 134},
-    "psi": {"hdr": "PSI // THERMAL_ARRAY", "name": "PSI + Térmica", "accent": C_AMBER, "est_h": 144},
-    "disk": {"hdr": "IO // NVME_BUS", "name": "NVMe + Disco", "accent": C_AMBER, "est_h": 124},
-    "net": {"hdr": "NET // DAEMON_LINK", "name": "Red + Servicios", "accent": C_CYAN, "est_h": 132},
-    "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "est_h": 168},
-    "proc": {"hdr": "PROC // TOP_LOAD", "name": "Top Procesos", "accent": C_CYAN, "est_h": 162},
+    "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 172},
+    "mem": {"hdr": "MEM // ZRAM_POOL", "name": "RAM + zRAM", "accent": C_EMERALD, "accent_key": "emerald", "est_h": 134},
+    "psi": {"hdr": "PSI // THERMAL_ARRAY", "name": "PSI + Térmica", "accent": C_AMBER, "accent_key": "amber", "est_h": 144},
+    "disk": {"hdr": "IO // NVME_BUS", "name": "NVMe + Disco", "accent": C_AMBER, "accent_key": "amber", "est_h": 124},
+    "net": {"hdr": "NET // DAEMON_LINK", "name": "Red + Servicios", "accent": C_CYAN, "accent_key": "cyan", "est_h": 132},
+    "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "accent_key": "cyan", "est_h": 168},
+    "proc": {"hdr": "PROC // TOP_LOAD", "name": "Top Procesos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 162},
 }
+
+
+def apply_active_palette(polarity: str | None = None) -> str:
+    global C_BG_CARD, C_CYAN, C_EMERALD, C_AMBER, C_CRIMSON, C_OUTLINE, C_FG, C_FG_MUTED, C_FG_SUBTLE
+    pol = polarity if polarity in ("light", "dark") else detect_theme_polarity()
+    src = LIGHT_PALETTE if pol == "light" else DARK_PALETTE
+    PALETTE.clear()
+    PALETTE.update(src)
+    C_BG_CARD = PALETTE["bg_card"]
+    C_CYAN = PALETTE["cyan"]
+    C_EMERALD = PALETTE["emerald"]
+    C_AMBER = PALETTE["amber"]
+    C_CRIMSON = PALETTE["crimson"]
+    C_OUTLINE = PALETTE["outline"]
+    C_FG = PALETTE["fg"]
+    C_FG_MUTED = PALETTE["fg_muted"]
+    C_FG_SUBTLE = PALETTE["fg_subtle"]
+    for meta in CARD_META.values():
+        meta["accent"] = PALETTE[meta["accent_key"]]
+    return pol
+
+
+apply_active_palette()
 
 BENTO_PRESETS: list[tuple[str, str, dict[str, dict[str, Any]]]] = [
     (
@@ -658,6 +1200,7 @@ def load_widgets_config() -> dict[str, Any]:
         "alertsEnabled": True,
         "bentoMaxWidth": 1152,
         "bentoGap": 8,
+        "widgetOpacity": WIDGET_OPACITY_DEFAULT,
     }
     raw: dict[str, Any] = {}
     try:
@@ -678,6 +1221,7 @@ def load_widgets_config() -> dict[str, Any]:
         cfg["bentoGap"] = max(4, min(24, int(cfg.get("bentoGap") or 8)))
     except (TypeError, ValueError):
         cfg["bentoGap"] = 8
+    cfg["widgetOpacity"] = clamp_widget_opacity(cfg.get("widgetOpacity"))
 
     align_left = str(cfg.get("desktopWidgetsPosition") or "right").strip().lower() == "left"
     cfg["hasCustomBentoCards"] = isinstance(raw.get("bentoCards"), dict)
@@ -703,6 +1247,8 @@ def save_widgets_config(updates: dict[str, Any]) -> dict[str, Any]:
         data["bentoMaxWidth"] = max(720, min(1760, int(updates["bentoMaxWidth"])))
     if "bentoGap" in updates:
         data["bentoGap"] = max(4, min(24, int(updates["bentoGap"])))
+    if "widgetOpacity" in updates:
+        data["widgetOpacity"] = clamp_widget_opacity(updates["widgetOpacity"])
     if "bentoCards" in updates:
         data["bentoCards"] = sanitize_bento_cards(updates["bentoCards"], align_left=align_left)
 
@@ -1047,12 +1593,14 @@ class HudChamferBackdrop(Gtk.DrawingArea):
 
     def __init__(
         self,
-        accent: tuple[float, float, float] = C_CYAN,
+        accent: tuple[float, float, float] | None = None,
         header_widget: Gtk.Widget | None = None,
+        opacity: float = WIDGET_OPACITY_DEFAULT,
     ) -> None:
         super().__init__()
-        self.accent = accent
+        self.accent = accent if accent is not None else C_CYAN
         self.header_widget = header_widget
+        self.opacity = clamp_widget_opacity(opacity)
         self.set_can_target(False)
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -1066,7 +1614,7 @@ class HudChamferBackdrop(Gtk.DrawingArea):
         _trace_chamfer_path(cr, float(w), float(h), inset=0.5)
         cr.clip()
 
-        cr.set_source_rgba(7 / 255.0, 16 / 255.0, 23 / 255.0, 0.84)
+        cr.set_source_rgba(*PALETTE["card_rgb"], self.opacity)
         cr.paint()
 
         hh = float(self.header_widget.get_height() if self.header_widget is not None else 0)
@@ -1084,9 +1632,14 @@ class HudChamferBackdrop(Gtk.DrawingArea):
         cr.stroke()
 
         glass_grad = cairo.LinearGradient(0.0, 0.0, float(w), float(h))
-        glass_grad.add_color_stop_rgba(0.0, *rgba(self.accent, 0.045))
-        glass_grad.add_color_stop_rgba(0.45, *rgba(self.accent, 0.01))
-        glass_grad.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.06)
+        if PALETTE["is_light"]:
+            glass_grad.add_color_stop_rgba(0.0, *rgba(self.accent, 0.055))
+            glass_grad.add_color_stop_rgba(0.45, *rgba(self.accent, 0.015))
+            glass_grad.add_color_stop_rgba(1.0, 0.0, 118 / 255.0, 138 / 255.0, 0.04)
+        else:
+            glass_grad.add_color_stop_rgba(0.0, *rgba(self.accent, 0.045))
+            glass_grad.add_color_stop_rgba(0.45, *rgba(self.accent, 0.01))
+            glass_grad.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.06)
         cr.set_source(glass_grad)
         cr.paint()
 
@@ -1120,9 +1673,9 @@ class HudChamferBackdrop(Gtk.DrawingArea):
 class HudBracketOverlay(Gtk.DrawingArea):
     """Marco HUD con borde en chaflán 45° y corchetes técnicos en esquinas."""
 
-    def __init__(self, accent: tuple[float, float, float] = C_CYAN) -> None:
+    def __init__(self, accent: tuple[float, float, float] | None = None) -> None:
         super().__init__()
-        self.accent = accent
+        self.accent = accent if accent is not None else C_CYAN
         self.set_can_target(False)
         self.set_hexpand(True)
         self.set_vexpand(True)
@@ -1206,8 +1759,10 @@ def make_fui_header(
 def wrap_hud_card(
     header: Gtk.Widget,
     body: Gtk.Widget,
-    accent: tuple[float, float, float] = C_CYAN,
+    accent: tuple[float, float, float] | None = None,
+    opacity: float = WIDGET_OPACITY_DEFAULT,
 ) -> Gtk.Overlay:
+    resolved_accent = accent if accent is not None else C_CYAN
     body_wrap = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     body_wrap.add_css_class("hud-card-body")
     body_wrap.set_vexpand(True)
@@ -1223,10 +1778,10 @@ def wrap_hud_card(
     overlay = Gtk.Overlay()
     overlay.set_hexpand(True)
     overlay.set_vexpand(True)
-    overlay.set_child(HudChamferBackdrop(accent, header_widget=header))
+    overlay.set_child(HudChamferBackdrop(resolved_accent, header_widget=header, opacity=opacity))
     overlay.add_overlay(card)
     overlay.set_measure_overlay(card, True)
-    overlay.add_overlay(HudBracketOverlay(accent))
+    overlay.add_overlay(HudBracketOverlay(resolved_accent))
     return overlay
 
 
@@ -1236,12 +1791,12 @@ class RulerBarBox(Gtk.Box):
     def __init__(
         self,
         label: str,
-        color: tuple[float, float, float] = C_CYAN,
+        color: tuple[float, float, float] | None = None,
         warn_threshold: float = 0.80,
         crit_threshold: float = 0.92,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        self.base_color = color
+        self.base_color = color if color is not None else C_CYAN
         self.warn_threshold = warn_threshold
         self.crit_threshold = crit_threshold
         self.ratio = 0.0
@@ -1392,14 +1947,14 @@ class BarHistogramArea(Gtk.DrawingArea):
 
     def __init__(
         self,
-        primary_color: tuple[float, float, float] = C_CYAN,
-        secondary_color: tuple[float, float, float] = C_AMBER,
+        primary_color: tuple[float, float, float] | None = None,
+        secondary_color: tuple[float, float, float] | None = None,
         min_scale: float = 64.0,
         height: int = 50,
     ) -> None:
         super().__init__()
-        self.primary_color = primary_color
-        self.secondary_color = secondary_color
+        self.primary_color = primary_color if primary_color is not None else C_CYAN
+        self.secondary_color = secondary_color if secondary_color is not None else C_AMBER
         self.min_scale = min_scale
         self.primary_values: list[float] = []
         self.secondary_values: list[float] = []
@@ -1483,15 +2038,15 @@ class ArcGaugeBox(Gtk.Overlay):
     def __init__(
         self,
         label: str,
-        base_color: tuple[float, float, float] = C_CYAN,
-        secondary_color: tuple[float, float, float, float] = rgba(C_CYAN, 0.32),
+        base_color: tuple[float, float, float] | None = None,
+        secondary_color: tuple[float, float, float, float] | None = None,
         warn_threshold: float = 0.80,
         crit_threshold: float = 0.92,
         size: int = 92,
     ) -> None:
         super().__init__()
-        self.base_color = base_color
-        self.secondary_color = secondary_color
+        self.base_color = base_color if base_color is not None else C_CYAN
+        self.secondary_color = secondary_color if secondary_color is not None else rgba(C_CYAN, 0.32)
         self.warn_threshold = warn_threshold
         self.crit_threshold = crit_threshold
         self.primary_ratio = 0.0
@@ -1607,13 +2162,13 @@ class WaveGraphArea(Gtk.DrawingArea):
 
     def __init__(
         self,
-        line_color: tuple[float, float, float] = C_CYAN,
+        line_color: tuple[float, float, float] | None = None,
         warn_threshold: float = 75.0,
         crit_threshold: float = 90.0,
         height: int = 48,
     ) -> None:
         super().__init__()
-        self.line_color = line_color
+        self.line_color = line_color if line_color is not None else C_CYAN
         self.warn_threshold = warn_threshold
         self.crit_threshold = crit_threshold
         self.values: list[float] = []
@@ -1701,14 +2256,14 @@ class MirrorSparklineArea(Gtk.DrawingArea):
 
     def __init__(
         self,
-        top_color: tuple[float, float, float] = C_CYAN,
-        bottom_color: tuple[float, float, float] = C_AMBER,
+        top_color: tuple[float, float, float] | None = None,
+        bottom_color: tuple[float, float, float] | None = None,
         min_scale: float = 10.0,
         height: int = 44,
     ) -> None:
         super().__init__()
-        self.top_color = top_color
-        self.bottom_color = bottom_color
+        self.top_color = top_color if top_color is not None else C_CYAN
+        self.bottom_color = bottom_color if bottom_color is not None else C_AMBER
         self.min_scale = min_scale
         self.top_values: list[float] = []
         self.bottom_values: list[float] = []
@@ -2068,6 +2623,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             self.cfg.get("bentoCards"), align_left=align_left
         )
         self.bento_gap = int(self.cfg.get("bentoGap") or 8)
+        self.widget_opacity = clamp_widget_opacity(self.cfg.get("widgetOpacity"))
         self.font_scale = load_typography_scale()
         self.set_hexpand(True)
         self.set_vexpand(self.layout_mode == "strip")
@@ -2157,7 +2713,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             cpu_body.append(self.cpu_ruler_load)
             cpu_body.append(self.cpu_wave)
 
-        self.cpu_card = wrap_hud_card(cpu_hdr, cpu_body, C_CYAN)
+        self.cpu_card = wrap_hud_card(cpu_hdr, cpu_body, C_CYAN, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 2. MÓDULO GPU (GFX // VRAM_BUS)
@@ -2196,7 +2752,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         gpu_top.append(gpu_right)
         gpu_body.append(gpu_top)
         gpu_body.append(self.gpu_wave)
-        self.gpu_card = wrap_hud_card(gpu_hdr, gpu_body, C_CYAN)
+        self.gpu_card = wrap_hud_card(gpu_hdr, gpu_body, C_CYAN, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 3. MÓDULO MEMORIA (MEM // ZRAM_POOL)
@@ -2241,7 +2797,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         mem_right.append(self.mem_io_lbl)
         mem_body.append(self.mem_donut)
         mem_body.append(mem_right)
-        self.mem_card = wrap_hud_card(mem_hdr, mem_body, C_EMERALD)
+        self.mem_card = wrap_hud_card(mem_hdr, mem_body, C_EMERALD, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 4. MÓDULO PSI & TÉRMICA + FLAGS DE SESIÓN
@@ -2291,7 +2847,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         else:
             psi_body = psi_top
 
-        self.psi_card = wrap_hud_card(psi_hdr, psi_body, C_AMBER)
+        self.psi_card = wrap_hud_card(psi_hdr, psi_body, C_AMBER, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 5. MÓDULO TOP PROCESOS (PROC // TOP_LOAD) - Bento
@@ -2326,7 +2882,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         proc_body.append(proc_list)
         proc_body.append(proc_hsep)
         proc_body.append(proc_footer)
-        self.proc_card = wrap_hud_card(proc_hdr, proc_body, C_CYAN)
+        self.proc_card = wrap_hud_card(proc_hdr, proc_body, C_CYAN, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 6. MÓDULO NVME & DISCO (IO // NVME_BUS)
@@ -2357,7 +2913,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             disk_body.append(disk_meters)
         else:
             disk_body.append(self.disk_bar)
-        self.disk_card = wrap_hud_card(disk_hdr, disk_body, C_AMBER)
+        self.disk_card = wrap_hud_card(disk_hdr, disk_body, C_AMBER, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # 7. MÓDULO RED & SERVICIOS (NET // DAEMON_LINK)
@@ -2389,7 +2945,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
         net_body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         net_body.append(self.net_hist)
         net_body.append(self.services_flow)
-        self.net_card = wrap_hud_card(net_hdr, net_body, C_CYAN)
+        self.net_card = wrap_hud_card(net_hdr, net_body, C_CYAN, opacity=self.widget_opacity)
 
         # ------------------------------------------------------------------
         # Ensamblado Bento configurable (24 cols) o Tira vertical
@@ -2753,6 +3309,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
 class DesktopWidgetsApp(Gtk.Application):
     def __init__(self, preview: bool = False, interval: float = 2.0) -> None:
         super().__init__(application_id="dev.dotfiles.hypr.DesktopWidgets")
+        apply_active_palette()
         self.preview = preview
         self.interval = interval
         self.cfg = load_widgets_config()
@@ -2810,13 +3367,14 @@ class DesktopWidgetsApp(Gtk.Application):
     def _apply_css(self) -> None:
         if self._css_provider is None:
             return
-        css = scale_css_fonts(CSS_STYLES, self.font_scale)
+        css = scale_css_fonts(build_widget_css(bool(PALETTE["is_light"])), self.font_scale)
         if hasattr(self._css_provider, "load_from_string"):
             self._css_provider.load_from_string(css)
         else:
             self._css_provider.load_from_data(css.encode("utf-8"))
 
     def _on_sigusr1(self) -> bool:
+        apply_active_palette()
         self.cfg = load_widgets_config()
         self.font_scale = load_typography_scale()
         self._apply_css()
@@ -2948,7 +3506,7 @@ class DesktopWidgetsApp(Gtk.Application):
                 win.set_child(panel)
             else:
                 win.set_default_size(410, 920)
-                panel = TelemetryCardsPanel(layout_mode="strip")
+                panel = TelemetryCardsPanel(layout_mode="strip", cfg=self.cfg)
                 panel.set_size_request(396, -1)
                 scroll = Gtk.ScrolledWindow()
                 scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -3002,7 +3560,7 @@ class DesktopWidgetsApp(Gtk.Application):
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.BOTTOM, 14)
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, 18 if is_left else 0)
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else 18)
-                panel = TelemetryCardsPanel(layout_mode="strip")
+                panel = TelemetryCardsPanel(layout_mode="strip", cfg=self.cfg)
                 panel.set_size_request(396, -1)
 
             win.set_child(panel)
@@ -3493,12 +4051,33 @@ class BentoCanvasArea(Gtk.DrawingArea):
         col_w_sc, gap_sc, col_step = g["col_w_sc"], g["gap_sc"], g["col_step"]
 
         # Fondo del editor + marco del monitor virtual
-        cr.set_source_rgba(5 / 255.0, 11 / 255.0, 17 / 255.0, 1.0)
+        base_op = clamp_widget_opacity(self.cfg.get("widgetOpacity"))
+        cr.set_source_rgba(*PALETTE["editor_bg"], 1.0)
         cr.paint()
 
-        cr.set_source_rgba(9 / 255.0, 19 / 255.0, 28 / 255.0, 1.0)
+        cr.set_source_rgba(*PALETTE["monitor_bg"], 1.0)
         cr.rectangle(sx, sy, sw, sh)
         cr.fill()
+
+        # Patrón sutil de fondo en el monitor virtual para previsualizar la opacidad
+        cr.save()
+        cr.rectangle(sx, sy, sw, sh)
+        cr.clip()
+        cr.set_source_rgba(*rgba(C_OUTLINE, 0.20 if PALETTE["is_light"] else 0.18))
+        cr.set_line_width(1.0)
+        pat_step = 20.0
+        px_grid = sx + pat_step
+        while px_grid < sx + sw:
+            cr.move_to(px_grid, sy)
+            cr.line_to(px_grid, sy + sh)
+            px_grid += pat_step
+        py_grid = sy + pat_step
+        while py_grid < sy + sh:
+            cr.move_to(sx, py_grid)
+            cr.line_to(sx + sw, py_grid)
+            py_grid += pat_step
+        cr.stroke()
+        cr.restore()
 
         cr.set_source_rgba(*rgba(C_OUTLINE, 0.85))
         cr.set_line_width(1.2)
@@ -3508,9 +4087,11 @@ class BentoCanvasArea(Gtk.DrawingArea):
         # Etiqueta de monitor abajo a la izquierda
         cr.select_font_face("JetBrains Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(10.0)
-        cr.set_source_rgba(*rgba(C_FG_SUBTLE, 0.85))
+        cr.set_source_rgba(*rgba(C_FG_SUBTLE, 0.88))
         cr.move_to(sx + 10.0, sy + sh - 8.0)
-        cr.show_text(f"{self.mon_name} · {self.mon_w}×{self.mon_h}  //  BENTO {g['max_w']}px · GAP {self.cfg.get('bentoGap', 8)}px")
+        cr.show_text(
+            f"{self.mon_name} · {self.mon_w}×{self.mon_h}  //  BENTO {g['max_w']}px · GAP {self.cfg.get('bentoGap', 8)}px · OPAC {round(base_op * 100)}%"
+        )
 
         # Franja superior simulada de Waybar
         wb_y = sy + 6.0 * scale
@@ -3567,7 +4148,7 @@ class BentoCanvasArea(Gtk.DrawingArea):
             x, y, cw, ch = rect
             sp = cards[cid]
             meta = CARD_META[cid]
-            accent = meta["accent"]
+            accent = PALETTE[meta["accent_key"]]
             is_sel = cid == self.selected_id
             is_hov = cid == self.hover_id
             is_ov = cid in overlaps
@@ -3578,7 +4159,8 @@ class BentoCanvasArea(Gtk.DrawingArea):
             _trace_chamfer_path(cr, cw, ch, inset=0.5, chamfer_tr=9.0, chamfer_bl=9.0)
             cr.clip()
 
-            cr.set_source_rgba(13 / 255.0, 30 / 255.0, 42 / 255.0, 0.94 if is_sel else 0.86)
+            card_alpha = min(1.0, base_op + (0.06 if is_sel else 0.0))
+            cr.set_source_rgba(*PALETTE["editor_card_rgb"], card_alpha)
             cr.paint()
             cr.set_source_rgba(*rgba(accent, 0.16 if is_sel else 0.08))
             cr.rectangle(0.0, 0.0, cw, min(22.0, ch * 0.42))
@@ -3826,6 +4408,28 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self.spin_gap = self._make_spin(4, 24, 1)
         glob_box.append(self._labeled_row("Ancho máx (px):", self.spin_maxw))
         glob_box.append(self._labeled_row("Gap (px):", self.spin_gap))
+
+        op_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        op_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        op_lbl = Gtk.Label(label="Opacidad:", xalign=0.0)
+        op_lbl.add_css_class("fui-ed-lbl")
+        self.scale_opacity = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 60, 100, 1)
+        self.scale_opacity.set_digits(0)
+        self.scale_opacity.set_draw_value(False)
+        self.scale_opacity.set_increments(1, 5)
+        self.scale_opacity.set_hexpand(True)
+        self.scale_opacity.connect("value-changed", self._on_opacity_changed)
+        self.lbl_opacity_val = Gtk.Label(label="84%", xalign=1.0)
+        self.lbl_opacity_val.add_css_class("fui-ed-sec")
+        self.lbl_opacity_val.set_width_chars(4)
+        op_row.append(op_lbl)
+        op_row.append(self.scale_opacity)
+        op_row.append(self.lbl_opacity_val)
+        op_hint = Gtk.Label(label="Mín. 60% para mantener contraste legible", xalign=0.0)
+        op_hint.add_css_class("fui-ed-hint")
+        op_box.append(op_row)
+        op_box.append(op_hint)
+        glob_box.append(op_box)
         insp.append(glob_box)
 
         # ------------------------------------------------------------------
@@ -3918,6 +4522,9 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
             self.mon_combo.set_selected(mon_idx)
             self.spin_maxw.set_value(max_w)
             self.spin_gap.set_value(gap)
+            op_pct = round(clamp_widget_opacity(self.cfg.get("widgetOpacity")) * 100)
+            self.scale_opacity.set_value(op_pct)
+            self.lbl_opacity_val.set_text(f"{op_pct}%")
 
             for cid, btn in self.card_chips.items():
                 vis = bool(self.cfg["bentoCards"][cid].get("visible", True))
@@ -3997,6 +4604,14 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         self.cfg["bentoCards"][self.selected_id]["visible"] = bool(self.sw_card_vis.get_active())
         self._sync_ui_from_cfg()
 
+    def _on_opacity_changed(self, scale: Gtk.Scale) -> None:
+        if self._syncing_ui:
+            return
+        op_pct = max(round(WIDGET_OPACITY_MIN * 100), min(100, int(round(scale.get_value()))))
+        self.cfg["widgetOpacity"] = round(op_pct / 100.0, 2)
+        self.lbl_opacity_val.set_text(f"{op_pct}%")
+        self.canvas.queue_draw()
+
     def _on_global_changed(self, *_args: Any) -> None:
         if self._syncing_ui:
             return
@@ -4035,6 +4650,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
         align_left = str(self.cfg.get("desktopWidgetsPosition") or "right").lower() == "left"
         self.cfg["bentoMaxWidth"] = 1152
         self.cfg["bentoGap"] = 8
+        self.cfg["widgetOpacity"] = WIDGET_OPACITY_DEFAULT
         self.cfg["bentoCards"] = default_bento_cards(align_left=align_left, preset="asym_5r")
         self._sync_ui_from_cfg()
 
@@ -4047,6 +4663,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
                 "desktopWidgetsLayout": "bento",
                 "bentoMaxWidth": int(self.cfg.get("bentoMaxWidth") or 1152),
                 "bentoGap": int(self.cfg.get("bentoGap") or 8),
+                "widgetOpacity": clamp_widget_opacity(self.cfg.get("widgetOpacity")),
                 "bentoCards": self.cfg["bentoCards"],
             }
         )
@@ -4074,8 +4691,10 @@ class BentoLayoutEditorApp(Gtk.Application):
         if self.win is not None:
             self.win.present()
             return
+        apply_active_palette()
+        is_light = bool(PALETTE["is_light"])
         provider = Gtk.CssProvider()
-        css = CSS_STYLES + "\n" + EDITOR_CSS_STYLES
+        css = build_widget_css(is_light) + "\n" + build_editor_css(is_light)
         if hasattr(provider, "load_from_string"):
             provider.load_from_string(css)
         else:

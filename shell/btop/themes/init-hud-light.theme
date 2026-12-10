@@ -1,0 +1,61 @@
+# ==============================================================================
+# btop - Tema Init-HUD Light (Tactical Daylight HUD)
+# Fondo transparente (hereda #f3f7f9 de Kitty), hairlines teal y telemetría
+# 90% frío (mineral/teal) · 7% ámbar (#b85600) · 3% carmesí (#cc193b).
+# ==============================================================================
+
+theme[main_bg]=""
+theme[main_fg]="#0f212b"
+theme[title]="#00768a"
+theme[hi_fg]="#b85600"
+theme[selected_bg]="#005f70"
+theme[selected_fg]="#f3f7f9"
+theme[inactive_fg]="#4f6f7e"
+theme[proc_misc]="#00768a"
+
+# Bordes de cajas sutiles (hairline teal/pizarra)
+theme[cpu_box]="#6e98a8"
+theme[mem_box]="#6e98a8"
+theme[net_box]="#6e98a8"
+theme[proc_box]="#6e98a8"
+theme[div_line]="#8db2bf"
+
+# Temperatura (teal -> ámbar -> carmesí)
+theme[temp_start]="#00768a"
+theme[temp_mid]="#b85600"
+theme[temp_end]="#cc193b"
+
+# CPU (teal profundo -> teal -> ámbar)
+theme[cpu_start]="#005f70"
+theme[cpu_mid]="#00768a"
+theme[cpu_end]="#b85600"
+
+# Memoria libre (esmeralda nominal)
+theme[free_start]="#00768a"
+theme[free_mid]="#0b8057"
+theme[free_end]="#086b48"
+
+# Memoria en caché
+theme[cached_start]="#6e98a8"
+theme[cached_mid]="#4f6f7e"
+theme[cached_end]="#0f212b"
+
+# Memoria disponible
+theme[available_start]="#005f70"
+theme[available_mid]="#00768a"
+theme[available_end]="#0f212b"
+
+# Memoria usada (teal -> ámbar -> carmesí)
+theme[used_start]="#00768a"
+theme[used_mid]="#b85600"
+theme[used_end]="#cc193b"
+
+# Red: descarga (teal táctico)
+theme[download_start]="#4f6f7e"
+theme[download_mid]="#00768a"
+theme[download_end]="#005f70"
+
+# Red: subida (esmeralda -> ámbar)
+theme[upload_start]="#00768a"
+theme[upload_mid]="#0b8057"
+theme[upload_end]="#b85600"

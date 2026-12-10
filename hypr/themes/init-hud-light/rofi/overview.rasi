@@ -1,0 +1,131 @@
+/* ==============================================================================
+ * Rofi 2.0 - Matriz táctica de workspaces Init-HUD Light (Tactical Daylight HUD)
+ * ============================================================================== */
+
+* {
+    bg:            #e8eff3ea;
+    msg-bg:        #f3f7f9d9;
+    card-bg:       #f3f7f9c4;
+    hairline:      #00768a38;
+    window-rim:    #00768a66;
+    fg:            #0f212bff;
+    fg-muted:      #4f6f7eff;
+    cyan-core:     #00768aff;
+    amber:         #b85600ff;
+    sel-bg:        #b856001f;
+
+    active-bg:     #00768a1a;
+    active-border: #b85600ff;
+    active-fg:     #00768aff;
+
+    empty-bg:      #dde6ecb8;
+    empty-fg:      #4f6f7eff;
+
+    font: "JetBrains Mono 12px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 960px;
+    height: 450px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 2px;
+}
+
+mainbox {
+    padding: 16px 18px;
+    spacing: 11px;
+    children: [ "textbox-header", "message", "listview" ];
+}
+
+textbox-header {
+    expand: false;
+    padding: 0px 2px 7px 2px;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
+    font: "JetBrains Mono Bold 12px";
+    text-color: @cyan-core;
+    content: "◈ INIT // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
+}
+
+message {
+    padding: 8px 12px;
+    background-color: @msg-bg;
+    border: 0px;
+    border-radius: 2px;
+}
+
+textbox {
+    text-color: @cyan-core;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    padding: 14px 12px;
+    border: 0px;
+    border-radius: 2px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @active-bg;
+    border: 0px 0px 2px 0px;
+    border-color: @active-border;
+    text-color: @active-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @empty-bg;
+    border: 0px;
+    text-color: @empty-fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @sel-bg;
+    border: 0px 0px 0px 3px;
+    border-color: @amber;
+    text-color: @amber;
+}
+
+element-text {
+    font: "JetBrains Mono 68";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

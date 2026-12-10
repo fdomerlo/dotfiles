@@ -59,8 +59,28 @@ local function load_plugin_if_present(path)
 end
 
 local function active_theme_family()
-    local env_path = config_home .. "/hypr/themes/active/theme.env"
-    local f = io.open(env_path, "r")
+    local candidates = {
+        config_home .. "/hypr/themes/active/theme.env",
+        home .. "/.dotfiles/hypr/themes/active/theme.env",
+    }
+    local f = nil
+    for _, env_path in ipairs(candidates) do
+        f = io.open(env_path, "r")
+        if f then
+            break
+        end
+    end
+    if not f then
+        local handle = io.popen("readlink -f '" .. scripts .. "/theme-switch.sh' 2>/dev/null")
+        if handle then
+            local resolved = handle:read("*l") or ""
+            handle:close()
+            local repo_hypr = resolved:match("^(.*)/scripts/theme%-switch%.sh$")
+            if repo_hypr then
+                f = io.open(repo_hypr .. "/themes/active/theme.env", "r")
+            end
+        end
+    end
     if not f then
         return "init-hud", "dark"
     end
@@ -94,13 +114,19 @@ end
 if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local fam, pol = active_theme_family()
     local is_hud = (fam == "init-hud" or fam == "qs-init-hud")
+    local is_light = (pol == "light")
 
     local bar_bg = "rgba(13, 30, 42, 0.90)"
     local bar_fg = "rgb(216, 243, 248)"
     local bar_font = "JetBrains Mono"
     local inactive_btn = "rgba(27, 66, 84, 0.45)"
 
-    if not is_hud and pol == "light" then
+    if is_hud and is_light then
+        bar_bg = "rgba(232, 239, 243, 0.92)"
+        bar_fg = "rgb(15, 33, 43)"
+        bar_font = "JetBrains Mono"
+        inactive_btn = "rgba(141, 178, 191, 0.50)"
+    elseif not is_hud and is_light then
         bar_bg = "rgba(241, 244, 249, 0.92)"
         bar_fg = "rgb(23, 28, 36)"
         bar_font = "Inter"
@@ -138,24 +164,31 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
         },
     })
 
+    local close_bg = is_light and "rgba(204, 25, 59, 0.16)" or "rgba(255, 42, 75, 0.24)"
+    local close_fg = is_light and "rgb(170, 18, 48)" or "rgb(255, 110, 130)"
+    local max_bg   = is_light and "rgba(0, 118, 138, 0.16)" or "rgba(45, 226, 230, 0.18)"
+    local max_fg   = is_light and "rgb(0, 95, 112)" or "rgb(45, 226, 230)"
+    local pin_bg   = is_light and "rgba(184, 86, 0, 0.16)" or "rgba(255, 158, 44, 0.18)"
+    local pin_fg   = is_light and "rgb(150, 70, 0)" or "rgb(255, 158, 44)"
+
     -- Botones R -> L estilo Init-HUD: Cerrar · Maximizar · Volver a mosaico
     hl.plugin.hyprbars.add_button({
-        bg_color = "rgba(255, 42, 75, 0.24)",
-        fg_color = "rgb(255, 110, 130)",
+        bg_color = close_bg,
+        fg_color = close_fg,
         size     = 14,
         icon     = "󰖭",
         action   = "hyprctl dispatch 'hl.dsp.window.close()'",
     })
     hl.plugin.hyprbars.add_button({
-        bg_color = "rgba(45, 226, 230, 0.18)",
-        fg_color = "rgb(45, 226, 230)",
+        bg_color = max_bg,
+        fg_color = max_fg,
         size     = 14,
         icon     = "󰖯",
         action   = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
     })
     hl.plugin.hyprbars.add_button({
-        bg_color = "rgba(255, 158, 44, 0.18)",
-        fg_color = "rgb(255, 158, 44)",
+        bg_color = pin_bg,
+        fg_color = pin_fg,
         size     = 14,
         icon     = "󰐃",
         action   = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']],

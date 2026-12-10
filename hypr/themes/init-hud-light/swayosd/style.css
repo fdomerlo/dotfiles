@@ -1,0 +1,59 @@
+/* ==============================================================================
+   SwayOSD - Init-HUD Light (Tactical Daylight HUD)
+   ============================================================================== */
+
+window#osd {
+    padding: 10px 16px;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 118, 138, 0.34);
+    border-left: 2px solid #00768a;
+    border-right: 2px solid #b85600;
+    background-color: rgba(232, 239, 243, 0.90);
+    background-image:
+        linear-gradient(rgba(0, 118, 138, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 118, 138, 0.045) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+window#osd #container {
+    margin: 4px 2px;
+    min-width: 224px;
+}
+
+window#osd image {
+    color: #00768a;
+}
+
+window#osd label,
+window#osd label.title-4 {
+    color: #0f212b;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+}
+
+window#osd progressbar {
+    min-height: 6px;
+    border-radius: 2px;
+    background: transparent;
+    border: none;
+}
+
+window#osd progressbar:disabled {
+    opacity: 0.45;
+}
+
+window#osd trough {
+    min-height: inherit;
+    border-radius: 2px;
+    border: none;
+    background: #d2e3ea;
+}
+
+window#osd progress {
+    min-height: inherit;
+    border-radius: 2px;
+    border: none;
+    background: linear-gradient(90deg, #005f70 0%, #00768a 72%, #b85600 100%);
+}

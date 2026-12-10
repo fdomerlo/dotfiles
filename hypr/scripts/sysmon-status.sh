@@ -26,9 +26,43 @@ for arg in "$@"; do
     esac
 done
 
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+HUD_POLARITY="dark"
+for _theme_link in "$SCRIPT_DIR/../themes/active" "$CONFIG_HOME/hypr/themes/active"; do
+    if [ -r "$_theme_link/theme.env" ]; then
+        while IFS='=' read -r k v; do
+            if [ "$k" = "POLARITY" ]; then
+                v="${v%\"}"
+                v="${v#\"}"
+                v="${v%\'}"
+                v="${v#\'}"
+                [ "$v" = "light" ] && HUD_POLARITY="light"
+                break
+            fi
+        done < "$_theme_link/theme.env"
+        break
+    elif [ -L "$_theme_link" ]; then
+        case "$(readlink -f "$_theme_link" 2>/dev/null || true)" in
+            *light*) HUD_POLARITY="light" ;;
+        esac
+        break
+    fi
+done
+
+if [ "$HUD_POLARITY" = "light" ]; then
+    HUD_CRIT="#cc193b"
+    HUD_WARN="#b85600"
+    HUD_SUBTLE="#4f6f7e"
+else
+    HUD_CRIT="#ff2a4b"
+    HUD_WARN="#ff9e2c"
+    HUD_SUBTLE="#5c8291"
+fi
+
 SHM_FILE="/dev/shm/hypr-telemetry-$(id -u).json"
 if [ "$CPU_ONLY" = "0" ] && [ -r "$SHM_FILE" ] && command -v python3 >/dev/null 2>&1; then
-    if python3 - "$SHM_FILE" "$HUD_MODE" <<'PY'
+    if python3 - "$SHM_FILE" "$HUD_MODE" "$HUD_POLARITY" <<'PY'
 import json
 import os
 import sys
@@ -36,6 +70,12 @@ import time
 
 shm_path = sys.argv[1]
 hud_mode = sys.argv[2] == "1"
+is_light = sys.argv[3] == "light"
+
+c_crit = "#cc193b" if is_light else "#ff2a4b"
+c_warn = "#b85600" if is_light else "#ff9e2c"
+c_accent = "#00768a" if is_light else "#2de2e6"
+c_subtle = "#4f6f7e" if is_light else "#5c8291"
 
 try:
     if (time.time() - os.path.getmtime(shm_path)) > 12.0:
@@ -94,9 +134,9 @@ elif "warning" in (cpu_state, mem_state, vram_state, psi_state):
 
 def color_for(st, default_span=""):
     if st == "critical":
-        return "#ff2a4b"
+        return c_crit
     if st == "warning":
-        return "#ff9e2c"
+        return c_warn
     return default_span
 
 def psi_glyph(val):
@@ -108,13 +148,13 @@ def psi_glyph(val):
     else:
         idx = max(1, min(7, int((val / 40.0) ** 0.5 * 7)))
     if val >= 20.0:
-        col = "#ff2a4b"
+        col = c_crit
     elif val >= 5.0:
-        col = "#ff9e2c"
+        col = c_warn
     elif val >= 1.0:
-        col = "#2de2e6"
+        col = c_accent
     else:
-        col = "#5c8291"
+        col = c_subtle
     return f"<span foreground='{col}'>{blocks[idx]}</span>"
 
 if hud_mode:
@@ -122,15 +162,15 @@ if hud_mode:
     m_col = color_for(mem_state)
     c_span = f"<span foreground='{c_col}' weight='700'>{temp_disp}</span>" if c_col else f"<span weight='600'>{temp_disp}</span>"
     m_span = f"<span foreground='{m_col}' weight='700'>{mem_short}</span>" if m_col else f"<span weight='600'>{mem_short}</span>"
-    parts = [f"<span foreground='#5c8291'>SYS::</span>{c_span}<span foreground='#5c8291'> · </span>{m_span}"]
+    parts = [f"<span foreground='{c_subtle}'>SYS::</span>{c_span}<span foreground='{c_subtle}'> · </span>{m_span}"]
 
     if gpu_ok:
-        v_col = color_for(vram_state, "#2de2e6")
-        parts.append(f"<span foreground='#5c8291'>VRAM::</span><span foreground='{v_col}' weight='700'>{vram_pct}%</span>")
+        v_col = color_for(vram_state, c_accent)
+        parts.append(f"<span foreground='{c_subtle}'>VRAM::</span><span foreground='{v_col}' weight='700'>{vram_pct}%</span>")
 
     parts.append(psi_glyph(psi_c) + psi_glyph(psi_m) + psi_glyph(psi_i))
     if down_svcs:
-        parts.append("<span foreground='#ff2a4b' weight='700'>●</span>")
+        parts.append(f"<span foreground='{c_crit}' weight='700'>●</span>")
     text = "  ".join(parts)
 else:
     temp_icon = "󰸁" if cpu_temp >= 85 else ("󱃂" if cpu_temp >= 75 else ("󰔏" if cpu_temp >= 55 else "󱃃"))
@@ -270,9 +310,9 @@ if [ "$CPU_ONLY" = "1" ]; then
 
     if [ "$HUD_MODE" = "1" ]; then
         case "$class" in
-            critical) text="<span foreground='#ff2a4b' weight='bold'>CPU::${temp_disp}</span>" ;;
-            warning)  text="<span foreground='#ff9e2c' weight='bold'>CPU::${temp_disp}</span>" ;;
-            *)        text="<span foreground='#5c8291'>CPU::</span><span weight='600'>${temp_disp}</span>" ;;
+            critical) text="<span foreground='${HUD_CRIT}' weight='bold'>CPU::${temp_disp}</span>" ;;
+            warning)  text="<span foreground='${HUD_WARN}' weight='bold'>CPU::${temp_disp}</span>" ;;
+            *)        text="<span foreground='${HUD_SUBTLE}'>CPU::</span><span weight='600'>${temp_disp}</span>" ;;
         esac
     else
         text="${temp_icon} ${temp_disp}"
@@ -325,16 +365,16 @@ else
 
     if [ "$HUD_MODE" = "1" ]; then
         case "$cpu_state" in
-            critical) cpu_span="<span foreground='#ff2a4b' weight='700'>${temp_disp}</span>" ;;
-            warning)  cpu_span="<span foreground='#ff9e2c' weight='700'>${temp_disp}</span>" ;;
+            critical) cpu_span="<span foreground='${HUD_CRIT}' weight='700'>${temp_disp}</span>" ;;
+            warning)  cpu_span="<span foreground='${HUD_WARN}' weight='700'>${temp_disp}</span>" ;;
             *)        cpu_span="<span weight='600'>${temp_disp}</span>" ;;
         esac
         case "$mem_state" in
-            critical) mem_span="<span foreground='#ff2a4b' weight='700'>${mem_short}</span>" ;;
-            warning)  mem_span="<span foreground='#ff9e2c' weight='700'>${mem_short}</span>" ;;
+            critical) mem_span="<span foreground='${HUD_CRIT}' weight='700'>${mem_short}</span>" ;;
+            warning)  mem_span="<span foreground='${HUD_WARN}' weight='700'>${mem_short}</span>" ;;
             *)        mem_span="<span weight='600'>${mem_short}</span>" ;;
         esac
-        text="<span foreground='#5c8291'>SYS::</span>${cpu_span}<span foreground='#5c8291'> · </span>${mem_span}"
+        text="<span foreground='${HUD_SUBTLE}'>SYS::</span>${cpu_span}<span foreground='${HUD_SUBTLE}'> · </span>${mem_span}"
     else
         text="${temp_icon} ${temp_disp}   󰍛 ${mem_short}"
     fi

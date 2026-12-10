@@ -1,0 +1,127 @@
+/* ==============================================================================
+   GTK3 / GTK4 / libadwaita - Init-HUD Light (Tactical Daylight HUD)
+   Superficies #e8eff3 / #f3f7f9 / #dde6ec, tinta #0f212b, acentos #00768a /
+   #b85600, hairlines técnicos y radio táctico de 2px.
+   ============================================================================== */
+
+/* --- Tokens libadwaita / GTK4 --- */
+@define-color window_bg_color #e8eff3;
+@define-color window_fg_color #0f212b;
+@define-color view_bg_color #f3f7f9;
+@define-color view_fg_color #0f212b;
+@define-color headerbar_bg_color #e8eff3;
+@define-color headerbar_fg_color #0f212b;
+@define-color headerbar_border_color rgba(0, 118, 138, 0.22);
+@define-color headerbar_backdrop_color #e8eff3;
+@define-color headerbar_shade_color rgba(15, 33, 43, 0.12);
+@define-color sidebar_bg_color #dde6ec;
+@define-color sidebar_fg_color #0f212b;
+@define-color sidebar_backdrop_color #e8eff3;
+@define-color sidebar_border_color rgba(0, 118, 138, 0.18);
+@define-color sidebar_shade_color rgba(15, 33, 43, 0.10);
+@define-color secondary_sidebar_bg_color #dde6ec;
+@define-color secondary_sidebar_fg_color #0f212b;
+@define-color card_bg_color #f3f7f9;
+@define-color card_fg_color #0f212b;
+@define-color card_shade_color rgba(15, 33, 43, 0.10);
+@define-color dialog_bg_color #f3f7f9;
+@define-color dialog_fg_color #0f212b;
+@define-color popover_bg_color #f3f7f9;
+@define-color popover_fg_color #0f212b;
+@define-color popover_shade_color rgba(15, 33, 43, 0.14);
+@define-color shade_color rgba(15, 33, 43, 0.14);
+@define-color scrollbar_outline_color rgba(0, 118, 138, 0.24);
+
+@define-color accent_color #00768a;
+@define-color accent_bg_color #005f70;
+@define-color accent_fg_color #f3f7f9;
+@define-color destructive_color #cc193b;
+@define-color destructive_bg_color #cc193b;
+@define-color destructive_fg_color #ffffff;
+@define-color success_color #0b8057;
+@define-color success_bg_color #0b8057;
+@define-color success_fg_color #ffffff;
+@define-color warning_color #b85600;
+@define-color warning_bg_color #b85600;
+@define-color warning_fg_color #ffffff;
+@define-color error_color #cc193b;
+@define-color error_bg_color #cc193b;
+@define-color error_fg_color #ffffff;
+
+/* --- Tokens GTK3 (Pavucontrol, Blueman, diálogos clásicos) --- */
+@define-color theme_bg_color #e8eff3;
+@define-color theme_fg_color #0f212b;
+@define-color theme_base_color #f3f7f9;
+@define-color theme_text_color #0f212b;
+@define-color theme_selected_bg_color #005f70;
+@define-color theme_selected_fg_color #f3f7f9;
+@define-color insensitive_bg_color #dde6ec;
+@define-color insensitive_fg_color #4f6f7e;
+@define-color insensitive_base_color #e8eff3;
+@define-color theme_unfocused_bg_color #e8eff3;
+@define-color theme_unfocused_fg_color #355362;
+@define-color theme_unfocused_base_color #f3f7f9;
+@define-color theme_unfocused_text_color #0f212b;
+@define-color theme_unfocused_selected_bg_color #c7e0e8;
+@define-color theme_unfocused_selected_fg_color #0f212b;
+@define-color borders rgba(0, 118, 138, 0.22);
+@define-color unfocused_borders rgba(0, 118, 138, 0.12);
+
+/* --- Geometría INIT (2px) y hairlines sutiles --- */
+window,
+dialog,
+popover > contents,
+menu,
+.menu,
+.csd,
+headerbar,
+button,
+entry,
+spinbutton,
+combobox button,
+notebook > header > tabs > tab,
+list,
+row,
+frame > border,
+scrolledwindow,
+scrollbar slider,
+progressbar trough,
+progressbar progress,
+scale trough,
+scale highlight,
+switch,
+switch slider {
+    border-radius: 2px;
+}
+
+headerbar {
+    box-shadow: inset 0 -1px rgba(0, 118, 138, 0.22);
+}
+
+popover > contents,
+menu,
+.menu {
+    border: 1px solid rgba(0, 118, 138, 0.28);
+}
+
+row:selected,
+listview > row:selected,
+treeview.view:selected {
+    background-color: rgba(0, 118, 138, 0.16);
+    color: #0f212b;
+    box-shadow: inset 2px 0 #b85600;
+}
+
+entry:focus,
+entry:focus-within {
+    outline-color: rgba(0, 118, 138, 0.65);
+    border-color: rgba(0, 118, 138, 0.65);
+}
+
+scrollbar slider {
+    background-color: rgba(79, 111, 126, 0.42);
+}
+
+scrollbar slider:hover {
+    background-color: rgba(0, 118, 138, 0.72);
+}
