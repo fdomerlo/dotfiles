@@ -1051,13 +1051,13 @@ BENTO_MAX_WIDTH_MIN = 720
 BENTO_MAX_WIDTH_MAX = 7680
 CARD_ORDER: tuple[str, ...] = ("cpu", "mem", "psi", "disk", "net", "gpu", "proc")
 CARD_META: dict[str, dict[str, Any]] = {
-    "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 172},
+    "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 175},
     "mem": {"hdr": "MEM // ZRAM_POOL", "name": "RAM + zRAM", "accent": C_EMERALD, "accent_key": "emerald", "est_h": 165},
     "psi": {"hdr": "PSI // THERMAL_ARRAY", "name": "PSI + Térmica", "accent": C_AMBER, "accent_key": "amber", "est_h": 155},
-    "disk": {"hdr": "IO // NVME_BUS", "name": "NVMe + Disco", "accent": C_AMBER, "accent_key": "amber", "est_h": 124},
-    "net": {"hdr": "NET // DAEMON_LINK", "name": "Red + Servicios", "accent": C_CYAN, "accent_key": "cyan", "est_h": 132},
-    "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "accent_key": "cyan", "est_h": 168},
-    "proc": {"hdr": "PROC // TOP_LOAD", "name": "Top Procesos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 162},
+    "disk": {"hdr": "IO // NVME_BUS", "name": "NVMe + Disco", "accent": C_AMBER, "accent_key": "amber", "est_h": 125},
+    "net": {"hdr": "NET // DAEMON_LINK", "name": "Red + Servicios", "accent": C_CYAN, "accent_key": "cyan", "est_h": 135},
+    "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "accent_key": "cyan", "est_h": 195},
+    "proc": {"hdr": "PROC // TOP_LOAD", "name": "Top Procesos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 165},
 }
 
 # Posición libre del bloque Bento dentro del monitor (márgenes en píxeles).
