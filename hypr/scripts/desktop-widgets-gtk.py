@@ -1141,11 +1141,11 @@ BENTO_PRESETS: list[tuple[str, str, dict[str, dict[str, Any]]]] = [
         "Asimétrico 5F (Actual)",
         {
             "cpu": {"col": 29, "row": 0, "colSpan": 11, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "mem": {"col": 32, "row": 2, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "mem": {"col": 31, "row": 2, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
             "psi": {"col": 28, "row": 1, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
             "disk": {"col": 19, "row": 2, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": False},
             "net": {"col": 31, "row": 5, "colSpan": 9, "rowSpan": 1, "minHeight": 140, "visible": False},
-            "gpu": {"col": 31, "row": 3, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "gpu": {"col": 32, "row": 3, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
             "proc": {"col": 33, "row": 4, "colSpan": 7, "rowSpan": 1, "minHeight": 0, "visible": True},
         },
     ),
@@ -2243,10 +2243,13 @@ class ArcGaugeBox(Gtk.Overlay):
             return
         cx = w / 2.0
         cy = h / 2.0
-        outer_r = max(18.0, min(w, h) / 2.0 - 7.5)
+        # Geometría proporcional al tamaño pedido: un gauge más grande conserva
+        # el grosor visual relativo (trazo, ticks y radios escalan con el radio).
+        gauge_k = max(0.90, min(1.30, min(w, h) / 100.0))
+        outer_r = max(18.0, min(w, h) / 2.0 - 7.5 * gauge_k)
         start_deg = 150.0
         sweep_max = 240.0
-        stroke_w = 5.0
+        stroke_w = 5.0 * gauge_k
         active_col = self._active_color()
 
         def deg2rad(d: float) -> float:
@@ -2260,7 +2263,7 @@ class ArcGaugeBox(Gtk.Overlay):
 
         cr.set_line_width(1.0)
         cr.set_source_rgba(*rgba(active_col, 0.25))
-        cr.arc(cx, cy, max(10.0, outer_r - 8.0), deg2rad(start_deg), deg2rad(start_deg + sweep_max))
+        cr.arc(cx, cy, max(10.0, outer_r - 8.0 * gauge_k), deg2rad(start_deg), deg2rad(start_deg + sweep_max))
         cr.stroke()
 
         if self.secondary_ratio > 0.005:
@@ -2278,7 +2281,7 @@ class ArcGaugeBox(Gtk.Overlay):
             cr.arc(cx, cy, outer_r, deg2rad(start_deg), deg2rad(start_deg + sweep))
             cr.stroke()
 
-        r_tick = outer_r + 4.5
+        r_tick = outer_r + 4.5 * gauge_k
         for idx in range(13):
             deg = start_deg + (sweep_max / 12.0) * idx
             rad = deg2rad(deg)
@@ -2286,7 +2289,7 @@ class ArcGaugeBox(Gtk.Overlay):
             lit_sec = (not lit) and (self.secondary_ratio > 0.005) and (
                 (idx / 12.0) <= (self.primary_ratio + self.secondary_ratio + 0.01)
             )
-            tick_len = 4.0 if (idx % 3 == 0) else 2.0
+            tick_len = (4.0 if (idx % 3 == 0) else 2.0) * gauge_k
             r_in = r_tick - tick_len / 2.0
             r_out = r_tick + tick_len / 2.0
             if lit:
@@ -2295,7 +2298,7 @@ class ArcGaugeBox(Gtk.Overlay):
                 cr.set_source_rgba(self.secondary_color[0], self.secondary_color[1], self.secondary_color[2], 0.80)
             else:
                 cr.set_source_rgba(*rgba(C_OUTLINE, 0.65))
-            cr.set_line_width(1.4)
+            cr.set_line_width(1.4 * gauge_k)
             cr.move_to(cx + math.cos(rad) * r_in, cy + math.sin(rad) * r_in)
             cr.line_to(cx + math.cos(rad) * r_out, cy + math.sin(rad) * r_out)
             cr.stroke()
@@ -2489,7 +2492,7 @@ class PsiEqualizerArea(Gtk.DrawingArea):
         self.cpu_psi = 0.0
         self.mem_psi = 0.0
         self.io_psi = 0.0
-        self.set_size_request(max(48, round(48 * self.font_scale)), height)
+        self.set_size_request(max(64, round(112 * self.font_scale)), height)
         self.set_valign(Gtk.Align.CENTER)
         self.set_draw_func(self._draw)
 
@@ -2500,8 +2503,10 @@ class PsiEqualizerArea(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, _area: Gtk.DrawingArea, cr: cairo.Context, w: int, h: int) -> None:
-        bar_w = 10.0
-        gap = 7.0
+        # Barras ensanchadas: reparten el ancho disponible del área (3 columnas
+        # + 4 márgenes) manteniendo el mismo alto y la tipografía C/M/I.
+        bar_w = max(8.0, min(24.0, w * 0.16))
+        gap = max(6.0, (w - 3.0 * bar_w) / 4.0)
         bar_h = max(14.0, h - round(14.0 * self.font_scale))
         items = [("C", self.cpu_psi), ("M", self.mem_psi), ("I", self.io_psi)]
 
@@ -2509,7 +2514,7 @@ class PsiEqualizerArea(Gtk.DrawingArea):
         cr.set_font_size(round(9.5 * self.font_scale, 2))
 
         for idx, (key, val) in enumerate(items):
-            x = idx * (bar_w + gap)
+            x = gap + idx * (bar_w + gap)
             cr.set_source_rgba(*rgba(C_OUTLINE, 0.32))
             cr.rectangle(x, 0, bar_w, bar_h)
             cr.fill()
@@ -2873,7 +2878,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             pill_lbl=self.gpu_temp_lbl,
         )
 
-        self.gpu_donut = ArcGaugeBox("VRAM", base_color=C_CYAN, warn_threshold=0.80, crit_threshold=0.92, size=82)
+        self.gpu_donut = ArcGaugeBox("VRAM", base_color=C_CYAN, warn_threshold=0.80, crit_threshold=0.92, size=110)
         self.gpu_core_lbl = Gtk.Label(label="0%", xalign=0.0)
         self.gpu_core_lbl.add_css_class("hud-big")
         self.gpu_vram_pct_lbl = Gtk.Label(label="VRAM 0%", xalign=1.0)
@@ -2917,7 +2922,7 @@ class TelemetryCardsPanel(Gtk.Overlay):
             secondary_color=rgba(C_CYAN, 0.32),
             warn_threshold=0.78,
             crit_threshold=0.90,
-            size=88,
+            size=116,
         )
         self.mem_used_lbl = Gtk.Label(label="0.0 / 0.0 GiB", xalign=0.0)
         self.mem_used_lbl.add_css_class("hud-med")
