@@ -10,6 +10,8 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 > El perfil de servidor ([`preseed-server.cfg`](preseed-server.cfg)) permanece independiente y fijado a **Debian Stable**.
 
+📖 **Manual de usuario:** [`docs/manual-usuario.md`](docs/manual-usuario.md) — guía de operación diaria (atajos, temas, widgets, IA, mantenimiento y problemas frecuentes) para una estación ya aprovisionada.
+
 ![Tiling en Hyprland con Zed, btop y Bruno](assets/hyprland-tiling.png)
 
 *Captura de referencia en Hyprland con Waybar, Zed, `btop` y Bruno en tiling.*
@@ -195,7 +197,7 @@ objetivo realista.
 
 ## 🪟 Guía rápida de Hyprland
 
-Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **GNOME estándar** queda intacto en el selector de sesión como fallback.
+Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **GNOME estándar** queda intacto en el selector de sesión como fallback. El detalle de cada flujo (lanzador, workspaces, widgets, capturas, IA y diagnóstico) está en el [manual de usuario](docs/manual-usuario.md).
 
 ### Atajos esenciales
 
@@ -262,6 +264,7 @@ find ~/.config/hypr ~/.config/waybar ~/.config/rofi ~/.config/fuzzel ~/.config/k
 ├── preseed-server.cfg # Instalador desatendido de Debian Stable Server (pull-backup Proxmox)
 ├── packages/         # Listas declarativas de paquetes (apt, flatpak, externos)
 ├── host/             # setup.sh (sistema base), memory.sh (zRAM/sysctls), power.sh (swapfile + energía), podman.sh y timeshift.sh
+├── docs/             # Runbook Stable→Testing, política de memoria/swap y manual de usuario
 ├── scripts/          # Instaladores modulares, actualización (update.sh), salud (verify.sh) y scripts/lib/
 ├── shell/            # Dotfiles de zsh, git, tmux, nvim, yazi, mc, btop, zathura y CLI devctl
 ├── ai/               # Configuración base (opencode.json) y skills globales para OpenCode y Antigravity
