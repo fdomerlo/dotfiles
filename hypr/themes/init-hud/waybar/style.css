@@ -160,9 +160,9 @@ window#waybar.empty #window {
 #network,
 #custom-vpn,
 #custom-idle-inhibit,
-#backlight,
+#custom-backlight,
 #battery,
-#pulseaudio,
+#custom-volume,
 #bluetooth,
 #custom-theme,
 #custom-notification,
@@ -184,9 +184,9 @@ window#waybar.empty #window {
 #custom-sysmon:hover,
 #network:hover,
 #custom-vpn:hover,
-#backlight:hover,
+#custom-backlight:hover,
 #battery:hover,
-#pulseaudio:hover,
+#custom-volume:hover,
 #bluetooth:hover,
 #custom-theme:hover,
 #custom-notification:hover,
@@ -240,9 +240,9 @@ window#waybar.empty #window {
 
 /* Energía, inhibidor y periféricos */
 
-#backlight,
+#custom-backlight,
 #battery,
-#pulseaudio,
+#custom-volume,
 #bluetooth {
     color: @text-ice;
 }
@@ -271,7 +271,7 @@ window#waybar.empty #window {
     font-weight: 700;
 }
 
-#pulseaudio.muted {
+#custom-volume.muted {
     color: @crimson-alert;
     background: rgba(45, 10, 18, 0.85);
 }
