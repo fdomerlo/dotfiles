@@ -127,14 +127,72 @@ desktop_list_themes() {
 
 # ------------------------------------------------------------------------------
 # Escala tipográfica local por estación (~/.config/hypr/typography.json)
+#
+# Semántica v2 (scaleVersion=2): 1.00x es la base de diseño (la extinta escala
+# "compact" 1.11x de v1). Las constantes de layout y tipografía ya están
+# horneadas a esa base; el factor solo escala fuentes y acepta recortes al
+# alejarse. Los archivos v1 se migran una sola vez (factor / 1.11) al leerlos.
 # ------------------------------------------------------------------------------
 
 desktop_typography_file() {
     printf '%s/hypr/typography.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
 }
 
+desktop_typography_scale_version() {
+    local cfg ver=""
+    cfg="$(desktop_typography_file)"
+    [ -r "$cfg" ] || { printf '0\n'; return 0; }
+    if command -v jq >/dev/null 2>&1; then
+        ver="$(jq -r '.scaleVersion // empty' "$cfg" 2>/dev/null || true)"
+    else
+        ver="$(sed -nE 's/.*"scaleVersion"[[:space:]]*:[[:space:]]*([0-9]+).*/\1/p' "$cfg" | head -n1 || true)"
+    fi
+    printf '%s\n' "${ver:-0}"
+}
+
+desktop_preset_label() {
+    local scale="${1:-$(desktop_font_scale)}"
+    LC_ALL=C awk -v s="$scale" 'BEGIN {
+        v = s + 0
+        if (v >= 0.99 && v <= 1.01)      print "normal"
+        else if (v >= 1.09 && v <= 1.11) print "large"
+        else if (v >= 0.89 && v <= 0.91) print "small"
+        else                             print "custom"
+    }'
+}
+
+desktop_typography_migrate() {
+    local cfg tmp raw new preset ver
+    cfg="$(desktop_typography_file)"
+    [ -r "$cfg" ] || return 0
+    ver="$(desktop_typography_scale_version)"
+    if [[ "$ver" =~ ^[0-9]+$ ]] && [ "$ver" -ge 2 ]; then
+        return 0
+    fi
+    if command -v jq >/dev/null 2>&1; then
+        raw="$(jq -r '.fontScale // empty' "$cfg" 2>/dev/null || true)"
+    else
+        raw="$(sed -nE 's/.*"fontScale"[[:space:]]*:[[:space:]]*([0-9]+(\.[0-9]+)?).*/\1/p' "$cfg" | head -n1 || true)"
+    fi
+    new="$(LC_ALL=C awk -v v="${raw:-1.0}" 'BEGIN {
+        if (v !~ /^[0-9]+([.][0-9]+)?$/) v = 1.0
+        v = (v + 0) / 1.11
+        if (v < 0.80) v = 0.80
+        if (v > 1.60) v = 1.60
+        printf "%.2f", v
+    }')"
+    preset="$(desktop_preset_label "$new")"
+    tmp="${cfg}.migrate.$$"
+    if printf '{\n  "fontScale": %s,\n  "preset": "%s",\n  "scaleVersion": 2\n}\n' "$new" "$preset" >"$tmp" 2>/dev/null; then
+        mv -f "$tmp" "$cfg" 2>/dev/null || rm -f "$tmp"
+    else
+        rm -f "$tmp"
+    fi
+}
+
 desktop_font_scale() {
     local cfg raw=""
+    desktop_typography_migrate
     cfg="$(desktop_typography_file)"
     if [ -r "$cfg" ]; then
         if command -v jq >/dev/null 2>&1; then
@@ -146,8 +204,8 @@ desktop_font_scale() {
     LC_ALL=C awk -v v="${raw:-1.0}" 'BEGIN {
         if (v !~ /^[0-9]+([.][0-9]+)?$/) v = 1.0
         else v = v + 0
-        if (v < 0.85) v = 0.85
-        if (v > 1.80) v = 1.80
+        if (v < 0.80) v = 0.80
+        if (v > 1.60) v = 1.60
         printf "%.2f\n", v
     }'
 }

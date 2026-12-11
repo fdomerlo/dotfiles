@@ -9,12 +9,14 @@
 #   - Widgets de escritorio Bento GTK4 (SIGUSR1 en vivo)
 #
 # Referencia de estación:
-#   En un panel ~100 PPI a escala 1, GNOME estándar usa Adwaita 11 (~1.22x sobre
-#   los 9 pt base de init-hud).
+#   La base 1.00x es el diseño canónico (10 pt de UI en un panel ~100 PPI a
+#   escala 1). FONT_UI_PT del tema ya incluye esa base; este factor es solo una
+#   desviación de legibilidad: las alturas de layout no se escalan y las
+#   escalas extremas pueden recortar contenido.
 #
 # Uso:
 #   typography.sh [status]
-#   typography.sh set <theme|compact|gnome|large|xl|FACTOR|+|-|Npt> [--no-reload]
+#   typography.sh set <normal|large|small|FACTOR|+|-|Npt> [--no-reload]
 #   typography.sh apply [--no-reload]
 #   typography.sh menu
 # ==============================================================================
@@ -50,19 +52,6 @@ kitty_base_for_active_theme() {
     printf '%s\n' "${base:-10.0}"
 }
 
-preset_label_for_scale() {
-    local scale="$1"
-    LC_ALL=C awk -v s="$scale" 'BEGIN {
-        v = s + 0
-        if (v >= 0.99 && v <= 1.01)      print "theme"
-        else if (v >= 1.10 && v <= 1.12) print "compact"
-        else if (v >= 1.21 && v <= 1.23) print "gnome"
-        else if (v >= 1.32 && v <= 1.34) print "large"
-        else if (v >= 1.43 && v <= 1.45) print "xl"
-        else                             print "custom"
-    }'
-}
-
 read_preset_name() {
     local scale preset=""
     scale="$(desktop_font_scale)"
@@ -74,7 +63,7 @@ read_preset_name() {
         fi
     fi
     if [ -z "$preset" ]; then
-        preset="$(preset_label_for_scale "$scale")"
+        preset="$(desktop_preset_label "$scale")"
     fi
     printf '%s\n' "$preset"
 }
@@ -85,7 +74,7 @@ write_typography_cfg() {
     local tmp
     mkdir -p "$(dirname "$TYPO_FILE")"
     tmp="${TYPO_FILE}.tmp.$$"
-    LC_ALL=C printf '{\n  "fontScale": %.2f,\n  "preset": "%s"\n}\n' "$scale" "$preset" >"$tmp"
+    LC_ALL=C printf '{\n  "fontScale": %.2f,\n  "preset": "%s",\n  "scaleVersion": 2\n}\n' "$scale" "$preset" >"$tmp"
     mv -f "$tmp" "$TYPO_FILE"
 }
 
@@ -113,41 +102,37 @@ resolve_target_scale_and_preset() {
     base_pt="$(base_pt_for_active_theme)"
 
     case "${arg,,}" in
-        theme|base|default|reset)
+        normal|theme|base|default|reset|compact|comodo|cómodo)
             scale="1.00"
-            preset="theme"
+            preset="normal"
             ;;
-        compact|comodo|cómodo)
-            scale="1.11"
-            preset="compact"
-            ;;
-        gnome|adwaita)
-            scale="1.22"
-            preset="gnome"
-            ;;
-        large|grande)
-            scale="1.33"
+        large|grande|gnome|adwaita)
+            scale="1.10"
             preset="large"
             ;;
-        xl|extra)
-            scale="1.44"
-            preset="xl"
+        small|pequena|pequeña|chico|chica)
+            scale="0.90"
+            preset="small"
+            ;;
+        xl|extra|grande+)
+            scale="1.20"
+            preset="custom"
             ;;
         +|up|inc)
             scale="$(LC_ALL=C awk -v c="$cur" 'BEGIN {
                 v = c + 0.05
-                if (v > 1.80) v = 1.80
+                if (v > 1.60) v = 1.60
                 printf "%.2f", v
             }')"
-            preset="$(preset_label_for_scale "$scale")"
+            preset="$(desktop_preset_label "$scale")"
             ;;
         -|down|dec)
             scale="$(LC_ALL=C awk -v c="$cur" 'BEGIN {
                 v = c - 0.05
-                if (v < 0.85) v = 0.85
+                if (v < 0.80) v = 0.80
                 printf "%.2f", v
             }')"
-            preset="$(preset_label_for_scale "$scale")"
+            preset="$(desktop_preset_label "$scale")"
             ;;
         *pt)
             local pt_num="${arg%pt}"
@@ -155,21 +140,21 @@ resolve_target_scale_and_preset() {
             [[ "$pt_num" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "tamaño inválido: '$arg'"
             scale="$(LC_ALL=C awk -v target="$pt_num" -v base="$base_pt" 'BEGIN {
                 v = (target + 0) / (base + 0)
-                if (v < 0.85) v = 0.85
-                if (v > 1.80) v = 1.80
+                if (v < 0.80) v = 0.80
+                if (v > 1.60) v = 1.60
                 printf "%.2f", v
             }')"
-            preset="$(preset_label_for_scale "$scale")"
+            preset="$(desktop_preset_label "$scale")"
             ;;
         *)
-            [[ "$arg" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "valor desconocido: '$arg' (usá theme|compact|gnome|large|xl|+|-|1.22|11pt)"
+            [[ "$arg" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "valor desconocido: '$arg' (usá normal|large|small|+|-|1.10|11pt)"
             scale="$(LC_ALL=C awk -v raw="$arg" 'BEGIN {
                 v = raw + 0
-                if (v < 0.85) v = 0.85
-                if (v > 1.80) v = 1.80
+                if (v < 0.80) v = 0.80
+                if (v > 1.60) v = 1.60
                 printf "%.2f", v
             }')"
-            preset="$(preset_label_for_scale "$scale")"
+            preset="$(desktop_preset_label "$scale")"
             ;;
     esac
 
@@ -179,7 +164,7 @@ resolve_target_scale_and_preset() {
 cmd_set() {
     local target="${1:-}"
     local reload="${2:-1}"
-    [ -n "$target" ] || die "falta el valor (theme|compact|gnome|large|xl|+|-|1.22|11pt)"
+    [ -n "$target" ] || die "falta el valor (normal|large|small|+|-|1.10|11pt)"
 
     local scale preset base_pt eff_pt
     read -r scale preset < <(resolve_target_scale_and_preset "$target")
@@ -191,7 +176,7 @@ cmd_set() {
     if [ "$reload" = "1" ] && command -v notify-send >/dev/null 2>&1; then
         notify-send -a "Tipografía" -t 2400 \
             "Escala tipográfica: ${scale}x (${preset})" \
-            "UI ${eff_pt} pt · aplicada en vivo a GTK/Qt, Kitty, Waybar y Widgets" >/dev/null 2>&1 || true
+            "UI ${eff_pt} pt · solo fuentes (GTK/Qt, Kitty, Waybar, SwayNC y widgets)" >/dev/null 2>&1 || true
     fi
     printf 'Escala tipográfica activa: %sx (%s · UI %s pt)\n' "$scale" "$preset" "$eff_pt"
 }
@@ -208,18 +193,22 @@ cmd_status() {
     w_eff="$(desktop_scaled_px 13 "$scale")"
 
     if [ -r "$TYPO_FILE" ]; then
-        cfg_state="$TYPO_FILE"
+        cfg_state="$TYPO_FILE (v$(desktop_typography_scale_version))"
     else
-        cfg_state="sin archivo local (usando 1.00x del tema)"
+        cfg_state="sin archivo local (usando 1.00x = base del diseño)"
     fi
 
     echo "================================================================="
     echo "  Escala tipográfica de estación"
     echo "================================================================="
     printf '  %-16s %s\n' "Config local:" "$cfg_state"
-    printf '  %-16s %sx (preset: %s)\n' "Factor:" "$scale" "$preset"
+    printf '  %-16s %sx (%s)\n' "Factor:" "$scale" "$preset"
     printf '  %-16s %s (base %s pt -> GTK/Qt %s pt)\n' "Tema activo:" "$theme" "$base_pt" "$eff_pt"
     printf '  %-16s Kitty %s · Waybar/SwayNC %spx · Widgets %sx\n' "Superficies:" "$k_eff" "$w_eff" "$scale"
+    printf '  %-16s fijo (bento, menús y modales no escalan)\n' "Layout:"
+    if [ "$preset" != "normal" ]; then
+        printf '  %-16s %s\n' "Aviso:" "una escala distinta de 1.00x puede recortar contenido"
+    fi
 
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
         echo ""
@@ -245,17 +234,15 @@ cmd_menu() {
     eff_pt="$(desktop_scaled_pt "$base_pt" "$cur")"
 
     local -a rows=(
-        "gnome     [1.22x · GNOME 11pt — Adwaita 11]"
-        "compact   [1.11x · Cómodo 10pt]"
-        "theme     [1.00x · Base del tema (VGA / ${base_pt}pt)]"
-        "large     [1.33x · Grande 12pt]"
-        "xl        [1.44x · Extra grande 13pt]"
+        "normal    [1.00x · Normal 10pt · base de diseño]"
+        "large     [1.10x · Grande 11pt · ≈ GNOME Adwaita 11]"
+        "small     [0.90x · Pequeña 9pt]"
         "+         [+0.05 · Aumentar tamaño]"
         "-         [-0.05 · Reducir tamaño]"
         "monitors  [Calcular scale de monitores para local.lua]"
     )
 
-    choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --prompt "Tipografía (${cur}x · ${eff_pt}pt · ${preset}): " --width 54 --lines "${#rows[@]}" 2>/dev/null || true)"
+    choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --prompt "Tipografía (${cur}x · ${preset} · ${eff_pt}pt): " --width 54 --lines "${#rows[@]}" 2>/dev/null || true)"
     [ -n "$choice" ] || exit 0
     key="${choice%%[[:space:]]*}"
 
