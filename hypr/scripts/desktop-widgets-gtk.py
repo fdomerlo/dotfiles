@@ -5075,6 +5075,26 @@ def main() -> int:
                     "desktop-widgets-gtk: falta 'gir1.2-gtk4layershell-1.0'; "
                     "ejecutando caché /dev/shm + alertas SwayNC sin overlay.\n"
                 )
+                try:
+                    subprocess.Popen(
+                        [
+                            "notify-send",
+                            "-a",
+                            "Sistema",
+                            "-u",
+                            "normal",
+                            "-t",
+                            "9000",
+                            "Widgets de escritorio desactivados",
+                            "Falta gir1.2-gtk4layershell-1.0. Instalalo con "
+                            "'make hyprland' y reiniciá con 'devctl refresh'.",
+                        ],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                except OSError:
+                    pass
             return run_headless_alerts(args.interval)
 
         app = DesktopWidgetsApp(preview=args.preview, interval=args.interval)

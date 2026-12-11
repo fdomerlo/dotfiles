@@ -603,6 +603,15 @@ else
     active_theme="$(desktop_active_theme)"
     active_stack="$(desktop_theme_stack "$active_theme")"
 
+    echo -n "Widgets de escritorio GTK4 (LayerShell)... "
+    if python3 -c 'import gi; gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk4LayerShell' >/dev/null 2>&1; then
+        check_status 0 "gir1.2-gtk4layershell-1.0 presente"
+    elif [ "$active_stack" = "waybar" ]; then
+        check_status 1 "Falta gir1.2-gtk4layershell-1.0 (sudo apt-get install -y gir1.2-gtk4layershell-1.0)"
+    else
+        check_optional "No instalado (solo lo requiere el stack Waybar)"
+    fi
+
     echo -n "Configuración de Hyprland desplegada... "
     cfg_missing=()
     for f in "$HOME/.config/hypr/hyprland.lua" \
