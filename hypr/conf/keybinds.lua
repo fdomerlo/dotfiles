@@ -173,7 +173,7 @@ for i = 1, 10 do
     hl.bind(mod .. " + SHIFT + " .. kp_nav, hl.dsp.window.move({ workspace = i, follow = false }))
 end
 
--- Ciclo de workspaces entre monitores (con wrap global: 1..N*6).
+-- Ciclo de workspaces entre monitores (con wrap global: 1..N*5).
 -- Super+Tab / Super+Shift+Tab y Page_Down / Page_Up recorren los workspaces
 -- cubriendo todos los monitores conectados.
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd(scripts .. "/workspace-cycle.sh next"))

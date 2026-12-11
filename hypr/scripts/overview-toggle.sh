@@ -239,11 +239,9 @@ def compute_grid(n: int, mon_w: int, mon_h: int) -> tuple[int, int, int]:
             cols, lines, width = 4, 2, 1160
         else:
             cols, lines, width = 3, min(max_rows, math.ceil(n / 3)), 960
-    elif n <= 10 and mon_w >= 1560:
+    elif n <= 10 and mon_w >= 1320:
+        # 5 columnas = 1 fila por monitor (WS 1-5 arriba, WS 6-10 abajo)
         cols, lines, width = 5, 2, 1340
-    elif n <= 12 and mon_w >= 1560:
-        # 6 columnas = 1 fila por monitor (WS 1-6 arriba, WS 7-12 abajo)
-        cols, lines, width = 6, 2, 1460
     else:
         if mon_w >= 1560:
             cols, width = 6, 1460

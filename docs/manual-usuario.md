@@ -127,8 +127,9 @@ Hyprland usa **tiling** por defecto, con ventanas flotantes bajo demanda.
 
 ### Workspaces
 
-- Hay **6 workspaces por monitor**, asignados dinámicamente de izquierda a
-  derecha: un monitor usa `1–6`; dos monitores usan `1–6` y `7–12`.
+- Hay **5 workspaces por monitor**, asignados dinámicamente de izquierda a
+  derecha: un monitor usa `1–5`; dos monitores usan `1–5` y `6–10`. Así los
+  dígitos `1–9` enfocan su workspace directo y `0` enfoca el 10.
 - `Super+1..0` cambia de workspace y `Super+Shift+1..0` mueve la ventana sin
   seguirla. El teclado numérico funciona con y sin NumLock.
 - `Super+Tab` / `Super+Shift+Tab` (o `Av.Pág` / `Re.Pág`) recorren todos los
