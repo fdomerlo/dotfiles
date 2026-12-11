@@ -124,7 +124,13 @@ window#waybar.fullscreen > box {
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
-#custom-launcher:hover {
+/* Waybar 0.16.0 (regresión upstream #5459/#5460): el estado PRELIGHT aterriza
+   en el GtkBox contenedor y no en el label del módulo, así que `#id:hover`
+   deja de matchear en módulos custom. Se declaran ambos caminos:
+   `#id:hover` y `box:hover > #id`. Al llegar el fix upstream (PR #5473),
+   las variantes `box:hover >` se pueden retirar. */
+#custom-launcher:hover,
+box:hover > #custom-launcher {
     background: rgba(255, 158, 44, 0.14);
     color: @amber-signal;
     border-bottom: 2px solid @amber-signal;
@@ -182,15 +188,22 @@ window#waybar.empty #window {
 }
 
 #custom-sysmon:hover,
+box:hover > #custom-sysmon,
 #network:hover,
 #custom-vpn:hover,
+box:hover > #custom-vpn,
 #custom-backlight:hover,
+box:hover > #custom-backlight,
 #battery:hover,
 #custom-volume:hover,
+box:hover > #custom-volume,
 #bluetooth:hover,
 #custom-theme:hover,
+box:hover > #custom-theme,
 #custom-notification:hover,
+box:hover > #custom-notification,
 #custom-clock:hover,
+box:hover > #custom-clock,
 #tray:hover {
     background: @bg-panel-hover;
     color: @amber-signal;
@@ -253,7 +266,8 @@ window#waybar.empty #window {
     border-bottom: 2px solid @emerald-ok;
 }
 
-#custom-idle-inhibit:hover {
+#custom-idle-inhibit:hover,
+box:hover > #custom-idle-inhibit {
     color: #071017;
     background: @emerald-ok;
 }
@@ -330,7 +344,8 @@ window#waybar.empty #window {
     font-weight: 500;
 }
 
-#custom-ai-service:hover {
+#custom-ai-service:hover,
+box:hover > #custom-ai-service {
     color: #071017;
     background: @amber-signal;
     border-bottom: 2px solid @amber-signal;
@@ -341,7 +356,8 @@ window#waybar.empty #window {
     background: rgba(255, 158, 44, 0.12);
 }
 
-#custom-nightlight:hover {
+#custom-nightlight:hover,
+box:hover > #custom-nightlight {
     color: #071017;
     background: @amber-signal;
 }
@@ -354,7 +370,8 @@ window#waybar.empty #window {
     animation: hud-pulse 1.1s ease-in-out infinite alternate;
 }
 
-#custom-recording:hover {
+#custom-recording:hover,
+box:hover > #custom-recording {
     color: #071017;
     background: @crimson-alert;
 }
@@ -396,7 +413,8 @@ window#waybar.empty #window {
     letter-spacing: 0.6px;
 }
 
-#custom-power:hover {
+#custom-power:hover,
+box:hover > #custom-power {
     color: #ffffff;
     background: @crimson-alert;
 }
