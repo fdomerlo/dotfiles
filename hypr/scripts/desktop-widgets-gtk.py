@@ -211,7 +211,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-hdr {
     font-family: "JetBrains Mono", "Inter", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
@@ -222,7 +222,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-tag-pill {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
@@ -249,7 +249,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-badge {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -257,27 +257,27 @@ window.desktop-widgets-win > overlay {
 
 .hud-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
 
 .hud-subtle {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #5c8291;
 }
 
 .hud-model {
     font-family: "Inter", "JetBrains Mono", sans-serif;
-    font-size: 10.5px;
+    font-size: 11.5px;
     color: #98bec9;
 }
 
 .hud-big {
     font-family: "JetBrains Mono", monospace;
-    font-size: 23px;
+    font-size: 25.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -285,7 +285,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-med {
     font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -293,7 +293,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #98bec9;
@@ -301,7 +301,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -309,7 +309,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -317,14 +317,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9px;
+    font-size: 10px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
 
 .hud-donut-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #5c8291;
@@ -332,7 +332,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #5c8291;
@@ -340,7 +340,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -348,7 +348,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -356,14 +356,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-name {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #d8f3f8;
 }
 
 .hud-proc-cpu {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -371,7 +371,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-mem {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #5c8291;
 }
@@ -396,7 +396,7 @@ window.desktop-widgets-win > overlay {
 }
 .hud-pill-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.4px;
     color: #5c8291;
@@ -407,7 +407,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-pill-det {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
@@ -451,31 +451,31 @@ window.fui-editor-win {
 }
 .fui-ed-title {
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 700;
     letter-spacing: 0.9px;
     color: #2de2e6;
 }
 .fui-ed-sec {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.8px;
     color: #2de2e6;
 }
 .fui-ed-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     color: #98bec9;
 }
 .fui-ed-hint {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: #5c8291;
 }
 .fui-ed-status {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #98bec9;
 }
@@ -489,7 +489,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .fui-ed-btn:hover {
@@ -504,7 +504,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 6px 14px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .fui-ed-btn-primary:hover {
@@ -518,7 +518,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 6px 12px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .fui-ed-btn-emerald:hover {
@@ -532,7 +532,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .fui-ed-chip-on {
@@ -543,7 +543,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 .fui-ed-chip-off {
@@ -554,7 +554,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
 }
 window.fui-editor-win spinbutton,
 window.fui-editor-win dropdown > button {
@@ -564,7 +564,7 @@ window.fui-editor-win dropdown > button {
     border: 1px solid #1b4254;
     border-radius: 2px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
 }
 window.fui-editor-win switch {
     background-color: #0a1620;
@@ -650,7 +650,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-hdr {
     font-family: "JetBrains Mono", "Inter", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
@@ -661,7 +661,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-tag-pill {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
@@ -688,7 +688,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-badge {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -696,27 +696,27 @@ window.desktop-widgets-win > overlay {
 
 .hud-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
 
 .hud-subtle {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #4f6f7e;
 }
 
 .hud-model {
     font-family: "Inter", "JetBrains Mono", sans-serif;
-    font-size: 10.5px;
+    font-size: 11.5px;
     color: #355362;
 }
 
 .hud-big {
     font-family: "JetBrains Mono", monospace;
-    font-size: 23px;
+    font-size: 25.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -724,7 +724,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-med {
     font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -732,7 +732,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #355362;
@@ -740,7 +740,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -748,7 +748,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -756,14 +756,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9px;
+    font-size: 10px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
 
 .hud-donut-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #4f6f7e;
@@ -771,7 +771,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #4f6f7e;
@@ -779,7 +779,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -787,7 +787,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -795,14 +795,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-name {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #0f212b;
 }
 
 .hud-proc-cpu {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -810,7 +810,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-mem {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #4f6f7e;
 }
@@ -835,7 +835,7 @@ window.desktop-widgets-win > overlay {
 }
 .hud-pill-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.4px;
     color: #4f6f7e;
@@ -846,7 +846,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-pill-det {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
@@ -885,31 +885,31 @@ window.fui-editor-win {
 }
 .fui-ed-title {
     font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 700;
     letter-spacing: 0.9px;
     color: #00768a;
 }
 .fui-ed-sec {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.8px;
     color: #00768a;
 }
 .fui-ed-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     color: #355362;
 }
 .fui-ed-hint {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     color: #4f6f7e;
 }
 .fui-ed-status {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #355362;
 }
@@ -923,7 +923,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .fui-ed-btn:hover {
@@ -938,7 +938,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 6px 14px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .fui-ed-btn-primary:hover {
@@ -952,7 +952,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 6px 12px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 .fui-ed-btn-emerald:hover {
@@ -966,7 +966,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
 }
 .fui-ed-chip-on {
@@ -977,7 +977,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 .fui-ed-chip-off {
@@ -988,7 +988,7 @@ window.fui-editor-win {
     border-radius: 2px;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 11px;
 }
 window.fui-editor-win spinbutton,
 window.fui-editor-win dropdown > button {
@@ -998,7 +998,7 @@ window.fui-editor-win dropdown > button {
     border: 1px solid #8db2bf;
     border-radius: 2px;
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 12px;
 }
 window.fui-editor-win switch {
     background-color: #dde6ec;

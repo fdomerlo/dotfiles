@@ -40,7 +40,7 @@ current_theme="$(desktop_active_theme)"
 current_stack="$(desktop_active_stack)"
 current_pol="$(desktop_theme_polarity "$current_theme")"
 font_scale="$(desktop_font_scale)"
-base_pt="$(desktop_theme_prop "FONT_UI_PT" "$current_theme" "9.75")"
+base_pt="$(desktop_theme_prop "FONT_UI_PT" "$current_theme" "10")"
 eff_pt="$(desktop_scaled_pt "$base_pt" "$font_scale")"
 
 if [ "$current_pol" = "light" ]; then

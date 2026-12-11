@@ -185,7 +185,7 @@ qt_fonts_for_theme() {
     local theme="$1"
     local ui_family base_pt ui_pt
     ui_family="$(desktop_theme_prop "FONT_UI" "$theme" "Inter")"
-    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "9.75")"
+    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "10")"
     ui_pt="$(desktop_scaled_pt "$base_pt")"
     printf '%s\n%s\n' "$ui_family" "$ui_pt"
 }

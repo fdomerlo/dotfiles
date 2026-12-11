@@ -37,7 +37,7 @@ die() {
 base_pt_for_active_theme() {
     local theme
     theme="$(desktop_active_theme)"
-    desktop_theme_prop "FONT_UI_PT" "$theme" "9.75"
+    desktop_theme_prop "FONT_UI_PT" "$theme" "10"
 }
 
 kitty_base_for_active_theme() {
@@ -205,7 +205,7 @@ cmd_status() {
     eff_pt="$(desktop_scaled_pt "$base_pt" "$scale")"
     k_base="$(kitty_base_for_active_theme)"
     k_eff="$(LC_ALL=C awk -v b="$k_base" -v s="$scale" 'BEGIN { printf "%.1f", int((b + 0) * (s + 0) * 2.0 + 0.5) / 2.0 }')"
-    w_eff="$(desktop_scaled_px 12 "$scale")"
+    w_eff="$(desktop_scaled_px 13 "$scale")"
 
     if [ -r "$TYPO_FILE" ]; then
         cfg_state="$TYPO_FILE"
