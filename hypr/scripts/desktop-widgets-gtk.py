@@ -1052,8 +1052,8 @@ BENTO_MAX_WIDTH_MAX = 7680
 CARD_ORDER: tuple[str, ...] = ("cpu", "mem", "psi", "disk", "net", "gpu", "proc")
 CARD_META: dict[str, dict[str, Any]] = {
     "cpu": {"hdr": "SYS // CPU_CORE", "name": "CPU + Hilos", "accent": C_CYAN, "accent_key": "cyan", "est_h": 172},
-    "mem": {"hdr": "MEM // ZRAM_POOL", "name": "RAM + zRAM", "accent": C_EMERALD, "accent_key": "emerald", "est_h": 134},
-    "psi": {"hdr": "PSI // THERMAL_ARRAY", "name": "PSI + Térmica", "accent": C_AMBER, "accent_key": "amber", "est_h": 144},
+    "mem": {"hdr": "MEM // ZRAM_POOL", "name": "RAM + zRAM", "accent": C_EMERALD, "accent_key": "emerald", "est_h": 165},
+    "psi": {"hdr": "PSI // THERMAL_ARRAY", "name": "PSI + Térmica", "accent": C_AMBER, "accent_key": "amber", "est_h": 155},
     "disk": {"hdr": "IO // NVME_BUS", "name": "NVMe + Disco", "accent": C_AMBER, "accent_key": "amber", "est_h": 124},
     "net": {"hdr": "NET // DAEMON_LINK", "name": "Red + Servicios", "accent": C_CYAN, "accent_key": "cyan", "est_h": 132},
     "gpu": {"hdr": "GFX // VRAM_BUS", "name": "GPU + VRAM", "accent": C_CYAN, "accent_key": "cyan", "est_h": 168},
@@ -1142,7 +1142,7 @@ BENTO_PRESETS: list[tuple[str, str, dict[str, dict[str, Any]]]] = [
         {
             "cpu": {"col": 29, "row": 0, "colSpan": 11, "rowSpan": 1, "minHeight": 0, "visible": True},
             "mem": {"col": 32, "row": 2, "colSpan": 8, "rowSpan": 1, "minHeight": 0, "visible": True},
-            "psi": {"col": 30, "row": 1, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": True},
+            "psi": {"col": 28, "row": 1, "colSpan": 12, "rowSpan": 1, "minHeight": 0, "visible": True},
             "disk": {"col": 19, "row": 2, "colSpan": 10, "rowSpan": 1, "minHeight": 0, "visible": False},
             "net": {"col": 31, "row": 5, "colSpan": 9, "rowSpan": 1, "minHeight": 140, "visible": False},
             "gpu": {"col": 31, "row": 3, "colSpan": 9, "rowSpan": 1, "minHeight": 0, "visible": True},
