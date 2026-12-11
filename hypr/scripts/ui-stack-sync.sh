@@ -223,6 +223,10 @@ sync_swaync_stack() {
         started_swaync=1
     fi
 
+    if [ "$wants_runtime" -eq 0 ] && [ -e "$swaync_runtime" ]; then
+        rm -f "$swaync_runtime"
+    fi
+
     if [ "$started_swaync" = "1" ]; then
         wait_swaync_ready
     fi

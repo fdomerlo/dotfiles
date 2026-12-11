@@ -84,4 +84,10 @@ if [ "$USE_RUNTIME" -eq 1 ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
     exec waybar -s "$RUNTIME_CSS" "$@"
 fi
 
+# Escala 1.00x (o sin modo isla): la barra usa el CSS fuente y no debe quedar
+# un runtime-style.css huérfano de una escala anterior.
+if [ -e "$CONFIG_HOME/waybar/runtime-style.css" ]; then
+    rm -f "$CONFIG_HOME/waybar/runtime-style.css"
+fi
+
 exec waybar "$@"

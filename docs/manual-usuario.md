@@ -179,20 +179,32 @@ El menú rápido de apariencia (`Super+Shift+T`, también `Super+Alt+T`) reúne:
 
 ### Escala tipográfica
 
-Cada estación puede ajustar el tamaño de fuente sin tocar el repo:
+Cada estación puede ajustar el tamaño de fuente sin tocar el repo. La base
+`1.00x` es el diseño canónico (UI de 10 pt en un panel ~100 PPI a escala 1):
+las alturas del layout no escalan, así que alejarse de `1.00x` puede recortar
+contenido en el bento, la barra o los menús.
 
 ```bash
 devctl typography status          # estado actual y superficies afectadas
-devctl typography set gnome       # preset recomendado (≈11 pt, base GNOME)
-devctl typography set 1.22        # factor explícito (0.85–1.80)
-devctl typography set 11pt        # tamaño objetivo
+devctl typography set normal      # 1.00x · 10 pt (base de diseño)
+devctl typography set large       # 1.10x · 11 pt (≈ Adwaita 11 / GNOME)
+devctl typography set small       # 0.90x · 9 pt
+devctl typography set 1.15        # factor explícito (0.80–1.60)
+devctl typography set 11pt        # tamaño objetivo (contra la base del tema)
 devctl typography set +           # subir 0.05
 devctl typography menu            # selector interactivo
 ```
 
-Presets: `theme` (1.00), `compact` (1.11), `gnome` (1.22), `large` (1.33),
-`xl` (1.44). Se aplica en vivo a GTK/Qt, Kitty, Waybar/SwayNC y widgets; se
-guarda en `~/.config/hypr/typography.json`.
+Presets: `normal` (1.00), `large` (1.10) y `small` (0.90); los alias v1
+(`theme`, `compact`, `gnome`, `xl`) siguen funcionando. Se aplica en vivo solo
+a fuentes de GTK/Qt, Kitty, Waybar/SwayNC y widgets; SwayOSD, Rofi/Fuzzel y
+Quickshell mantienen tamaño fijo. Se guarda en
+`~/.config/hypr/typography.json` con `scaleVersion: 2` (los archivos v1 se
+migran solos al leerlos).
+
+La densidad de pantalla (PPI) **no** se ajusta acá: se resuelve con la escala
+por monitor en `~/.config/hypr/conf/local.lua` (`monitor-scale.sh --lua`), que
+el compositor aplica a todo el layout por igual.
 
 ---
 
