@@ -95,6 +95,8 @@ desktop_list_themes() {
         [ -d "$d" ] || continue
         name="$(basename "$d")"
         [ "$name" = "active" ] && continue
+        # Los directorios residuales o incompletos no son temas seleccionables.
+        [ -r "$d/theme.env" ] || continue
         printf '%s\n' "$name"
     done | sort
 }

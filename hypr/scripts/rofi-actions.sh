@@ -169,6 +169,8 @@ list_estilo() {
             name="${d%/}"
             name="${name##*/}"
             [ "$name" = "active" ] && continue
+            # Ignora carpetas residuales sin el manifiesto de un tema válido.
+            [ -r "$d/theme.env" ] || continue
             theme_keywords+="${name} "
             theme_count=$((theme_count + 1))
         done
