@@ -101,7 +101,7 @@ case "$current_theme" in
     init-hud|init-hud-light)
         header_tag="◈ INIT // AI_ASSIST  ::  MOTOR [ ${backend_label^^} ]  ::  MODELO [ ${model_label^^} ]"
         mesg_text="<span size='small'>MOTOR: <b>${backend_label}</b>  //  MODELO: <b>${model_label}</b></span>"
-        theme_override="window { width: 640px; height: 700px; }
+        theme_override="window { width: 640px; height: 780px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
 textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"FILTER // IA · PREGUNTAR · EXPLICAR · RESUMIR · TRADUCIR...\"; }
