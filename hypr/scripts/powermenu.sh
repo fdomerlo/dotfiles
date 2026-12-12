@@ -33,8 +33,10 @@ LABEL_FONT="$(desktop_theme_prop "FONT_ROFI" "$active_theme" "Inter 14px")"
 
 card_markup() {
     local glyph="$1" label="$2"
-    printf "<span font_desc='Symbols Nerd Font 23'>%s</span>\n<span font_desc='%s' weight='bold'>%s</span>" \
-        "$glyph" "$LABEL_FONT" "$label"
+    # El span exterior fija la fuente de toda la tarjeta: el salto de línea no
+    # debe heredar la fuente "dummy" de element-text (38 px) del tema.
+    printf "<span font_desc='%s'><span font_desc='Symbols Nerd Font 23'>%s</span>\n<span weight='bold'>%s</span></span>" \
+        "$LABEL_FONT" "$glyph" "$label"
 }
 
 run_rofi_grid() {
@@ -105,7 +107,7 @@ confirm_action() {
         -p "Confirmar" \
         -mesg "$header" \
         -selected-row 0 \
-        -theme-str 'window { width: 380px; } listview { columns: 2; lines: 1; }' \
+        -theme-str 'window { width: 460px; } textbox-header { content: "◈ INIT // POWER_CONTROL :: CONFIRM DIRECTIVE"; } listview { columns: 2; lines: 1; }' \
         "${tone_args[@]}" || true)"
 
     [ "$idx" = "1" ]
