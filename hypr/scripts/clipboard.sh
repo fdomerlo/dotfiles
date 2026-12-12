@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# hypr/scripts/clipboard.sh - Gestor de portapapeles dual-stack
-# (ClipboardPopup en Quickshell o fuzzel + cliphist en stack Waybar).
+# hypr/scripts/clipboard.sh - Gestor de portapapeles (fuzzel + cliphist).
 #
 # Uso:
-#   clipboard.sh              # alterna ClipboardPopup (Quickshell) o fuzzel
+#   clipboard.sh              # selector dmenu con fuzzel
 #   clipboard.sh --fuzzel     # selector dmenu clásico con fuzzel
 #   clipboard.sh --json       # lista JSON + thumbnails decodificados en caché runtime
 #   clipboard.sh --copy <id>  # copia la entrada <id> al portapapeles (wl-copy)
@@ -15,10 +14,7 @@ set -euo pipefail
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
-THUMB_DIR="${XDG_RUNTIME_DIR:-/tmp}/qs-clipboard-thumbs"
-
-# shellcheck source=hypr/scripts/lib-desktop.sh
-source "$SCRIPT_DIR/lib-desktop.sh"
+THUMB_DIR="${XDG_RUNTIME_DIR:-/tmp}/clipboard-thumbs"
 
 notify_clip() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -163,21 +159,6 @@ PY
 
 case "${1:-}" in
     "")
-        stack="$(desktop_active_stack)"
-        if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
-            if qs ipc call clipboard toggle >/dev/null 2>&1; then
-                exit 0
-            fi
-            if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
-                setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
-                for _ in $(seq 1 30); do
-                    if qs ipc call clipboard toggle >/dev/null 2>&1; then
-                        exit 0
-                    fi
-                    sleep 0.1
-                done
-            fi
-        fi
         if [ -x "$SCRIPT_DIR/toggle-menu.sh" ]; then
             exec "$SCRIPT_DIR/toggle-menu.sh" 'Portapapeles' "$SCRIPT_PATH" --fuzzel
         fi

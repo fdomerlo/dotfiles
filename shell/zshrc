@@ -217,7 +217,7 @@ if (( $+functions[compdef] )); then
         _values 'opción' '--deep[Limpieza profunda: rc, huérfanos, logs y cachés]'
         ;;
       refresh|sync)
-        _values 'opción' '--no-reload[Re-enlaza sin recargar Hyprland/Quickshell]'
+        _values 'opción' '--no-reload[Re-enlaza sin recargar Hyprland]'
         ;;
       theme)
         _values 'modo' 'dark' 'light' 'toggle' 'list' 'menu' '--no-reload'

@@ -12,10 +12,9 @@ sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) unificado
-  con dos stacks UI seleccionables por tema (`UI_STACK` en `hypr/themes/*/theme.env`):
-  **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (tema `init-hud`) o
-  **Quickshell** (`hypr/quickshell/`, temas `qs-dark`, `qs-light`, `qs-init-hud`).
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con un único
+  stack UI: **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** y dos temas
+  (`init-hud`, `init-hud-light`) definidos en `hypr/themes/*/theme.env`.
   **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
@@ -78,7 +77,7 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, conf/profiles/, scripts/,
-│                             # quickshell/, rofi/, waybar/, kitty/, fuzzel/,
+│                             # rofi/, waybar/, kitty/, fuzzel/,
 │                             # swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
@@ -104,7 +103,7 @@ idempotencia.
    `~/.config/opencode/auth.json`, `~/.pi/agent/auth.json`, credenciales de
    `~/.gemini/`, `.env*`.
 8. **Configs locales por máquina** van fuera de Git (`hypr/conf/local.lua`,
-   `hypr/conf/webapps.lua`, `waybar/local.jsonc`, `quickshell/local.json`,
+   `hypr/conf/webapps.lua`, `waybar/local.jsonc`,
    `~/.config/git/local.gitconfig`).
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
@@ -127,13 +126,12 @@ idempotencia.
 
 ### Cambiar un atajo o el menú
 - Atajos: `hypr/conf/keybinds.lua` (usar `mod = "SUPER"` y API `hl.bind` / `hl.dsp.*`).
-- Wrappers duales de stack (`hypr/scripts/lib-desktop.sh` y `ui-stack-sync.sh`):
+- Wrappers del escritorio (`hypr/scripts/lib-desktop.sh` y `ui-stack-sync.sh`):
   `launcher-toggle.sh`, `dashboard-toggle.sh`, `overview-toggle.sh`,
   `appearance-toggle.sh`, `notifications-toggle.sh`, `clipboard.sh`, `powermenu.sh`, `osd.sh`.
 - Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
   `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
-- Shell residente QML (temas `qs-*`): `hypr/quickshell/`.
-- Después: `make refresh` (re-enlaza y recarga Hyprland y el stack UI activo).
+- Después: `make refresh` (re-enlaza y recarga Hyprland y el escritorio Waybar).
 
 ### Agregar una skill global de IA
 - Crear `ai/skills/<id>/SKILL.md` con frontmatter YAML (`name` y `description`).
@@ -154,8 +152,8 @@ idempotencia.
 - `devctl update` (`make update`): APT `--only-upgrade` + herramientas
   user-space + Flatpak (en Testing avisa si quedan paquetes retenidos para
   `sudo apt full-upgrade` manual revisado por `apt-listbugs`).
-- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y el stack UI
-  activo (Waybar/SwayNC o Quickshell; `sync` hace `git pull --ff-only` previo).
+- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y el
+  escritorio Waybar/SwayNC (`sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
 - `devctl memory`: estado de zRAM, swap y sysctls (sin root).

@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Configuración estructural común de Hyprland 0.57+ (Lua).
--- Compartida por todos los temas independientemente del stack UI (Waybar/Rofi o Quickshell).
+-- Compartida por todos los temas con el stack UI Waybar/Rofi.
 -- Los overrides visuales por tema (gaps, bordes, rounding, blur, sombras, curvas)
 -- se cargan al final desde `conf/theme.lua` (-> themes/active/theme.lua).
 -- ==============================================================================
@@ -135,7 +135,7 @@ else
     hl.window_rule({ name = "no-gaps-f1",   match = { float = false, workspace = "f[1]" },   border_size = 0, rounding = 0 })
 end
 
--- Reglas de capas Wayland (namespaces disjuntos para ambos stacks UI)
+-- Reglas de capas Wayland (namespaces del escritorio Waybar)
 -- Stack Waybar + Rofi + Fuzzel + SwayNC + SwayOSD
 hl.layer_rule({
     name         = "waybar-surface",
@@ -199,41 +199,6 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.25,
     no_anim      = true,
-})
-
--- Stack Quickshell
-hl.layer_rule({
-    name      = "quickshell-bar",
-    match     = { namespace = "^(quickshell-bar)$" },
-    animation = "slide top",
-})
-
-hl.layer_rule({
-    name    = "quickshell-popouts-no-anim",
-    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name    = "quickshell-notif-no-anim",
-    match   = { namespace = "^(quickshell-notifications|quickshell-workspace-preview)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-osd",
-    match        = { namespace = "^(quickshell-osd)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    no_anim      = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-overview",
-    match        = { namespace = "^(quickshell-overview)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "fade",
 })
 
 -- Gestos Touchpad estilo GNOME (Hyprland 0.57+)

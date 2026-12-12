@@ -21,7 +21,7 @@ hl.on("hyprland.start", function()
     -- Va antes del stack UI para que los workspaces existan cuando la barra conecte.
     hl.exec_cmd(scripts .. "/workspaces-init.sh --watch")
 
-    -- Stack visual activo según el tema elegido (Waybar+Rofi+SwayNC+SwayOSD o Quickshell).
+    -- Stack visual (Waybar+Rofi+SwayNC+SwayOSD).
     hl.exec_cmd(scripts .. "/ui-stack-sync.sh --start")
 
     -- Filtro de luz azul: hyprsunset se lanza bajo demanda desde nightlight-toggle.sh

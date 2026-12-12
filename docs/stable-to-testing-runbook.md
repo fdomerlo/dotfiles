@@ -1,6 +1,6 @@
 # Runbook: migración in-place de Debian Stable (`trixie`) a Debian Testing (rolling)
 
-Guía paso a paso para migrar una estación existente de **Debian 13 (`trixie` + `trixie-backports`)** a **Debian Testing (`Suites: testing` rolling permanente)** con **Hyprland 0.57+ Lua** (rama `testing` por defecto, o rama `testing-quickshell` para pruebas con Quickshell).
+Guía paso a paso para migrar una estación existente de **Debian 13 (`trixie` + `trixie-backports`)** a **Debian Testing (`Suites: testing` rolling permanente)** con **Hyprland 0.57+ Lua** (rama `testing`).
 
 > **Alcance:** solo workstations. Los servidores permanecen siempre en Debian Stable ([`preseed-server.cfg`](../preseed-server.cfg)).
 
@@ -90,24 +90,11 @@ make shell
 make refresh
 ```
 
-Opcional: purgar los paquetes Qt/Quickshell heredados de Trixie si no vas a usar el Escenario A:
+Opcional: purgar paquetes Qt heredados de Trixie que ya no se usan:
 ```bash
-sudo apt purge -y quickshell qt5ct qt6ct qtwayland5 gnome-themes-extra 2>/dev/null || true
+sudo apt purge -y qt5ct qt6ct qtwayland5 gnome-themes-extra 2>/dev/null || true
 rm -rf ~/.config/qt6ct ~/.config/quickshell
 devctl clean --deep
-```
-
-### Escenario A (pruebas, rama `testing-quickshell`: Quickshell + Hyprland 0.57 Lua)
-
-Para probar el escritorio Quickshell sobre la misma base Debian Testing:
-```bash
-cd ~/.dotfiles
-git checkout testing-quickshell
-make host
-make power
-make hyprland
-make shell
-make refresh
 ```
 
 ---

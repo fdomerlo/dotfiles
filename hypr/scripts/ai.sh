@@ -4,11 +4,11 @@
 #
 # Acciones rápidas sobre selección, portapapeles, pipes y repo Git activo, sin
 # daemons automáticos ni modelos locales. El motor activo se elige con
-# AI_BACKEND=opencode|agy, `~/.config/opencode/ai-backend.json` /
-# `~/.config/quickshell/local.json` (.aiBackend) o `ai.sh backend`.
+# AI_BACKEND=opencode|agy, `~/.config/opencode/ai-backend.json` (.aiBackend)
+# o `ai.sh backend`.
 #
 # Uso:
-#   ai.sh menu        # abrir menú de acciones (Quickshell Dev & IA o fuzzel)
+#   ai.sh menu        # abrir menú de acciones (fuzzel)
 #   ai.sh open        # abrir TUI del motor activo en el repo (Super+Shift+I)
 #   ai.sh explain     # explicar selección primaria o portapapeles (Super+Ctrl+I)
 #   ai.sh ask [texto] # preguntar (prompt rápido con streaming y continuación, o CLI/stdin)
@@ -31,7 +31,6 @@ SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 DOTFILES="${DOTFILES_DIR:-$HOME/.dotfiles}"
 LOCAL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/ai-backend.json"
-QS_LOCAL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/local.json"
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH"
 
 # shellcheck source=hypr/scripts/lib-desktop.sh
@@ -150,9 +149,6 @@ service_url() {
 
 signal_waybar_ai() {
     pkill -RTMIN+9 waybar 2>/dev/null || true
-    if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
-        qs ipc call system refresh >/dev/null 2>&1 || true
-    fi
 }
 
 normalize_backend() {
@@ -175,38 +171,17 @@ _read_json_key() {
 }
 
 read_local_config_key() {
-    local key="$1" primary="" secondary="" val=""
-    if [ -f "$LOCAL_CONFIG" ] && [ -f "$QS_LOCAL_CONFIG" ]; then
-        if [ "$QS_LOCAL_CONFIG" -nt "$LOCAL_CONFIG" ]; then
-            primary="$QS_LOCAL_CONFIG"
-            secondary="$LOCAL_CONFIG"
-        else
-            primary="$LOCAL_CONFIG"
-            secondary="$QS_LOCAL_CONFIG"
-        fi
-    elif [ -f "$LOCAL_CONFIG" ]; then
-        primary="$LOCAL_CONFIG"
-    elif [ -f "$QS_LOCAL_CONFIG" ]; then
-        primary="$QS_LOCAL_CONFIG"
+    local key="$1" val=""
+    if [ -f "$LOCAL_CONFIG" ]; then
+        val="$(_read_json_key "$LOCAL_CONFIG" "$key")"
     fi
-
-    if [ -n "$primary" ]; then
-        val="$(_read_json_key "$primary" "$key")"
-    fi
-    if [ -n "$val" ]; then
-        printf '%s\n' "$val"
-        return 0
-    fi
-    if [ -n "$secondary" ]; then
-        val="$(_read_json_key "$secondary" "$key")"
-        [ -n "$val" ] && printf '%s\n' "$val"
-    fi
+    [ -n "$val" ] && printf '%s\n' "$val"
 }
 
 write_local_config_key() {
     local key="$1" val="$2" target
-    for target in "$LOCAL_CONFIG" "$QS_LOCAL_CONFIG"; do
-        python3 - "$target" "$key" "$val" <<'PY'
+    target="$LOCAL_CONFIG"
+    python3 - "$target" "$key" "$val" <<'PY'
 import json, os, sys
 p, k, v = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -224,7 +199,6 @@ with open(tmp, "w", encoding="utf-8") as f:
     f.write("\n")
 os.replace(tmp, p)
 PY
-    done
 }
 
 resolve_backend() {
@@ -1467,12 +1441,6 @@ action_service() {
 }
 
 menu() {
-    if declare -F desktop_active_stack >/dev/null 2>&1 \
-        && [ "$(desktop_active_stack)" = "quickshell" ] \
-        && command -v qs >/dev/null 2>&1 \
-        && qs ipc call ai toggle >/dev/null 2>&1; then
-        return 0
-    fi
     command -v fuzzel >/dev/null 2>&1 || die "No se encontró fuzzel."
 
     local backend backend_label open_label model_label svc_on=0 lines choice

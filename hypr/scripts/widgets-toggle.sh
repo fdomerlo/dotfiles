@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Controla los widgets flotantes de escritorio y alertas para el stack activo
-# (Waybar/GTK4 o Quickshell) manteniendo ambos stacks desacoplados.
+# Controla los widgets flotantes de escritorio y alertas (Waybar/GTK4).
 #
 # Uso:
 #   widgets-toggle.sh [toggle|show|hide|status|alerts-test|edit]
@@ -14,28 +13,7 @@ RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 WIDGETS_CFG="$CONFIG_HOME/hypr/widgets.json"
 PID_FILE="$RUNTIME_DIR/hypr-desktop-widgets.pid"
 
-# shellcheck source=hypr/scripts/lib-desktop.sh
-source "$SCRIPT_DIR/lib-desktop.sh"
-
 action="${1:-toggle}"
-stack="$(desktop_active_stack)"
-
-if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
-    case "$action" in
-        toggle)      exec qs ipc call widgets toggle ;;
-        show)        exec qs ipc call widgets show ;;
-        hide)        exec qs ipc call widgets hide ;;
-        status)      exec qs ipc call widgets status ;;
-        alerts-test) exec qs ipc call alerts test ;;
-        edit)
-            command -v notify-send >/dev/null 2>&1 && \
-                notify-send -a Sistema -t 4500 \
-                    "Editor Bento no disponible en Quickshell" \
-                    "La edición visual de tarjetas aplica a temas GTK4/Waybar (init-hud)." || true
-            exit 0
-            ;;
-    esac
-fi
 
 update_gtk_cfg() {
     local mode="$1"

@@ -4,7 +4,7 @@
 #
 # Re-enlaza los mismos destinos que scripts/hyprland.sh en ~/.config, elimina
 # symlinks rotos que apunten al repo y, si hay una sesión Hyprland activa,
-# recarga Hyprland, el stack UI activo (Waybar/SwayNC o Quickshell) e hypridle.
+# recarga Hyprland, el escritorio Waybar/SwayNC e hypridle.
 #
 # Uso:
 #   make refresh
@@ -46,9 +46,6 @@ if [ ! -d "$ACTIVE_THEME_LINK" ]; then
     if [ -d "$THEMES_DIR/init-hud" ]; then
         ln -sfn init-hud "$ACTIVE_THEME_LINK"
         warn "Tema activo ausente o retirado; se configuró init-hud por defecto."
-    elif [ -d "$THEMES_DIR/qs-dark" ]; then
-        ln -sfn qs-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró qs-dark por defecto."
     fi
 fi
 
@@ -168,17 +165,6 @@ done
 for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
-    [ -e "$f" ] || continue
-    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
-done
-
-QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
-if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
-    mkdir -p "$(dirname "$QS_LOCAL")"
-    printf '{}\n' >"$QS_LOCAL"
-    ok "$QS_LOCAL (override local vacío)"
-fi
 
 QT6CT_CONF="$CONFIG_HOME/qt6ct/qt6ct.conf"
 if [ ! -e "$QT6CT_CONF" ] && [ ! -L "$QT6CT_CONF" ] && [ -f "$HYPR_SRC/qt6ct/qt6ct.conf" ]; then
@@ -227,7 +213,7 @@ prune_stale_links() {
         while IFS= read -r -d '' link; do
             local target
             target="$(readlink "$link" 2>/dev/null || true)"
-            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/* cuando un tema Quickshell está activo).
+            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/*).
             if [ -n "$target" ] && [ -L "$target" ]; then
                 continue
             fi
@@ -235,6 +221,8 @@ prune_stale_links() {
             warn "eliminado symlink roto: $link"
         done < <(find "$dir" -maxdepth 1 -type l -lname "$HYPR_SRC/*" -xtype l -print0 2>/dev/null)
     done
+    # El stack Quickshell se retiró: eliminar el directorio local si quedó vacío.
+    rmdir "$CONFIG_HOME/quickshell" 2>/dev/null || true
 }
 prune_stale_links
 
@@ -294,11 +282,10 @@ if command -v systemctl >/dev/null 2>&1; then
     done
 fi
 
-# Orquestar el stack UI activo del tema actual (waybar | quickshell).
+# Orquestar el escritorio visual (Waybar + SwayNC + SwayOSD + widgets).
 if [ -x "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --restart
-    active_stack="$(bash "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --status 2>/dev/null | sed -n 's/.*stack=\([^ ]*\).*/\1/p' || true)"
-    ok "Stack UI sincronizado (${active_stack:-activo})."
+    ok "Escritorio Waybar sincronizado."
 fi
 
 # Detener hyprsunset neutro heredado si la luz nocturna no está activa.

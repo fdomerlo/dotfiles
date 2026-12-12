@@ -6,7 +6,7 @@
 #   - Alternar Claro ↔ Oscuro en la familia activa
 #   - Modo de Smart Gaps (Automático vs Siempre Isla)
 #   - Siguiente wallpaper y luz nocturna
-#   - Selector directo de todos los temas disponibles (Waybar y Quickshell)
+#   - Selector directo de todos los temas disponibles (Waybar)
 # ==============================================================================
 set -euo pipefail
 
@@ -37,7 +37,6 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
 fi
 
 current_theme="$(desktop_active_theme)"
-current_stack="$(desktop_active_stack)"
 current_pol="$(desktop_theme_polarity "$current_theme")"
 
 if [ "$current_pol" = "light" ]; then
@@ -98,33 +97,28 @@ add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='s
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
-if [ "$current_stack" != "quickshell" ] && [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
+if [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
     add_row "󰙵  Editar distribución de widgets   <span alpha='55%' size='small'>[Bento FUI]</span>" "widgets_edit"
 fi
 
-while IFS='|' read -r t stack _ label _; do
+while IFS='|' read -r t _pol label; do
     [ -n "$t" ] || continue
-    if [ "$stack" = "quickshell" ]; then
-        stack_tag="QS"
-    else
-        stack_tag="Waybar"
-    fi
     if [ "$t" = "$current_theme" ]; then
         case "$current_theme" in
-            init-hud|init-hud-light|qs-init-hud)
-                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
+            init-hud|init-hud-light)
+                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[Waybar · ${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
                 ;;
             *)
-                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
+                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[Waybar · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
                 ;;
         esac
     else
-        add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[${stack_tag} · ${label}]</span>" "theme:${t}"
+        add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[Waybar · ${label}]</span>" "theme:${t}"
     fi
 done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
 case "$current_theme" in
-    init-hud|init-hud-light|qs-init-hud)
+    init-hud|init-hud-light)
         header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
         theme_override="window { width: 640px; height: 700px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"

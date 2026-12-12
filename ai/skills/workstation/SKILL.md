@@ -28,9 +28,9 @@ estación, no una máquina genérica ni un hardware fijo.
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
 - **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack visual
-  seleccionable por tema (`hypr/themes/<tema>/theme.env`): `waybar` + `rofi` 2.0
-  + `fuzzel` + `swaync` + `swayosd`, o **Quickshell** (`qs-*`). Usa `kitty` y
-  portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
+  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd` y dos temas
+  (`init-hud`, `init-hud-light`). Usa `kitty` y portapapeles `wl-copy` /
+  `wl-paste`. GNOME estándar queda como fallback en GDM.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)

@@ -37,7 +37,7 @@ Mantenimiento y diagnóstico:
   devctl memory                     Estado de zRAM, swap y sysctls (sin root)
 
 Escritorio, perfiles e IA:
-  devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, init-hud-light, qs-dark, qs-light, qs-init-hud)
+  devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, init-hud-light)
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA (ask, open, diff, backend, model, service...)
@@ -88,28 +88,12 @@ status_cmd() {
   else
     hypr_state="inactivo"
   fi
-  local ui_stack=""
-  if [ -r "$BASE_DIR/hypr/scripts/lib-desktop.sh" ]; then
-    # shellcheck source=hypr/scripts/lib-desktop.sh
-    source "$BASE_DIR/hypr/scripts/lib-desktop.sh"
-    ui_stack="$(desktop_active_stack 2>/dev/null || true)"
-  fi
-  if [ "$ui_stack" = "quickshell" ]; then
-    if pgrep -x qs >/dev/null 2>&1 && command -v qs >/dev/null 2>&1 && qs ipc show >/dev/null 2>&1; then
-      ui_state="Quickshell + IPC activos"
-    elif pgrep -x qs >/dev/null 2>&1; then
-      ui_state="Quickshell activo (IPC no responde)"
-    else
-      ui_state="Quickshell inactivo"
-    fi
+  if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
+    ui_state="Waybar + SwayNC activos"
+  elif pgrep -x waybar >/dev/null 2>&1; then
+    ui_state="Waybar activo (SwayNC inactivo)"
   else
-    if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
-      ui_state="Waybar + SwayNC activos"
-    elif pgrep -x waybar >/dev/null 2>&1; then
-      ui_state="Waybar activo (SwayNC inactivo)"
-    else
-      ui_state="Waybar/SwayNC inactivos"
-    fi
+    ui_state="Waybar/SwayNC inactivos"
   fi
 
   if [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]; then

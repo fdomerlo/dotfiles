@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Recolector unificado y residente de telemetría para Quickshell (~/.dotfiles).
+Recolector unificado y residente de telemetría para el escritorio (~/.dotfiles).
 
 Lee directamente /proc y /sys en memoria (sin lanzar subprocesos por tick para
 CPU, RAM, PSI, vmstat, I/O de disco, red o sensores hwmon) y emite una línea
@@ -765,7 +765,7 @@ def eval_services(
         }
     )
 
-    # 4. Extras definidos por estación en ~/.config/quickshell/local.json -> widgetServices
+    # 4. Extras definidos por estación en ~/.config/hypr/widgets.json -> widgetServices
     for spec in extra_specs:
         sid = str(spec.get("id") or spec.get("label") or "svc").lower()
         label = str(spec.get("label") or sid).upper()[:12]
@@ -814,7 +814,6 @@ def main() -> int:
     cfg_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     local_cfg_paths = [
         os.path.join(cfg_home, "hypr", "widgets.json"),
-        os.path.join(cfg_home, "quickshell", "local.json"),
     ]
     local_cfg_cache: dict[str, Any] = {}
 

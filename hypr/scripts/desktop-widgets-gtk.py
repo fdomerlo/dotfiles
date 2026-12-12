@@ -3,7 +3,7 @@
 Tarjetas flotantes de telemetría FUI (GTK4 + Cairo + gtk4-layer-shell) y motor
 de alertas por histéresis para el stack Waybar + Rofi + Fuzzel + SwayNC (init-hud).
 
-Aislado por completo de Quickshell:
+Aislado por completo del entorno de escritorio:
   - Consume hypr/scripts/telemetry-collector.py vía stdout NDJSON
   - Mantiene snapshot en tmpfs (/dev/shm/hypr-telemetry-$UID.json) para que
     Waybar lea VRAM, mini-PSI y servicios con coste casi nulo

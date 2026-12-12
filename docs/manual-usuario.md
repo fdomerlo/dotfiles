@@ -12,7 +12,7 @@ capas del repositorio, consulta el [README](../README.md).
 ## Índice
 
 1. [Primer inicio de sesión](#1-primer-inicio-de-sesión)
-2. [Stacks y temas](#2-stacks-y-temas)
+2. [Temas](#2-temas)
 3. [Lanzador, dashboard y overview](#3-lanzador-dashboard-y-overview)
 4. [Ventanas y workspaces](#4-ventanas-y-workspaces)
 5. [Apariencia, temas y tipografía](#5-apariencia-temas-y-tipografía)
@@ -57,15 +57,14 @@ aun así no hay salida, revisa `wpctl status` y vuelve a iniciar sesión.
 
 ---
 
-## 2. Stacks y temas
+## 2. Temas
 
-La estación tiene dos stacks de interfaz y el **tema activo decide cuál se usa**.
-No hay que iniciar ni detener nada a mano: el cambio de tema hace el handoff.
+La estación usa un único stack de interfaz. No hay que iniciar ni detener nada
+a mano: el tema activo solo cambia la paleta y los symlinks de estilo.
 
 | Stack | Temas | Componentes principales |
 | :--- | :--- | :--- |
 | **Waybar** | `init-hud`, `init-hud-light` | Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD + widgets GTK4 |
-| **Quickshell** | `qs-dark`, `qs-light`, `qs-init-hud` | Barra/notch QML, dashboard, overview, notificaciones, OSD y widgets integrados |
 
 Comandos útiles:
 
@@ -73,13 +72,13 @@ Comandos útiles:
 ~/.config/hypr/scripts/theme-switch.sh                 # tema activo
 ~/.config/hypr/scripts/theme-switch.sh list            # temas disponibles
 ~/.config/hypr/scripts/theme-switch.sh menu            # selector de temas (Super+Shift+T abre el menú de apariencia, que lo incluye)
-~/.config/hypr/scripts/theme-switch.sh toggle          # siguiente tema del stack activo
+~/.config/hypr/scripts/theme-switch.sh toggle          # siguiente tema
 ~/.config/hypr/scripts/theme-switch.sh toggle-polarity # claro ↔ oscuro
 devctl theme init-hud-light                            # fijar un tema puntual
 ```
 
-Los temas `qs-*` requieren Quickshell; los `init-hud*` usan Waybar/Rofi. Cambiar
-entre familias mueve los symlinks de `hypr/themes/active` y recarga la sesión.
+Los temas `init-hud*` usan Waybar/Rofi. Cambiar de tema mueve los symlinks de
+`hypr/themes/active` y recarga la sesión.
 
 ---
 
@@ -87,8 +86,8 @@ entre familias mueve los symlinks de `hypr/themes/active` y recarga la sesión.
 
 | Acción | Atajo | Qué abre |
 | :--- | :--- | :--- |
-| Lanzador / Centro Unificado | `Super` (un toque), `Super+D` o `Super+Space` | Buscador con pestañas **Todo, Apps, Dev & IA, Capturar, Estilo, Sistema** (Rofi en Waybar; Dashboard en Quickshell) |
-| Dashboard | `Super+I` | Panel de indicadores (calendario, media, sistema) en Quickshell o Centro Unificado en Waybar |
+| Lanzador / Centro Unificado | `Super` (un toque), `Super+D` o `Super+Space` | Buscador con pestañas **Todo, Apps, Dev & IA, Capturar, Estilo, Sistema** (Rofi 2.0) |
+| Dashboard | `Super+I` | Panel de indicadores (calendario, media, sistema) en el Centro Unificado |
 | Overview | `Super+A` | Selector visual de ventanas y workspaces |
 | Cheatsheet | `Super+F1` | Todos los atajos activos, incluidos mouse y teclado numérico |
 
@@ -97,8 +96,6 @@ entre familias mueve los symlinks de `hypr/themes/active` y recarga la sesión.
 - En Waybar, las categorías del lanzador son accesos directos:
   `Super+Shift+A` abre **Dev & IA**; desde el menú también puedes ir a
   **Capturar**, **Estilo** o **Sistema**.
-- En Quickshell, el dashboard tiene pestañas **Apps, Dev & IA, Dashboard, Media
-  y Sistema**.
 
 ---
 
@@ -152,13 +149,10 @@ El menú rápido de apariencia (`Super+Shift+T`, también `Super+Alt+T`) reúne:
 
 ### Temas
 
-| Tema | Stack | Estilo |
-| :--- | :--- | :--- |
-| `init-hud` | Waybar | HUD táctico oscuro FUI ECHO, acento teal |
-| `init-hud-light` | Waybar | Variante clara del HUD táctico |
-| `qs-dark` | Quickshell | Material 3 oscuro Cyber-Teal |
-| `qs-light` | Quickshell | Claro hielo/niebla con acento petrol-teal |
-| `qs-init-hud` | Quickshell | Variante táctica FUI con gauges y centro unificado |
+| Tema | Estilo |
+| :--- | :--- |
+| `init-hud` | HUD táctico oscuro FUI ECHO, acento teal |
+| `init-hud-light` | Variante clara del HUD táctico |
 
 ### Wallpapers
 
@@ -183,8 +177,7 @@ reescritura de CSS en runtime:
 
 - **GTK / Qt:** `Inter 11` (`JetBrains Mono 11` monoespaciada).
 - **Kitty:** `JetBrains Mono 11.0` unificado en todos los temas.
-- **Waybar, SwayNC, SwayOSD, Rofi y Fuzzel:** `14 px` (o `11 pt` en Fuzzel de
-  los temas `qs-*`).
+- **Waybar, SwayNC, SwayOSD, Rofi y Fuzzel:** `14 px` (o `11 pt` en Fuzzel).
 - **Widgets Bento:** calibrados directamente a esa base fija.
 
 Las diferencias físicas entre monitores (por ejemplo, laptop HiDPI frente a
@@ -221,10 +214,9 @@ detrás de las ventanas maximizadas.
 ```
 
 También están en **Apariencia → Mostrar/Ocultar widgets de escritorio**
-(`Super+Shift+T`). En Quickshell el toggle usa IPC (`qs ipc call widgets ...`)
-y persiste en `~/.config/quickshell/local.json`.
+(`Super+Shift+T`). El toggle persiste en `~/.config/hypr/widgets.json`.
 
-### Editor visual Bento (solo stack Waybar)
+### Editor visual Bento
 
 ```bash
 ~/.config/hypr/scripts/widgets-toggle.sh edit
@@ -246,8 +238,8 @@ Abre el **Bento Layout Editor**. Permite:
 - **Aplicar en vivo** (sin cerrar) o **Guardar y Cerrar**;
 - **Restaurar** vuelve a la plantilla por defecto.
 
-El editor no está disponible en Quickshell: allí los widgets son QML y se
-controlan desde el tema y `~/.config/quickshell/local.json`.
+El editor permite ajustar las tarjetas del escritorio y guarda los cambios en
+`~/.config/hypr/widgets.json`.
 
 ### Archivo de configuración (Waybar/GTK)
 
@@ -281,8 +273,8 @@ histéresis y cooldown (3–5 min) para:
 - saturación de disco PSI I/O ≥ 25 (recupera por debajo de 10);
 - throttling térmico de CPU y temperaturas altas de CPU/GPU/NVMe.
 
-La prueba manual es `widgets-toggle.sh alerts-test`. En Quickshell el motor es
-`AlertEngine.qml`; en Waybar, `desktop-widgets-gtk.py`.
+La prueba manual es `widgets-toggle.sh alerts-test`. El motor es
+`desktop-widgets-gtk.py`.
 
 ### Si los widgets no aparecen
 
@@ -312,11 +304,11 @@ La prueba manual es `widgets-toggle.sh alerts-test`. En Quickshell el motor es
   **No Molestar**. El icono de la barra muestra el estado y abre el panel con
   clic.
 - **Portapapeles:** `Super+V` (o `Super+Shift+V`) abre el historial (`cliphist` +
-  Fuzzel en Waybar, popup nativo en Quickshell). Permite buscar, copiar y borrar
-  entradas; también está en **Sistema → Historial del portapapeles**.
+  Fuzzel). Permite buscar, copiar y borrar entradas; también está en
+  **Sistema → Historial del portapapeles**.
 - **OSD:** volumen, micrófono, brillo y bloqueos de Mayúsculas/NumLock muestran
-  un indicador en pantalla (SwayOSD o Quickshell según el tema). Las teclas
-  multimedia funcionan aunque la pantalla esté bloqueada.
+  un indicador en pantalla (SwayOSD). Las teclas multimedia funcionan aunque la
+  pantalla esté bloqueada.
 
 ---
 
@@ -381,9 +373,9 @@ git diff | ai commit
 comando | ai explain
 ```
 
-El backend y el modelo se guardan en `~/.config/opencode/ai-backend.json` o en
-`~/.config/quickshell/local.json`; las credenciales viven fuera del repo. Para
-autenticar, usa `/connect` dentro de OpenCode o el login de Antigravity.
+El backend y el modelo se guardan en `~/.config/opencode/ai-backend.json`;
+las credenciales viven fuera del repo. Para autenticar, usa `/connect` dentro de
+OpenCode o el login de Antigravity.
 
 ---
 
@@ -464,7 +456,6 @@ Estos archivos son locales y no se versionan:
 | `~/.config/hypr/conf/local.lua` | Monitores, escalas, binds y ajustes por equipo | `devctl refresh` o `hyprctl reload` |
 | `~/.config/hypr/widgets.json` | Widgets GTK/Waybar (posición, monitor, Bento, opacidad, alertas) | `widgets-toggle.sh` o editor Bento |
 | `~/.config/waybar/local.jsonc` | Módulos o formato de Waybar | `devctl refresh` |
-| `~/.config/quickshell/local.json` | Barra/notch, backend IA y widgets Quickshell | Recarga automática de Quickshell |
 | `~/.config/hypr/wallpapers/` | Wallpapers propios (opcional por tema) | `Super+W` / daemon de rotación |
 | `~/.config/opencode/ai-backend.json` | Motor y modelo de IA (sin credenciales) | Inmediato |
 
@@ -487,7 +478,7 @@ al repo.
 ### No aparecen los widgets de escritorio
 
 1. `devctl doctor` debe reportar `gir1.2-gtk4layershell-1.0 presente`.
-2. Si falta, instala el paquete y reinicia el stack:
+2. Si falta, instala el paquete y reinicia el escritorio:
 
    ```bash
    sudo apt-get install -y gir1.2-gtk4layershell-1.0
@@ -506,19 +497,7 @@ devctl doctor
 pgrep -x waybar; pgrep -x swaync
 ```
 
-Si el tema activo es Quickshell, es normal que Waybar/SwayNC estén apagados (y
-viceversa). `devctl status` muestra el stack activo.
-
-### Quickshell no responde
-
-```bash
-pgrep -x qs
-qs ipc show
-devctl refresh
-```
-
-Si el IPC no responde, cambia temporalmente a un tema Waybar con
-`devctl theme init-hud` y vuelve a `qs-*` para reiniciar el handoff.
+`devctl status` muestra si Waybar y SwayNC están activos.
 
 ### Sin audio o salida “Dummy”
 
@@ -626,7 +605,6 @@ git -C ~/.dotfiles stash pop
 | `~/.config/hypr/conf/` | Configuración Lua de Hyprland y `local.lua` |
 | `~/.config/hypr/themes/active` | Symlink al tema activo |
 | `~/.config/hypr/widgets.json` | Configuración local de widgets GTK/Waybar |
-| `~/.config/quickshell/local.json` | Preferencias locales de Quickshell |
 | `~/.config/opencode/` | Configuración y credenciales de OpenCode (fuera de Git) |
 | `~/Proyectos` | Directorio de proyectos (`pdir`) |
 | `~/Aplicaciones` | AppImages y binarios portables (`adir`) |

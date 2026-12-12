@@ -11,4 +11,3 @@ hyprpolkitagent
 hyprland-guiutils
 hyprpicker
 hyprsunset
-quickshell

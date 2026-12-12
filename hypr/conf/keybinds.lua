@@ -65,7 +65,7 @@ hl.bind("Super_L", hl.dsp.exec_cmd(launcher), { release = true })
 hl.bind(mod .. " + D", hl.dsp.exec_cmd(launcher))
 hl.bind(mod .. " + Space", hl.dsp.exec_cmd(launcher))
 
--- Dashboard (Quickshell) / Centro Unificado (Waybar+Rofi)
+-- Dashboard / Centro Unificado (Waybar+Rofi)
 hl.bind(mod .. " + I", hl.dsp.exec_cmd(scripts .. "/dashboard-toggle.sh"))
 
 -- Overview / selector visual de ventanas y workspaces
@@ -137,7 +137,7 @@ hl.bind(mod .. " + ALT + SHIFT + Tab", hl.dsp.group.prev())
 hl.bind(mod .. " + CTRL + G", hl.dsp.window.move({ into_group = "left" }))
 hl.bind(mod .. " + SHIFT + G", hl.dsp.window.move({ out_of_group = true }))
 
--- Notificaciones (SwayNC o Quickshell según el tema activo)
+-- Notificaciones (SwayNC según el tema activo)
 hl.bind(mod .. " + N", hl.dsp.exec_cmd(scripts .. "/notifications-toggle.sh"))
 hl.bind(mod .. " + SHIFT + N", hl.dsp.exec_cmd(scripts .. "/notifications-toggle.sh dnd"))
 
@@ -149,7 +149,7 @@ hl.bind("Print", hl.dsp.exec_cmd(scripts .. "/screenshot-region.sh"))
 hl.bind("CTRL + Print", hl.dsp.exec_cmd(scripts .. "/screenshot-region.sh --raw"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(scripts .. "/screenshot-full.sh"))
 
--- Grabación de pantalla (alterna inicio/parada; indicador en Waybar / Quickshell)
+-- Grabación de pantalla (alterna inicio/parada; indicador en Waybar)
 hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(scripts .. "/screen-record.sh"))
 
 -- Workspaces (fila numérica, teclado numérico con y sin NumLock)
@@ -208,13 +208,13 @@ hl.bind(mod .. " + CTRL + down",  hl.dsp.window.resize({ x = 0, y = 40, relative
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Audio (OSD de swayosd o Quickshell según el tema activo; respaldo con wpctl)
+-- Audio (OSD de swayosd según el tema activo; respaldo con wpctl)
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(scripts .. "/osd.sh volume raise"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(scripts .. "/osd.sh volume lower"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd(scripts .. "/osd.sh volume mute"),  { locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd(scripts .. "/osd.sh mic mute"),     { locked = true })
 
--- Brillo (OSD de swayosd o Quickshell; respaldo con brightnessctl)
+-- Brillo (OSD de swayosd; respaldo con brightnessctl)
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd(scripts .. "/osd.sh brightness raise"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(scripts .. "/osd.sh brightness lower"), { locked = true, repeating = true })
 

@@ -56,19 +56,10 @@ list_dev() {
     printf '\0markup-rows\x1ftrue\n'
 
     local cfg="$CONFIG_HOME/opencode/ai-backend.json"
-    local qs_cfg="$CONFIG_HOME/quickshell/local.json"
     local backend="${AI_BACKEND:-}" model="${AI_AGY_MODEL:-}"
     local src=""
-    if [ -f "$cfg" ] && [ -f "$qs_cfg" ]; then
-        if [ "$qs_cfg" -nt "$cfg" ]; then
-            src="$qs_cfg"
-        else
-            src="$cfg"
-        fi
-    elif [ -f "$cfg" ]; then
+    if [ -f "$cfg" ]; then
         src="$cfg"
-    elif [ -f "$qs_cfg" ]; then
-        src="$qs_cfg"
     fi
     if [ -n "$src" ] && { [ -z "$backend" ] || [ -z "$model" ]; } && command -v jq >/dev/null 2>&1; then
         local jq_b="" jq_m=""
@@ -212,14 +203,14 @@ list_estilo() {
         [ "$nl_val" = "on" ] && nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper quickshell"
+    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
-    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar quickshell notch bordes redondeo"
-    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas · Waybar/QS)" ""           "tema theme quickshell waybar ${theme_keywords}"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar notch bordes redondeo"
+    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas)"           ""              "tema theme waybar ${theme_keywords}"
     emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
     emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
-    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync quickshell panel alertas"
+    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync panel alertas"
 }
 
 list_sistema() {

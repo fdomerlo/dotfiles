@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (Waybar/Rofi y Quickshell).
+# Intercambiador de temas de Hyprland (Waybar/Rofi).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/conf/theme.lua, hypr/waybar/style.css, hypr/rofi/theme.rasi,
@@ -10,9 +10,9 @@
 # Uso:
 #   theme-switch.sh                 # muestra el tema activo
 #   theme-switch.sh list            # lista los temas disponibles
-#   theme-switch.sh list-meta       # lista id|stack|polarity|label|qs_theme
+#   theme-switch.sh list-meta       # lista id|polarity|label
 #   theme-switch.sh menu            # selector con fuzzel
-#   theme-switch.sh toggle          # alterna al siguiente tema dentro del stack activo
+#   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
 #   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, kitty, GTK y Qt5/Qt6
@@ -243,14 +243,12 @@ list_themes() {
 }
 
 list_themes_meta() {
-    local t stack pol label qs_theme
+    local t pol label
     while IFS= read -r t; do
         [ -n "$t" ] || continue
-        stack="$(desktop_theme_stack "$t")"
         pol="$(desktop_theme_polarity "$t")"
         label="$(desktop_theme_label "$t")"
-        qs_theme="$(desktop_theme_prop "QS_THEME" "$t" "")"
-        printf '%s|%s|%s|%s|%s\n' "$t" "$stack" "$pol" "$label" "$qs_theme"
+        printf '%s|%s|%s\n' "$t" "$pol" "$label"
     done < <(list_themes)
 }
 
@@ -263,7 +261,7 @@ current_theme() {
 }
 
 reload_desktop() {
-    local theme="$1" prev_stack="$2" new_stack="$3" label
+    local theme="$1" label
     label="$(desktop_theme_label "$theme")"
 
     if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
@@ -273,7 +271,7 @@ reload_desktop() {
     hyprctl reload >/dev/null 2>&1 || true
 
     if [ -x "$HYPR_DIR/scripts/ui-stack-sync.sh" ]; then
-        "$HYPR_DIR/scripts/ui-stack-sync.sh" --switch "$prev_stack" "$new_stack" || true
+        "$HYPR_DIR/scripts/ui-stack-sync.sh" --restart || true
     fi
 
     pkill -USR1 -x kitty 2>/dev/null || true
@@ -288,57 +286,37 @@ apply_theme() {
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
-    local prev_theme prev_stack ui_stack missing=() f
-    prev_theme="$(current_theme || true)"
-    if [ -n "$prev_theme" ] && [ -d "$THEMES_DIR/$prev_theme" ]; then
-        prev_stack="$(desktop_theme_stack "$prev_theme")"
-    else
-        prev_stack="$(desktop_active_stack)"
-    fi
-
-    ui_stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
-    for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
+    local missing=() f
+    for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
+             rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
+             swaync/style.css swayosd/style.css \
+             waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
-    if [ "$ui_stack" = "waybar" ]; then
-        for f in rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
-                 swaync/style.css swayosd/style.css \
-                 waybar/config.jsonc waybar/style.css; do
-            [ -e "$theme_dir/$f" ] || missing+=("$f")
-        done
-    fi
     if [ "${#missing[@]}" -gt 0 ]; then
         die "al tema '$theme' le faltan: ${missing[*]}"
     fi
-
-    local new_stack
-    new_stack="$(desktop_theme_stack "$theme")"
 
     ln -sfn "$theme" "$ACTIVE_LINK"
     sync_all_apps "$theme"
 
     if [ "$reload" = "1" ]; then
-        reload_desktop "$theme" "$prev_stack" "$new_stack"
+        reload_desktop "$theme"
     fi
 
     printf 'Tema activo: %s\n' "$theme"
 }
 
 show_menu() {
-    local current choice t stack tag label
+    local current choice t _pol label
     local -a rows=()
     current="$(current_theme || true)"
     if ! command -v fuzzel >/dev/null 2>&1; then
         die "fuzzel no está instalado"
     fi
-    while IFS='|' read -r t stack _ label _; do
+    while IFS='|' read -r t _pol label; do
         [ -n "$t" ] || continue
-        if [ "$stack" = "quickshell" ]; then
-            tag="QS"
-        else
-            tag="Waybar"
-        fi
-        rows+=("$(printf '%-14s [%s · %s]' "$t" "$tag" "$label")")
+        rows+=("$(printf '%-14s [%s]' "$t" "$label")")
     done < <(list_themes_meta)
 
     choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 48 --lines "${#rows[@]}" 2>/dev/null || true)"
@@ -348,19 +326,13 @@ show_menu() {
 }
 
 toggle_theme() {
-    local current stack themes=() next t
+    local current themes=() next t
     current="$(current_theme || true)"
-    stack="$(desktop_active_stack)"
     while IFS= read -r t; do
         [ -n "$t" ] || continue
-        if [ "$(desktop_theme_stack "$t")" = "$stack" ]; then
-            themes+=("$t")
-        fi
+        themes+=("$t")
     done < <(list_themes)
 
-    if [ "${#themes[@]}" -eq 0 ]; then
-        mapfile -t themes < <(list_themes)
-    fi
     [ "${#themes[@]}" -gt 0 ] || die "no hay temas en $THEMES_DIR"
 
     next="${themes[0]}"
@@ -376,15 +348,13 @@ toggle_theme() {
 
 apply_polarity() {
     local target_polarity="$1" reload="${2:-1}"
-    local current stack family candidate t
+    local current family candidate t
     current="$(desktop_active_theme)"
-    stack="$(desktop_theme_prop "UI_STACK" "$current" "waybar")"
     family="$(family_for_theme "$current")"
     candidate=""
 
     while IFS= read -r t; do
-        if [ "$(desktop_theme_prop "UI_STACK" "$t" "waybar")" = "$stack" ] \
-           && [ "$(family_for_theme "$t")" = "$family" ] \
+        if [ "$(family_for_theme "$t")" = "$family" ] \
            && [ "$(polarity_for_theme "$t")" = "$target_polarity" ]; then
             candidate="$t"
             break
@@ -392,17 +362,15 @@ apply_polarity() {
     done < <(list_themes)
 
     if [ -z "$candidate" ]; then
-        if [ "$stack" = "quickshell" ] && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
-            candidate="qs-${target_polarity}"
-        elif [ "$target_polarity" = "dark" ] && [ -d "$THEMES_DIR/init-hud" ]; then
+        if [ "$target_polarity" = "dark" ] && [ -d "$THEMES_DIR/init-hud" ]; then
             candidate="init-hud"
-        elif command -v qs >/dev/null 2>&1 && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
-            candidate="qs-${target_polarity}"
+        elif [ -d "$THEMES_DIR/init-hud-${target_polarity}" ]; then
+            candidate="init-hud-${target_polarity}"
         else
             if command -v notify-send >/dev/null 2>&1; then
-                notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible para '$stack'" >/dev/null 2>&1 || true
+                notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible" >/dev/null 2>&1 || true
             fi
-            die "no hay un tema '$target_polarity' disponible para el stack '$stack'"
+            die "no hay un tema '$target_polarity' disponible"
         fi
     fi
     apply_theme "$candidate" "$reload"
