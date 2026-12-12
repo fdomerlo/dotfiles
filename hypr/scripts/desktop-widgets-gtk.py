@@ -209,7 +209,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-hdr {
     font-family: "JetBrains Mono", "Inter", monospace;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
@@ -220,7 +220,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-tag-pill {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
@@ -247,7 +247,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-badge {
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -255,27 +255,27 @@ window.desktop-widgets-win > overlay {
 
 .hud-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
 
 .hud-subtle {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #5c8291;
 }
 
 .hud-model {
     font-family: "Inter", "JetBrains Mono", sans-serif;
-    font-size: 11.5px;
+    font-size: 10.5px;
     color: #98bec9;
 }
 
 .hud-big {
     font-family: "JetBrains Mono", monospace;
-    font-size: 25.5px;
+    font-size: 23px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -283,7 +283,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-med {
     font-family: "JetBrains Mono", monospace;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -291,7 +291,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #98bec9;
@@ -299,7 +299,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -307,7 +307,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -315,14 +315,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 9px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
 
 .hud-donut-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #5c8291;
@@ -330,7 +330,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #5c8291;
@@ -338,7 +338,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -346,7 +346,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #d8f3f8;
@@ -354,14 +354,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-name {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #d8f3f8;
 }
 
 .hud-proc-cpu {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
@@ -369,7 +369,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-mem {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #5c8291;
 }
@@ -394,7 +394,7 @@ window.desktop-widgets-win > overlay {
 }
 .hud-pill-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.4px;
     color: #5c8291;
@@ -405,7 +405,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-pill-det {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #98bec9;
 }
@@ -648,7 +648,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-hdr {
     font-family: "JetBrains Mono", "Inter", monospace;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
@@ -659,7 +659,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-tag-pill {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
@@ -686,7 +686,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-badge {
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -694,27 +694,27 @@ window.desktop-widgets-win > overlay {
 
 .hud-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
 
 .hud-subtle {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #4f6f7e;
 }
 
 .hud-model {
     font-family: "Inter", "JetBrains Mono", sans-serif;
-    font-size: 11.5px;
+    font-size: 10.5px;
     color: #355362;
 }
 
 .hud-big {
     font-family: "JetBrains Mono", monospace;
-    font-size: 25.5px;
+    font-size: 23px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -722,7 +722,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-med {
     font-family: "JetBrains Mono", monospace;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -730,7 +730,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #355362;
@@ -738,7 +738,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-ruler-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -746,7 +746,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -754,14 +754,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-donut-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
+    font-size: 9px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
 
 .hud-donut-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
+    font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #4f6f7e;
@@ -769,7 +769,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: #4f6f7e;
@@ -777,7 +777,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-sub {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -785,7 +785,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-therm-val {
     font-family: "JetBrains Mono", monospace;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #0f212b;
@@ -793,14 +793,14 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-name {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #0f212b;
 }
 
 .hud-proc-cpu {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: #355362;
@@ -808,7 +808,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-proc-mem {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #4f6f7e;
 }
@@ -833,7 +833,7 @@ window.desktop-widgets-win > overlay {
 }
 .hud-pill-lbl {
     font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.4px;
     color: #4f6f7e;
@@ -844,7 +844,7 @@ window.desktop-widgets-win > overlay {
 
 .hud-pill-det {
     font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-variant-numeric: tabular-nums;
     color: #355362;
 }
@@ -2479,11 +2479,11 @@ class PsiEqualizerArea(Gtk.DrawingArea):
         # + 4 márgenes) manteniendo el mismo alto y la tipografía C/M/I.
         bar_w = max(8.0, min(24.0, w * 0.16))
         gap = max(6.0, (w - 3.0 * bar_w) / 4.0)
-        bar_h = max(14.0, h - 14)
+        bar_h = max(14.0, h - 13)
         items = [("C", self.cpu_psi), ("M", self.mem_psi), ("I", self.io_psi)]
 
         cr.select_font_face("JetBrains Mono", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(9.5)
+        cr.set_font_size(8.5)
 
         for idx, (key, val) in enumerate(items):
             x = gap + idx * (bar_w + gap)
