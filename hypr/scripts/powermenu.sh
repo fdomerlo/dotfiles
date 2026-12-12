@@ -107,7 +107,7 @@ confirm_action() {
         -p "Confirmar" \
         -mesg "$header" \
         -selected-row 0 \
-        -theme-str 'window { width: 460px; } textbox-header { content: "◈ INIT // POWER_CONTROL :: CONFIRM DIRECTIVE"; } listview { columns: 2; lines: 1; }' \
+        -theme-str 'window { width: 460px; } textbox-header { content: "◈ INIT // POWER_CONTROL :: CONFIRM DIRECTIVE"; } listview { columns: 2; }' \
         "${tone_args[@]}" || true)"
 
     [ "$idx" = "1" ]
