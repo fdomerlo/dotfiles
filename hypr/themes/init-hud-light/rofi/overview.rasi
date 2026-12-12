@@ -5,21 +5,22 @@
 * {
     bg:            #e8eff3ea;
     msg-bg:        #f3f7f9d9;
-    card-bg:       #f3f7f9c4;
+    card-bg:       #ffffffe6;
     hairline:      #00768a38;
+    card-rim:      #00768a4d;
     window-rim:    #00768a66;
     fg:            #0f212bff;
-    fg-muted:      #4f6f7eff;
-    cyan-core:     #00768aff;
+    teal-text:     #005f70ff;
     amber:         #b85600ff;
-    sel-bg:        #b856001f;
+    amber-text:    #8f4000ff;
+    sel-bg:        #b8560012;
 
-    active-bg:     #00768a1a;
+    active-bg:     #00768a12;
     active-border: #b85600ff;
-    active-fg:     #00768aff;
+    active-fg:     #005f70ff;
 
     empty-bg:      #dde6ecb8;
-    empty-fg:      #4f6f7eff;
+    empty-fg:      #355362ff;
 
     font: "JetBrains Mono 14px";
     background-color: transparent;
@@ -35,7 +36,7 @@ window {
     width: 960px;
     height: 450px;
     background-color: @bg;
-    border: 1px solid;
+    border: 1px;
     border-color: @window-rim;
     border-radius: 2px;
 }
@@ -52,7 +53,7 @@ textbox-header {
     border: 0px 0px 1px 0px;
     border-color: @hairline;
     font: "JetBrains Mono Bold 14px";
-    text-color: @cyan-core;
+    text-color: @teal-text;
     content: "◈ INIT // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
 }
 
@@ -64,7 +65,7 @@ message {
 }
 
 textbox {
-    text-color: @cyan-core;
+    text-color: @teal-text;
     horizontal-align: 0.5;
     vertical-align: 0.5;
 }
@@ -83,7 +84,8 @@ listview {
 
 element {
     padding: 14px 12px;
-    border: 0px;
+    border: 1px;
+    border-color: @card-rim;
     border-radius: 2px;
     cursor: pointer;
     children: [ "element-text" ];
@@ -92,15 +94,15 @@ element {
 element normal.normal,
 element alternate.normal {
     background-color: @card-bg;
-    border: 0px 0px 1px 0px;
-    border-color: @hairline;
+    border: 1px;
+    border-color: @card-rim;
     text-color: @fg;
 }
 
 element normal.active,
 element alternate.active {
     background-color: @active-bg;
-    border: 0px 0px 2px 0px;
+    border: 1px 1px 2px 1px;
     border-color: @active-border;
     text-color: @active-fg;
 }
@@ -118,7 +120,7 @@ element selected.urgent {
     background-color: @sel-bg;
     border: 0px 0px 0px 3px;
     border-color: @amber;
-    text-color: @amber;
+    text-color: @amber-text;
 }
 
 element-text {

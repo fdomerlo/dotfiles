@@ -5,22 +5,21 @@
 * {
     bg:            #e8eff3ea;
     msg-bg:        #f3f7f9d9;
-    card-bg:       #f3f7f9c4;
+    card-bg:       #ffffffe6;
     hairline:      #00768a38;
+    card-rim:      #00768a4d;
     window-rim:    #00768a66;
     fg:            #0f212bff;
-    fg-muted:      #4f6f7eff;
-    cyan-core:     #00768aff;
-    sel-fg:        #f3f7f9ff;
+    teal-text:     #005f70ff;
 
     warn:          #b85600ff;
-    warn-bg:       #b856001a;
-    warn-sel:      #b85600ff;
-    warn-sel-fg:   #ffffffff;
+    warn-text:     #8f4000ff;
+    warn-bg:       #b8560012;
 
     danger:        #cc193bff;
-    danger-bg:     #fae0e5e6;
-    danger-sel:    #cc193bff;
+    danger-text:   #b31232ff;
+    danger-bg:     #b3123212;
+    danger-sel:    #b31232ff;
     danger-sel-fg: #ffffffff;
 
     font: "JetBrains Mono 14px";
@@ -57,7 +56,7 @@ textbox-header {
     border-color: @hairline;
     /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
     font: "JetBrains Mono Bold 14px";
-    text-color: @cyan-core;
+    text-color: @teal-text;
     content: "◈ INIT // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
 }
 
@@ -69,7 +68,7 @@ message {
 }
 
 textbox {
-    text-color: @cyan-core;
+    text-color: @teal-text;
     horizontal-align: 0.5;
     vertical-align: 0.5;
 }
@@ -86,7 +85,8 @@ listview {
 
 element {
     padding: 15px 6px;
-    border: 0px;
+    border: 1px;
+    border-color: @card-rim;
     border-radius: 2px;
     cursor: pointer;
     children: [ "element-text" ];
@@ -95,41 +95,45 @@ element {
 element normal.normal,
 element alternate.normal {
     background-color: @card-bg;
-    border: 0px;
+    border: 1px;
+    border-color: @card-rim;
     text-color: @fg;
 }
 
 element selected.normal {
-    background-color: @warn-sel;
-    border: 0px;
-    text-color: @warn-sel-fg;
+    background-color: @warn-bg;
+    border: 1px;
+    border-color: @warn;
+    text-color: @warn-text;
 }
 
 element normal.active,
 element alternate.active {
     background-color: @warn-bg;
-    border: 0px 0px 2px 0px;
+    border: 1px 1px 2px 1px;
     border-color: @warn;
-    text-color: @warn;
+    text-color: @warn-text;
 }
 
 element selected.active {
-    background-color: @warn-sel;
-    border: 0px;
-    text-color: @warn-sel-fg;
+    background-color: @warn-bg;
+    border: 1px 1px 2px 1px;
+    border-color: @warn;
+    text-color: @warn-text;
 }
 
 element normal.urgent,
 element alternate.urgent {
     background-color: @danger-bg;
-    border: 0px 0px 2px 0px;
+    border: 1px 1px 2px 1px;
     border-color: @danger;
-    text-color: @danger;
+    text-color: @danger-text;
 }
 
 element selected.urgent {
     background-color: @danger-sel;
-    border: 0px;
+    border: 1px;
+    border-color: @danger-sel;
     text-color: @danger-sel-fg;
 }
 

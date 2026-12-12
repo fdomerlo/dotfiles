@@ -1,29 +1,35 @@
 /* ==============================================================================
    SwayNC - Init-HUD Light (Tactical Daylight HUD)
-   Tarjetas claras (#f3f7f9 sobre #e8eff3), tipografía Inter + JetBrains Mono,
-   borde direccional izquierdo de 2px (teal -> ámbar en foco -> carmesí crítico).
+   Tarjetas blancas sobre lienzo mineral (#e8eff3), tipografía Inter + JetBrains Mono.
+   Borde direccional izquierdo de 2px: teal en interacción -> carmesí crítico.
+   Elevación clara = hairline + sombra suave (sin glow).
    ============================================================================== */
 
-@define-color cc-bg rgba(232, 239, 243, 0.90);
-@define-color hairline rgba(0, 118, 138, 0.24);
-@define-color noti-bg rgba(243, 247, 249, 0.92);
-@define-color noti-bg-opaque rgb(243, 247, 249);
+@define-color cc-bg rgba(232, 239, 243, 0.92);
+@define-color hairline rgba(0, 118, 138, 0.26);
+@define-color noti-bg rgba(255, 255, 255, 0.95);
+@define-color noti-bg-opaque rgb(255, 255, 255);
 @define-color noti-bg-darker rgb(221, 230, 236);
-@define-color noti-bg-hover rgba(210, 227, 234, 0.96);
-@define-color noti-bg-hover-opaque rgb(210, 227, 234);
+@define-color noti-bg-hover rgba(0, 118, 138, 0.07);
+@define-color noti-bg-hover-opaque rgb(238, 245, 248);
 @define-color noti-bg-focus rgba(184, 86, 0, 0.10);
 @define-color noti-close-bg rgba(221, 230, 236, 0.85);
-@define-color noti-close-bg-hover rgba(204, 25, 59, 0.92);
+@define-color noti-close-bg-hover rgba(179, 18, 50, 0.92);
 @define-color text-color #0f212b;
 @define-color text-muted #355362;
 @define-color text-color-disabled #4f6f7e;
-@define-color bg-selected rgba(184, 86, 0, 0.14);
+@define-color bg-selected rgba(184, 86, 0, 0.10);
 @define-color noti-bg-alt rgba(232, 239, 243, 0.92);
 @define-color cyan-core #00768a;
 @define-color cyan-soft rgba(0, 118, 138, 0.80);
 @define-color teal-mid #005f70;
+@define-color teal-text #005f70;
 @define-color amber-signal #b85600;
+@define-color amber-text #8f4000;
 @define-color crimson-alert #cc193b;
+@define-color crimson-text #b31232;
+@define-color emerald-ok #0b8057;
+@define-color emerald-text #086b48;
 
 * {
   font-family: "Inter", "Symbols Nerd Font", sans-serif;
@@ -76,7 +82,7 @@
 
 .notification-row .notification-background .notification:hover {
   background: @noti-bg-hover;
-  border-left: 2px solid @amber-signal;
+  border-left: 2px solid @cyan-core;
 }
 
 .notification-row .notification-background .notification.low,
@@ -86,17 +92,17 @@
 
 .notification-row .notification-background .notification.low:hover,
 .notification-row .notification-background .notification.normal:hover {
-  border-left: 2px solid @amber-signal;
+  border-left: 2px solid @cyan-core;
 }
 
 .notification-row .notification-background .notification.critical {
-  background: rgba(250, 224, 229, 0.96);
-  border: 1px solid rgba(204, 25, 59, 0.50);
+  background: rgba(253, 241, 243, 0.96);
+  border: 1px solid rgba(179, 18, 50, 0.45);
   border-left: 2px solid @crimson-alert;
 }
 
 .notification-row .notification-background .notification.critical .summary {
-  color: @crimson-alert;
+  color: @crimson-text;
 }
 
 .notification-row .notification-background .notification .notification-action,
@@ -112,8 +118,8 @@
 
 .notification-row .notification-background .notification .notification-action:hover,
 .notification-row .notification-background .notification .notification-default-action:hover {
-  background: rgba(184, 86, 0, 0.12);
-  color: @amber-signal;
+  background: rgba(0, 118, 138, 0.08);
+  color: @teal-text;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content {
@@ -176,7 +182,7 @@
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-entry {
   background: @noti-bg-darker;
   color: @text-color;
-  caret-color: @amber-signal;
+  caret-color: @cyan-core;
   border: none;
   border-bottom: 1px solid @hairline;
 }
@@ -185,7 +191,7 @@
   margin-left: 4px;
   background: rgba(0, 118, 138, 0.14);
   border: none;
-  color: @cyan-core;
+  color: @teal-text;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button:disabled {
@@ -194,7 +200,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button:hover {
-  background: @amber-signal;
+  background: @teal-mid;
   color: #ffffff;
 }
 
@@ -218,7 +224,7 @@
   font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
   font-size: 14px;
   font-weight: 600;
-  color: @cyan-core;
+  color: @teal-text;
 }
 
 .notification-group.collapsed .notification-row .notification {
@@ -237,13 +243,13 @@
 .control-center {
   background-color: @cc-bg;
   background-image:
-    linear-gradient(rgba(0, 118, 138, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 118, 138, 0.045) 1px, transparent 1px);
+    linear-gradient(rgba(0, 118, 138, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 118, 138, 0.035) 1px, transparent 1px);
   background-size: 18px 18px;
   color: @text-color;
   border: 1px solid @hairline;
   border-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect x='0.5' y='0.5' width='23' height='23' fill='none' stroke='%2300768a' stroke-opacity='0.24' stroke-width='1'/%3E%3Cpath d='M0.5 7V0.5H7 M17 0.5H23.5V7 M0.5 17V23.5H7 M17 23.5H23.5V17' fill='none' stroke='%2300768a' stroke-opacity='0.72' stroke-width='1.5'/%3E%3C/svg%3E") 8 / 8px stretch;
-  border-top: 2px solid @amber-signal;
+  border-top: 2px solid @cyan-core;
   padding: 8px;
 }
 
@@ -262,7 +268,7 @@
 
 .control-center .control-center-list .notification .notification-default-action:hover,
 .control-center .control-center-list .notification .notification-action:hover {
-  background-color: rgba(184, 86, 0, 0.12);
+  background-color: rgba(0, 118, 138, 0.08);
 }
 
 .blank-window,
@@ -278,7 +284,7 @@
 
 .widget-title {
   font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-  color: @cyan-core;
+  color: @teal-text;
   margin: 8px;
   font-size: 14px;
   font-weight: bold;
@@ -289,15 +295,15 @@
   font-family: "JetBrains Mono", monospace;
   font-size: 14px;
   padding: 5px 12px;
-  color: @amber-signal;
+  color: @teal-text;
   text-shadow: none;
-  background: rgba(184, 86, 0, 0.12);
+  background: rgba(0, 118, 138, 0.10);
   border: none;
   box-shadow: none;
 }
 
 .widget-title > button:hover {
-  background: @amber-signal;
+  background: @teal-mid;
   color: #ffffff;
 }
 
@@ -343,7 +349,7 @@
   margin: 8px 10px;
   background-color: @mpris-album-art-overlay;
   border: 1px solid @hairline;
-  border-left: 2px solid @amber-signal;
+  border-left: 2px solid @cyan-core;
   box-shadow: none;
 }
 
@@ -353,13 +359,13 @@
 
 .widget-mpris .widget-mpris-player .widget-mpris-album-art {
   box-shadow: none;
-  opacity: 0.22;
+  opacity: 0.34;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-title {
   font-weight: bold;
   font-size: 14px;
-  color: @cyan-core;
+  color: @teal-text;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-subtitle {
@@ -369,7 +375,7 @@
 
 .widget-mpris .widget-mpris-player > box > button:hover {
   background-color: @mpris-button-hover;
-  color: @amber-signal;
+  color: @teal-text;
 }
 
 .widget-buttons-grid {
@@ -394,15 +400,15 @@
 
 .widget-buttons-grid > flowbox > flowboxchild > button:hover {
   background: @noti-bg-hover;
-  color: @amber-signal;
-  border-color: @amber-signal;
+  color: @teal-text;
+  border-color: @cyan-soft;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button.active,
 .widget-buttons-grid > flowbox > flowboxchild > button:checked {
-  background: rgba(11, 128, 87, 0.15);
-  color: #0b8057;
-  border-color: #0b8057;
+  background: rgba(11, 128, 87, 0.12);
+  color: @emerald-text;
+  border-color: @emerald-ok;
   font-weight: 700;
 }
 
@@ -440,9 +446,9 @@
 .widget-inhibitors > button {
   font-size: 14px;
   padding: 5px 12px;
-  color: @amber-signal;
+  color: @amber-text;
   text-shadow: none;
-  background: rgba(184, 86, 0, 0.12);
+  background: rgba(184, 86, 0, 0.10);
   border: none;
   box-shadow: none;
 }
@@ -461,12 +467,12 @@
 
 .widget-volume scale highlight,
 .widget-backlight scale highlight {
-  background: linear-gradient(90deg, #00768a, #b85600);
+  background: linear-gradient(90deg, #005f70, #00768a);
 }
 
 .widget-volume scale slider,
 .widget-backlight scale slider {
-  background: @amber-signal;
+  background: @cyan-core;
 }
 
 :root {
@@ -480,7 +486,10 @@
 
 .notification-row .notification-background .notification,
 .control-center .control-center-list .notification,
-.widget-mpris .widget-mpris-player,
+.widget-mpris .widget-mpris-player {
+  box-shadow: 0 1px 2px rgba(15, 33, 43, 0.10), 0 8px 24px rgba(15, 33, 43, 0.07);
+}
+
 .widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
   box-shadow: none;
 }
