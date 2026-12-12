@@ -35,8 +35,9 @@ window {
     anchor: center;
     width: 660px;
     /* Altura fija: con Rofi 2.0 y listview fixed-height/dynamic:false, el
-       auto-height deja la lista con 0 px y las tarjetas no se dibujan. */
-    height: 235px;
+       auto-height deja la lista con 0 px y las tarjetas no se dibujan.
+       250px cubre el mensaje de dos líneas del script + tarjetas con borde. */
+    height: 250px;
     background-color: @bg;
     border: 1px solid;
     border-color: @window-rim;
