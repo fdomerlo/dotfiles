@@ -56,7 +56,7 @@ textbox-header {
     border-color: @hairline;
     font: "JetBrains Mono Bold 14px";
     text-color: @teal-text;
-    content: "◈ INIT // COMMAND_EXEC   ::   NODE.01   ::   STATUS [ NOMINAL ]";
+    content: "◈ INIT // COMMAND_EXEC  ::  NODE.01  ::  STATUS [ NOMINAL ]";
 }
 
 inputbar {

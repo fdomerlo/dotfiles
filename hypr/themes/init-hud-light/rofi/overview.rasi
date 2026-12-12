@@ -54,7 +54,7 @@ textbox-header {
     border-color: @hairline;
     font: "JetBrains Mono Bold 14px";
     text-color: @teal-text;
-    content: "◈ INIT // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
+    content: "◈ INIT // STRATEGY_GRID  ::  WORKSPACE MATRIX  ::  SECTOR SCAN";
 }
 
 message {

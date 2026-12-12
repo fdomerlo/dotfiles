@@ -59,7 +59,7 @@ textbox-header {
     /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
     font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
-    content: "◈ INIT // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
+    content: "◈ INIT // POWER_CONTROL  ::  AUTH LEVEL 01  ::  CONFIRM DIRECTIVE";
 }
 
 message {
