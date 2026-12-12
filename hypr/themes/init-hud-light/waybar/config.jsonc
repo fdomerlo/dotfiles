@@ -102,7 +102,7 @@
     "return-type": "json",
     "interval": 30,
     "signal": 9,
-    "on-click": "~/.config/hypr/scripts/launcher-toggle.sh dev",
+    "on-click": "~/.config/hypr/scripts/toggle-menu.sh 'Asistente IA' ~/.config/hypr/scripts/ai-menu.sh",
     "on-click-middle": "~/.config/hypr/scripts/ai.sh open",
     "on-click-right": "~/.config/hypr/scripts/ai.sh ask",
     "tooltip": true

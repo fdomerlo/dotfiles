@@ -102,17 +102,10 @@ list_dev() {
         fi
     done
 
+    emit_row "ai-menu"       "󰙵" "Menú IA (acciones rápidas)"                ""              "ia ai menu asistente acciones rapidas"
     emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          ""              "ia ai preguntar ask consulta asistente prompt rapido"
     emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI rápida)"             ""              "ia ai preguntar tui mini hydrogen rapido chat"
     emit_row "ai-open"       "󰆍" "$open_title"                                "Super+Shift+I" "opencode antigravity agy agente ia ai terminal code"
-    emit_row "ai-explain"    "󰆧" "IA: Explicar texto (selección / clip)"      "Super+Ctrl+I"  "ia explicar seleccion portapapeles texto"
-    emit_row "ai-error"      "󰀪" "IA: Explicar error (portapapeles)"          ""              "ia explicar error falla traza log portapapeles"
-    emit_row "ai-window"     "󰈈" "IA: Analizar ventana activa"                ""              "ia ventana activa captura screenshot analizar"
-    emit_row "ai-image"      "󰋩" "IA: Analizar imagen del portapapeles"       ""              "ia imagen captura portapapeles analizar"
-    emit_row "ai-summarize"  "󰊄" "IA: Resumir portapapeles"                   ""              "ia resumir texto viñetas portapapeles"
-    emit_row "ai-translate"  "󰗊" "IA: Traducir portapapeles (ES ↔ EN)"        ""              "ia traducir ingles español portapapeles"
-    emit_row "ai-diff"       "󰊢" "IA: Revisar cambios Git (repo activo)"      ""              "ia git diff revisar cambios codigo"
-    emit_row "ai-commit"     "󰜘" "IA: Generar mensaje de commit"              ""              "ia git commit mensaje conventional"
     emit_row "ai-backend"    "󰔡" "Cambiar motor IA (actual: $backend_label)"  ""              "ia motor backend opencode antigravity cambiar"
     if [ "$is_agy" -eq 1 ]; then
         emit_row "ai-model"  "󰓅" "Modelo Antigravity (actual: $model_label)"  ""              "ia modelo hydrogen pro antigravity"
@@ -203,7 +196,7 @@ list_estilo() {
         [ "$nl_val" = "on" ] && nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "appearance-menu" "󰏘" "Apariencia rápida (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
+    emit_row "appearance-menu" "󰏘" "Menú Apariencia (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
     emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar notch bordes redondeo"
     emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas)"           ""              "tema theme waybar ${theme_keywords}"
@@ -253,17 +246,10 @@ list_sistema() {
 run_action() {
     case "$1" in
         # Dev & IA
+        ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Asistente IA' "$SCRIPTS/ai-menu.sh" ;;
         ai-ask)        detach "$SCRIPTS/ai.sh" ask ;;
         ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
         ai-open)       detach "$SCRIPTS/ai.sh" open ;;
-        ai-explain)    detach "$SCRIPTS/ai.sh" explain ;;
-        ai-error)      detach "$SCRIPTS/ai.sh" error ;;
-        ai-window)     detach_delayed 0.22 "$SCRIPTS/ai.sh" window ;;
-        ai-image)      detach "$SCRIPTS/ai.sh" image ;;
-        ai-summarize)  detach "$SCRIPTS/ai.sh" summarize ;;
-        ai-translate)  detach "$SCRIPTS/ai.sh" translate ;;
-        ai-diff)       detach "$SCRIPTS/ai.sh" diff ;;
-        ai-commit)     detach "$SCRIPTS/ai.sh" commit ;;
         ai-backend)    detach "$SCRIPTS/ai.sh" backend toggle ;;
         ai-model)      detach "$SCRIPTS/ai.sh" model next ;;
         ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;

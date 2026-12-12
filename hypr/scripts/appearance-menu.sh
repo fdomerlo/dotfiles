@@ -119,9 +119,14 @@ done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
 case "$current_theme" in
     init-hud|init-hud-light)
-        header_tag="◈ INIT // APPEARANCE_CFG   ::   THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
+        header_tag="◈ INIT // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]   ::   GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-        theme_override="window { width: 640px; height: 700px; } mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } textbox-header { content: \"${header_tag}\"; } entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
+        theme_override="window { width: 640px; height: 700px; }
+mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
+textbox-header { content: \"${header_tag}\"; }
+entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; }
+listview { lines: 12; fixed-height: true; dynamic: false; }
+textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
         ;;
     *)
         mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"

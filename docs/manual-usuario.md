@@ -356,17 +356,21 @@ solo cuando lo pedís.
 | Acción | Cómo |
 | :--- | :--- |
 | Pestaña **Dev & IA** | `Super+Shift+A` |
+| Menú IA independiente | Click izquierdo en el indicador **IA** de Waybar, o **Menú IA** desde **Dev & IA** |
 | Abrir TUI del motor activo | `Super+Shift+I` |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
-| Pregunta rápida con streaming | `ai ask` o desde **Dev & IA** |
+| Pregunta rápida con streaming | `ai ask`, desde el menú IA o desde **Dev & IA** |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`c` abre OpenCode standalone) |
 | Servicio de fondo | `oc-on`, `oc-off`, `oc-st` |
-| Cambiar motor / modelo | `ai backend toggle`, `ai model next` o **Dev & IA** |
+| Cambiar motor / modelo | `ai backend toggle`, `ai model next`, menú IA o **Dev & IA** |
 | Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ask ...` |
 
-Acciones disponibles en **Dev & IA**: preguntar, explicar error, analizar la
-ventana activa o una imagen del portapapeles, resumir, traducir, revisar el diff
-del repo Git activo y generar un mensaje de commit. También funcionan por pipe:
+El menú IA independiente concentra las acciones propias de IA: explicar texto o
+error, analizar la ventana activa o una imagen del portapapeles, resumir,
+traducir, revisar el diff del repo Git activo y generar un mensaje de commit.
+Mantiene también los accesos compartidos de pregunta, apertura, motor y modelo.
+La pestaña global **Dev & IA** conserva esos accesos compartidos y el control del
+servicio. Las acciones también funcionan por pipe:
 
 ```bash
 git diff | ai commit

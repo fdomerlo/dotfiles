@@ -64,7 +64,7 @@ else
     svc_line="Servicio OpenCode: apagado (modo independiente)"
 fi
 
-tooltip="${motor_line}"$'\n'"${svc_line}"$'\n'"Click izq.: Pestaña Dev & IA · Click medio: Abrir TUI · Click der.: Pregunta rápida"
+tooltip="${motor_line}"$'\n'"${svc_line}"$'\n'"Click izq.: Menú IA · Click medio: Abrir TUI · Click der.: Pregunta rápida"
 tooltip_pango="${tooltip//&/&amp;}"
 tooltip_pango="${tooltip_pango//</&lt;}"
 tooltip_pango="${tooltip_pango//>/&gt;}"

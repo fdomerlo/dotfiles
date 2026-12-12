@@ -128,7 +128,8 @@ y la integración con el escritorio es una capa de curaduría: atajos, menús y 
 
 | Acción | Cómo |
 | :--- | :--- |
-| Pestaña `Dev & IA` (acciones IA) | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
+| Pestaña `Dev & IA` (accesos globales de IA) | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
+| Menú IA independiente (acciones `IA: ...`) | Click izquierdo en el indicador `󰚩 IA` de Waybar (o **Menú IA** desde `Dev & IA`) |
 | Abrir TUI de OpenCode / Antigravity | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre `Dev & IA`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`opencode mini --standalone`) |
@@ -148,9 +149,11 @@ auto-iniciarlo, y rutea el modelo por tarea salvo override con `AI_MODEL`.
 Así, el servicio de fondo de OpenCode queda **apagado** por defecto. El
 indicador `󰚩 IA` de Waybar está siempre visible: atenuado cuando trabaja en
 modo independiente y en verde cuando el servicio corre. El clic izquierdo abre
-la pestaña `Dev & IA` de Rofi (`launcher-toggle.sh dev`), el clic medio abre la TUI (`ai.sh open`) y el clic
-derecho lanza una pregunta rápida (`ai.sh ask`); el servicio se controla bajo
-demanda con `oc-on`/`oc-off`, `ai.sh service` o desde `Dev & IA`. Los
+el menú IA independiente (`ai-menu.sh`), con las acciones `IA: ...` y accesos
+rápidos de pregunta, motor y modelo; el clic medio abre la TUI (`ai.sh open`) y
+el clic derecho lanza una pregunta rápida (`ai.sh ask`). Desde `Dev & IA` se
+mantiene el acceso global al menú IA, junto con los accesos compartidos y el
+control del servicio bajo demanda con `oc-on`/`oc-off` o `ai.sh service`. Los
 alias `c`, `cc` y `cm` pasan `--standalone` para no levantar el servicio
 accidentalmente.
 
