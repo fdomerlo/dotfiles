@@ -28,7 +28,7 @@ window#osd label,
 window#osd label.title-4 {
     color: #0f212b;
     font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
     letter-spacing: 0.6px;
 }

@@ -148,7 +148,6 @@ El menú rápido de apariencia (`Super+Shift+T`, también `Super+Alt+T`) reúne:
   (gaps y barra flotante);
 - siguiente **wallpaper** y **luz nocturna** (4000 K);
 - mostrar/ocultar y **editar** los widgets de escritorio;
-- **escala tipográfica** de la estación;
 - selector directo de todos los temas disponibles.
 
 ### Temas
@@ -177,34 +176,21 @@ El menú rápido de apariencia (`Super+Shift+T`, también `Super+Alt+T`) reúne:
 - El estilo del bloqueo se elige desde **Estilo → Estilo de pantalla de bloqueo**
   o con `~/.config/hypr/scripts/lockscreen-switch.sh menu`.
 
-### Escala tipográfica
+### Tipografía y escala de pantalla
 
-Cada estación puede ajustar el tamaño de fuente sin tocar el repo. La base
-`1.00x` es el diseño canónico (UI de 10 pt en un panel ~100 PPI a escala 1):
-las alturas del layout no escalan, así que alejarse de `1.00x` puede recortar
-contenido en el bento, la barra o los menús.
+Todos los temas usan un **estándar único estilo GNOME (11 pt / 14 px)** sin
+reescritura de CSS en runtime:
 
-```bash
-devctl typography status          # estado actual y superficies afectadas
-devctl typography set normal      # 1.00x · 10 pt (base de diseño)
-devctl typography set large       # 1.10x · 11 pt (≈ Adwaita 11 / GNOME)
-devctl typography set small       # 0.90x · 9 pt
-devctl typography set 1.15        # factor explícito (0.80–1.60)
-devctl typography set 11pt        # tamaño objetivo (contra la base del tema)
-devctl typography set +           # subir 0.05
-devctl typography menu            # selector interactivo
-```
+- **GTK / Qt:** `Inter 11` (`JetBrains Mono 11` monoespaciada).
+- **Kitty:** `JetBrains Mono 11.0` unificado en todos los temas.
+- **Waybar, SwayNC, SwayOSD, Rofi y Fuzzel:** `14 px` (o `11 pt` en Fuzzel de
+  los temas `qs-*`).
+- **Widgets Bento:** calibrados directamente a esa base fija.
 
-Presets: `normal` (1.00), `large` (1.10) y `small` (0.90); los alias v1
-(`theme`, `compact`, `gnome`, `xl`) siguen funcionando. Se aplica en vivo solo
-a fuentes de GTK/Qt, Kitty, Waybar/SwayNC y widgets; SwayOSD, Rofi/Fuzzel y
-Quickshell mantienen tamaño fijo. Se guarda en
-`~/.config/hypr/typography.json` con `scaleVersion: 2` (los archivos v1 se
-migran solos al leerlos).
-
-La densidad de pantalla (PPI) **no** se ajusta acá: se resuelve con la escala
-por monitor en `~/.config/hypr/conf/local.lua` (`monitor-scale.sh --lua`), que
-el compositor aplica a todo el layout por igual.
+Las diferencias físicas entre monitores (por ejemplo, laptop HiDPI frente a
+monitor de escritorio) se resuelven únicamente con `scale` por salida en
+`~/.config/hypr/conf/local.lua` (`monitor-scale.sh --lua`), que el compositor
+aplica de forma proporcional a todo el escritorio.
 
 ---
 
@@ -477,10 +463,8 @@ Estos archivos son locales y no se versionan:
 | `~/.config/git/local.gitconfig` | Identidad Git, firma | Inmediato |
 | `~/.config/hypr/conf/local.lua` | Monitores, escalas, binds y ajustes por equipo | `devctl refresh` o `hyprctl reload` |
 | `~/.config/hypr/widgets.json` | Widgets GTK/Waybar (posición, monitor, Bento, opacidad, alertas) | `widgets-toggle.sh` o editor Bento |
-| `~/.config/hypr/typography.json` | Escala tipográfica | `devctl typography set ...` |
 | `~/.config/waybar/local.jsonc` | Módulos o formato de Waybar | `devctl refresh` |
 | `~/.config/quickshell/local.json` | Barra/notch, backend IA y widgets Quickshell | Recarga automática de Quickshell |
-| `~/.config/kitty/local.conf` | Tamaño de fuente local de Kitty | Automático al abrir terminal |
 | `~/.config/hypr/wallpapers/` | Wallpapers propios (opcional por tema) | `Super+W` / daemon de rotación |
 | `~/.config/opencode/ai-backend.json` | Motor y modelo de IA (sin credenciales) | Inmediato |
 
@@ -642,7 +626,6 @@ git -C ~/.dotfiles stash pop
 | `~/.config/hypr/conf/` | Configuración Lua de Hyprland y `local.lua` |
 | `~/.config/hypr/themes/active` | Symlink al tema activo |
 | `~/.config/hypr/widgets.json` | Configuración local de widgets GTK/Waybar |
-| `~/.config/hypr/typography.json` | Escala tipográfica local |
 | `~/.config/quickshell/local.json` | Preferencias locales de Quickshell |
 | `~/.config/opencode/` | Configuración y credenciales de OpenCode (fuera de Git) |
 | `~/Proyectos` | Directorio de proyectos (`pdir`) |

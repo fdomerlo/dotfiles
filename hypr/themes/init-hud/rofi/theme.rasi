@@ -1,6 +1,6 @@
 /* ==============================================================================
  * Rofi 2.0 - Init-HUD (INIT ECHO · Territory Studio / Cantina Creative)
- * Cristal oscuro (#071017), tipografía entera nítida (12px) y foco ámbar (#FF9E2C).
+ * Cristal oscuro (#071017), tipografía entera nítida (14px) y foco ámbar (#FF9E2C).
  * ============================================================================== */
 
 * {
@@ -20,7 +20,7 @@
     crimson:     #ff2a4bff;
     crimson-bg:  #2d0a12d9;
 
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -50,7 +50,7 @@ textbox-header {
     padding: 0px 2px 8px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 12px";
+    font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
     content: "◈ INIT // COMMAND_EXEC   ::   NODE.01   ::   STATUS [ NOMINAL ]";
 }
@@ -67,7 +67,7 @@ inputbar {
 }
 
 prompt {
-    font: "JetBrains Mono Bold 12px";
+    font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
     vertical-align: 0.5;
 }
@@ -75,13 +75,13 @@ prompt {
 textbox-prompt-colon {
     expand: false;
     str: "::";
-    font: "JetBrains Mono Bold 12px";
+    font: "JetBrains Mono Bold 14px";
     text-color: @amber;
     vertical-align: 0.5;
 }
 
 entry {
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     placeholder: "QUERY // APPS · WINDOWS · DEV · SYSTEM...";
     placeholder-color: @fg-subtle;
     text-color: @fg;
@@ -111,7 +111,7 @@ button {
 }
 
 button selected {
-    font: "JetBrains Mono Bold 12px";
+    font: "JetBrains Mono Bold 14px";
     background-color: @bg-wash;
     border: 0px 0px 2px 0px;
     border-color: @amber;
@@ -176,7 +176,7 @@ element selected.urgent {
 }
 
 element-text {
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     background-color: transparent;
     text-color: inherit;
     vertical-align: 0.5;
@@ -193,7 +193,7 @@ textbox-hints {
     padding: 8px 2px 0px 2px;
     border: 1px 0px 0px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     text-color: @fg-subtle;
     horizontal-align: 0.5;
     vertical-align: 0.5;

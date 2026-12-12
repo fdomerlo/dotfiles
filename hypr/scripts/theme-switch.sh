@@ -119,39 +119,6 @@ sync_yazi_theme() {
     ln -sfn "$src" "$yazi_cfg/theme.toml"
 }
 
-sync_kitty_local() {
-    local theme="$1"
-    local kitty_dir="${XDG_CONFIG_HOME:-$HOME/.config}/kitty"
-    local kitty_theme="$THEMES_DIR/$theme/kitty/kitty.conf"
-    local local_conf="$kitty_dir/local.conf"
-    local base_sz="10.0" scale scaled_sz desired current
-
-    if [ -r "$kitty_theme" ]; then
-        base_sz="$(awk '/^[[:space:]]*font_size[[:space:]]+/ { print $2; exit }' "$kitty_theme" 2>/dev/null || true)"
-    fi
-    [ -n "$base_sz" ] || base_sz="10.0"
-    scale="$(desktop_font_scale)"
-
-    if LC_ALL=C awk -v s="$scale" 'BEGIN { exit !((s + 0) > 0.995 && (s + 0) < 1.005) }'; then
-        desired="# Override tipográfico local por estación (escala base 1.00x del tema)"
-    else
-        scaled_sz="$(LC_ALL=C awk -v b="$base_sz" -v s="$scale" 'BEGIN {
-            if (b !~ /^[0-9]+([.][0-9]+)?$/) b = 10.0
-            v = int((b + 0) * (s + 0) * 2.0 + 0.5) / 2.0
-            if (v < 7.0) v = 7.0
-            printf "%.1f", v
-        }')"
-        desired="$(printf '# Override tipográfico local por estación (escala %sx)\nfont_size %s' "$scale" "$scaled_sz")"
-    fi
-
-    mkdir -p "$kitty_dir"
-    if [ -r "$local_conf" ]; then
-        current="$(cat "$local_conf" 2>/dev/null || true)"
-        [ "$current" = "$desired" ] && return 0
-    fi
-    printf '%s\n' "$desired" >"$local_conf"
-}
-
 sync_gtk_css() {
     local theme="$1"
     local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -183,10 +150,9 @@ sync_gtk_css() {
 
 qt_fonts_for_theme() {
     local theme="$1"
-    local ui_family base_pt ui_pt
+    local ui_family ui_pt
     ui_family="$(desktop_theme_prop "FONT_UI" "$theme" "Inter")"
-    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "10")"
-    ui_pt="$(desktop_scaled_pt "$base_pt")"
+    ui_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "11")"
     printf '%s\n%s\n' "$ui_family" "$ui_pt"
 }
 
@@ -268,7 +234,6 @@ sync_all_apps() {
     sync_mc_theme "$theme" "$mode"
     sync_tmux_theme "$theme" "$mode"
     sync_yazi_theme "$theme"
-    sync_kitty_local "$theme"
     sync_gtk_css "$theme"
     sync_qt6ct_theme "$theme" "$mode"
 }

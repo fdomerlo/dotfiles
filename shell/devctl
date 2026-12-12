@@ -38,7 +38,6 @@ Mantenimiento y diagnóstico:
 
 Escritorio, perfiles e IA:
   devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, init-hud-light, qs-dark, qs-light, qs-init-hud)
-  devctl typography [status|set|menu] Escala tipográfica local por estación (normal, large, small, +|-)
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA (ask, open, diff, backend, model, service...)
@@ -222,12 +221,6 @@ theme_cmd() {
   bash "$script" "$@"
 }
 
-typography_cmd() {
-  local script="$BASE_DIR/hypr/scripts/typography.sh"
-  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
-  bash "$script" "$@"
-}
-
 profile_cmd() {
   local script="$BASE_DIR/hypr/scripts/station-profile.sh"
   [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
@@ -307,10 +300,6 @@ case "${1:-}" in
   theme)
     shift
     theme_cmd "$@"
-    ;;
-  typography|font)
-    shift
-    typography_cmd "$@"
     ;;
   profile)
     shift

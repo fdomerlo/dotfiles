@@ -216,11 +216,6 @@ list_estilo() {
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
     emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar quickshell notch bordes redondeo"
     emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas · Waybar/QS)" ""           "tema theme quickshell waybar ${theme_keywords}"
-    local typo_scale="1.00"
-    if [ -r "$CONFIG_HOME/hypr/typography.json" ] && command -v jq >/dev/null 2>&1; then
-        typo_scale="$(jq -r '.fontScale // "1.00"' "$CONFIG_HOME/hypr/typography.json" 2>/dev/null || echo "1.00")"
-    fi
-    emit_row "typography-menu" "󰛖" "Escala tipográfica (actual: ${typo_scale}x)" ""             "tipografia fuente letra escala gnome dpi zoom"
     emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
     emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
@@ -305,7 +300,6 @@ run_action() {
         theme-polarity)  detach "$SCRIPTS/theme-switch.sh" toggle-polarity ;;
         smart-gaps)      detach "$SCRIPTS/smart-gaps-sync.sh" toggle ;;
         theme-menu)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Temas' "$SCRIPTS/theme-switch.sh" menu ;;
-        typography-menu) detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Tipografía' "$SCRIPTS/typography.sh" menu ;;
         lock-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Lockscreen' "$SCRIPTS/lockscreen-switch.sh" menu ;;
         wall-next)       detach "$SCRIPTS/wallpaper.sh" --next ;;
         nightlight)      detach "$SCRIPTS/nightlight-toggle.sh" ;;

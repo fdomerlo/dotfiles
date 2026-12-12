@@ -50,7 +50,7 @@ read -r HOST_NAME </proc/sys/kernel/hostname 2>/dev/null || HOST_NAME="workstati
 HOST_NAME="${HOST_NAME%%.*}"
 
 active_theme="$(desktop_active_theme)"
-LABEL_FONT="$(desktop_scaled_font_desc "$(desktop_theme_prop "FONT_ROFI" "$active_theme" "Inter 13px")")"
+LABEL_FONT="$(desktop_theme_prop "FONT_ROFI" "$active_theme" "Inter 14px")"
 
 card_markup() {
     local glyph="$1" label="$2"

@@ -23,7 +23,7 @@
     danger-sel:    #ff2a4bff;
     danger-sel-fg: #ffffffff;
 
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -53,7 +53,7 @@ textbox-header {
     border: 0px 0px 1px 0px;
     border-color: @hairline;
     /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
-    font: "JetBrains Mono Bold 13px";
+    font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
     content: "◈ INIT // POWER_CONTROL   ::   AUTH LEVEL 01   ::   CONFIRM DIRECTIVE";
 }

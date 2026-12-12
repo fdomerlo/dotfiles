@@ -26,12 +26,11 @@ accent_for_theme() {
     desktop_theme_prop "ACCENT_COLOR" "$1" "blue"
 }
 
-# Tipografía de interfaz declarada en theme.env escalada por la estación (~/.config/hypr/typography.json).
+# Tipografía de interfaz declarada en theme.env (estándar GNOME 11 pt).
 ui_font_for_theme() {
-    local family base_pt pt
+    local family pt
     family="$(desktop_theme_prop "FONT_UI" "$1" "Inter")"
-    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "10")"
-    pt="$(desktop_scaled_pt "$base_pt")"
+    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "11")"
     printf '%s %s' "$family" "$pt"
 }
 
@@ -40,9 +39,8 @@ document_font_for_theme() {
 }
 
 mono_font_for_theme() {
-    local base_pt pt
-    base_pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "10")"
-    pt="$(desktop_scaled_pt "$base_pt")"
+    local pt
+    pt="$(desktop_theme_prop "FONT_UI_PT" "$1" "11")"
     printf 'JetBrains Mono %s' "$pt"
 }
 

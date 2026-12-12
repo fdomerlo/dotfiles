@@ -27,7 +27,7 @@
 
 * {
   font-family: "Inter", "Symbols Nerd Font", sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   border-radius: 2px;
 }
 
@@ -55,7 +55,7 @@
   box-shadow: none;
   border: none;
   min-width: 24px;
-  min-height: 27px;
+  min-height: 30px;
 }
 
 .notification-row .notification-background .close-button:hover {
@@ -135,7 +135,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   background: transparent;
   color: @text-color;
@@ -143,7 +143,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   background: transparent;
   color: @text-color-disabled;
@@ -152,7 +152,7 @@
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   background: transparent;
   color: @text-muted;
@@ -216,7 +216,7 @@
 .notification-group .notification-group-headers .notification-group-icon,
 .notification-group .notification-group-headers .notification-group-header {
   font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: @cyan-core;
 }
@@ -280,14 +280,14 @@
   font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
   color: @cyan-core;
   margin: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: bold;
   letter-spacing: 1px;
 }
 
 .widget-title > button {
   font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
+  font-size: 14px;
   padding: 5px 12px;
   color: @amber-signal;
   text-shadow: none;
@@ -304,7 +304,7 @@
 .widget-dnd {
   color: @text-color;
   margin: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .widget-dnd > switch {
@@ -332,7 +332,7 @@
 }
 
 .widget-label > label {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 @define-color mpris-album-art-overlay rgba(243, 247, 249, 0.88);
@@ -358,12 +358,12 @@
 
 .widget-mpris .widget-mpris-player .widget-mpris-title {
   font-weight: bold;
-  font-size: 13px;
+  font-size: 14px;
   color: @cyan-core;
 }
 
 .widget-mpris .widget-mpris-player .widget-mpris-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   color: @text-muted;
 }
 
@@ -381,7 +381,7 @@
 
 .widget-buttons-grid > flowbox > flowboxchild > button {
   font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: @text-color;
   background: @noti-bg-darker;
@@ -434,11 +434,11 @@
 
 .widget-inhibitors {
   margin: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .widget-inhibitors > button {
-  font-size: 13px;
+  font-size: 14px;
   padding: 5px 12px;
   color: @amber-signal;
   text-shadow: none;

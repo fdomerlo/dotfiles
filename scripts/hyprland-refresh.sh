@@ -151,9 +151,14 @@ for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/kitty/*; do
-    [ "$(basename "$f")" = "local.conf" ] && continue
     link_file "$f" "$CONFIG_HOME/kitty/$(basename "$f")"
 done
+# Limpiar artefactos legados del subsistema de escala tipográfica en runtime.
+rm -f "$CONFIG_HOME/waybar/runtime-style.css" "$CONFIG_HOME/swaync/runtime-style.css"
+if [ -f "$CONFIG_HOME/kitty/local.conf" ] && [ ! -L "$CONFIG_HOME/kitty/local.conf" ] \
+    && grep -q '^# Override tipográfico local por estación' "$CONFIG_HOME/kitty/local.conf" 2>/dev/null; then
+    rm -f "$CONFIG_HOME/kitty/local.conf"
+fi
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
 done

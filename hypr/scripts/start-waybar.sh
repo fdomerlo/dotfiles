@@ -8,15 +8,9 @@
 
 set -u
 
-SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 SIG="${HYPRLAND_INSTANCE_SIGNATURE:-}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-
-if [ -r "$SCRIPT_DIR/lib-desktop.sh" ]; then
-    # shellcheck source=hypr/scripts/lib-desktop.sh
-    source "$SCRIPT_DIR/lib-desktop.sh"
-fi
 
 if [ -z "$SIG" ]; then
     echo "start-waybar: HYPRLAND_INSTANCE_SIGNATURE no está definido" >&2
@@ -54,40 +48,26 @@ for pattern in '^swaync-client -swb$' '^playerctl -F metadata '; do
     done
 done
 
+# Limpiar runtime-style.css legado si quedó de una versión anterior.
+rm -f "$CONFIG_HOME/waybar/runtime-style.css"
+
 # En modo "isla" (Smart Gaps desactivadas), conservar la barra en estilo isla
 # flotante incluso con una sola ventana (.solo), manteniendo .fullscreen acoplada.
-SG_MODE=0
+SG_MODE="auto"
 MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
 if [ -f "$MODE_FILE" ]; then
     case "$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)" in
-        isla|islands|island|notch) SG_MODE=1 ;;
+        isla|islands|island|notch) SG_MODE="isla" ;;
     esac
 fi
 
-FONT_SCALE="1.00"
-NEEDS_FONT_SCALE=0
-if declare -F desktop_font_scale >/dev/null 2>&1; then
-    FONT_SCALE="$(desktop_font_scale)"
-    if desktop_font_scale_active "$FONT_SCALE"; then
-        NEEDS_FONT_SCALE=1
-    fi
+if [ "$SG_MODE" = "isla" ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
+    ISLAND_CSS="$CONFIG_HOME/waybar/island-style.css"
+    sed 's/window#waybar\.solo > box/window#waybar.solo-disabled > box/g' \
+        "$CONFIG_HOME/waybar/style.css" >"$ISLAND_CSS"
+    exec waybar -s "$ISLAND_CSS" "$@"
 fi
 
-USE_RUNTIME=0
-if [ "$SG_MODE" -eq 1 ] || [ "$NEEDS_FONT_SCALE" -eq 1 ]; then
-    USE_RUNTIME=1
-fi
-
-if [ "$USE_RUNTIME" -eq 1 ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
-    RUNTIME_CSS="$CONFIG_HOME/waybar/runtime-style.css"
-    desktop_scale_css_stream "$FONT_SCALE" "$SG_MODE" <"$CONFIG_HOME/waybar/style.css" >"$RUNTIME_CSS"
-    exec waybar -s "$RUNTIME_CSS" "$@"
-fi
-
-# Escala 1.00x (o sin modo isla): la barra usa el CSS fuente y no debe quedar
-# un runtime-style.css huérfano de una escala anterior.
-if [ -e "$CONFIG_HOME/waybar/runtime-style.css" ]; then
-    rm -f "$CONFIG_HOME/waybar/runtime-style.css"
-fi
+rm -f "$CONFIG_HOME/waybar/island-style.css"
 
 exec waybar "$@"

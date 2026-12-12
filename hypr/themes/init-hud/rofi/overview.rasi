@@ -21,7 +21,7 @@
     empty-bg:      #0d1e2a28;
     empty-fg:      #5c8291ff;
 
-    font: "JetBrains Mono 12px";
+    font: "JetBrains Mono 14px";
     background-color: transparent;
     text-color: @fg;
     margin: 0px;
@@ -33,7 +33,7 @@ window {
     location: center;
     anchor: center;
     width: 960px;
-    height: 540px450px;
+    height: 450px;
     background-color: @bg;
     border: 1px solid;
     border-color: @window-rim;
@@ -51,7 +51,7 @@ textbox-header {
     padding: 0px 2px 7px 2px;
     border: 0px 0px 1px 0px;
     border-color: @hairline;
-    font: "JetBrains Mono Bold 12px";
+    font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
     content: "◈ INIT // TACTICAL_GRID   ::   WORKSPACE MATRIX   ::   SECTOR SCAN";
 }
