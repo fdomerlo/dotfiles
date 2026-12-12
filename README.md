@@ -208,7 +208,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | :--- | :--- |
 | `Super` / `Super+D` / `Super+Space` | **Lanzador / Centro Unificado** (`Rofi 2.0`) |
 | `Super+I` | **Dashboard rápido** (pestaña `Dashboard` del Centro Unificado) |
-| `Super+A` | **Overview / selector visual de ventanas y workspaces** (tarjetas en Rofi 2.0) |
+| `Super+A` | **Overview / selector visual de ventanas y workspaces** (tarjetas en Rofi 2.0); dentro: escribir filtra, `Alt+T` trae, `Alt+N` mueve de monitor, `Alt+M` alterna flotante, `Alt+X` maximiza, `Ctrl+X` cierra, `Alt+W` cambia Workspaces/Recientes y `Alt+E` muestra vacíos |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
 | `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
 | `Super+B` / `Super+E` / `Super+Y` | Navegador predeterminado (`firefox`) / archivos (`nautilus`) / `yazi` TUI |

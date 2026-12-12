@@ -43,7 +43,7 @@ window {
 mainbox {
     padding: 16px 18px;
     spacing: 11px;
-    children: [ "textbox-header", "message", "listview" ];
+    children: [ "textbox-header", "inputbar", "message", "listview" ];
 }
 
 textbox-header {
@@ -54,6 +54,31 @@ textbox-header {
     font: "JetBrains Mono Bold 14px";
     text-color: @cyan-core;
     content: "◈ INIT // STRATEGY_GRID  ::  WORKSPACE MATRIX  ::  SECTOR SCAN";
+}
+
+inputbar {
+    expand: false;
+    padding: 8px 12px;
+    spacing: 10px;
+    background-color: @msg-bg;
+    border: 0px 0px 0px 2px;
+    border-color: @amber;
+    border-radius: 2px;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    font: "JetBrains Mono Bold 14px";
+    text-color: @cyan-core;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Filtrar aplicación, título o workspace...";
+    placeholder-color: @empty-fg;
+    text-color: @fg;
+    cursor: text;
+    vertical-align: 0.5;
 }
 
 message {

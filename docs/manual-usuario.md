@@ -88,11 +88,16 @@ Los temas `init-hud*` usan Waybar/Rofi. Cambiar de tema mueve los symlinks de
 | :--- | :--- | :--- |
 | Lanzador / Centro Unificado | `Super` (un toque), `Super+D` o `Super+Space` | Buscador con pestañas **Todo, Apps, Dev & IA, Capturar, Estilo, Sistema** (Rofi 2.0) |
 | Dashboard | `Super+I` | Panel de indicadores (calendario, media, sistema) en el Centro Unificado |
-| Overview | `Super+A` | Selector visual de ventanas y workspaces |
+| Overview | `Super+A` | Selector visual de ventanas y workspaces; filtra por texto, gestiona ventanas y alterna vacíos/recientes |
 | Cheatsheet | `Super+F1` | Todos los atajos activos, incluidos mouse y teclado numérico |
 
 - Escribe para filtrar, `↑`/`↓` para elegir, `Enter` para ejecutar y `Esc` para
   cerrar. Volver a pulsar el mismo atajo cierra el panel.
+- En el **overview** (`Super+A`), los vacíos se muestran compactos. Puedes
+  gestionar la ventana seleccionada con `Alt+T` (traer al workspace actual),
+  `Alt+N` (mover a otro monitor), `Alt+M` (flotante), `Alt+X` (maximizar) y
+  `Ctrl+X` (cerrar). `Alt+W` alterna entre Workspaces y Recientes, y `Alt+E`
+  muestra u oculta los workspaces vacíos.
 - En Waybar, las categorías del lanzador son accesos directos:
   `Super+Shift+A` abre **Dev & IA**; desde el menú también puedes ir a
   **Capturar**, **Estilo** o **Sistema**.
