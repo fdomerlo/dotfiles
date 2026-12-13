@@ -98,9 +98,10 @@ headerbar {
     box-shadow: inset 0 -1px rgba(0, 118, 138, 0.22);
 }
 
+/* El nodo popover de GTK4 también lleva la clase .menu; aplicar el borde
+   allí dibuja un segundo marco separado del contenido. `menu` cubre GTK3. */
 popover > contents,
-menu,
-.menu {
+menu {
     border: 1px solid rgba(0, 118, 138, 0.28);
 }
 
