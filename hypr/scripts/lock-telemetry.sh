@@ -288,7 +288,7 @@ render_soc() {
     fi
 }
 
-# Genera una línea nueva por tick para el feed progresivo de soc-console.
+# Genera una línea nueva por tick para el feed progresivo (modo heredado).
 next_soc_line() {
     local step="$1" ts tcp_est net_io top_procs fs_root last_pkg j_entry
     ts="$(date +"%H:%M:%S")"
@@ -405,7 +405,7 @@ render_soc_feed() {
 # reservorio de líneas futuras a partir del snapshot real (con deriva sintética
 # verosímil) y cada tick solo recorta la ventana visible con sed. Así el
 # refresco puede ser de 1 s con ~3 ms por actualización en vez de ~40 ms.
-#   SOC_COLUMN_LINES  líneas visibles (64)
+#   SOC_COLUMN_LINES  líneas visibles (62)
 #   SOC_COLUMN_BLOCK  líneas generadas por bloque (7200 = 2 h a 1 línea/s)
 
 collect_soc_snapshot() {
@@ -611,7 +611,7 @@ render_soc_column() {
     local POOL="$run_dir/hyprlock-soc-column.pool"
     local STATE_FILE="$run_dir/hyprlock-soc-column.state"
     local LOCK_FILE="$run_dir/hyprlock-soc-column.lock"
-    local max_lines="${SOC_COLUMN_LINES:-64}"
+    local max_lines="${SOC_COLUMN_LINES:-62}"
     local block="${SOC_COLUMN_BLOCK:-7200}"
     local now ts login_info
     # Builtins de bash: evitan dos forks por tick (~3 ms).
@@ -621,13 +621,18 @@ render_soc_column() {
     exec 9>"$LOCK_FILE"
     flock -w 1 9 2>/dev/null || true
 
-    local prev_ts=0 tick=0 len=0
+    # Estado: último refresco, instante del sembrado y largo del reservorio.
+    # El índice visible se deduce del reloj (now - seed), así el feed avanza al
+    # ritmo real aunque el label se refresque cada 1, 5 o 30 segundos.
+    local prev_ts=0 seed_ts=0 len=0 tick=0
     if [ -r "$STATE_FILE" ]; then
-        read -r prev_ts tick len <"$STATE_FILE" 2>/dev/null || { prev_ts=0; tick=0; len=0; }
+        read -r prev_ts seed_ts len <"$STATE_FILE" 2>/dev/null || { prev_ts=0; seed_ts=0; len=0; }
     fi
     [[ "$prev_ts" =~ ^[0-9]+$ ]] || prev_ts=0
-    [[ "$tick" =~ ^[0-9]+$ ]] || tick=0
+    [[ "$seed_ts" =~ ^[0-9]+$ ]] || seed_ts=0
     [[ "$len" =~ ^[0-9]+$ ]] || len=0
+    # Estado del formato anterior (2.º campo = índice): forzar resembrado.
+    [ "$seed_ts" -ge 1000000000 ] || prev_ts=0
 
     # Nuevo bloqueo (>8s sin refresco): sembrar estático y regenerar reservorio.
     if [ ! -f "$STATIC_LOG" ] || [ ! -f "$RESERVOIR" ] || [ $((now - prev_ts)) -gt 8 ]; then
@@ -649,7 +654,7 @@ render_soc_column() {
         procs="$(ps -eo pid=,comm=,pcpu=,rss= --sort=-rss 2>/dev/null | head -n 8 | awk '{
             printf "[PROC] %-6s %-18s cpu=%5.1f%% rss=%5dM\n", $1, $2, $3, int($4 / 1024)
         }' | sanitize || true)"
-        j_lines="$(recent_journal_lines 18 96)"
+        j_lines="$(recent_journal_lines 18 120)"
 
         {
             printf '// SOC CONSOLE · %s · %s\n' "$HOST_NAME" "$ts"
@@ -680,21 +685,28 @@ render_soc_column() {
             printf '%s\n' '----------------------------------------------------------------'
         } >"$STATIC_LOG"
 
-        recent_journal_lines 24 96 >"$POOL"
+        recent_journal_lines 24 120 >"$POOL"
         collect_soc_snapshot "$PARAMS"
         : >"$RESERVOIR"
         generate_soc_reservoir "$PARAMS" "$RESERVOIR" "$POOL"
         rm -f "$run_dir/hyprlock-soc-column.feed"
-        printf '%s %s %s\n' "$now" 0 "$block" >"$STATE_FILE"
+        printf '%s %s %s\n' "$now" "$now" "$block" >"$STATE_FILE"
+        seed_ts="$now"
         tick=0
         len="$block"
-    elif [ "$part" != "static" ] && [ $((now - prev_ts)) -ge 1 ]; then
-        tick=$((tick + 1))
+    fi
+
+    # El índice visible se deduce del reloj, no de cuántas veces se llamó: así el
+    # feed avanza al ritmo real aunque el label se refresque cada 1, 5 o 30 s, y
+    # dos lecturas en el mismo segundo muestran la misma ventana.
+    if [ "$part" != "static" ]; then
+        tick=$((now - seed_ts + 1))
+        [ "$tick" -ge 1 ] || tick=1
         if [ "$tick" -gt "$len" ]; then
             generate_soc_reservoir "$PARAMS" "$RESERVOIR" append "$POOL"
             len=$((len + block))
         fi
-        printf '%s %s %s\n' "$now" "$tick" "$len" >"$STATE_FILE"
+        printf '%s %s %s\n' "$now" "$seed_ts" "$len" >"$STATE_FILE"
     fi
 
     case "$part" in

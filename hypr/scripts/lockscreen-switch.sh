@@ -2,18 +2,16 @@
 # ==============================================================================
 # hypr/scripts/lockscreen-switch.sh - Selector de estilo de pantalla de bloqueo
 #
-# Cambia el symlink ~/.config/hypr/hyprlock.conf entre la configuración del tema
-# activo (SOC Console con la paleta Init-HUD) y los presets independientes:
-#   - SOC Console: telemetría + journal
-#   - Editorial: composición luminosa, sin telemetría
-#   - Login Panel: terminal HUD central con reloj y autenticación
+# Cambia el symlink ~/.config/hypr/hyprlock.conf entre los presets:
+#   - Login Panel: terminal HUD central con reloj y telemetría (bajo consumo)
+#   - Editorial: composición luminosa y tipográfica, sin telemetría
 #
 # Uso:
 #   lockscreen-switch.sh              # muestra el preset activo
 #   lockscreen-switch.sh current      # ídem
 #   lockscreen-switch.sh list         # lista los presets disponibles
 #   lockscreen-switch.sh menu         # selector interactivo con fuzzel
-#   lockscreen-switch.sh <preset>     # aplica un preset (theme, soc-console, ...)
+#   lockscreen-switch.sh <preset>     # aplica un preset (login-panel, editorial)
 # ==============================================================================
 set -euo pipefail
 
@@ -38,17 +36,15 @@ notify() {
 
 preset_label() {
     case "$1" in
-        soc-console)  printf 'SOC Console · Init-HUD (telemetría + journal)' ;;
+        login-panel)  printf 'Login Panel (terminal HUD central con telemetría, bajo consumo)' ;;
         editorial)    printf 'Editorial (composición luminosa y tipográfica)' ;;
-        login-panel)  printf 'Login Panel (terminal HUD central con telemetría)' ;;
-        classic|matrix-soc|minimal-tech) printf 'Heredado: %s' "$1" ;;
-        theme)        printf 'Heredado: tema activo' ;;
+        theme)        printf 'Tema activo (hypr/hyprlock.conf)' ;;
         *)            printf '%s' "$1" ;;
     esac
 }
 
 list_presets() {
-    printf 'soc-console\neditorial\nlogin-panel\n'
+    printf 'login-panel\neditorial\n'
 }
 
 current_preset() {

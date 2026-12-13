@@ -236,7 +236,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **`init-hud-light`:** variante diurna del HUD táctico con el mismo stack, tono hielo/niebla y GTK/libadwaita (`prefer-light` + `teal`).
 - **Sincronización CLI/TUI:** al cambiar de tema, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light` / `init-hud`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
-- **Bloqueo de pantalla (`Super+L`):** tres estilos seleccionables desde **Estilo → Estilo de pantalla de bloqueo** o `lockscreen-switch.sh menu`: `soc-console` (telemetría/journal Init-HUD), `editorial` (composición luminosa sin telemetría) y `login-panel` (terminal HUD central con reloj, telemetría y autenticación).
+- **Bloqueo de pantalla (`Super+L`):** dos estilos seleccionables desde **Estilo → Estilo de pantalla de bloqueo** o `lockscreen-switch.sh menu`: `login-panel` (terminal HUD central con reloj, telemetría y autenticación, de bajo consumo: fondo sólido, feed cada 5 s y reloj sin segundos) y `editorial` (composición luminosa y tipográfica, sin telemetría).
 
 ### Personalización local (sin ensuciar Git)
 
