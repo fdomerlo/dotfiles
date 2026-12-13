@@ -1,9 +1,15 @@
 # Atajos tipo gestor de archivos GUI sobre los defaults de Yazi.
 # Se usa prepend_keymap para conservar las teclas nativas:
-#   hjkl / flechas, s (fd), S (rg), d (papelera), r (renombrar), w (tareas),
-#   t t (pestañas), o/O (abrir), c c (copiar ruta), f (filtrar), . (ocultos).
+#   hjkl / flechas, s (fd), S (rg), d/D (papelera / borrado permanente),
+#   r (renombrar), w (tareas), t t (pestañas), o/O (abrir), c c (copiar ruta),
+#   f (filtrar), . (ocultos).
 # C-f se reasigna a rga (búsqueda en PDFs/documentos); para bajar una página
 # quedan <PageDown> y C-b.
+# No usar chords que empiecen con teclas individuales (p. ej. «d T»): Yazi los
+# interpreta como prefijo y bloquea d/D. Los atajos compuestos van con «g».
+# En los comandos externos la selección se pasa con %s (Yazi lo expande a los
+# archivos seleccionados o, si no hay selección, al archivo bajo el cursor);
+# «$@» no se rellena y deja la acción sin argumentos.
 
 [[mgr.prepend_keymap]]
 on   = "<F2>"
@@ -114,27 +120,27 @@ desc = "Cambiar permisos (chmod)"
 
 [[mgr.prepend_keymap]]
 on   = "<C-d>"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" drag "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" drag %s'
 desc = "Arrastrar archivos (Drag & Drop GTK4)"
 
 [[mgr.prepend_keymap]]
 on   = "<C-y>"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" copy-uri "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" copy-uri %s'
 desc = "Copiar archivos al portapapeles (Ctrl+V en apps)"
 
 [[mgr.prepend_keymap]]
 on   = "<C-e>"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" compress "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" compress %s'
 desc = "Comprimir selección (.zip / .tar.gz / .7z)"
 
 [[mgr.prepend_keymap]]
 on   = "E"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" extract "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" extract %s'
 desc = "Extraer comprimido en carpeta"
 
 [[mgr.prepend_keymap]]
 on   = "<A-Return>"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" props "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" props %s'
 desc = "Propiedades (tamaño, MIME, permisos, ruta)"
 
 [[mgr.prepend_keymap]]
@@ -144,11 +150,11 @@ desc = "Abrir nueva terminal Kitty aquí"
 
 [[mgr.prepend_keymap]]
 on   = "<A-w>"
-run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" set-wallpaper "$@"'
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" set-wallpaper %s'
 desc = "Establecer imagen como fondo de pantalla"
 
 [[mgr.prepend_keymap]]
-on   = [ "d", "T" ]
+on   = [ "g", "T" ]
 run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" trash-empty'
 desc = "Vaciar papelera"
 
