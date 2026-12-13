@@ -11,7 +11,9 @@
 #   lock-telemetry.sh stream     # Stream compacto inferior (Opción A)
 #   lock-telemetry.sh soc        # Consola SOC estática/mixta
 #   lock-telemetry.sh soc-feed   # HUD superior derecho con telemetría + feed progresivo
-#   lock-telemetry.sh soc-column # Columna izquierda completa (altura de pantalla)
+#   lock-telemetry.sh soc-column        # Columna completa (compatibilidad)
+#   lock-telemetry.sh soc-column-static # Bloque estático para Login Panel
+#   lock-telemetry.sh soc-column-feed   # Feed dinámico para Login Panel
 #   lock-telemetry.sh matrix-l   # Flanco izquierdo amplio para Matrix SOC (Opción C)
 #   lock-telemetry.sh matrix-r   # Flanco derecho amplio para Matrix SOC (Opción C)
 # ==============================================================================
@@ -394,31 +396,242 @@ render_soc_feed() {
     cat "$FEED_LOG"
 }
 
-# Columna izquierda de altura completa para Login Panel.
-# Mantiene su propio feed/estado para no compartir buffer con soc-feed.
-# SOC_COLUMN_LINES ajusta cuántas líneas se retienen (default: altura 1080p).
-render_soc_column() {
-    probe_host_facts
+# Columna de telemetría para Login Panel.
+#   static -> bloque estático, capturado al iniciar el bloqueo
+#   feed   -> feed dinámico (máx. SOC_COLUMN_LINES líneas, sin contar el título)
+#   all    -> ambos, por compatibilidad
+#
+# El feed no sondea el sistema en cada tick: al iniciar el bloqueo se genera un
+# reservorio de líneas futuras a partir del snapshot real (con deriva sintética
+# verosímil) y cada tick solo recorta la ventana visible con sed. Así el
+# refresco puede ser de 1 s con ~3 ms por actualización en vez de ~40 ms.
+#   SOC_COLUMN_LINES  líneas visibles (64)
+#   SOC_COLUMN_BLOCK  líneas generadas por bloque (7200 = 2 h a 1 línea/s)
 
+collect_soc_snapshot() {
+    local params="$1"
+    local load0 cpu0 mem_u mem_t sw_u sw_t rx0 tx0 tcp root_pct root_free top pkg
+
+    load0="${LOAD_STR%% *}"
+    [ -n "$load0" ] || load0=0.5
+    cpu0="${CPU_TEMP%C}"
+    [[ "$cpu0" =~ ^[0-9]+$ ]] || cpu0=45
+
+    read -r mem_u mem_t sw_u sw_t < <(awk '
+        /^MemTotal:/     { mt = $2 }
+        /^MemAvailable:/ { ma = $2 }
+        /^SwapTotal:/    { st = $2 }
+        /^SwapFree:/     { sf = $2 }
+        END {
+            if (mt > 0) {
+                printf "%.1f %.1f %.1f %.1f\n", (mt - ma) / 1048576, mt / 1048576, (st - sf) / 1048576, st / 1048576
+            } else {
+                printf "0 0 0 0\n"
+            }
+        }
+    ' /proc/meminfo 2>/dev/null) || true
+    [ -n "${mem_t:-}" ] || { mem_u=0; mem_t=0; sw_u=0; sw_t=0; }
+
+    read -r rx0 tx0 < <(awk -v i="$NET_IFACE" '
+        NR > 2 {
+            gsub(/:/, "", $1)
+            if ($1 == i) { printf "%.1f %.1f\n", $2 / 1048576, $10 / 1048576; exit }
+        }
+    ' /proc/net/dev 2>/dev/null) || true
+    [ -n "${rx0:-}" ] || { rx0=0; tx0=0; }
+
+    tcp="$(ss -Ht state established 2>/dev/null | wc -l || echo 0)"
+    tcp="${tcp//[!0-9]/}"
+    [ -n "$tcp" ] || tcp=0
+
+    read -r root_pct root_free < <(df -P / 2>/dev/null | awk 'NR==2{gsub(/%/, "", $5); print $5 + 0, $4}') || true
+    [ -n "${root_pct:-}" ] || { root_pct=0; root_free=0; }
+
+    top="$(ps -eo rss=,comm= --sort=-rss 2>/dev/null | head -n 3 | awk '{
+        r = $1
+        $1 = ""
+        sub(/^ +/, "")
+        gsub(/\t/, " ")
+        printf "%s%s:%d", (NR > 1 ? "|" : ""), $0, int(r / 1024)
+    }' | sanitize || true)"
+
+    pkg="$(grep -E ' (install|upgrade) ' /var/log/dpkg.log 2>/dev/null | tail -n1 \
+        | awk '{print $1 " " $4}' | cut -d: -f1 | sanitize || true)"
+
+    {
+        printf 'load0=%s\n' "$load0"
+        printf 'cpu0=%s\n' "$cpu0"
+        printf 'mem_u=%s\n' "$mem_u"
+        printf 'mem_t=%s\n' "$mem_t"
+        printf 'sw_u=%s\n' "$sw_u"
+        printf 'sw_t=%s\n' "$sw_t"
+        printf 'iface=%s\n' "${NET_IFACE:-OFFLINE}"
+        printf 'rx0=%s\n' "$rx0"
+        printf 'tx0=%s\n' "$tx0"
+        printf 'vm=%s\n' "${VM_RUNNING:-0}"
+        printf 'tcp=%s\n' "$tcp"
+        printf 'root_pct=%s\n' "$root_pct"
+        printf 'root_free=%s\n' "$root_free"
+        printf 'top=%s\n' "$top"
+        printf 'pkg=%s\n' "$pkg"
+        printf 'procr=%s\n' "${PROCS_RUN:-1}"
+        printf 'proct=%s\n' "${PROCS_TOT:-1}"
+    } >"$params"
+}
+
+# Anexa `SOC_COLUMN_BLOCK` líneas nuevas al reservorio. El llamador decide si
+# trunca antes (`: >"$RESERVOIR"`), así que acá siempre se agrega al final.
+generate_soc_reservoir() {
+    local params="$1" dest="$2" pool="$3"
+    local block="${SOC_COLUMN_BLOCK:-7200}"
+    local load0 cpu0 mem_u mem_t sw_u sw_t iface rx0 tx0 vm tcp root_pct root_free top pkg
+    local procr proct k v loadmax base seed
+
+    [ -r "$params" ] || return 0
+    while IFS='=' read -r k v; do
+        [ -n "$k" ] || continue
+        printf -v "$k" '%s' "$v"
+    done <"$params"
+
+    loadmax="$(awk -v l="${load0:-1}" 'BEGIN{printf "%.2f", (l + 0) * 3 + 1}')"
+
+    # Los timestamps se calculan desde la hora local (LC_ALL=C deja %z en +HHMM).
+    local zoff sign hh mm
+    zoff="$(date +%z)"
+    sign=1
+    [ "${zoff:0:1}" = "-" ] && sign=-1
+    hh=$((10#${zoff:1:2}))
+    mm=$((10#${zoff:3:2}))
+    base=$(( $(date +%s) + sign * (hh * 3600 + mm * 60) ))
+    seed="$(date +%N)"
+
+    awk -v seed="$seed" -v base="$base" -v n="$block" \
+        -v load0="${load0:-1}" -v loadmax="$loadmax" -v cpu0="${cpu0:-45}" \
+        -v memu="${mem_u:-0}" -v memt="${mem_t:-0}" \
+        -v swu="${sw_u:-0}" -v swt="${sw_t:-0}" \
+        -v iface="${iface:-OFFLINE}" -v rx0="${rx0:-0}" -v tx0="${tx0:-0}" \
+        -v vm="${vm:-0}" -v tcp="${tcp:-0}" \
+        -v rpct="${root_pct:-0}" -v rfree="${root_free:-0}" \
+        -v top="${top:-}" -v pkg="${pkg:-}" \
+        -v procr="${procr:-1}" -v proct="${proct:-1}" -v pool="$pool" '
+        function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v) }
+
+        BEGIN {
+            srand(seed + 0)
+            load = load0 + 0
+            cpu = cpu0 + 0
+            mem = memu + 0
+            rx = rx0 + 0
+            tx = tx0 + 0
+            pc = procr + 0
+            tc = tcp + 0
+            if (memt <= 0) memt = 1
+            if (proct <= 0) proct = pc
+
+            np = split(top, tp, "|")
+            for (i = 1; i <= np; i++) {
+                p = index(tp[i], ":")
+                if (p > 0) {
+                    tn[i] = substr(tp[i], 1, p - 1)
+                    tr[i] = substr(tp[i], p + 1) + 0
+                }
+            }
+
+            npool = 0
+            while ((getline ln < pool) > 0) {
+                npool++
+                pool_lines[npool] = ln
+            }
+            close(pool)
+
+            zram = (swt + 0) > 0 ? sprintf("%.1f/%.1fG", swu + 0, swt + 0) : "OFF"
+
+            for (i = 0; i < n; i++) {
+                t = base + i
+                ts = sprintf("%02d:%02d:%02d", int((t % 86400) / 3600), int((t % 3600) / 60), t % 60)
+                k = i % 6
+
+                if (k == 0) {
+                    load = clamp(load + (rand() - 0.5) * 0.22, 0.05, loadmax + 0)
+                    cpu = clamp(cpu + (rand() - 0.5) * 2, 30, 95)
+                    if (rand() < 0.2) pc = clamp(pc + (rand() < 0.5 ? -1 : 1), 1, proct)
+                    printf "[MON %s] load=%.2f · procs=%d/%d · cpu=%dC\n", ts, load, pc, proct, cpu
+                } else if (k == 1) {
+                    if (npool > 0 && rand() < 0.65) {
+                        ln = pool_lines[1 + int(rand() * npool)]
+                        sub(/^\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\] /, "[" ts "] ", ln)
+                        print ln
+                    } else {
+                        tc = clamp(tc + (rand() < 0.5 ? -1 : 1), 0, 40)
+                        printf "[SEC %s] pam_unix: armed · tcp_est=%d · kvm_vms=%d\n", ts, tc, vm
+                    }
+                } else if (k == 2) {
+                    rx += rand() * 2.5
+                    tx += rand() * 0.9
+                    printf "[IO  %s] %s rx=%.1fMiB tx=%.1fMiB\n", ts, iface, rx, tx
+                } else if (k == 3) {
+                    printf "[TOP %s] ", ts
+                    if (np == 0) printf "n/a"
+                    for (j = 1; j <= np; j++) {
+                        if (j > 1) printf " · "
+                        tr[j] = tr[j] * (0.97 + rand() * 0.06)
+                        printf "%s(%dM)", tn[j], int(tr[j])
+                    }
+                    printf "\n"
+                } else if (k == 4) {
+                    mem = clamp(mem + (rand() - 0.5) * 0.08, memu * 0.8, memt * 0.95)
+                    printf "[FS  %s] root=%d%% (%s) · mem=%.1f/%.1fG(%d%%) · zram=%s\n", \
+                        ts, rpct, rfree, mem, memt, int(mem * 100 / memt), zram
+                } else {
+                    if (pkg != "" && rand() < 0.5) printf "[PKG %s] apt.last: %s\n", ts, pkg
+                    else printf "[SVC %s] hypridle/swaync/rofi · lock_policy=300s\n", ts
+                }
+            }
+        }
+    ' </dev/null >>"$dest"
+}
+
+soc_feed_window() {
+    local res="$1" tick="$2" max="$3" start
+    [ "$tick" -gt 0 ] || return 0
+    if [ "$tick" -gt "$max" ]; then
+        start=$((tick - max + 1))
+    else
+        start=1
+    fi
+    sed -n "${start},${tick}p;${tick}q" "$res"
+}
+
+render_soc_column() {
+    local part="${1:-all}"
     local run_dir="${XDG_RUNTIME_DIR:-/tmp}"
-    local FEED_LOG="$run_dir/hyprlock-soc-column.feed"
+    local STATIC_LOG="$run_dir/hyprlock-soc-column.static"
+    local RESERVOIR="$run_dir/hyprlock-soc-column.reservoir"
+    local PARAMS="$run_dir/hyprlock-soc-column.params"
+    local POOL="$run_dir/hyprlock-soc-column.pool"
     local STATE_FILE="$run_dir/hyprlock-soc-column.state"
     local LOCK_FILE="$run_dir/hyprlock-soc-column.lock"
     local max_lines="${SOC_COLUMN_LINES:-64}"
+    local block="${SOC_COLUMN_BLOCK:-7200}"
     local now ts login_info
-    now="$(date +%s)"
-    ts="$(date +"%H:%M:%S")"
+    # Builtins de bash: evitan dos forks por tick (~3 ms).
+    now="${EPOCHSECONDS:-$(date +%s)}"
+    printf -v ts '%(%H:%M:%S)T' -1
 
     exec 9>"$LOCK_FILE"
     flock -w 1 9 2>/dev/null || true
 
-    local prev_ts=0 tick=0
+    local prev_ts=0 tick=0 len=0
     if [ -r "$STATE_FILE" ]; then
-        read -r prev_ts tick <"$STATE_FILE" 2>/dev/null || { prev_ts=0; tick=0; }
+        read -r prev_ts tick len <"$STATE_FILE" 2>/dev/null || { prev_ts=0; tick=0; len=0; }
     fi
+    [[ "$prev_ts" =~ ^[0-9]+$ ]] || prev_ts=0
+    [[ "$tick" =~ ^[0-9]+$ ]] || tick=0
+    [[ "$len" =~ ^[0-9]+$ ]] || len=0
 
-    # Nuevo bloqueo (>8s sin refresco): sembrar la columna completa.
-    if [ ! -f "$FEED_LOG" ] || [ $((now - prev_ts)) -gt 8 ]; then
+    # Nuevo bloqueo (>8s sin refresco): sembrar estático y regenerar reservorio.
+    if [ ! -f "$STATIC_LOG" ] || [ ! -f "$RESERVOIR" ] || [ $((now - prev_ts)) -gt 8 ]; then
+        probe_host_facts
         local fs_root kvm_tag tcp_est net_lines procs j_lines
         login_info="$(last_login_line)"
         fs_root="$(df -P / 2>/dev/null | awk 'NR==2{print $5 " (" $4 " libres)"}')"
@@ -465,17 +678,30 @@ render_soc_column() {
                 printf '%s\n' "$j_lines"
             fi
             printf '%s\n' '----------------------------------------------------------------'
-            printf '%s\n' '// LIVE FEED'
-        } >"$FEED_LOG"
-        printf '%s %s\n' "$now" "0" >"$STATE_FILE"
-    elif [ $((now - prev_ts)) -ge 1 ]; then
+        } >"$STATIC_LOG"
+
+        recent_journal_lines 24 96 >"$POOL"
+        collect_soc_snapshot "$PARAMS"
+        : >"$RESERVOIR"
+        generate_soc_reservoir "$PARAMS" "$RESERVOIR" "$POOL"
+        rm -f "$run_dir/hyprlock-soc-column.feed"
+        printf '%s %s %s\n' "$now" 0 "$block" >"$STATE_FILE"
+        tick=0
+        len="$block"
+    elif [ "$part" != "static" ] && [ $((now - prev_ts)) -ge 1 ]; then
         tick=$((tick + 1))
-        next_soc_line "$tick" >>"$FEED_LOG"
-        tail -n "$max_lines" "$FEED_LOG" >"$FEED_LOG.tmp" && mv -f "$FEED_LOG.tmp" "$FEED_LOG"
-        printf '%s %s\n' "$now" "$tick" >"$STATE_FILE"
+        if [ "$tick" -gt "$len" ]; then
+            generate_soc_reservoir "$PARAMS" "$RESERVOIR" append "$POOL"
+            len=$((len + block))
+        fi
+        printf '%s %s %s\n' "$now" "$tick" "$len" >"$STATE_FILE"
     fi
 
-    cat "$FEED_LOG"
+    case "$part" in
+        static) cat "$STATIC_LOG" ;;
+        feed)   printf '%s\n' '// LIVE FEED'; soc_feed_window "$RESERVOIR" "$tick" "$max_lines" ;;
+        *)      cat "$STATIC_LOG"; printf '%s\n' '// LIVE FEED'; soc_feed_window "$RESERVOIR" "$tick" "$max_lines" ;;
+    esac
 }
 
 render_matrix_left() {
@@ -544,11 +770,13 @@ case "${1:-}" in
     stream)   render_stream ;;
     soc)      render_soc ;;
     soc-feed) render_soc_feed ;;
-    soc-column) render_soc_column ;;
+    soc-column)        render_soc_column all ;;
+    soc-column-static) render_soc_column static ;;
+    soc-column-feed)   render_soc_column feed ;;
     matrix-l) render_matrix_left ;;
     matrix-r) render_matrix_right ;;
     *)
-        printf 'Uso: %s {left|right|stream|soc|soc-feed|soc-column|matrix-l|matrix-r}\n' "$0" >&2
+        printf 'Uso: %s {left|right|stream|soc|soc-feed|soc-column|soc-column-static|soc-column-feed|matrix-l|matrix-r}\n' "$0" >&2
         exit 2
         ;;
 esac
