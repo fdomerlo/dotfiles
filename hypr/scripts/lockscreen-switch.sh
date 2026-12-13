@@ -2,16 +2,16 @@
 # ==============================================================================
 # hypr/scripts/lockscreen-switch.sh - Selector de estilo de pantalla de bloqueo
 #
-# Cambia el symlink ~/.config/hypr/hyprlock.conf entre la configuración del tema
-# activo (Opción A · HUD Táctico) y los presets independientes ubicados en
-# hypr/lockscreens/*.conf, sin modificar archivos versionados en el repo.
+# Cambia el symlink ~/.config/hypr/hyprlock.conf entre los presets:
+#   - Login Panel: terminal HUD central con reloj y telemetría (bajo consumo)
+#   - Editorial: composición luminosa y tipográfica, sin telemetría
 #
 # Uso:
 #   lockscreen-switch.sh              # muestra el preset activo
 #   lockscreen-switch.sh current      # ídem
 #   lockscreen-switch.sh list         # lista los presets disponibles
 #   lockscreen-switch.sh menu         # selector interactivo con fuzzel
-#   lockscreen-switch.sh <preset>     # aplica un preset (theme, soc-console, ...)
+#   lockscreen-switch.sh <preset>     # aplica un preset (login-panel, editorial)
 # ==============================================================================
 set -euo pipefail
 
@@ -36,21 +36,15 @@ notify() {
 
 preset_label() {
     case "$1" in
-        theme)        printf 'HUD Táctico por tema (Opción A)' ;;
-        soc-console)  printf 'SOC Console (telemetría + journal + auth)' ;;
-        matrix-soc)   printf 'Matrix SOC (Opción C · tarjeta + feed completo)' ;;
-        minimal-tech) printf 'Minimal Tech (Opción B · candado limpio)' ;;
-        classic)      printf 'Clásico (reloj, clave, usuario)' ;;
+        login-panel)  printf 'Login Panel (terminal HUD central con telemetría, bajo consumo)' ;;
+        editorial)    printf 'Editorial (composición luminosa y tipográfica)' ;;
+        theme)        printf 'Tema activo (hypr/hyprlock.conf)' ;;
         *)            printf '%s' "$1" ;;
     esac
 }
 
 list_presets() {
-    printf 'theme\n'
-    if [ -d "$PRESETS_DIR" ]; then
-        find "$PRESETS_DIR" -mindepth 1 -maxdepth 1 -name '*.conf' -printf '%f\n' \
-            | sed 's/\.conf$//' | sort
-    fi
+    printf 'login-panel\neditorial\n'
 }
 
 current_preset() {
