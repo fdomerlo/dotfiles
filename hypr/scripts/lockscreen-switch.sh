@@ -3,8 +3,10 @@
 # hypr/scripts/lockscreen-switch.sh - Selector de estilo de pantalla de bloqueo
 #
 # Cambia el symlink ~/.config/hypr/hyprlock.conf entre la configuración del tema
-# activo (Opción A · HUD Táctico) y los presets independientes ubicados en
-# hypr/lockscreens/*.conf, sin modificar archivos versionados en el repo.
+# activo (SOC Console con la paleta Init-HUD) y los presets independientes:
+#   - SOC Console: telemetría + journal
+#   - Editorial: composición luminosa, sin telemetría
+#   - Login Panel: terminal HUD central con reloj y autenticación
 #
 # Uso:
 #   lockscreen-switch.sh              # muestra el preset activo
@@ -36,21 +38,17 @@ notify() {
 
 preset_label() {
     case "$1" in
-        theme)        printf 'HUD Táctico por tema (Opción A)' ;;
-        soc-console)  printf 'SOC Console (telemetría + journal + auth)' ;;
-        matrix-soc)   printf 'Matrix SOC (Opción C · tarjeta + feed completo)' ;;
-        minimal-tech) printf 'Minimal Tech (Opción B · candado limpio)' ;;
-        classic)      printf 'Clásico (reloj, clave, usuario)' ;;
+        soc-console)  printf 'SOC Console · Init-HUD (telemetría + journal)' ;;
+        editorial)    printf 'Editorial (composición luminosa y tipográfica)' ;;
+        login-panel)  printf 'Login Panel (terminal HUD central con telemetría)' ;;
+        classic|matrix-soc|minimal-tech) printf 'Heredado: %s' "$1" ;;
+        theme)        printf 'Heredado: tema activo' ;;
         *)            printf '%s' "$1" ;;
     esac
 }
 
 list_presets() {
-    printf 'theme\n'
-    if [ -d "$PRESETS_DIR" ]; then
-        find "$PRESETS_DIR" -mindepth 1 -maxdepth 1 -name '*.conf' -printf '%f\n' \
-            | sed 's/\.conf$//' | sort
-    fi
+    printf 'soc-console\neditorial\nlogin-panel\n'
 }
 
 current_preset() {

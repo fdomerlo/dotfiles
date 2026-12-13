@@ -173,7 +173,10 @@ El menú rápido de apariencia (`Super+Shift+T`, también `Super+Alt+T`) reúne:
   mientras está activo).
 - `Super+L` bloquea la pantalla (`hyprlock`).
 - El estilo del bloqueo se elige desde **Estilo → Estilo de pantalla de bloqueo**
-  o con `~/.config/hypr/scripts/lockscreen-switch.sh menu`.
+  o con `~/.config/hypr/scripts/lockscreen-switch.sh menu`:
+  - **SOC Console**: telemetría, journal y autenticación con paleta Init-HUD.
+  - **Editorial**: composición luminosa y tipográfica, sin telemetría.
+  - **Login Panel**: terminal HUD central con reloj, telemetría y autenticación.
 
 ### Tipografía y escala de pantalla
 

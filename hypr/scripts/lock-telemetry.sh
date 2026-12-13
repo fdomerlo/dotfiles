@@ -11,6 +11,7 @@
 #   lock-telemetry.sh stream     # Stream compacto inferior (Opción A)
 #   lock-telemetry.sh soc        # Consola SOC estática/mixta
 #   lock-telemetry.sh soc-feed   # HUD superior derecho con telemetría + feed progresivo
+#   lock-telemetry.sh soc-column # Columna izquierda completa (altura de pantalla)
 #   lock-telemetry.sh matrix-l   # Flanco izquierdo amplio para Matrix SOC (Opción C)
 #   lock-telemetry.sh matrix-r   # Flanco derecho amplio para Matrix SOC (Opción C)
 # ==============================================================================
@@ -393,6 +394,90 @@ render_soc_feed() {
     cat "$FEED_LOG"
 }
 
+# Columna izquierda de altura completa para Login Panel.
+# Mantiene su propio feed/estado para no compartir buffer con soc-feed.
+# SOC_COLUMN_LINES ajusta cuántas líneas se retienen (default: altura 1080p).
+render_soc_column() {
+    probe_host_facts
+
+    local run_dir="${XDG_RUNTIME_DIR:-/tmp}"
+    local FEED_LOG="$run_dir/hyprlock-soc-column.feed"
+    local STATE_FILE="$run_dir/hyprlock-soc-column.state"
+    local LOCK_FILE="$run_dir/hyprlock-soc-column.lock"
+    local max_lines="${SOC_COLUMN_LINES:-64}"
+    local now ts login_info
+    now="$(date +%s)"
+    ts="$(date +"%H:%M:%S")"
+
+    exec 9>"$LOCK_FILE"
+    flock -w 1 9 2>/dev/null || true
+
+    local prev_ts=0 tick=0
+    if [ -r "$STATE_FILE" ]; then
+        read -r prev_ts tick <"$STATE_FILE" 2>/dev/null || { prev_ts=0; tick=0; }
+    fi
+
+    # Nuevo bloqueo (>8s sin refresco): sembrar la columna completa.
+    if [ ! -f "$FEED_LOG" ] || [ $((now - prev_ts)) -gt 8 ]; then
+        local fs_root kvm_tag tcp_est net_lines procs j_lines
+        login_info="$(last_login_line)"
+        fs_root="$(df -P / 2>/dev/null | awk 'NR==2{print $5 " (" $4 " libres)"}')"
+        kvm_tag="off"
+        [ -c /dev/kvm ] && kvm_tag="rw (/dev/kvm)"
+        tcp_est="$(ss -Ht state established 2>/dev/null | wc -l || echo 0)"
+        net_lines="$(awk '
+            NR > 2 {
+                gsub(/:/, "", $1)
+                if ($1 != "lo") {
+                    printf "[IO ] %-10s rx=%8.1f MiB  tx=%8.1f MiB\n", $1, $2 / 1048576, $10 / 1048576
+                }
+            }
+        ' /proc/net/dev 2>/dev/null | head -n 4 || true)"
+        procs="$(ps -eo pid=,comm=,pcpu=,rss= --sort=-rss 2>/dev/null | head -n 8 | awk '{
+            printf "[PROC] %-6s %-18s cpu=%5.1f%% rss=%5dM\n", $1, $2, $3, int($4 / 1024)
+        }' | sanitize || true)"
+        j_lines="$(recent_journal_lines 18 96)"
+
+        {
+            printf '// SOC CONSOLE · %s · %s\n' "$HOST_NAME" "$ts"
+            printf '[OK ] kernel   %s · up %s\n' "$KERNEL_REL" "$UPTIME_STR"
+            printf '[OK ] load     %s · runnable %s/%s · cpu %s\n' "$LOAD_STR" "$PROCS_RUN" "$PROCS_TOT" "$CPU_TEMP"
+            printf '[OK ] mem      %s · swap %s\n' "$MEM_STR" "$SWAP_STR"
+            printf '[OK ] net      %s %s · vpn %s\n' "$NET_IFACE" "$NET_IP" "$VPN_STATE"
+            printf '[SEC] pam      armed · guard hyprlock · tcp_est %s · kvm %s\n' "$tcp_est" "$kvm_tag"
+            printf '[FS ] root     %s\n' "${fs_root:-n/a}"
+            if [ -n "$login_info" ]; then
+                printf '[LOG] auth     %s\n' "$login_info"
+            fi
+            printf '%s\n' '----------------------------------------------------------------'
+            printf '%s\n' '// TOP PROCESSES'
+            if [ -n "$procs" ]; then
+                printf '%s\n' "$procs"
+            fi
+            printf '%s\n' '----------------------------------------------------------------'
+            printf '%s\n' '// NETWORK'
+            if [ -n "$net_lines" ]; then
+                printf '%s\n' "$net_lines"
+            fi
+            printf '%s\n' '----------------------------------------------------------------'
+            printf '%s\n' '// JOURNAL'
+            if [ -n "$j_lines" ]; then
+                printf '%s\n' "$j_lines"
+            fi
+            printf '%s\n' '----------------------------------------------------------------'
+            printf '%s\n' '// LIVE FEED'
+        } >"$FEED_LOG"
+        printf '%s %s\n' "$now" "0" >"$STATE_FILE"
+    elif [ $((now - prev_ts)) -ge 1 ]; then
+        tick=$((tick + 1))
+        next_soc_line "$tick" >>"$FEED_LOG"
+        tail -n "$max_lines" "$FEED_LOG" >"$FEED_LOG.tmp" && mv -f "$FEED_LOG.tmp" "$FEED_LOG"
+        printf '%s %s\n' "$now" "$tick" >"$STATE_FILE"
+    fi
+
+    cat "$FEED_LOG"
+}
+
 render_matrix_left() {
     probe_host_facts
     local ts j_lines net_lines
@@ -459,10 +544,11 @@ case "${1:-}" in
     stream)   render_stream ;;
     soc)      render_soc ;;
     soc-feed) render_soc_feed ;;
+    soc-column) render_soc_column ;;
     matrix-l) render_matrix_left ;;
     matrix-r) render_matrix_right ;;
     *)
-        printf 'Uso: %s {left|right|stream|soc|soc-feed|matrix-l|matrix-r}\n' "$0" >&2
+        printf 'Uso: %s {left|right|stream|soc|soc-feed|soc-column|matrix-l|matrix-r}\n' "$0" >&2
         exit 2
         ;;
 esac
