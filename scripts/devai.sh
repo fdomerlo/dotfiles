@@ -130,4 +130,131 @@ for skill_md in "$REPO_DIR"/ai/skills/*/SKILL.md; do
 done
 shopt -u nullglob
 
+# 6. Registro idempotente del servidor MCP de t3 en Antigravity y Zed (si están presentes).
+upsert_t3_mcp_json() {
+    local target_file="$1"
+    local mode="$2" # antigravity | zed
+
+    command -v python3 &>/dev/null || {
+        echo "  ⚠️ python3 no disponible; se omite registro MCP de t3 en $target_file."
+        return 0
+    }
+
+    python3 - "$target_file" "$mode" <<'PY'
+import json
+import os
+import re
+import sys
+import tempfile
+
+target_file = sys.argv[1]
+mode = sys.argv[2]
+
+def strip_jsonc(text):
+    out = []
+    i = 0
+    n = len(text)
+    in_str = False
+    escape = False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if escape:
+                escape = False
+            elif c == "\\":
+                escape = True
+            elif c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+        elif c == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+        elif c == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+        else:
+            out.append(c)
+            i += 1
+    cleaned = "".join(out)
+    return re.sub(r",(\s*[}\]])", r"\1", cleaned)
+
+data = {}
+if os.path.exists(target_file):
+    try:
+        with open(target_file, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+        if raw:
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError:
+                if mode == "zed":
+                    data = json.loads(strip_jsonc(raw))
+                else:
+                    raise
+        if not isinstance(data, dict):
+            print(f"  ⚠️ {target_file} no contiene un objeto JSON; se deja intacto.")
+            sys.exit(0)
+    except Exception as exc:
+        print(f"  ⚠️ No se pudo parsear {target_file} ({exc}); se deja intacto.")
+        sys.exit(0)
+
+if mode == "antigravity":
+    desired = {"command": "t3", "args": ["mcp"]}
+    servers = data.setdefault("mcpServers", {})
+    if not isinstance(servers, dict):
+        print(f"  ⚠️ mcpServers en {target_file} no es un objeto; se deja intacto.")
+        sys.exit(0)
+    if servers.get("t3") == desired:
+        print(f"✔ MCP 't3' ya registrado en {target_file}.")
+        sys.exit(0)
+    servers["t3"] = desired
+elif mode == "zed":
+    desired = {"command": {"path": "t3", "args": ["mcp"]}}
+    ctx = data.setdefault("context_servers", {})
+    if not isinstance(ctx, dict):
+        print(f"  ⚠️ context_servers en {target_file} no es un objeto; se deja intacto.")
+        sys.exit(0)
+    if ctx.get("t3") == desired:
+        print(f"✔ MCP 't3' ya registrado en {target_file}.")
+        sys.exit(0)
+    ctx["t3"] = desired
+else:
+    sys.exit(0)
+
+os.makedirs(os.path.dirname(target_file), exist_ok=True)
+fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(target_file), prefix=".tmp-mcp-")
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.replace(tmp_path, target_file)
+    print(f"✔ MCP 't3' registrado en {target_file}.")
+except Exception:
+    os.unlink(tmp_path)
+    raise
+PY
+}
+
+if [ -d "$HOME/.gemini/config" ] || command -v agy &>/dev/null || [ -x "$HOME/.local/bin/agy" ]; then
+    upsert_t3_mcp_json "$HOME/.gemini/config/mcp_config.json" "antigravity"
+fi
+
+if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+    upsert_t3_mcp_json "$HOME/.gemini/antigravity/mcp_config.json" "antigravity"
+fi
+
+ZED_CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zed"
+if command -v zed &>/dev/null || [ -x "$HOME/.local/bin/zed" ] || [ -d "$ZED_CFG_DIR" ]; then
+    upsert_t3_mcp_json "$ZED_CFG_DIR/settings.json" "zed"
+fi
+
 echo "✔ Herramientas de IA configuradas."

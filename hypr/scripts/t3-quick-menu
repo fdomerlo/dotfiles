@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Menú rápido de t3 con Fuzzel (--dmenu).
+#
+# Acciones:
+#   - Nueva tarea
+#   - Iniciar timer en tarea pendiente (todo / in_progress)
+#   - Detener timer activo
+#   - Marcar tarea como done
+#   - Abrir TUI completa en kitty flotante
+#
+# Enlazado en ~/.local/bin/t3-quick-menu.
+# ==============================================================================
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.go/bin:/usr/local/bin:$PATH"
+
+LOCK_FILE="/tmp/t3-overdue-${UID}.lock"
+
+notify_t3() {
+    local urgency="normal"
+    if [ "${1:-}" = "--critical" ]; then
+        urgency="critical"
+        shift
+    fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "t3" -u "$urgency" "$@" 2>/dev/null || true
+    fi
+}
+
+signal_waybar() {
+    pkill -RTMIN+8 waybar 2>/dev/null || true
+}
+
+require_cmd() {
+    command -v "$1" >/dev/null 2>&1 || {
+        notify_t3 --critical "t3 · Error" "Falta el comando requerido: $1"
+        exit 1
+    }
+}
+
+require_cmd t3
+require_cmd fuzzel
+require_cmd jq
+
+# Evitar solapamiento con Rofi u otra instancia previa de Fuzzel.
+pkill -x rofi 2>/dev/null || true
+
+fetch_pending_tasks() {
+    local in_prog todo
+    in_prog="$(t3 list --status in_progress --json 2>/dev/null || printf '[]')"
+    todo="$(t3 list --status todo --json 2>/dev/null || printf '[]')"
+    printf '%s' "$in_prog" | jq -e 'type == "array"' >/dev/null 2>&1 || in_prog='[]'
+    printf '%s' "$todo" | jq -e 'type == "array"' >/dev/null 2>&1 || todo='[]'
+    jq -nc --argjson a "$in_prog" --argjson b "$todo" '$a + $b'
+}
+
+pick_task_line() {
+    local prompt="$1"
+    local tasks_json="$2"
+    local lines=() count
+
+    mapfile -t lines < <(printf '%s' "$tasks_json" | jq -r '.[] | "[\(.code)] (\(.status)) \(.title)"')
+    count="${#lines[@]}"
+    if [ "$count" -eq 0 ]; then
+        return 1
+    fi
+
+    [ "$count" -gt 12 ] && count=12
+    [ "$count" -lt 2 ] && count=2
+
+    printf '%s\n' "${lines[@]}" | fuzzel --dmenu \
+        --prompt "$prompt" \
+        --width 64 \
+        --lines "$count" 2>/dev/null || true
+}
+
+extract_task_code() {
+    printf '%s' "$1" | sed -n 's/^\[\([^]]\+\)\].*/\1/p'
+}
+
+open_tui() {
+    require_cmd kitty
+    setsid -f bash -c '
+        kitty --class=t3-float --title="◈ t3" -o remember_window_size=no -- t3
+        pkill -RTMIN+8 waybar 2>/dev/null || true
+    ' >/dev/null 2>&1 </dev/null
+}
+
+status_json="$(t3 status --json --warn-after 50m 2>/dev/null || printf '{}')"
+active="$(printf '%s' "$status_json" | jq -r '.active // false' 2>/dev/null || echo "false")"
+active_code="$(printf '%s' "$status_json" | jq -r '.task_code // ""' 2>/dev/null || echo "")"
+active_elapsed="$(printf '%s' "$status_json" | jq -r '.elapsed_formatted // ""' 2>/dev/null || echo "")"
+
+stop_label="󰓛  Detener timer activo"
+if [ "$active" = "true" ] && [ -n "$active_code" ]; then
+    stop_label="󰓛  Detener timer activo ($active_code · $active_elapsed)"
+fi
+
+options=(
+    "󰐕  Nueva tarea"
+    "󰐊  Iniciar timer en tarea pendiente..."
+    "$stop_label"
+    "󰄬  Marcar tarea como done..."
+    "󰆍  Abrir TUI completa (t3)"
+)
+
+choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu \
+    --prompt "t3: " \
+    --width 54 \
+    --lines "${#options[@]}" 2>/dev/null || true)"
+
+[ -n "$choice" ] || exit 0
+
+case "$choice" in
+    "󰐕  Nueva tarea")
+        title="$(printf '' | fuzzel --dmenu \
+            --prompt "t3 nueva tarea: " \
+            --width 58 \
+            --lines 0 2>/dev/null || true)"
+        title="${title#"${title%%[![:space:]]*}"}"
+        title="${title%"${title##*[![:space:]]}"}"
+        [ -n "$title" ] || exit 0
+
+        if out="$(t3 add "$title" 2>&1)"; then
+            signal_waybar
+            notify_t3 "t3 · Tarea creada" "$out"
+        else
+            notify_t3 --critical "t3 · Error al crear tarea" "$out"
+            exit 1
+        fi
+        ;;
+
+    "󰐊  Iniciar timer en tarea pendiente...")
+        tasks_json="$(fetch_pending_tasks)"
+        if [ "$(printf '%s' "$tasks_json" | jq 'length')" -eq 0 ]; then
+            notify_t3 "t3" "No hay tareas pendientes (todo / in_progress)."
+            exit 0
+        fi
+        picked="$(pick_task_line "t3 iniciar: " "$tasks_json")"
+        [ -n "$picked" ] || exit 0
+        code="$(extract_task_code "$picked")"
+        [ -n "$code" ] || exit 0
+
+        if out="$(t3 start "$code" 2>&1)"; then
+            rm -f "$LOCK_FILE"
+            signal_waybar
+            notify_t3 "t3 · Timer iniciado" "$out"
+        else
+            notify_t3 --critical "t3 · Error al iniciar timer" "$out"
+            exit 1
+        fi
+        ;;
+
+    "󰓛  Detener timer activo"*)
+        if [ "$active" != "true" ]; then
+            notify_t3 "t3" "No hay ningún timer activo."
+            exit 0
+        fi
+        if out="$(t3 stop 2>&1)"; then
+            rm -f "$LOCK_FILE"
+            signal_waybar
+            notify_t3 "t3 · Timer detenido" "$out"
+        else
+            notify_t3 --critical "t3 · Error al detener timer" "$out"
+            exit 1
+        fi
+        ;;
+
+    "󰄬  Marcar tarea como done...")
+        tasks_json="$(fetch_pending_tasks)"
+        if [ "$(printf '%s' "$tasks_json" | jq 'length')" -eq 0 ]; then
+            notify_t3 "t3" "No hay tareas pendientes para completar."
+            exit 0
+        fi
+        picked="$(pick_task_line "t3 done: " "$tasks_json")"
+        [ -n "$picked" ] || exit 0
+        code="$(extract_task_code "$picked")"
+        [ -n "$code" ] || exit 0
+
+        if out="$(t3 "done" "$code" 2>&1)"; then
+            [ "$active_code" = "$code" ] && rm -f "$LOCK_FILE"
+            signal_waybar
+            notify_t3 "t3 · Tarea completada" "$out"
+        else
+            notify_t3 --critical "t3 · Error al completar tarea" "$out"
+            exit 1
+        fi
+        ;;
+
+    "󰆍  Abrir TUI completa (t3)")
+        open_tui
+        ;;
+esac

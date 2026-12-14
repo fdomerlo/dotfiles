@@ -30,7 +30,7 @@ check_optional() {
 # 0. Validación de sintaxis de scripts del repositorio y manifiestos
 echo -n "Sintaxis Bash de scripts del repositorio... "
 syntax_fail=0
-for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
+for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-waybar "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
     if [ -f "$s" ] && ! bash -n "$s" &>/dev/null; then
         syntax_fail=1
         echo -e "\n  -> Error de sintaxis en: ${s#"$REPO_DIR/"}"
@@ -45,7 +45,7 @@ fi
 echo -n "ShellCheck en scripts del repositorio... "
 if command -v shellcheck >/dev/null 2>&1; then
     sc_files=()
-    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
+    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-waybar "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
         [ -f "$s" ] && sc_files+=("$s")
     done
     if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
@@ -280,7 +280,7 @@ fi
 
 # 8. Herramientas CLI críticas
 echo "Disponibilidad de herramientas clave:"
-for cmd in git gh go uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker; do
+for cmd in git gh go uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker t3; do
     echo -n "  -> $cmd: "
     if command -v "$cmd" &>/dev/null || [ -f "$HOME/.local/bin/$cmd" ]; then
         check_status 0 "Presente"
@@ -637,6 +637,8 @@ else
              "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
              "$HOME/.config/swaync/config.json" \
+             "$HOME/.local/bin/t3-waybar" \
+             "$HOME/.local/bin/t3-quick-menu" \
              "$HOME/.config/swayosd/config.toml"; do
         [ -e "$f" ] || cfg_missing+=("$f")
     done

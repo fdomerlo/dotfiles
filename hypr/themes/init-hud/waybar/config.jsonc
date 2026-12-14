@@ -16,6 +16,7 @@
   ],
   "modules-center": [],
   "modules-right": [
+    "custom/t3",
     "custom/ai-service",
     "custom/recording",
     "custom/nightlight",
@@ -95,6 +96,17 @@
     "rewrite": {
       "(.+)": "<span foreground='#5c8291'>WIN::</span><span weight='600'>$1</span>"
     }
+  },
+  "custom/t3": {
+    "format": "{}",
+    "exec": "~/.local/bin/t3-waybar",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 8,
+    "on-click": "sh -c 'kitty --class=t3-float --title=\"◈ t3\" -o remember_window_size=no -- t3; pkill -RTMIN+8 waybar 2>/dev/null || true'",
+    "on-click-right": "~/.config/hypr/scripts/toggle-menu.sh 't3:' ~/.local/bin/t3-quick-menu",
+    "on-click-middle": "sh -c 't3 stop >/dev/null 2>&1 && notify-send -a t3 \"t3 · Timer detenido\" \"Bloque cerrado manualmente\" || true; rm -f /tmp/t3-overdue-\"$(id -u)\".lock; pkill -RTMIN+8 waybar 2>/dev/null || true'",
+    "tooltip": true
   },
   "custom/ai-service": {
     "format": "{}",

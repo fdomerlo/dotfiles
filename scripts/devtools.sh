@@ -137,6 +137,69 @@ else
     echo "✔ go ya está instalado"
 fi
 
+# t3: CLI/TUI task tracker & time tracker (compilado con CGO_ENABLED=0 si Go está disponible,
+# o binario precompilado desde GitHub Releases como respaldo).
+mkdir -p "$HOME/.local/bin" "$HOME/.go/bin"
+if [ -x "$HOME/.go/bin/t3" ] && [ ! -e "$HOME/.local/bin/t3" ]; then
+    ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
+fi
+if ! command -v t3 &> /dev/null && [ ! -x "$HOME/.local/bin/t3" ]; then
+    echo "Instalando t3 (Task & Time Tracker)..."
+    T3_GO_BIN=""
+    if [ -x "$HOME/.local/share/go/bin/go" ]; then
+        T3_GO_BIN="$HOME/.local/share/go/bin/go"
+    elif command -v go &> /dev/null; then
+        T3_GO_BIN="$(command -v go)"
+    fi
+
+    if [ -n "$T3_GO_BIN" ]; then
+        CGO_ENABLED=0 GOPATH="$HOME/.go" GOBIN="$HOME/.go/bin" \
+            "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/tui-task-traker/cmd/t3@latest"
+        if [ -x "$HOME/.go/bin/t3" ]; then
+            ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
+            echo "✔ t3 compilado (CGO_ENABLED=0) y enlazado en ~/.local/bin/t3"
+        else
+            echo "⚠️ La compilación de t3 finalizó sin generar ~/.go/bin/t3"
+        fi
+    else
+        DET_ARCH=$(dpkg --print-architecture)
+        if [ "$DET_ARCH" = "amd64" ]; then
+            T3_ARCH="amd64"
+        elif [ "$DET_ARCH" = "arm64" ]; then
+            T3_ARCH="arm64"
+        else
+            T3_ARCH=""
+        fi
+        if [ -n "$T3_ARCH" ]; then
+            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/tui-task-traker/releases/latest 2>/dev/null || echo "")
+            T3_VERSION="${T3_LATEST_URL##*/}"
+            if [ -n "$T3_VERSION" ] && [ "$T3_VERSION" != "latest" ]; then
+                T3_VER_NUM="${T3_VERSION#v}"
+                T3_ASSET="t3_${T3_VER_NUM}_linux_${T3_ARCH}.tar.gz"
+                TMP_DIR=$(mktemp -d)
+                if curl -fsSL "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" \
+                    && verify_sha256_url "$TMP_DIR/$T3_ASSET" "$T3_ASSET" \
+                        "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/checksums.txt" \
+                    && tar -xzf "$TMP_DIR/$T3_ASSET" -C "$TMP_DIR" \
+                    && [ -f "$TMP_DIR/t3" ]; then
+                    mv "$TMP_DIR/t3" "$HOME/.local/bin/t3"
+                    chmod +x "$HOME/.local/bin/t3"
+                    echo "✔ t3 ($T3_VERSION) instalado en ~/.local/bin/t3"
+                else
+                    echo "⚠️ No se pudo descargar o verificar t3 sin Go disponible"
+                fi
+                rm -rf "$TMP_DIR"
+            else
+                echo "⚠️ No se encontró release precompilado de t3 y Go no está disponible"
+            fi
+        else
+            echo "⚠️ Arquitectura $DET_ARCH no soportada para descarga directa de t3"
+        fi
+    fi
+else
+    echo "✔ t3 ya está instalado"
+fi
+
 if ! command -v yazi &> /dev/null && [ ! -f "$HOME/.local/bin/yazi" ]; then
     echo "Instalando Yazi (Terminal File Manager)..."
     mkdir -p "$HOME/.local/bin"

@@ -162,6 +162,7 @@ window#waybar.empty #window {
 
 /* --- Módulos Derecha (datos limpios sobre la barra sin cajas pesadas) --- */
 
+#custom-t3,
 #custom-sysmon,
 #network,
 #custom-vpn,
@@ -187,8 +188,11 @@ window#waybar.empty #window {
     transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
+#custom-t3:hover,
+box:hover > #custom-t3,
 #custom-sysmon:hover,
-box:hover > #custom-sysmon,
+box:hover > #custom-t3,
+#custom-sysmon,
 #network:hover,
 #custom-vpn:hover,
 box:hover > #custom-vpn,
@@ -211,6 +215,7 @@ box:hover > #custom-clock,
 
 /* Telemetría (SYS::TEMP · USO) integrada sin caja de fondo */
 
+#custom-t3,
 #custom-sysmon,
 #network {
     background: transparent;
@@ -349,6 +354,42 @@ box:hover > #custom-ai-service {
     color: #071017;
     background: @amber-signal;
     border-bottom: 2px solid @amber-signal;
+}
+
+#custom-t3.idle {
+    color: @text-slate;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+}
+
+#custom-t3.running {
+    color: @emerald-ok;
+    background: rgba(44, 234, 163, 0.12);
+    border-bottom: 2px solid @emerald-ok;
+    font-weight: 700;
+}
+
+#custom-t3.overdue {
+    color: @crimson-alert;
+    background: rgba(45, 10, 18, 0.88);
+    border-bottom: 2px solid @crimson-alert;
+    font-weight: 700;
+    animation: hud-pulse 1.1s ease-in-out infinite alternate;
+}
+
+#custom-t3.running:hover,
+box:hover > #custom-t3.running {
+    color: #071017;
+    background: @emerald-ok;
+    border-bottom: 2px solid @emerald-ok;
+}
+
+#custom-t3.overdue:hover,
+box:hover > #custom-t3.overdue {
+    color: #071017;
+    background: @crimson-alert;
+    border-bottom: 2px solid @crimson-alert;
 }
 
 #custom-nightlight {

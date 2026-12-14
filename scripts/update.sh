@@ -312,6 +312,78 @@ else
     warn "lazydocker no instalado (ejecuta 'make devtools')."
 fi
 
+step "Actualizando t3 (Task & Time Tracker)..."
+if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/bin/t3" ]; then
+    T3_GO_BIN=""
+    if [ -x "$HOME/.local/share/go/bin/go" ]; then
+        T3_GO_BIN="$HOME/.local/share/go/bin/go"
+    elif command -v go &>/dev/null; then
+        T3_GO_BIN="$(command -v go)"
+    fi
+
+    T3_BIN="${HOME}/.local/bin/t3"
+    [ -x "$T3_BIN" ] || T3_BIN="$(command -v t3 2>/dev/null || echo "$HOME/.go/bin/t3")"
+    T3_CUR_VER="$("$T3_BIN" version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
+
+    if [ -n "$T3_GO_BIN" ]; then
+        T3_LATEST_VER="$(GOPATH="$HOME/.go" "$T3_GO_BIN" list -m -f '{{.Version}}' "github.com/fdomerlo/tui-task-traker@latest" 2>/dev/null || true)"
+        if [ -n "$T3_LATEST_VER" ] && [ -n "$T3_CUR_VER" ] && [ "$T3_CUR_VER" = "$T3_LATEST_VER" ]; then
+            if [ -x "$HOME/.go/bin/t3" ] && [ ! -e "$HOME/.local/bin/t3" ]; then
+                mkdir -p "$HOME/.local/bin"
+                ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
+            fi
+            ok "t3 ya está al día ($T3_CUR_VER)."
+        else
+            mkdir -p "$HOME/.local/bin" "$HOME/.go/bin"
+            if CGO_ENABLED=0 GOPATH="$HOME/.go" GOBIN="$HOME/.go/bin" \
+                "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/tui-task-traker/cmd/t3@latest" >/dev/null 2>&1 \
+                && [ -x "$HOME/.go/bin/t3" ]; then
+                ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
+                T3_NEW_VER="$("$HOME/.local/bin/t3" version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
+                ok "t3 actualizado (${T3_NEW_VER:-latest})."
+            else
+                warn "no se pudo compilar actualización de t3 con Go."
+            fi
+        fi
+    else
+        DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+        if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
+            T3_ARCH="amd64"
+        elif [ "$DET_ARCH" = "arm64" ] || [ "$DET_ARCH" = "aarch64" ]; then
+            T3_ARCH="arm64"
+        else
+            T3_ARCH=""
+        fi
+        if [ -n "$T3_ARCH" ]; then
+            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/tui-task-traker/releases/latest 2>/dev/null || echo "")
+            T3_VERSION="${T3_LATEST_URL##*/}"
+            if [ -n "$T3_VERSION" ] && [ "$T3_VERSION" != "latest" ]; then
+                if [ -n "$T3_CUR_VER" ] && [ "$T3_CUR_VER" = "$T3_VERSION" ]; then
+                    ok "t3 ya está al día ($T3_VERSION)."
+                else
+                    T3_VER_NUM="${T3_VERSION#v}"
+                    T3_ASSET="t3_${T3_VER_NUM}_linux_${T3_ARCH}.tar.gz"
+                    TMP_DIR=$(mktemp -d)
+                    if curl -fsSL "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" 2>/dev/null \
+                        && verify_sha256_url "$TMP_DIR/$T3_ASSET" "$T3_ASSET" \
+                            "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/checksums.txt" \
+                        && tar -xzf "$TMP_DIR/$T3_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                        && [ -f "$TMP_DIR/t3" ]; then
+                        mv "$TMP_DIR/t3" "$HOME/.local/bin/t3"
+                        chmod +x "$HOME/.local/bin/t3"
+                        ok "t3 actualizado ($T3_VERSION)."
+                    else
+                        warn "no se pudo descargar o verificar actualización de t3."
+                    fi
+                    rm -rf "$TMP_DIR"
+                fi
+            fi
+        fi
+    fi
+else
+    warn "t3 no instalado (ejecuta 'make devtools')."
+fi
+
 # ------------------------------------------------------------------------------
 # 3. Editores/navegadores nativos (APT ya cubrió firefox/code/chrome/nvim; aquí Zed y user-space nvim)
 # ------------------------------------------------------------------------------

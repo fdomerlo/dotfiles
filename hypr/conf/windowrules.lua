@@ -118,6 +118,16 @@ hl.window_rule({
     dim_around = true,
 })
 
+-- Ventana flotante de t3 (gestor de tareas y time-tracking en consola).
+hl.window_rule({
+    name       = "modal-t3-float",
+    match      = { class = "^(t3-float)$" },
+    float      = true,
+    center     = true,
+    size       = { "monitor_w * 0.78", "monitor_h * 0.78" },
+    dim_around = true,
+})
+
 -- Scratchpad: terminal flotante en el workspace especial "magic"
 hl.window_rule({
     name      = "scratchpad-magic",

@@ -85,6 +85,7 @@ hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("gnome-calculator"))
 hl.bind(mod .. " + CTRL + F", hl.dsp.exec_cmd(menuToggle .. " 'Archivo:' " .. scripts .. "/file-search.sh"))
 hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd(scripts .. "/color-picker.sh"))
 hl.bind(mod .. " + CTRL + O", hl.dsp.exec_cmd(scripts .. "/ocr-region.sh"))
+hl.bind(mod .. " + T", hl.dsp.exec_cmd(menuToggle .. " 't3:' " .. home .. "/.local/bin/t3-quick-menu"))
 
 -- IA integrada (OpenCode / Antigravity): pestaña Dev & IA, TUI directa y explicación del portapapeles.
 -- Se usa "I" (de IA) en lugar de "O": las letras existen en cualquier layout y

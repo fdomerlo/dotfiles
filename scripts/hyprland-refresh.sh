@@ -129,6 +129,8 @@ for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
+link_file "$HYPR_SRC/scripts/t3-waybar" "$HOME/.local/bin/t3-waybar"
+link_file "$HYPR_SRC/scripts/t3-quick-menu" "$HOME/.local/bin/t3-quick-menu"
 for f in "$HYPR_SRC"/waybar/*; do
     [ "$(basename "$f")" = "local.jsonc" ] && continue
     link_file "$f" "$CONFIG_HOME/waybar/$(basename "$f")"

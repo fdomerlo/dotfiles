@@ -1,5 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode/deepseek-v4.1-flash-free",
-  "share": "disabled"
+  "share": "disabled",
+  "mcp": {
+    "t3": {
+      "type": "local",
+      "command": ["t3", "mcp"],
+      "enabled": true
+    }
+  }
 }

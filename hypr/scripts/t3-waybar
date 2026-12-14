@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Módulo custom/t3 para Waybar (JSON) + notificación única en SwayNC al exceder
+# el bloque de 50m (overdue=true).
+#
+# Enlazado en ~/.local/bin/t3-waybar.
+# ==============================================================================
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.go/bin:/usr/local/bin:$PATH"
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# Resolver polaridad activa para alinear los colores Pango con Init-HUD (dark/light).
+POLARITY="dark"
+if [ -r "$SCRIPT_DIR/lib-desktop.sh" ]; then
+    # shellcheck source=hypr/scripts/lib-desktop.sh
+    source "$SCRIPT_DIR/lib-desktop.sh"
+    POLARITY="$(desktop_theme_polarity 2>/dev/null || echo "dark")"
+elif [ -L "$CONFIG_HOME/hypr/themes/active" ]; then
+    case "$(readlink -f "$CONFIG_HOME/hypr/themes/active" 2>/dev/null || true)" in
+        *light*) POLARITY="light" ;;
+    esac
+fi
+
+if [ "$POLARITY" = "light" ]; then
+    C_SUBTLE="#4f6f7e"
+    C_OK="#086b48"
+    C_CRIT="#b31232"
+else
+    C_SUBTLE="#5c8291"
+    C_OK="#2ceaa3"
+    C_CRIT="#ff2a4b"
+fi
+
+emit_fallback() {
+    local msg="${1:-t3 no disponible}"
+    local text="<span foreground='${C_SUBTLE}'>T3::N/D</span>"
+    if command -v jq >/dev/null 2>&1; then
+        jq -nc --arg text "$text" --arg tip "$msg" \
+            '{text: $text, tooltip: $tip, class: "idle"}'
+    else
+        printf '{"text": "%s", "tooltip": "%s", "class": "idle"}\n' "$text" "$msg"
+    fi
+}
+
+T3_BIN="$(command -v t3 2>/dev/null || true)"
+if [ -z "$T3_BIN" ] || [ ! -x "$T3_BIN" ]; then
+    emit_fallback "t3 no está instalado (ejecutá 'make devtools')."
+    exit 0
+fi
+
+if ! command -v jq >/dev/null 2>&1; then
+    emit_fallback "Falta 'jq' para procesar la salida JSON de t3."
+    exit 0
+fi
+
+LOCK_FILE="/tmp/t3-overdue-${UID}.lock"
+
+STATUS_JSON="$("$T3_BIN" status --json --warn-after 50m 2>/dev/null || true)"
+if [ -z "$STATUS_JSON" ] || ! printf '%s' "$STATUS_JSON" | jq -e 'type == "object"' >/dev/null 2>&1; then
+    emit_fallback "No se pudo consultar el estado de t3."
+    exit 0
+fi
+
+# t3 list --status acepta un único estado por invocación; consultamos ambos y combinamos.
+IN_PROGRESS_JSON="$("$T3_BIN" list --status in_progress --json 2>/dev/null || printf '[]')"
+TODO_JSON="$("$T3_BIN" list --status todo --json 2>/dev/null || printf '[]')"
+
+printf '%s' "$IN_PROGRESS_JSON" | jq -e 'type == "array"' >/dev/null 2>&1 || IN_PROGRESS_JSON='[]'
+printf '%s' "$TODO_JSON" | jq -e 'type == "array"' >/dev/null 2>&1 || TODO_JSON='[]'
+
+TASKS_JSON="$(jq -nc --argjson a "$IN_PROGRESS_JSON" --argjson b "$TODO_JSON" '$a + $b')"
+
+active="$(printf '%s' "$STATUS_JSON" | jq -r '.active // false')"
+overdue="$(printf '%s' "$STATUS_JSON" | jq -r '.overdue // false')"
+task_code="$(printf '%s' "$STATUS_JSON" | jq -r '.task_code // ""')"
+task_title="$(printf '%s' "$STATUS_JSON" | jq -r '.task_title // ""')"
+elapsed_fmt="$(printf '%s' "$STATUS_JSON" | jq -r '.elapsed_formatted // "00:00:00"')"
+pending_count="$(printf '%s' "$STATUS_JSON" | jq -r '.pending_count // 0')"
+
+# Notificar una sola vez por bloque cuando overdue pase a true.
+if [ "$active" = "true" ] && [ "$overdue" = "true" ]; then
+    prev_code=""
+    if [ -r "$LOCK_FILE" ]; then
+        IFS= read -r prev_code < "$LOCK_FILE" || prev_code=""
+    fi
+    if [ ! -e "$LOCK_FILE" ] || [ "$prev_code" != "$task_code" ]; then
+        printf '%s\n' "$task_code" > "$LOCK_FILE"
+        if command -v notify-send >/dev/null 2>&1; then
+            notify-send -a "t3" -u critical \
+                "t3 · Bloque excedido (50m+)" \
+                "[$task_code] $task_title — Tiempo: $elapsed_fmt. Considerá pausar o cerrar el bloque." \
+                2>/dev/null || true
+        fi
+    fi
+else
+    rm -f "$LOCK_FILE"
+fi
+
+# Clase Waybar: idle | running | overdue
+if [ "$active" = "true" ] && [ "$overdue" = "true" ]; then
+    wb_class="overdue"
+elif [ "$active" = "true" ]; then
+    wb_class="running"
+else
+    wb_class="idle"
+fi
+
+escape_pango() {
+    local s="$1"
+    s="${s//&/&amp;}"
+    s="${s//</&lt;}"
+    s="${s//>/&gt;}"
+    printf '%s' "$s"
+}
+
+code_pango="$(escape_pango "$task_code")"
+
+case "$wb_class" in
+    overdue)
+        wb_text="<span foreground='${C_CRIT}' weight='700'>󰀨 T3::${code_pango} · ${elapsed_fmt}</span>"
+        ;;
+    running)
+        wb_text="<span foreground='${C_OK}'>▶</span> <span weight='700'>${code_pango}</span> <span foreground='${C_SUBTLE}'>·</span> <span weight='600'>${elapsed_fmt}</span>"
+        ;;
+    idle)
+        if [ "${pending_count:-0}" -gt 0 ]; then
+            wb_text="<span foreground='${C_SUBTLE}'>T3::</span><span weight='600'>${pending_count}</span>"
+        else
+            wb_text="<span foreground='${C_SUBTLE}'>T3::IDLE</span>"
+        fi
+        ;;
+esac
+
+tooltip_raw="$(jq -nr \
+    --argjson st "$STATUS_JSON" \
+    --argjson tasks "$TASKS_JSON" '
+    def fmt_dur($sec):
+        ($sec | floor) as $s |
+        if $s <= 0 then "00:00:00"
+        else
+            ($s / 3600 | floor) as $h |
+            (($s % 3600) / 60 | floor) as $m |
+            ($s % 60) as $rem |
+            def pad2: tostring | if length < 2 then "0" + . else . end;
+            "\($h | pad2):\($m | pad2):\($rem | pad2)"
+        end;
+
+    ($tasks | map(select(.code == ($st.task_code // ""))) | .[0] // null) as $cur |
+    [
+        (if ($st.active // false) then
+            "En curso: [\($st.task_code)] \($st.task_title)",
+            "Proyecto: \($st.project_key // "-") · Bloque: \($st.elapsed_formatted // "00:00:00")" +
+                (if $cur != null and (($cur.tracked_seconds // 0) > 0) then " · Acumulado: \(fmt_dur($cur.tracked_seconds))" else "" end) +
+                (if ($st.overdue // false) then "\nEstado: ⚠ Bloque excedido (>= 50m)" else "" end)
+        else
+            "Timer: en espera (sin tarea activa)"
+        end),
+        "",
+        "Pendientes (\($tasks | length)):",
+        (if ($tasks | length) == 0 then
+            "  (sin tareas en todo / in_progress)"
+        else
+            ($tasks[:8] | map(
+                "  • [\(.code)] (\(.status)" +
+                (if (.priority // "none") != "none" then ", \(.priority)" else "" end) +
+                (if (.tracked_seconds // 0) > 0 then ", \(fmt_dur(.tracked_seconds))" else "" end) +
+                ") \(.title)"
+            ))[],
+            (if ($tasks | length) > 8 then "  ... y \(($tasks | length) - 8) tarea(s) más" else empty end)
+        end),
+        "",
+        "Click izq.: Abrir TUI · Click der.: Menú rápido · Click medio: Detener timer"
+    ] | join("\n")
+')"
+
+tooltip_pango="$(escape_pango "$tooltip_raw")"
+
+jq -nc \
+    --arg text "$wb_text" \
+    --arg tip "$tooltip_pango" \
+    --arg cls "$wb_class" \
+    '{text: $text, tooltip: $tip, class: $cls}'
