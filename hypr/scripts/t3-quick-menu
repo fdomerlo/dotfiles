@@ -82,7 +82,7 @@ extract_task_code() {
 open_tui() {
     require_cmd kitty
     setsid -f bash -c '
-        kitty --class=t3-float --title="◈ t3" -o remember_window_size=no -- t3
+        kitty --class=t3 --title="◈ t3" -- t3
         pkill -RTMIN+8 waybar 2>/dev/null || true
     ' >/dev/null 2>&1 </dev/null
 }
