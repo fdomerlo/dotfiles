@@ -4,8 +4,8 @@
 #
 # Diseñado para Hyprland (Fuzzel dmenu + kitty), sin daemons permanentes.
 # Explora *.conf dentro de ${VMS_DIR:-$HOME/VMs} y permite iniciar, conectar,
-# apagar (ACPI o --kill), gestionar snapshots, crear VMs con quickget o editar
-# la configuración.
+# apagar (ACPI o --kill), gestionar snapshots, crear VMs con quickget,
+# importar discos existentes (.qcow2/.img) o editar la configuración.
 #
 # Uso:
 #   vm-menu.sh [menu|list|status|start <vm>|stop <vm>|kill <vm>]
@@ -194,6 +194,313 @@ open_quickget_shell() {
     ' >/dev/null 2>&1 </dev/null &
 }
 
+expand_tilde() {
+    local p="$1"
+    if [ "$p" = "~" ]; then
+        printf '%s\n' "$HOME"
+    elif [ "${p#\~/}" != "$p" ]; then
+        printf '%s/%s\n' "$HOME" "${p#\~/}"
+    else
+        printf '%s\n' "$p"
+    fi
+}
+
+find_disk_tool() {
+    if command -v fd >/dev/null 2>&1; then
+        printf 'fd\n'
+    elif command -v fdfind >/dev/null 2>&1; then
+        printf 'fdfind\n'
+    fi
+}
+
+list_unconfigured_vm_disks() {
+    [ -d "$VMS_DIR" ] || return 0
+
+    local -A used_disks=()
+    local c info vmname vmdir disk_img display monitor pid real_disk
+    while IFS= read -r c; do
+        [ -n "$c" ] || continue
+        info="$(vm_inspect "$c")"
+        IFS='|' read -r vmname vmdir disk_img display monitor pid <<<"$info"
+        [ -n "$disk_img" ] || continue
+        real_disk="$(readlink -f "$disk_img" 2>/dev/null || printf '%s' "$disk_img")"
+        used_disks["$real_disk"]=1
+    done < <(list_vm_confs)
+
+    local f real_f
+    while IFS= read -r -d '' f; do
+        real_f="$(readlink -f "$f" 2>/dev/null || printf '%s' "$f")"
+        [ -n "${used_disks[$real_f]:-}" ] && continue
+        printf '%s\n' "$f"
+    done < <(find "$VMS_DIR" -maxdepth 3 -type f \( -iname '*.qcow2' -o -iname '*.img' \) -print0 2>/dev/null | LC_ALL=C sort -z)
+}
+
+pick_disk_in_home() {
+    local fd_bin
+    fd_bin="$(find_disk_tool || true)"
+    local -a found=()
+
+    if [ -n "$fd_bin" ]; then
+        while IFS= read -r f; do
+            [ -n "$f" ] && found+=("$f")
+        done < <("$fd_bin" --type f --max-depth 5 --exclude '.cache' --exclude '.local/share/Trash' \
+            -e qcow2 -e img . "$HOME" 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+    else
+        while IFS= read -r f; do
+            [ -n "$f" ] && found+=("$f")
+        done < <(find "$HOME" -maxdepth 4 -type f \( -iname '*.qcow2' -o -iname '*.img' \) \
+            ! -path '*/.cache/*' ! -path '*/.local/share/Trash/*' 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+    fi
+
+    if [ "${#found[@]}" -eq 0 ]; then
+        notify "Importar disco" "No se encontraron archivos .qcow2/.img en $HOME."
+        return 1
+    fi
+
+    local -a display_opts=()
+    local item
+    for item in "${found[@]}"; do
+        display_opts+=("${item/#$HOME\//~/}")
+    done
+
+    local picked
+    picked="$(dmenu "Elegir imagen en ~: " "${#display_opts[@]}" 64 "${display_opts[@]}")"
+    [ -n "$picked" ] || return 1
+    expand_tilde "$picked"
+}
+
+write_quickemu_conf() {
+    local conf_file="$1" guest_os="$2" boot_mode="$3" disk_path="$4" tpm_mode="$5"
+    local quickemu_bin
+    quickemu_bin="$(command -v quickemu || printf '/usr/bin/quickemu')"
+
+    mkdir -p "$(dirname "$conf_file")"
+    {
+        printf '#!%s --vm\n' "$quickemu_bin"
+        printf 'guest_os="%s"\n' "$guest_os"
+        printf 'boot="%s"\n' "$boot_mode"
+        if [ "$tpm_mode" = "on" ]; then
+            printf 'tpm="on"\n'
+            printf 'secureboot="off"\n'
+        fi
+        printf 'disk_img="%s"\n' "$disk_path"
+    } > "$conf_file"
+    chmod u+x "$conf_file"
+}
+
+import_disk_menu() {
+    mkdir -p "$VMS_DIR"
+
+    local -a unconfigured=() opts=()
+    while IFS= read -r d; do
+        [ -n "$d" ] && unconfigured+=("$d")
+    done < <(list_unconfigured_vm_disks)
+
+    local d rel sz
+    for d in "${unconfigured[@]}"; do
+        rel="${d#"$VMS_DIR"/}"
+        sz="$(du -h "$d" 2>/dev/null | awk '{print $1}' || true)"
+        if [ -n "$sz" ]; then
+            opts+=("󰋊  $rel  [$sz]")
+        else
+            opts+=("󰋊  $rel")
+        fi
+    done
+
+    opts+=(
+        "󰈞  Buscar .qcow2 / .img en $HOME"
+        "󰌌  Escribir ruta de disco manualmente"
+        "󰁍  Volver"
+    )
+
+    local src_pick="" src_disk=""
+    src_pick="$(dmenu "${PROMPT_PREFIX} · Importar disco: " "${#opts[@]}" 64 "${opts[@]}")"
+    [ -n "$src_pick" ] || return 0
+
+    case "$src_pick" in
+        "󰁍 "*)
+            return 0
+            ;;
+        "󰈞 "*)
+            src_disk="$(pick_disk_in_home || true)"
+            [ -n "$src_disk" ] || return 0
+            ;;
+        "󰌌 "*)
+            src_disk="$(dmenu_input "Ruta del disco (ej. ~/VMs/win10/disk.qcow2): " 64)"
+            [ -n "$src_disk" ] || return 0
+            src_disk="$(expand_tilde "$src_disk")"
+            ;;
+        "󰋊 "*)
+            local rel_clean
+            rel_clean="$(sed -E 's/^󰋊  (.*)  \[[^]]*\]$/\1/; s/^󰋊  //' <<<"$src_pick")"
+            src_disk="$VMS_DIR/$rel_clean"
+            ;;
+    esac
+
+    if [ ! -f "$src_disk" ]; then
+        notify -u critical "Importar disco" "No existe el archivo: $src_disk"
+        return 0
+    fi
+
+    # Sugerir nombre a partir del subdirectorio en $VMS_DIR o del nombre del archivo.
+    local suggested="" parent_dir stem
+    parent_dir="$(dirname "$src_disk")"
+    stem="$(basename "$src_disk")"
+    stem="${stem%.*}"
+    if [[ "$parent_dir" == "$VMS_DIR"/* ]] && [ "$parent_dir" != "$VMS_DIR" ]; then
+        suggested="$(basename "$parent_dir")"
+    else
+        suggested="$stem"
+    fi
+    suggested="${suggested// /-}"
+
+    local vmname=""
+    while true; do
+        local name_choice
+        name_choice="$(dmenu "Nombre de la VM: " 3 52 \
+            "󰄬  Usar: $suggested" \
+            "󰌌  Escribir otro nombre" \
+            "󰁍  Cancelar")"
+        [ -n "$name_choice" ] || return 0
+        case "$name_choice" in
+            "󰄬 "*) vmname="$suggested" ;;
+            "󰌌 "*)
+                vmname="$(dmenu_input "Nombre para el .conf (sin espacios): " 48)"
+                [ -n "$vmname" ] || return 0
+                vmname="${vmname%.conf}"
+                vmname="${vmname// /-}"
+                ;;
+            *) return 0 ;;
+        esac
+
+        if [[ ! "$vmname" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            notify -u critical "Importar disco" "Nombre inválido: '$vmname' (usá letras, números, '-', '_' o '.')."
+            continue
+        fi
+
+        local target_conf="$VMS_DIR/$vmname.conf"
+        if [ -e "$target_conf" ]; then
+            local ov_choice
+            ov_choice="$(dmenu "$vmname.conf ya existe: " 3 50 \
+                "󰒓  Sobrescribir $vmname.conf" \
+                "󰌌  Elegir otro nombre" \
+                "󰁍  Cancelar")"
+            case "$ov_choice" in
+                "󰒓 "*) break ;;
+                "󰌌 "*) suggested="$vmname"; continue ;;
+                *) return 0 ;;
+            esac
+        else
+            break
+        fi
+    done
+
+    local os_choice guest_os="linux" tpm_mode="off"
+    os_choice="$(dmenu "Sistema operativo del disco ($vmname): " 5 58 \
+        "󰍲  Windows 10 (VirtIO · estándar Quickemu)" \
+        "󰍲  Windows 11 (VirtIO + TPM)" \
+        "󰍲  Windows sin drivers VirtIO (IDE compatibilidad)" \
+        "󰌽  Linux (Ubuntu / Debian / Fedora / Arch)" \
+        "󰁍  Cancelar")"
+    [ -n "$os_choice" ] || return 0
+
+    case "$os_choice" in
+        "󰍲  Windows 10"*)
+            guest_os="windows"
+            ;;
+        "󰍲  Windows 11"*)
+            guest_os="windows"
+            tpm_mode="on"
+            ;;
+        "󰍲  Windows sin drivers VirtIO"*)
+            guest_os="windows-server"
+            ;;
+        "󰌽  Linux"*)
+            guest_os="linux"
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+
+    local boot_choice boot_mode="efi"
+    boot_choice="$(dmenu "Modo de arranque ($vmname): " 3 56 \
+        "󰒓  UEFI (recomendado para discos GPT modernos)" \
+        "󰒓  Legacy BIOS (discos MBR / instalaciones antiguas)" \
+        "󰁍  Cancelar")"
+    [ -n "$boot_choice" ] || return 0
+
+    case "$boot_choice" in
+        "󰒓  UEFI"*) boot_mode="efi" ;;
+        "󰒓  Legacy BIOS"*) boot_mode="legacy" ;;
+        *) return 0 ;;
+    esac
+
+    local final_disk="$src_disk"
+    local target_dir="$VMS_DIR/$vmname"
+    local src_real target_dir_real
+    src_real="$(readlink -f "$src_disk" 2>/dev/null || printf '%s' "$src_disk")"
+    target_dir_real="$(readlink -f "$target_dir" 2>/dev/null || printf '%s' "$target_dir")"
+
+    if [ "$(dirname "$src_real")" != "$target_dir_real" ]; then
+        local loc_choice dest_disk
+        dest_disk="$target_dir/$(basename "$src_disk")"
+        loc_choice="$(dmenu "Ubicación de la imagen: " 4 62 \
+            "󰌷  Usar en su ruta actual (sin mover ni copiar)" \
+            "󰉋  Mover a $vmname/$(basename "$src_disk")" \
+            "󰆏  Copiar a $vmname/$(basename "$src_disk")" \
+            "󰁍  Cancelar")"
+        [ -n "$loc_choice" ] || return 0
+
+        case "$loc_choice" in
+            "󰌷 "*)
+                final_disk="$src_disk"
+                ;;
+            "󰉋 "*)
+                mkdir -p "$target_dir"
+                if [ -e "$dest_disk" ]; then
+                    notify -u critical "Importar disco" "Ya existe $dest_disk"
+                    return 0
+                fi
+                mv "$src_disk" "$dest_disk"
+                final_disk="$dest_disk"
+                ;;
+            "󰆏 "*)
+                mkdir -p "$target_dir"
+                if [ -e "$dest_disk" ]; then
+                    notify -u critical "Importar disco" "Ya existe $dest_disk"
+                    return 0
+                fi
+                command -v kitty >/dev/null 2>&1 || die "No se encontró kitty para mostrar progreso de copia."
+                local self
+                self="$(readlink -f "${BASH_SOURCE[0]}")"
+                setsid kitty --title "Importar · $vmname" -- bash -c '
+                    set -euo pipefail
+                    src="$1" dest="$2" conf="$3" self="$4" gos="$5" bmode="$6" tmode="$7" vname="$8"
+                    printf "Copiando imagen a %s...\n" "$dest"
+                    cp --reflink=auto -v "$src" "$dest"
+                    "$self" __write-conf "$conf" "$gos" "$bmode" "$dest" "$tmode"
+                    command -v notify-send >/dev/null 2>&1 && \
+                        notify-send -a "VMs · Quickemu" "VM importada: $vname" "$dest" 2>/dev/null || true
+                    printf "\n✔ Listo. Presioná cualquier tecla para cerrar..."
+                    read -rn1 -s _
+                ' _ "$src_disk" "$dest_disk" "$VMS_DIR/$vmname.conf" "$self" \
+                    "$guest_os" "$boot_mode" "$tpm_mode" "$vmname" >/dev/null 2>&1 </dev/null &
+                notify "Importando disco ($vmname)" "Copiando imagen en terminal..."
+                exit 0
+                ;;
+            *)
+                return 0
+                ;;
+        esac
+    fi
+
+    local target_conf="$VMS_DIR/$vmname.conf"
+    write_quickemu_conf "$target_conf" "$guest_os" "$boot_mode" "$final_disk" "$tpm_mode"
+    notify "VM importada: $vmname" "$final_disk ($guest_os · $boot_mode)"
+    menu_vm_actions "$target_conf"
+}
+
 menu_snapshots() {
     local conf="$1" vmname="$2" disk_img="$3"
     if [ ! -e "$disk_img" ]; then
@@ -377,6 +684,7 @@ menu_main() {
 
         opts+=(
             "󰐕  Nueva VM (quickget en terminal)"
+            "󰋊  Importar disco existente (.qcow2)"
             "󰉋  Abrir carpeta de VMs ($VMS_DIR)"
         )
         if [ "${#confs[@]}" -eq 0 ]; then
@@ -391,6 +699,9 @@ menu_main() {
             "󰐕 "*)
                 open_quickget_shell
                 exit 0
+                ;;
+            "󰋊 "*)
+                import_disk_menu
                 ;;
             "󰉋 "*)
                 mkdir -p "$VMS_DIR"
@@ -443,6 +754,10 @@ case "${1:-menu}" in
     __launch)
         shift
         __launch "$@"
+        ;;
+    __write-conf)
+        shift
+        write_quickemu_conf "$@"
         ;;
     menu|"")
         menu_main
