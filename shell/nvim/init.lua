@@ -31,6 +31,7 @@ vim.opt.rtp:prepend(lazypath)
 local ok, lazy = pcall(require, "lazy")
 if ok then
   lazy.setup("plugins", {
+    lockfile = vim.fn.stdpath("data") .. "/lazy-lock.json",
     defaults = {
       lazy = false,
     },
