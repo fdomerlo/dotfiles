@@ -173,7 +173,7 @@ tooltip_raw="$(jq -nr \
             (if ($tasks | length) > 8 then "  ... y \(($tasks | length) - 8) tarea(s) más" else empty end)
         end),
         "",
-        "Click izq.: Abrir TUI · Click der.: Menú rápido · Click medio: Detener timer"
+        "Click izq.: Menú rápido · Click der.: Abrir TUI · Click medio: Detener timer"
     ] | join("\n")
 ')"
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Acceso rápido a t3 desde el escritorio.
+# Acceso rápido a t3 desde el escritorio (Rofi 2.0, hereda theme.rasi activo).
 #
 # Uso:
-#   t3-quick-menu                 Menú rápido con Fuzzel (--dmenu)
-#   t3-quick-menu --open          Abre la TUI de t3 en kitty flotante
+#   t3-quick-menu                 Menú rápido en Rofi 2.0
+#   t3-quick-menu --open          Abre la TUI de t3 en kitty
 #   t3-quick-menu --note          Captura una nota rápida en INBOX
 #   t3-quick-menu --agenda        Muestra la agenda del día
 #   t3-quick-menu --review        Muestra la revisión diaria
@@ -19,7 +19,14 @@ set -euo pipefail
 
 export PATH="$HOME/.local/bin:$HOME/.go/bin:/usr/local/bin:$PATH"
 
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+ROFI_THEME="$CONFIG_HOME/rofi/theme.rasi"
 LOCK_FILE="/tmp/t3-overdue-${UID}.lock"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+source "$SCRIPT_DIR/lib-desktop.sh"
 
 notify_t3() {
     local urgency="normal"
@@ -43,12 +50,20 @@ require_cmd() {
     }
 }
 
+escape_pango() {
+    local s="$1"
+    s="${s//&/&amp;}"
+    s="${s//</&lt;}"
+    s="${s//>/&gt;}"
+    printf '%s' "$s"
+}
+
 usage() {
     cat <<'EOF'
 t3-quick-menu — acceso rápido a t3
 
 Uso:
-  t3-quick-menu                    Menú rápido (Fuzzel)
+  t3-quick-menu                    Menú rápido (Rofi 2.0)
   t3-quick-menu --open             Abre la TUI de t3
   t3-quick-menu --note [-p PROY]   Captura una nota rápida (por defecto INBOX)
   t3-quick-menu --agenda           Agenda del día
@@ -56,6 +71,38 @@ Uso:
 
 En la nota se puede usar "PROYECTO: texto" para elegir un proyecto existente.
 EOF
+}
+
+# Cierra fuzzel u otro menú de rofi previo para evitar solapamientos de foco.
+# Si ya estaba abierto este mismo menú (identificado por self_marker), lo cierra y sale.
+close_existing_menus() {
+    local self_marker="${1:-}"
+    local pids pid was_self=0
+
+    pkill -x fuzzel 2>/dev/null || true
+    if pids="$(pgrep -x rofi 2>/dev/null)"; then
+        for pid in $pids; do
+            if [ -n "$self_marker" ] && tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "$self_marker"; then
+                was_self=1
+            fi
+            kill "$pid" 2>/dev/null || true
+        done
+        [ "$was_self" -eq 1 ] && exit 0
+    fi
+}
+
+run_rofi_guarded() {
+    local rpid="" gpid=""
+    rofi -no-config "$@" <&0 2>/dev/null &
+    rpid=$!
+    if [ -x "$SCRIPT_DIR/rofi-focus-guard.py" ]; then
+        "$SCRIPT_DIR/rofi-focus-guard.py" "$rpid" >/dev/null 2>&1 </dev/null &
+        gpid=$!
+    fi
+    wait "$rpid" 2>/dev/null || true
+    if [ -n "$gpid" ]; then
+        wait "$gpid" 2>/dev/null || true
+    fi
 }
 
 open_tui() {
@@ -80,14 +127,36 @@ project_keys() {
 
 capture_note() {
     local project="$note_project"
-    local input title key
+    local input title key current_theme project_pango header_tag mesg_text theme_override
 
-    require_cmd fuzzel
+    require_cmd rofi
 
-    input="$(printf '' | fuzzel --dmenu \
-        --prompt "t3 nota ($project): " \
-        --width 64 \
-        --lines 0 2>/dev/null || true)"
+    current_theme="$(desktop_active_theme)"
+    project_pango="$(escape_pango "$project")"
+    case "$current_theme" in
+        init-hud|init-hud-light)
+            header_tag="◈ INIT // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
+            mesg_text="<span size='small'>DESTINO: <b>${project_pango}</b>  //  PREFIJO OPCIONAL: <b>PROYECTO: texto</b></span>"
+            theme_override="window { width: 660px; height: 225px; }
+mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"textbox-hints\" ]; }
+textbox-header { content: \"${header_tag}\"; }
+entry { placeholder: \"NOTA // TÍTULO O 'PROYECTO: TÍTULO'...\"; }
+textbox-hints { content: \"◈ [ ENTER ] CREAR NOTA   //   [ ESC ] CANCELAR\"; }"
+            ;;
+        *)
+            mesg_text="<b>Nueva nota en ${project_pango}</b> · Podés anteponer <i>PROYECTO: texto</i>"
+            theme_override="window { width: 620px; height: 210px; } mainbox { children: [ \"inputbar\", \"message\", \"textbox-hints\" ]; } entry { placeholder: \"Escribir nueva tarea...\"; } textbox-hints { content: \"Enter crear   ·   Esc cancelar\"; }"
+            ;;
+    esac
+
+    input="$(run_rofi_guarded \
+        -dmenu \
+        -p "Nota t3 ($project)" \
+        -mesg "$mesg_text" \
+        -theme "$ROFI_THEME" \
+        -theme-str "$theme_override" \
+        </dev/null || true)"
+
     # Recorta espacios al inicio y al final.
     input="${input#"${input%%[![:space:]]*}"}"
     input="${input%"${input##*[![:space:]]}"}"
@@ -126,28 +195,62 @@ fetch_pending_tasks() {
     jq -nc --argjson a "$in_prog" --argjson b "$todo" '$a + $b'
 }
 
-pick_task_line() {
-    local prompt="$1"
-    local tasks_json="$2"
-    local lines=() count
+pick_task_code() {
+    local prompt_label="$1"
+    local action_hint="$2"
+    local tasks_json="$3"
+    local -a codes=() labels=()
+    local code status title count lines_n current_theme header_tag mesg_text theme_override idx
 
-    mapfile -t lines < <(printf '%s' "$tasks_json" | jq -r '.[] | "[\(.code)] (\(.status)) \(.title)"')
-    count="${#lines[@]}"
-    if [ "$count" -eq 0 ]; then
-        return 1
-    fi
+    while IFS=$'\t' read -r code status title; do
+        [ -n "$code" ] || continue
+        codes+=("$code")
+        labels+=("<b>[$(escape_pango "$code")]</b>  <span alpha='55%' size='small'>($(escape_pango "$status"))</span>  $(escape_pango "$title")")
+    done < <(printf '%s' "$tasks_json" | jq -r '.[] | [.code, .status, .title] | @tsv')
 
-    [ "$count" -gt 12 ] && count=12
-    [ "$count" -lt 2 ] && count=2
+    count="${#labels[@]}"
+    [ "$count" -gt 0 ] || return 1
 
-    printf '%s\n' "${lines[@]}" | fuzzel --dmenu \
-        --prompt "$prompt" \
-        --width 64 \
-        --lines "$count" 2>/dev/null || true
-}
+    lines_n="$count"
+    [ "$lines_n" -gt 10 ] && lines_n=10
+    [ "$lines_n" -lt 4 ] && lines_n=4
 
-extract_task_code() {
-    printf '%s' "$1" | sed -n 's/^\[\([^]]\+\)\].*/\1/p'
+    current_theme="$(desktop_active_theme)"
+    case "$current_theme" in
+        init-hud|init-hud-light)
+            header_tag="◈ INIT // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
+            mesg_text="<span size='small'>ACCIÓN: <b>${action_hint^^}</b>  //  ELEGÍ UNA TAREA PENDIENTE</span>"
+            theme_override="window { width: 700px; height: 560px; }
+mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
+textbox-header { content: \"${header_tag}\"; }
+entry { placeholder: \"FILTER // CÓDIGO O TÍTULO...\"; }
+listview { lines: ${lines_n}; fixed-height: true; dynamic: false; }
+textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] ${action_hint^^}   //   [ ESC ] ABORT\"; }"
+            ;;
+        *)
+            mesg_text="<b>${prompt_label}</b> · ${count} tarea(s) pendiente(s)"
+            theme_override="window { width: 660px; height: 580px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tarea...\"; } listview { lines: ${lines_n}; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter confirmar   ·   Esc cancelar\"; }"
+            ;;
+    esac
+
+    idx="$(run_rofi_guarded \
+        -dmenu \
+        -i \
+        -markup-rows \
+        -format i \
+        -p "$prompt_label" \
+        -mesg "$mesg_text" \
+        -hover-select \
+        -me-select-entry "" \
+        -me-accept-entry "MousePrimary" \
+        -kb-row-up "Up,Control+p" \
+        -kb-row-down "Down,Control+n" \
+        -theme "$ROFI_THEME" \
+        -theme-str "$theme_override" \
+        < <(printf '%s\n' "${labels[@]}") || true)"
+
+    [ -n "$idx" ] || return 0
+    printf '%s\n' "${codes[$idx]:-}"
 }
 
 mode="menu"
@@ -180,6 +283,7 @@ case "$mode" in
         exit 0
         ;;
     note)
+        close_existing_menus "Nota t3"
         capture_note
         exit 0
         ;;
@@ -193,61 +297,115 @@ case "$mode" in
         ;;
 esac
 
-require_cmd fuzzel
+require_cmd rofi
 require_cmd jq
 
-# Evitar solapamiento con Rofi u otra instancia previa de Fuzzel.
-pkill -x rofi 2>/dev/null || true
+close_existing_menus "Tareas t3"
 
 status_json="$(t3 status --json --warn-after 50m 2>/dev/null || printf '{}')"
 active="$(printf '%s' "$status_json" | jq -r '.active // false' 2>/dev/null || echo "false")"
 active_code="$(printf '%s' "$status_json" | jq -r '.task_code // ""' 2>/dev/null || echo "")"
 active_elapsed="$(printf '%s' "$status_json" | jq -r '.elapsed_formatted // ""' 2>/dev/null || echo "")"
+pending_count="$(printf '%s' "$status_json" | jq -r '.pending_count // 0' 2>/dev/null || echo "0")"
+overdue="$(printf '%s' "$status_json" | jq -r '.overdue // false' 2>/dev/null || echo "false")"
+
+declare -a ROW_LABELS=()
+declare -a ROW_ACTIONS=()
+
+add_row() {
+    ROW_LABELS+=("$1")
+    ROW_ACTIONS+=("$2")
+}
+
+active_code_pango="$(escape_pango "$active_code")"
+active_elapsed_pango="$(escape_pango "$active_elapsed")"
+note_project_pango="$(escape_pango "$note_project")"
 
 stop_label="󰓛  Detener timer activo"
 if [ "$active" = "true" ] && [ -n "$active_code" ]; then
-    stop_label="󰓛  Detener timer activo ($active_code · $active_elapsed)"
+    stop_label="󰓛  Detener timer activo   <span alpha='55%' size='small'>[${active_code_pango} · ${active_elapsed_pango}]</span>"
 fi
 
-options=(
-    "󰝖  Nota rápida / nueva tarea (INBOX)"
-    "󰃭  Agenda de hoy"
-    "󰄬  Revisión diaria"
-    "󰐊  Iniciar timer en tarea pendiente..."
-    "$stop_label"
-    "󰄬  Marcar tarea como done..."
-    "󰆍  Abrir TUI completa (t3)"
-)
+add_row "󰝖  Nota rápida / nueva tarea   <span alpha='55%' size='small'>[${note_project_pango} · Super+Alt+N]</span>" "note"
+add_row "󰃭  Agenda de hoy" "agenda"
+add_row "󰄬  Revisión diaria" "review"
+add_row "󰐊  Iniciar timer en tarea pendiente..." "start"
+add_row "$stop_label" "stop"
+add_row "󰄬  Marcar tarea como done..." "done"
+add_row "󰆍  Abrir TUI completa (t3)   <span alpha='55%' size='small'>[Super+Ctrl+T]</span>" "open"
 
-choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu \
-    --prompt "t3: " \
-    --width 54 \
-    --lines "${#options[@]}" 2>/dev/null || true)"
+current_theme="$(desktop_active_theme)"
+if [ "$active" = "true" ] && [ -n "$active_code" ]; then
+    if [ "$overdue" = "true" ]; then
+        state_tag="EXCEDIDO [ ${active_code_pango} · ${active_elapsed_pango} ]"
+    else
+        state_tag="ACTIVO [ ${active_code_pango} · ${active_elapsed_pango} ]"
+    fi
+    hud_mesg="<span size='small'>TIMER: <b>${active_code_pango}</b> (${active_elapsed_pango})  //  PENDIENTES: <b>${pending_count}</b></span>"
+    std_mesg="<b>t3</b> · En curso: ${active_code_pango} (${active_elapsed_pango}) · Pendientes: ${pending_count}"
+else
+    state_tag="IDLE"
+    hud_mesg="<span size='small'>TIMER: <b>EN ESPERA</b>  //  PENDIENTES: <b>${pending_count}</b>  //  NOTA: <b>${note_project_pango}</b></span>"
+    std_mesg="<b>t3</b> · En espera · Pendientes: ${pending_count}"
+fi
 
-[ -n "$choice" ] || exit 0
+case "$current_theme" in
+    init-hud|init-hud-light)
+        header_tag="◈ INIT // T3_TASKS  ::  ${state_tag}  ::  PENDIENTES [ ${pending_count} ]"
+        mesg_text="$hud_mesg"
+        theme_override="window { width: 680px; height: 520px; }
+mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
+textbox-header { content: \"${header_tag}\"; }
+entry { placeholder: \"FILTER // NOTA · AGENDA · TIMER · DONE · TUI...\"; }
+listview { lines: 7; fixed-height: true; dynamic: false; }
+textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] EXEC   //   [ ESC ] ABORT\"; }"
+        ;;
+    *)
+        mesg_text="$std_mesg"
+        theme_override="window { width: 620px; height: 520px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar acciones t3...\"; } listview { lines: 7; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter ejecutar   ·   Esc cerrar\"; }"
+        ;;
+esac
 
-case "$choice" in
-    "󰝖  Nota rápida / nueva tarea (INBOX)")
+idx="$(run_rofi_guarded \
+    -dmenu \
+    -i \
+    -markup-rows \
+    -format i \
+    -p "Tareas t3" \
+    -mesg "$mesg_text" \
+    -hover-select \
+    -me-select-entry "" \
+    -me-accept-entry "MousePrimary" \
+    -kb-row-up "Up,Control+p" \
+    -kb-row-down "Down,Control+n" \
+    -theme "$ROFI_THEME" \
+    -theme-str "$theme_override" \
+    < <(printf '%s\n' "${ROW_LABELS[@]}") || true)"
+
+[ -n "$idx" ] || exit 0
+action="${ROW_ACTIONS[$idx]:-}"
+[ -n "$action" ] || exit 0
+
+case "$action" in
+    note)
         capture_note
         ;;
 
-    "󰃭  Agenda de hoy")
+    agenda)
         open_view "◈ t3 · Agenda" "t3 agenda"
         ;;
 
-    "󰄬  Revisión diaria")
+    review)
         open_view "◈ t3 · Revisión" "t3 review"
         ;;
 
-    "󰐊  Iniciar timer en tarea pendiente...")
+    start)
         tasks_json="$(fetch_pending_tasks)"
         if [ "$(printf '%s' "$tasks_json" | jq 'length')" -eq 0 ]; then
             notify_t3 "t3" "No hay tareas pendientes (todo / in_progress)."
             exit 0
         fi
-        picked="$(pick_task_line "t3 iniciar: " "$tasks_json")"
-        [ -n "$picked" ] || exit 0
-        code="$(extract_task_code "$picked")"
+        code="$(pick_task_code "Iniciar timer" "INICIAR TIMER" "$tasks_json" || true)"
         [ -n "$code" ] || exit 0
 
         if out="$(t3 start "$code" 2>&1)"; then
@@ -260,7 +418,7 @@ case "$choice" in
         fi
         ;;
 
-    "󰓛  Detener timer activo"*)
+    stop)
         if [ "$active" != "true" ]; then
             notify_t3 "t3" "No hay ningún timer activo."
             exit 0
@@ -275,15 +433,13 @@ case "$choice" in
         fi
         ;;
 
-    "󰄬  Marcar tarea como done...")
+    done)
         tasks_json="$(fetch_pending_tasks)"
         if [ "$(printf '%s' "$tasks_json" | jq 'length')" -eq 0 ]; then
             notify_t3 "t3" "No hay tareas pendientes para completar."
             exit 0
         fi
-        picked="$(pick_task_line "t3 done: " "$tasks_json")"
-        [ -n "$picked" ] || exit 0
-        code="$(extract_task_code "$picked")"
+        code="$(pick_task_code "Completar tarea" "MARCAR DONE" "$tasks_json" || true)"
         [ -n "$code" ] || exit 0
 
         if out="$(t3 "done" "$code" 2>&1)"; then
@@ -296,7 +452,7 @@ case "$choice" in
         fi
         ;;
 
-    "󰆍  Abrir TUI completa (t3)")
+    open)
         open_tui
         ;;
 esac

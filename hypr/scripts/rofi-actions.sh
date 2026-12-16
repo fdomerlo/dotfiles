@@ -264,7 +264,7 @@ run_action() {
         editor)        detach "$SCRIPTS/editor.sh" ;;
         t3-open)       detach "$HOME/.local/bin/t3-quick-menu" --open ;;
         t3-note)       detach_delayed 0.09 "$HOME/.local/bin/t3-quick-menu" --note ;;
-        t3-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 't3:' "$HOME/.local/bin/t3-quick-menu" ;;
+        t3-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Tareas t3' "$HOME/.local/bin/t3-quick-menu" ;;
         vm-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'VMs:' "$SCRIPTS/vm-menu.sh" ;;
         scratchpad)    detach "$SCRIPTS/scratchpad.sh" ;;
         devctl-doctor) detach_term_hold "devctl doctor" "devctl doctor" ;;
