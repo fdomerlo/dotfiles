@@ -21,6 +21,8 @@ source "$REPO_DIR/scripts/lib/packages.sh"
 source "$REPO_DIR/scripts/lib/debian.sh"
 # shellcheck source=scripts/lib/downloads.sh
 source "$REPO_DIR/scripts/lib/downloads.sh"
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
 
 warn() { echo "  ⚠️ $1"; }
 ok()   { echo "  ✔ $1"; }
@@ -270,6 +272,17 @@ if command -v yazi &>/dev/null || [ -f "$HOME/.local/bin/yazi" ]; then
     fi
 else
     warn "yazi no instalado (ejecuta 'make devtools')."
+fi
+
+step "Sincronizando plugins de Yazi (package.toml)..."
+if command -v ya &>/dev/null || [ -x "$HOME/.local/bin/ya" ]; then
+    if yazi_sync_plugins --force; then
+        ok "Plugins de Yazi sincronizados (package.toml)."
+    else
+        warn "no se pudieron sincronizar los plugins de Yazi ('ya pkg install')."
+    fi
+else
+    warn "ya no instalado (ejecuta 'make devtools')."
 fi
 
 step "Actualizando Lazydocker (TUI Contenedores)..."

@@ -17,6 +17,9 @@ HYPR_SRC="$REPO_DIR/hypr"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STAMP="$(date +%Y%m%d%H%M%S)"
 
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
+
 NO_RELOAD=0
 case "${1:-}" in
     --no-reload) NO_RELOAD=1 ;;
@@ -188,6 +191,9 @@ link_file "$REPO_DIR/shell/yazi/yazi.desktop" "$HOME/.local/share/applications/y
 link_file "$REPO_DIR/shell/yazi/package.toml" "$CONFIG_HOME/yazi/package.toml"
 link_file "$REPO_DIR/shell/yazi/yazi-actions.sh" "$CONFIG_HOME/yazi/yazi-actions.sh"
 link_file "$REPO_DIR/shell/yazi/yazi-drag.py" "$CONFIG_HOME/yazi/yazi-drag.py"
+if ! yazi_sync_plugins; then
+    warn "No se pudieron sincronizar los plugins de Yazi (ejecutá 'ya pkg install')."
+fi
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 fi

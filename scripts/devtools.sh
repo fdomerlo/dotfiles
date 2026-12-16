@@ -12,6 +12,8 @@ REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$REPO_DIR/scripts/lib/packages.sh"
 # shellcheck source=scripts/lib/downloads.sh
 source "$REPO_DIR/scripts/lib/downloads.sh"
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
 
 export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$PATH"
 
@@ -238,6 +240,16 @@ if ! command -v yazi &> /dev/null && [ ! -f "$HOME/.local/bin/yazi" ]; then
     fi
 else
     echo "✔ yazi ya está instalado"
+fi
+
+# Plugins de Yazi declarados en shell/yazi/package.toml (mount, chmod, smart-paste).
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
+[ -e "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml" ] || \
+    ln -sf "$REPO_DIR/shell/yazi/package.toml" "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/package.toml"
+if yazi_sync_plugins; then
+    echo "✔ plugins de Yazi sincronizados (package.toml)"
+else
+    echo "  ⚠️ No se pudieron instalar los plugins de Yazi (ejecutá 'ya pkg install' con conexión)."
 fi
 
 # Yazi busca `fd` (Debian lo instala como `fdfind`).

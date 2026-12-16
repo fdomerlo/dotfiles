@@ -10,6 +10,8 @@ export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/lo
 source "$REPO_DIR/scripts/lib/packages.sh"
 # shellcheck source=scripts/lib/debian.sh
 source "$REPO_DIR/scripts/lib/debian.sh"
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
 
 echo "================================================================="
 echo "       Debian Testing Workstation - Verificación de Estado         "
@@ -267,6 +269,17 @@ if [ $missing -eq 0 ]; then
     check_status 0 "Dotfiles principales enlazados correctamente"
 else
     check_status 1 "Faltan dotfiles requeridos"
+fi
+
+echo -n "Plugins de Yazi (package.toml)... "
+if [ -r "$REPO_DIR/shell/yazi/package.toml" ]; then
+    yazi_missing=()
+    mapfile -t yazi_missing < <(yazi_missing_plugins "$REPO_DIR/shell/yazi/package.toml" "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/plugins")
+    if [ "${#yazi_missing[@]}" -eq 0 ]; then
+        check_status 0 "Todos los plugins instalados en ~/.config/yazi/plugins/"
+    else
+        check_status 1 "Faltan: ${yazi_missing[*]} (ejecutá 'ya pkg install' o 'devctl refresh')"
+    fi
 fi
 
 echo -n "Identidad Git local (user.name / user.email)... "

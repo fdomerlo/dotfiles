@@ -21,6 +21,8 @@ BACKPORTS_FILE="/etc/apt/sources.list.d/debian-backports.sources"
 source "$REPO_DIR/scripts/hyprland-packages.sh"
 # shellcheck source=scripts/lib/debian.sh
 source "$REPO_DIR/scripts/lib/debian.sh"
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
 
 die() { echo -e "\n\033[31m✘ $*\033[0m" >&2; exit 1; }
 ok()  { echo -e "  \033[32m✔\033[0m $*"; }
@@ -245,6 +247,9 @@ link_file "$REPO_DIR/shell/yazi/yazi.desktop" "$HOME/.local/share/applications/y
 link_file "$REPO_DIR/shell/yazi/package.toml" "$CONFIG_HOME/yazi/package.toml"
 link_file "$REPO_DIR/shell/yazi/yazi-actions.sh" "$CONFIG_HOME/yazi/yazi-actions.sh"
 link_file "$REPO_DIR/shell/yazi/yazi-drag.py" "$CONFIG_HOME/yazi/yazi-drag.py"
+if ! yazi_sync_plugins; then
+    warn "No se pudieron sincronizar los plugins de Yazi (ejecutá 'ya pkg install')."
+fi
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 fi
