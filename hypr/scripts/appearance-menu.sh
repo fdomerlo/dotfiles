@@ -50,19 +50,28 @@ fi
 sg_mode="auto"
 if [ -f "$MODE_FILE" ]; then
     case "$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)" in
-        isla|islands|island|notch) sg_mode="isla" ;;
+        isla|islands|island|notch|off|false|0) sg_mode="isla" ;;
+        fija|fijo|fixed|dock)                  sg_mode="fija" ;;
     esac
 fi
 
-if [ "$sg_mode" = "isla" ]; then
-    mark_auto="○"
-    mark_isla="●"
-    sg_short="Isla"
-else
-    mark_auto="●"
-    mark_isla="○"
-    sg_short="Auto"
-fi
+mark_auto="○"
+mark_isla="○"
+mark_fija="○"
+case "$sg_mode" in
+    isla)
+        mark_isla="●"
+        sg_short="Isla"
+        ;;
+    fija)
+        mark_fija="●"
+        sg_short="Fija"
+        ;;
+    *)
+        mark_auto="●"
+        sg_short="Auto"
+        ;;
+esac
 
 nl_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight.state"
 if [ -f "$nl_state" ] && grep -qx 'on' "$nl_state" 2>/dev/null; then
@@ -94,6 +103,7 @@ add_row() {
 add_row "󰔎  ${polarity_action}   <span alpha='55%' size='small'>[${current_theme}]</span>" "toggle_polarity"
 add_row "󰕮  ${mark_auto} Smart Gaps: Automático   <span alpha='55%' size='small'>[1 ventana sin márgenes]</span>" "sg_auto"
 add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='small'>[gaps y barra flotante]</span>" "sg_isla"
+add_row "󰘸  ${mark_fija} Barra: Siempre Fija   <span alpha='55%' size='small'>[pegada al borde superior]</span>" "sg_fija"
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
@@ -121,7 +131,7 @@ case "$current_theme" in
     init-hud|init-hud-light)
         header_tag="◈ INIT // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]  ::  GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-        theme_override="window { width: 640px; height: 600px; }
+        theme_override="window { width: 640px; height: 640px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
 textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; }
@@ -171,6 +181,9 @@ case "$action" in
         ;;
     sg_isla)
         exec "$SCRIPT_DIR/smart-gaps-sync.sh" isla
+        ;;
+    sg_fija)
+        exec "$SCRIPT_DIR/smart-gaps-sync.sh" fija
         ;;
     wall_next)
         exec "$SCRIPT_DIR/wallpaper.sh" --next

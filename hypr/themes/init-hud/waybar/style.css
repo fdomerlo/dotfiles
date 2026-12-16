@@ -316,6 +316,12 @@ box:hover > #custom-idle-inhibit {
     border-bottom: 2px solid @amber-signal;
 }
 
+#custom-theme.mode-fija {
+    color: @cyan-core;
+    background: rgba(45, 226, 230, 0.10);
+    border-bottom: 2px solid @cyan-core;
+}
+
 /* Notificaciones, IA, luz nocturna y grabación */
 
 #custom-notification {

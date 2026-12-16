@@ -51,23 +51,33 @@ done
 # Limpiar runtime-style.css legado si quedó de una versión anterior.
 rm -f "$CONFIG_HOME/waybar/runtime-style.css"
 
-# En modo "isla" (Smart Gaps desactivadas), conservar la barra en estilo isla
-# flotante incluso con una sola ventana (.solo), manteniendo .fullscreen acoplada.
+# Ajustar estilo de barra según smart-gaps.mode:
+#   isla : conserva la barra flotante incluso con una sola ventana (.solo).
+#   fija : mantiene la barra pegada al borde superior (estilo .solo) sin importar
+#          cuántas ventanas haya en tiling.
 SG_MODE="auto"
 MODE_FILE="$CONFIG_HOME/hypr/smart-gaps.mode"
 if [ -f "$MODE_FILE" ]; then
     case "$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)" in
-        isla|islands|island|notch) SG_MODE="isla" ;;
+        isla|islands|island|notch|off|false|0) SG_MODE="isla" ;;
+        fija|fijo|fixed|dock)                  SG_MODE="fija" ;;
     esac
 fi
 
 if [ "$SG_MODE" = "isla" ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
     ISLAND_CSS="$CONFIG_HOME/waybar/island-style.css"
+    rm -f "$CONFIG_HOME/waybar/fixed-style.css"
     sed 's/window#waybar\.solo > box/window#waybar.solo-disabled > box/g' \
         "$CONFIG_HOME/waybar/style.css" >"$ISLAND_CSS"
     exec waybar -s "$ISLAND_CSS" "$@"
+elif [ "$SG_MODE" = "fija" ] && [ -r "$CONFIG_HOME/waybar/style.css" ]; then
+    FIXED_CSS="$CONFIG_HOME/waybar/fixed-style.css"
+    rm -f "$CONFIG_HOME/waybar/island-style.css"
+    sed 's/window#waybar\.solo > box,/window#waybar > box,/g' \
+        "$CONFIG_HOME/waybar/style.css" >"$FIXED_CSS"
+    exec waybar -s "$FIXED_CSS" "$@"
 fi
 
-rm -f "$CONFIG_HOME/waybar/island-style.css"
+rm -f "$CONFIG_HOME/waybar/island-style.css" "$CONFIG_HOME/waybar/fixed-style.css"
 
 exec waybar "$@"

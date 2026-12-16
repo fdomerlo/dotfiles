@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Sincroniza ~/.config/hypr/conf/smart-gaps.lua y el modo de barra (auto | isla).
+# Sincroniza ~/.config/hypr/conf/smart-gaps.lua y el modo de barra (auto | isla | fija).
 #
 # Modos:
 #   auto / bar   : Smart Gaps activas (w[tv1] y f[1] sin gaps, bordes ni redondeo;
 #                  barra acoplada .solo/.fullscreen)
 #   isla / notch : Smart Gaps desactivadas (ventanas conservan gaps, borde y
 #                  redondeo; barra flotante siempre visible)
+#   fija / fixed : Smart Gaps activas en ventanas, barra siempre fija pegada al
+#                  borde superior (sin margen flotante en ningún workspace)
 #
 # Uso:
-#   smart-gaps-sync.sh [--no-reload] [sync|status|toggle|auto|isla|bar|notch|islands]
+#   smart-gaps-sync.sh [--no-reload] [sync|status|toggle|auto|isla|fija|bar|notch|islands|fixed|dock]
 # ==============================================================================
 set -euo pipefail
 
@@ -27,7 +29,7 @@ for arg in "$@"; do
             if [ -z "$ACTION" ]; then
                 ACTION="$arg"
             else
-                echo "Uso: $0 [--no-reload] [sync|status|toggle|auto|isla|bar|notch|islands]" >&2
+                echo "Uso: $0 [--no-reload] [sync|status|toggle|auto|isla|fija|bar|notch|islands|fixed|dock]" >&2
                 exit 2
             fi
             ;;
@@ -42,6 +44,7 @@ SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 normalize_mode() {
     case "${1,,}" in
         isla|islands|island|notch|off|false|0) printf 'isla' ;;
+        fija|fijo|fixed|dock)                  printf 'fija' ;;
         *)                                     printf 'auto' ;;
     esac
 }
@@ -65,11 +68,11 @@ case "${ACTION:-sync}" in
         TARGET_MODE="$CURRENT_MODE"
         ;;
     toggle)
-        if [ "$CURRENT_MODE" = "isla" ]; then
-            TARGET_MODE="auto"
-        else
-            TARGET_MODE="isla"
-        fi
+        case "$CURRENT_MODE" in
+            auto) TARGET_MODE="isla" ;;
+            isla) TARGET_MODE="fija" ;;
+            *)    TARGET_MODE="auto" ;;
+        esac
         ;;
     *)
         TARGET_MODE="$(normalize_mode "$ACTION")"
@@ -134,7 +137,7 @@ if [ ! -f "$SMART_GAPS_LUA" ] || ! cmp -s "$TMP_FILE" "$SMART_GAPS_LUA"; then
     LUA_CHANGED=1
 fi
 
-if [ "$NO_RELOAD" = "0" ] && { [ "$MODE_CHANGED" = "1" ] || [ "$LUA_CHANGED" = "1" ] || [ "${ACTION:-}" = "auto" ] || [ "${ACTION:-}" = "isla" ] || [ "${ACTION:-}" = "toggle" ]; }; then
+if [ "$NO_RELOAD" = "0" ] && { [ "$MODE_CHANGED" = "1" ] || [ "$LUA_CHANGED" = "1" ] || [ "${ACTION:-}" = "auto" ] || [ "${ACTION:-}" = "isla" ] || [ "${ACTION:-}" = "fija" ] || [ "${ACTION:-}" = "toggle" ]; }; then
     if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
         hyprctl reload >/dev/null 2>&1 || true
 
@@ -149,10 +152,16 @@ if [ "$NO_RELOAD" = "0" ] && { [ "$MODE_CHANGED" = "1" ] || [ "$LUA_CHANGED" = "
             setsid "$SCRIPT_DIR/start-waybar.sh" >/dev/null 2>&1 </dev/null &
         fi
 
-        if [ "$TARGET_MODE" = "isla" ]; then
-            notify-send -a "Apariencia" -t 2000 "Modo Isla activo" "Gaps, redondeo y barra flotante siempre activos" >/dev/null 2>&1 || true
-        else
-            notify-send -a "Apariencia" -t 2000 "Smart Gaps automático" "Ventana única sin márgenes; múltiples ventanas en isla" >/dev/null 2>&1 || true
-        fi
+        case "$TARGET_MODE" in
+            isla)
+                notify-send -a "Apariencia" -t 2000 "Modo Isla activo" "Gaps, redondeo y barra flotante siempre activos" >/dev/null 2>&1 || true
+                ;;
+            fija)
+                notify-send -a "Apariencia" -t 2000 "Barra Fija activa" "Waybar pegada al borde superior; Smart Gaps en ventanas" >/dev/null 2>&1 || true
+                ;;
+            *)
+                notify-send -a "Apariencia" -t 2000 "Smart Gaps automático" "Ventana única sin márgenes; múltiples ventanas en isla" >/dev/null 2>&1 || true
+                ;;
+        esac
     fi
 fi

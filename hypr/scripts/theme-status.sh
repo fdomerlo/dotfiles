@@ -25,14 +25,18 @@ sg_mode="auto"
 sg_label="Automático (Smart Gaps)"
 if [ -f "$MODE_FILE" ]; then
     case "$(tr -d '[:space:]' <"$MODE_FILE" 2>/dev/null || true)" in
-        isla|islands|island|notch)
+        isla|islands|island|notch|off|false|0)
             sg_mode="isla"
             sg_label="Siempre Isla"
+            ;;
+        fija|fijo|fixed|dock)
+            sg_mode="fija"
+            sg_label="Siempre Fija"
             ;;
     esac
 fi
 
-tooltip="Tema: ${theme} (${polarity_label})\nBordes y barra: ${sg_label}\n\nClick izq.: Menú de apariencia y gaps\nClick der.: Alternar Claro / Oscuro\nClick medio: Alternar Auto / Isla"
+tooltip="Tema: ${theme} (${polarity_label})\nBordes y barra: ${sg_label}\n\nClick izq.: Menú de apariencia y gaps\nClick der.: Alternar Claro / Oscuro\nClick medio: Alternar Auto / Isla / Fija"
 
 printf '{"text":"󰔎","class":["%s","mode-%s"],"tooltip":"%s"}\n' \
     "$polarity" "$sg_mode" "$tooltip"

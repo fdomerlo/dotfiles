@@ -189,6 +189,9 @@ list_estilo() {
         isla|islands|island|notch|off|false|0)
             sg_label="Siempre Isla (gaps y barra flotante)"
             ;;
+        fija|fijo|fixed|dock)
+            sg_label="Siempre Fija (barra pegada al borde)"
+            ;;
     esac
 
     local nl_title="Activar luz nocturna (4000K)" nl_val=""
@@ -200,7 +203,7 @@ list_estilo() {
 
     emit_row "appearance-menu" "󰏘" "Menú Apariencia (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
-    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla automatico barra waybar notch bordes redondeo"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla fija fijo automatico barra waybar notch dock bordes redondeo"
     emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas)"           ""              "tema theme waybar ${theme_keywords}"
     emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
