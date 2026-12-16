@@ -5,7 +5,7 @@
 # Uso:
 #   tui-float.sh <comando> [args...]
 #
-# Hyprland aplica float/center/dim_around mediante la clase «tui-float». Para
+# Hyprland aplica float/center mediante la clase «tui-float». Para
 # garantizar el tamaño inicial desde el primer frame (de forma portable entre
 # estaciones), se calcula el porcentaje del monitor enfocado y se pasa con
 # -o initial_window_width/height.

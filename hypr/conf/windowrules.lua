@@ -78,12 +78,11 @@ hl.window_rule({
 
 -- Selector nativo de archivos en Yazi (xdg-desktop-portal-termfilechooser, opcional).
 hl.window_rule({
-    name       = "float-yazi-filechooser",
-    match      = { class = "^(yazi-filechooser)$" },
-    float      = true,
-    center     = true,
-    size       = { "monitor_w * 0.68", "monitor_h * 0.68" },
-    dim_around = true,
+    name   = "float-yazi-filechooser",
+    match  = { class = "^(yazi-filechooser)$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.68", "monitor_h * 0.68" },
 })
 
 -- Ventana flotante Drag & Drop GTK4 para Yazi (shell/yazi/yazi-drag.py).
@@ -100,22 +99,20 @@ hl.window_rule({
 -- (btop hereda «kitty» y yazi usa «--class=yazi», sin entrar en modal-tui-float).
 -- El tamaño lo aplica tui-float.sh con -o initial_window_width/height; size queda como fallback.
 hl.window_rule({
-    name       = "modal-tui-float",
-    match      = { class = "^(tui-float)$" },
-    float      = true,
-    center     = true,
-    size       = { "monitor_w * 0.85", "monitor_h * 0.85" },
-    dim_around = true,
+    name   = "modal-tui-float",
+    match  = { class = "^(tui-float)$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.85", "monitor_h * 0.85" },
 })
 
 -- Ventanas modales de IA (hypr/scripts/ai.sh con kitty --class=ai-float).
 hl.window_rule({
-    name       = "modal-ai-float",
-    match      = { class = "^(ai-float)$" },
-    float      = true,
-    center     = true,
-    size       = { "monitor_w * 0.72", "monitor_h * 0.72" },
-    dim_around = true,
+    name   = "modal-ai-float",
+    match  = { class = "^(ai-float)$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.72", "monitor_h * 0.72" },
 })
 
 -- Scratchpad: terminal flotante en el workspace especial "magic"
