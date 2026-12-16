@@ -8,6 +8,13 @@
 #   4. Vaciado de caché local de paquetes APT (/var/cache/apt/archives).
 #   5. Compactación de registros y logs de systemd journal (vacuum).
 #   6. Limpieza de temporales en espacio de usuario.
+#   7. Purga de metadatos GVFS (~/.local/share/gvfs-metadata) para mitigar bucles
+#      de 100% CPU/temperatura en gvfsd-metadata sin deshabilitar el servicio.
+#
+# ADVERTENCIA (gvfs-metadata): Esta es una mitigación (Enfoque 2). Si el problema
+# de CPU/temperatura asociado a gvfsd-metadata vuelve a repetirse, se debe optar
+# por el Enfoque 1: enmascarar gvfs-metadata.service en scripts/hyprland.sh y
+# scripts/hyprland-refresh.sh.
 set -euo pipefail
 
 log() { echo -e "\n==> $1"; }
@@ -62,15 +69,52 @@ clean_root() {
 
 # 2. Tareas en espacio de usuario
 clean_user() {
+    local target_user target_home gvfs_dir
+    if [ "$EUID" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+        target_user="$SUDO_USER"
+        target_home="$(getent passwd "$target_user" | cut -d: -f6 2>/dev/null || true)"
+        target_home="${target_home:-$HOME}"
+    else
+        target_user="${USER:-$(id -un)}"
+        target_home="$HOME"
+    fi
+
     log "6. Limpiando temporales en espacio de usuario..."
-    rm -rf "$HOME/.oh-my-zsh.tmp" 2>/dev/null || true
-    rm -rf "$HOME/.cache/thumbnails" 2>/dev/null || true
+    rm -rf "$target_home/.oh-my-zsh.tmp" 2>/dev/null || true
+    rm -rf "$target_home/.cache/thumbnails" 2>/dev/null || true
     ok "Temporales de usuario limpios."
+
+    # Mitigación térmica (Enfoque 2): gvfsd-metadata puede entrar en bucle de 100% CPU
+    # cuando ~/.local/share/gvfs-metadata se corrompe. Detenemos el servicio y purgamos
+    # la base sin deshabilitarlo para que D-Bus la regenere limpia bajo demanda.
+    # ADVERTENCIA: Si esto no evita nuevos incidentes de temperatura/CPU, pasar al
+    # Enfoque 1 y enmascarar gvfs-metadata.service (ver scripts/hyprland.sh).
+    log "7. Purgando almacén de metadatos GVFS (mitigación gvfsd-metadata)..."
+    if [ "$EUID" -ne 0 ] && command -v systemctl >/dev/null 2>&1; then
+        systemctl --user stop gvfs-metadata.service 2>/dev/null || true
+    fi
+    pkill -u "$target_user" -x gvfsd-metadata 2>/dev/null || true
+    gvfs_dir="${XDG_DATA_HOME:-$target_home/.local/share}/gvfs-metadata"
+    if [ -e "$gvfs_dir" ]; then
+        rm -rf "$gvfs_dir" 2>/dev/null || true
+        ok "Metadatos GVFS purgados ($gvfs_dir)."
+    else
+        ok "Sin metadatos GVFS residuales ($gvfs_dir)."
+    fi
 }
 
 echo "================================================================="
 echo "==> Limpieza Profunda del Sistema Debian (Post-Upgrade)"
 echo "================================================================="
+
+if [ "${1:-}" = "--root-only" ]; then
+    if [ "$EUID" -eq 0 ]; then
+        clean_root
+        exit 0
+    fi
+    warn "Se requieren privilegios de root para ejecutar --root-only."
+    exit 1
+fi
 
 if [ "$EUID" -eq 0 ]; then
     clean_root
@@ -84,12 +128,12 @@ else
     fi
 
     if [ "$can_sudo" -eq 1 ]; then
-        sudo bash "$0"
+        sudo bash "$0" --root-only
     else
         warn "Sin elevación sudo disponible en este entorno: ejecutando tareas de limpieza en user-space."
         warn "Para ejecutar la purga completa a nivel sistema, corre: sudo bash scripts/clean-system.sh"
-        clean_user
     fi
+    clean_user
 fi
 
 echo -e "\n================================================================="

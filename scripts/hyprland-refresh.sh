@@ -280,6 +280,9 @@ if [ -x "$CONFIG_HOME/hypr/scripts/workspaces-init.sh" ]; then
 fi
 
 # Enmascarar unidades systemd --user heredadas de Debian que compiten con autostart.lua.
+# ADVERTENCIA (gvfs-metadata): gvfs-metadata.service NO se enmascara aquí todavía
+# (mitigado con Enfoque 2 en scripts/clean-system.sh y scripts/verify.sh). Si
+# persisten incidentes de temperatura/100% CPU, sumar gvfs-metadata.service aquí (Enfoque 1).
 if command -v systemctl >/dev/null 2>&1; then
     for unit in waybar.service swaync.service hypridle.service hyprsunset.service; do
         if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then

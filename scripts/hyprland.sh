@@ -304,6 +304,10 @@ fi
 
 # El paquete Debian habilita waybar.service, swaync.service, hypridle.service e hyprsunset.service
 # con graphical-session.target; se enmascaran para iniciarlos solo desde autostart.lua.
+# ADVERTENCIA (gvfs-metadata): gvfs-metadata.service NO se enmascara aquí todavía;
+# se mitiga mediante purga en scripts/clean-system.sh y chequeo en scripts/verify.sh
+# (Enfoque 2). Si el bucle de 100% CPU/temperatura vuelve a ocurrir, agregar
+# gvfs-metadata.service a esta lista para enmascararlo (Enfoque 1).
 for unit in waybar.service swaync.service hypridle.service hyprsunset.service; do
     if systemctl --user is-enabled "$unit" 2>/dev/null | grep -qv "masked"; then
         systemctl --user disable --now "$unit" 2>/dev/null || true

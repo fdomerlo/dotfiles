@@ -699,6 +699,74 @@ else
     fi
 fi
 
+# 14. Salud de gvfsd-metadata (Enfoque 2: detección sin deshabilitar el servicio)
+# ADVERTENCIA: Si el bucle de 100% CPU / sobrecalentamiento asociado a gvfsd-metadata
+# persiste a pesar de la purga con 'devctl clean --deep', pasar al Enfoque 1 y
+# enmascarar gvfs-metadata.service en scripts/hyprland.sh y scripts/hyprland-refresh.sh.
+echo -n "Servicio gvfsd-metadata (consumo CPU / temperatura)... "
+gvfs_pids_raw="$(pgrep -u "${USER:-$(id -un)}" -x gvfsd-metadata 2>/dev/null || true)"
+gvfs_meta_dir="${XDG_DATA_HOME:-$HOME/.local/share}/gvfs-metadata"
+gvfs_meta_mb=0
+if [ -d "$gvfs_meta_dir" ]; then
+    gvfs_meta_mb="$(du -sm "$gvfs_meta_dir" 2>/dev/null | awk '{print $1}' || echo 0)"
+    gvfs_meta_mb="${gvfs_meta_mb:-0}"
+fi
+if [ -z "$gvfs_pids_raw" ]; then
+    if [ "$gvfs_meta_mb" -ge 50 ]; then
+        check_optional "Inactivo, pero $gvfs_meta_dir ocupa ${gvfs_meta_mb} MiB (ejecutá 'devctl clean --deep')"
+    else
+        check_status 0 "Sin procesos activos (${gvfs_meta_mb} MiB en caché)"
+    fi
+else
+    mapfile -t gvfs_pids <<<"$gvfs_pids_raw"
+    gvfs_cpu="0.0"
+    if command -v python3 >/dev/null 2>&1; then
+        gvfs_cpu="$(python3 - "${gvfs_pids[@]}" <<'PY' 2>/dev/null || echo "0.0"
+import os, sys, time
+
+clk = os.sysconf("SC_CLK_TCK")
+pids = [int(p) for p in sys.argv[1:] if p.isdigit()]
+
+def read_ticks(pid):
+    with open(f"/proc/{pid}/stat", "r", encoding="utf-8", errors="replace") as f:
+        s = f.read()
+    rest = s.rsplit(") ", 1)[1].split()
+    return int(rest[11]) + int(rest[12])
+
+t0 = time.monotonic()
+before = {}
+for pid in pids:
+    try:
+        before[pid] = read_ticks(pid)
+    except OSError:
+        pass
+time.sleep(0.3)
+dt = max(time.monotonic() - t0, 0.05)
+max_pct = 0.0
+for pid, b in before.items():
+    try:
+        a = read_ticks(pid)
+        pct = ((a - b) / clk) / dt * 100.0
+        if pct > max_pct:
+            max_pct = pct
+    except OSError:
+        pass
+print(f"{max_pct:.1f}")
+PY
+)"
+    else
+        gvfs_cpu="$(ps -p "$(IFS=,; echo "${gvfs_pids[*]}")" -o pcpu= 2>/dev/null | awk 'BEGIN{m=0} {v=$1+0; if(v>m)m=v} END{printf "%.1f", m}' || echo "0.0")"
+    fi
+    gvfs_high="$(awk -v c="${gvfs_cpu:-0}" 'BEGIN { print (c >= 25.0) ? 1 : 0 }')"
+    if [ "$gvfs_high" -eq 1 ]; then
+        check_status 1 "CPU elevado (${gvfs_cpu}% en PID ${gvfs_pids[*]}); ejecutá 'devctl clean --deep' (si persiste, enmascarar gvfs-metadata.service)"
+    elif [ "$gvfs_meta_mb" -ge 50 ]; then
+        check_optional "CPU normal (${gvfs_cpu}%), pero $gvfs_meta_dir ocupa ${gvfs_meta_mb} MiB (ejecutá 'devctl clean --deep')"
+    else
+        check_status 0 "Activo en reposo (${gvfs_cpu}% CPU, ${gvfs_meta_mb} MiB)"
+    fi
+fi
+
 echo "================================================================="
 echo "Verificación finalizada."
 echo "================================================================="
