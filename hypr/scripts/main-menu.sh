@@ -201,6 +201,9 @@ menu_dev() {
         "$(row "󰚩  Asistente IA (acciones rápidas)" "Super+Shift+A")"
         "$(row "󰆍  Abrir OpenCode" "Super+Shift+I")"
         "$(row "󰅩  Abrir editor (Zed)" "Super+C")"
+        "$(row "󰄬  Abrir t3 (tareas y timers)" "Super+Ctrl+T")"
+        "$(row "󰝖  Nota rápida en t3 (INBOX)" "Super+Alt+N")"
+        "$(row "󰃭  Menú rápido t3 (agenda/timer)" "Super+T")"
         "󰐊  Encender servicio OpenCode"
         "󰐥  Apagar servicio OpenCode"
         "󰒓  Estado del servicio OpenCode"
@@ -222,6 +225,9 @@ menu_dev() {
         "󰚩 "*) launch_bg "$SCRIPT_DIR/ai.sh" menu ;;
         "󰆍 "*) launch_bg "$SCRIPT_DIR/ai.sh" open ;;
         "󰅩 "*) launch_bg "$SCRIPT_DIR/editor.sh" ;;
+        "󰄬 "*) launch_bg "$HOME/.local/bin/t3-quick-menu" --open ;;
+        "󰝖 "*) launch_bg "$HOME/.local/bin/t3-quick-menu" --note ;;
+        "󰃭 "*) "$HOME/.local/bin/t3-quick-menu" ;;
         "󰐊 "*) launch_bg "$SCRIPT_DIR/ai.sh" service start ;;
         "󰐥 "*) launch_bg "$SCRIPT_DIR/ai.sh" service stop ;;
         "󰒓 "*) launch_term_hold "Estado del servicio OpenCode" "\"$SCRIPT_DIR/ai.sh\" service status" ;;

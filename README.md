@@ -62,7 +62,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | :--- | :--- |
 | **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con **Waybar + Rofi 2.0** (Centro Unificado y selector de ventanas) **+ SwayNC + SwayOSD**, además de `fuzzel`, `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `init-hud` e `init-hud-light`, fuentes Debian y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
-| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl` |
+| **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl`, `t3` (tareas y time-tracking) |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
 | **Navegadores, Editores & IA** | Firefox (Mozilla APT, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Wireshark, Obsidian, LibreOffice |
 
@@ -178,6 +178,26 @@ curl -fsSL https://pi.dev/install.sh | sh              # Pi (requiere Node 22.19
 
 ---
 
+## ✅ t3 (tareas, notas rápidas y timers)
+
+`t3` es el gestor de tareas y time-tracking en `~/.local/bin/t3`, integrado en
+Waybar, Hyprland y el menú **Dev & IA**.
+
+| Acción | Cómo |
+| :--- | :--- |
+| Abrir la TUI de t3 | `Super+Ctrl+T` (o click izquierdo en el indicador `t3` de Waybar) |
+| Nota rápida en `INBOX` | `Super+Alt+N` (Fuzzel; admite `PROYECTO: texto`, p. ej. `DOTS: revisar keybinds`) |
+| Menú rápido (agenda, revisión, timer, done) | `Super+T` (o click derecho en Waybar) |
+| Detener timer activo | Click medio en Waybar o desde el menú rápido |
+| Aliases en Zsh | `t3n` (`t3 add -p INBOX`), `t3a` (`t3 agenda`), `t3r` (`t3 review`), `t3s` (`t3 status`) |
+| Acceso desde menús | Pestaña **Dev & IA** (`Super+Shift+A`) del Centro Unificado y menú rápido `t3` |
+
+El script `hypr/scripts/t3-quick-menu` acepta `--open`, `--note`, `--agenda` y
+`--review`; `--note` usa `T3_NOTE_PROJECT` si se define. Los agentes de IA
+operan `t3` vía MCP (`ai/skills/t3-manager/SKILL.md`), nunca sobre `data.db`.
+
+---
+
 ## 🖥️ Virtualización opcional (Quickemu)
 
 Para pruebas esporádicas de software, drivers y paridad con estaciones
@@ -222,6 +242,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Print` / `Ctrl+Print` / `Shift+Print` | Captura + `swappy` / captura directa al portapapeles / pantalla completa |
 | `Super+Shift+R` / `Super+Shift+P` / `Super+Ctrl+O` | Grabar pantalla / selector color HEX / OCR de región |
 | `Super+Shift+A` / `Super+Shift+I` / `Super+Ctrl+I` | Pestaña `Dev & IA` (acciones IA) / abrir TUI de OpenCode / explicar selección o portapapeles |
+| `Super+T` / `Super+Ctrl+T` / `Super+Alt+N` | `t3`: menú rápido / abrir TUI / nota rápida en `INBOX` |
 | `Super+L` / `Super+X` / `Super+N` / `Super+Ctrl+N` | Bloquear pantalla / menú de energía y sesión / notificaciones / luz nocturna (`4000K`) |
 | **Touchpad (3 dedos)** | Horizontal: workspaces · Arriba: Centro Unificado · Abajo: Selector de ventanas |
 

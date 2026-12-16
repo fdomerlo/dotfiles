@@ -119,6 +119,9 @@ list_dev() {
     fi
 
     emit_row "editor"        "󰅩" "Abrir editor (Zed)"                       "Super+C"       "editor zed code vscode nvim codigo abrir"
+    emit_row "t3-open"       "󰄬" "Abrir t3 (tareas y timers)"              "Super+Ctrl+T"  "t3 tareas timer tiempo task tracker agenda"
+    emit_row "t3-note"       "󰝖" "Nota rápida en t3 (INBOX)"               "Super+Alt+N"   "t3 nota nueva tarea inbox captura rapida"
+    emit_row "t3-menu"       "󰃭" "Menú rápido t3 (agenda/timer)"           "Super+T"       "t3 menu rapido agenda revision timer"
     emit_row "vm-menu"       "󰍹" "Máquinas virtuales (Quickemu)"            ""              "vm virtual machine quickemu quickget qemu windows kvm importar qcow2"
     emit_row "scratchpad"    "󰆍" "Terminal flotante (Scratchpad)"           "Super+Shift+S" "terminal scratchpad flotante kitty consola"
     emit_row "devctl-doctor" "󰒍" "Diagnóstico de estación (devctl doctor)"  ""              "devctl doctor diagnostico chequeo sistema"
@@ -259,6 +262,9 @@ run_action() {
         ai-model)      detach "$SCRIPTS/ai.sh" model next ;;
         ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;
         editor)        detach "$SCRIPTS/editor.sh" ;;
+        t3-open)       detach "$HOME/.local/bin/t3-quick-menu" --open ;;
+        t3-note)       detach_delayed 0.09 "$HOME/.local/bin/t3-quick-menu" --note ;;
+        t3-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 't3:' "$HOME/.local/bin/t3-quick-menu" ;;
         vm-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'VMs:' "$SCRIPTS/vm-menu.sh" ;;
         scratchpad)    detach "$SCRIPTS/scratchpad.sh" ;;
         devctl-doctor) detach_term_hold "devctl doctor" "devctl doctor" ;;

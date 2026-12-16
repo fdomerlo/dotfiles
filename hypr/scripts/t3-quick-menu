@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Menú rápido de t3 con Fuzzel (--dmenu).
+# Acceso rápido a t3 desde el escritorio.
 #
-# Acciones:
-#   - Nueva tarea
-#   - Iniciar timer en tarea pendiente (todo / in_progress)
-#   - Detener timer activo
-#   - Marcar tarea como done
-#   - Abrir TUI completa en kitty flotante
+# Uso:
+#   t3-quick-menu                 Menú rápido con Fuzzel (--dmenu)
+#   t3-quick-menu --open          Abre la TUI de t3 en kitty flotante
+#   t3-quick-menu --note          Captura una nota rápida en INBOX
+#   t3-quick-menu --agenda        Muestra la agenda del día
+#   t3-quick-menu --review        Muestra la revisión diaria
+#
+# La captura de notas admite el prefijo "PROYECTO: texto" para enviarla a otro
+# proyecto existente (por ejemplo, "DOTS: revisar keybinds"). Sin prefijo usa
+# INBOX o el valor de T3_NOTE_PROJECT.
 #
 # Enlazado en ~/.local/bin/t3-quick-menu.
 # ==============================================================================
@@ -39,12 +43,79 @@ require_cmd() {
     }
 }
 
-require_cmd t3
-require_cmd fuzzel
-require_cmd jq
+usage() {
+    cat <<'EOF'
+t3-quick-menu — acceso rápido a t3
 
-# Evitar solapamiento con Rofi u otra instancia previa de Fuzzel.
-pkill -x rofi 2>/dev/null || true
+Uso:
+  t3-quick-menu                    Menú rápido (Fuzzel)
+  t3-quick-menu --open             Abre la TUI de t3
+  t3-quick-menu --note [-p PROY]   Captura una nota rápida (por defecto INBOX)
+  t3-quick-menu --agenda           Agenda del día
+  t3-quick-menu --review           Revisión diaria
+
+En la nota se puede usar "PROYECTO: texto" para elegir un proyecto existente.
+EOF
+}
+
+open_tui() {
+    require_cmd kitty
+    setsid -f bash -c '
+        kitty --class=t3 --title="◈ t3" -- t3
+        pkill -RTMIN+8 waybar 2>/dev/null || true
+    ' >/dev/null 2>&1 </dev/null
+}
+
+open_view() {
+    local title="$1" cmd="$2"
+    require_cmd kitty
+    setsid -f kitty --class=t3 --title="$title" -- bash -c \
+        "$cmd; echo; read -rn1 -s -p 'Presioná cualquier tecla para cerrar...'" \
+        >/dev/null 2>&1 </dev/null
+}
+
+project_keys() {
+    t3 project list 2>/dev/null | awk 'NR > 1 { print $1 }'
+}
+
+capture_note() {
+    local project="$note_project"
+    local input title key
+
+    require_cmd fuzzel
+
+    input="$(printf '' | fuzzel --dmenu \
+        --prompt "t3 nota ($project): " \
+        --width 64 \
+        --lines 0 2>/dev/null || true)"
+    # Recorta espacios al inicio y al final.
+    input="${input#"${input%%[![:space:]]*}"}"
+    input="${input%"${input##*[![:space:]]}"}"
+    [ -n "$input" ] || exit 0
+
+    # Prefijo opcional "PROYECTO: texto" para capturar fuera de INBOX.
+    # Un -p/--project explícito tiene prioridad sobre el prefijo.
+    if [ "$note_project_explicit" -eq 0 ] &&
+        [[ "$input" =~ ^([A-Za-z0-9_-]+):[[:space:]]*(.+)$ ]]; then
+        key="${BASH_REMATCH[1]^^}"
+        if project_keys | grep -qx "$key"; then
+            project="$key"
+            input="${BASH_REMATCH[2]}"
+        fi
+    fi
+
+    title="$input"
+    [ -n "$title" ] || exit 0
+
+    local out
+    if out="$(t3 add --project "$project" "$title" 2>&1)"; then
+        signal_waybar
+        notify_t3 "t3 · Nota creada en $project" "$out"
+    else
+        notify_t3 --critical "t3 · Error al crear la nota" "$out"
+        exit 1
+    fi
+}
 
 fetch_pending_tasks() {
     local in_prog todo
@@ -79,13 +150,54 @@ extract_task_code() {
     printf '%s' "$1" | sed -n 's/^\[\([^]]\+\)\].*/\1/p'
 }
 
-open_tui() {
-    require_cmd kitty
-    setsid -f bash -c '
-        kitty --class=t3 --title="◈ t3" -- t3
-        pkill -RTMIN+8 waybar 2>/dev/null || true
-    ' >/dev/null 2>&1 </dev/null
-}
+mode="menu"
+note_project="${T3_NOTE_PROJECT:-INBOX}"
+note_project_explicit=0
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --open) mode="open" ;;
+        --note) mode="note" ;;
+        --agenda) mode="agenda" ;;
+        --review) mode="review" ;;
+        -p|--project)
+            shift
+            note_project="${1:-}"
+            [ -n "$note_project" ] || { echo "Falta el proyecto para --project" >&2; exit 2; }
+            note_project_explicit=1
+            ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "Opción desconocida: $1" >&2; usage >&2; exit 2 ;;
+    esac
+    shift
+done
+
+require_cmd t3
+
+case "$mode" in
+    open)
+        open_tui
+        exit 0
+        ;;
+    note)
+        capture_note
+        exit 0
+        ;;
+    agenda)
+        open_view "◈ t3 · Agenda" "t3 agenda"
+        exit 0
+        ;;
+    review)
+        open_view "◈ t3 · Revisión" "t3 review"
+        exit 0
+        ;;
+esac
+
+require_cmd fuzzel
+require_cmd jq
+
+# Evitar solapamiento con Rofi u otra instancia previa de Fuzzel.
+pkill -x rofi 2>/dev/null || true
 
 status_json="$(t3 status --json --warn-after 50m 2>/dev/null || printf '{}')"
 active="$(printf '%s' "$status_json" | jq -r '.active // false' 2>/dev/null || echo "false")"
@@ -98,7 +210,9 @@ if [ "$active" = "true" ] && [ -n "$active_code" ]; then
 fi
 
 options=(
-    "󰐕  Nueva tarea"
+    "󰝖  Nota rápida / nueva tarea (INBOX)"
+    "󰃭  Agenda de hoy"
+    "󰄬  Revisión diaria"
     "󰐊  Iniciar timer en tarea pendiente..."
     "$stop_label"
     "󰄬  Marcar tarea como done..."
@@ -113,22 +227,16 @@ choice="$(printf '%s\n' "${options[@]}" | fuzzel --dmenu \
 [ -n "$choice" ] || exit 0
 
 case "$choice" in
-    "󰐕  Nueva tarea")
-        title="$(printf '' | fuzzel --dmenu \
-            --prompt "t3 nueva tarea: " \
-            --width 58 \
-            --lines 0 2>/dev/null || true)"
-        title="${title#"${title%%[![:space:]]*}"}"
-        title="${title%"${title##*[![:space:]]}"}"
-        [ -n "$title" ] || exit 0
+    "󰝖  Nota rápida / nueva tarea (INBOX)")
+        capture_note
+        ;;
 
-        if out="$(t3 add "$title" 2>&1)"; then
-            signal_waybar
-            notify_t3 "t3 · Tarea creada" "$out"
-        else
-            notify_t3 --critical "t3 · Error al crear tarea" "$out"
-            exit 1
-        fi
+    "󰃭  Agenda de hoy")
+        open_view "◈ t3 · Agenda" "t3 agenda"
+        ;;
+
+    "󰄬  Revisión diaria")
+        open_view "◈ t3 · Revisión" "t3 review"
         ;;
 
     "󰐊  Iniciar timer en tarea pendiente...")

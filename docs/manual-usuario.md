@@ -413,6 +413,27 @@ OpenCode o el login de Antigravity.
 - **Web Apps:** `devctl webapp menu` (instalar, listar, abrir o quitar PWAs
   aisladas en Chrome).
 
+### t3: tareas, notas rápidas y timers
+
+`t3` es el gestor de tareas y time-tracking (`~/.local/bin/t3`), con estado en
+Waybar y accesos en el menú **Dev & IA**.
+
+| Acción | Cómo |
+| :--- | :--- |
+| Abrir la TUI de t3 | `Super+Ctrl+T` (o click izquierdo en el indicador `t3` de Waybar) |
+| Nota rápida en `INBOX` | `Super+Alt+N`; escribir `PROYECTO: texto` para otro proyecto (p. ej. `DOTS: revisar keybinds`) |
+| Menú rápido | `Super+T`: nota rápida, agenda, revisión diaria, iniciar/detener timer, completar tarea y abrir TUI |
+| Detener timer activo | Click medio en Waybar o desde el menú rápido |
+| Aliases de Zsh | `t3n` (`t3 add -p INBOX`), `t3a` (`t3 agenda`), `t3r` (`t3 review`), `t3s` (`t3 status`) |
+
+- `t3-quick-menu --open|--note|--agenda|--review` permite invocar cada flujo
+  por separado; `--note` usa `T3_NOTE_PROJECT` si se define.
+- Las notas rápidas son tareas nuevas en `t3` (no un sistema de notas aparte):
+  el título se crea con `t3 add --project ...`.
+- No editar `data.db` a mano: los agentes usan el servidor MCP de `t3` según
+  `ai/skills/t3-manager/SKILL.md`.
+- El indicador `t3` de Waybar muestra el timer activo y alerta vencimientos.
+
 ---
 
 ## 12. Máquinas virtuales (Quickemu)
@@ -591,6 +612,7 @@ git -C ~/.dotfiles stash pop
 | `Super+Shift+T` / `Super+Alt+T` | Menú de apariencia |
 | `Super+Ctrl+N` / `Super+W` | Luz nocturna / siguiente wallpaper |
 | `Super+Shift+A` / `Super+Shift+I` / `Super+Ctrl+I` | Dev & IA / TUI de IA / explicar |
+| `Super+T` / `Super+Ctrl+T` / `Super+Alt+N` | `t3`: menú rápido / abrir TUI / nota rápida en `INBOX` |
 | `Print` / `Ctrl+Print` / `Shift+Print` | Captura con Swappy / al portapapeles / completa |
 | `Super+Shift+R` / `Super+Shift+P` / `Super+Ctrl+O` | Grabar / color HEX / OCR |
 | `Super+Ctrl+F` | Buscar archivos |
