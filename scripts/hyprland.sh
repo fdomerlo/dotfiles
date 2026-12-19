@@ -243,10 +243,7 @@ else
 fi
 link_file "$HYPR_SRC/xdg-desktop-portal/termfilechooser-config" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/config"
 link_file "$HYPR_SRC/xdg-desktop-portal/yazi-wrapper.sh" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh"
-link_file "$REPO_DIR/shell/yazi/yazi.desktop" "$HOME/.local/share/applications/yazi.desktop"
-link_file "$REPO_DIR/shell/yazi/package.toml" "$CONFIG_HOME/yazi/package.toml"
-link_file "$REPO_DIR/shell/yazi/yazi-actions.sh" "$CONFIG_HOME/yazi/yazi-actions.sh"
-link_file "$REPO_DIR/shell/yazi/yazi-drag.py" "$CONFIG_HOME/yazi/yazi-drag.py"
+yazi_link_configs "$REPO_DIR" "$CONFIG_HOME" link_file
 if ! yazi_sync_plugins; then
     warn "No se pudieron sincronizar los plugins de Yazi (ejecutá 'ya pkg install')."
 fi

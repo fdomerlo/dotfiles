@@ -282,6 +282,17 @@ if [ -r "$REPO_DIR/shell/yazi/package.toml" ]; then
     fi
 fi
 
+echo -n "Previews de Yazi (resvg / magick / pdftoppm / ffmpeg)... "
+yazi_preview_missing=()
+for cmd in resvg magick pdftoppm ffmpeg; do
+    command -v "$cmd" >/dev/null 2>&1 || yazi_preview_missing+=("$cmd")
+done
+if [ "${#yazi_preview_missing[@]}" -eq 0 ]; then
+    check_status 0 "Binarios de preview completos"
+else
+    check_optional "Faltan: ${yazi_preview_missing[*]} (ejecutá 'make host' / 'make hyprland')"
+fi
+
 echo -n "Identidad Git local (user.name / user.email)... "
 GIT_NAME=$(git config --includes --global --get user.name 2>/dev/null || true)
 GIT_EMAIL=$(git config --includes --global --get user.email 2>/dev/null || true)

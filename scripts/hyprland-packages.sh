@@ -26,4 +26,5 @@ HYPR_REQUIRED_BINS=(
     swaync swaync-client swayosd-server swayosd-client
     brightnessctl playerctl wpctl kitty zathura imv-wayland seahorse nautilus pavucontrol
     nm-connection-editor blueman-manager qt6ct socat fdfind gnome-calculator tesseract
+    resvg magick
 )

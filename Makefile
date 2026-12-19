@@ -127,18 +127,8 @@ shell:
 		sed -i 's/^color_theme = .*/color_theme = "neutral"/' $(HOME)/.config/btop/btop.conf; \
 		sed -i 's/^theme_background = .*/theme_background = False/' $(HOME)/.config/btop/btop.conf; \
 	fi
-	mkdir -p $(HOME)/.config/yazi
-	ln -sf $(ROOT_DIR)/shell/yazi/yazi.toml $(HOME)/.config/yazi/yazi.toml
-	ln -sf $(ROOT_DIR)/shell/yazi/keymap.toml $(HOME)/.config/yazi/keymap.toml
-	ln -sf $(ROOT_DIR)/shell/yazi/init.lua $(HOME)/.config/yazi/init.lua
-	ln -sf $(ROOT_DIR)/shell/yazi/package.toml $(HOME)/.config/yazi/package.toml
-	ln -sf $(ROOT_DIR)/shell/yazi/yazi-actions.sh $(HOME)/.config/yazi/yazi-actions.sh
-	ln -sf $(ROOT_DIR)/shell/yazi/yazi-drag.py $(HOME)/.config/yazi/yazi-drag.py
-	mkdir -p $(HOME)/.config/yazi/flavors
-	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-dark.yazi $(HOME)/.config/yazi/flavors/cyber-teal-dark.yazi
-	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/cyber-teal-light.yazi $(HOME)/.config/yazi/flavors/cyber-teal-light.yazi
-	ln -sfn $(ROOT_DIR)/shell/yazi/flavors/init-hud.yazi $(HOME)/.config/yazi/flavors/init-hud.yazi
-	@ln -sf $(ROOT_DIR)/shell/yazi/theme.toml $(HOME)/.config/yazi/theme.toml
+	@source $(ROOT_DIR)/scripts/lib/yazi.sh && yazi_link_configs $(ROOT_DIR) $(HOME)/.config
+	@source $(ROOT_DIR)/scripts/lib/yazi.sh && { yazi_sync_plugins || echo "⚠ No se pudieron sincronizar los plugins de Yazi (ejecutá 'ya pkg install')."; }
 	mkdir -p $(HOME)/.config/mc $(HOME)/.local/share/mc/skins
 	ln -sf $(ROOT_DIR)/shell/mc/ini $(HOME)/.config/mc/ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/nord.ini
@@ -153,7 +143,6 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/mc/mcedit.desktop $(HOME)/.local/share/applications/mcedit.desktop
 	ln -sf $(ROOT_DIR)/shell/nvim/nvim.desktop $(HOME)/.local/share/applications/nvim.desktop
 	ln -sf $(ROOT_DIR)/shell/lazydocker/lazydocker.desktop $(HOME)/.local/share/applications/lazydocker.desktop
-	ln -sf $(ROOT_DIR)/shell/yazi/yazi.desktop $(HOME)/.local/share/applications/yazi.desktop
 	@[ -f $(HOME)/.local/share/neovim/share/icons/hicolor/128x128/apps/nvim.png ] && \
 		ln -sf $(HOME)/.local/share/neovim/share/icons/hicolor/128x128/apps/nvim.png $(HOME)/.local/share/icons/hicolor/128x128/apps/nvim.png || true
 	mkdir -p $(HOME)/.config/zathura $(HOME)/.config/lazydocker

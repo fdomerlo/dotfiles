@@ -26,6 +26,7 @@ zathura
 zathura-pdf-poppler
 imv
 imagemagick
+resvg
 udiskie
 python3-gi
 gir1.2-gtk-4.0

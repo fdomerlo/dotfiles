@@ -35,9 +35,10 @@ atuin
 starship
 tmux
 
-# Visores ligeros
+# Visores ligeros y previews de documentos
 zathura
 zathura-pdf-poppler
+poppler-utils
 imv
 
 # Keyring y gestión de secretos
