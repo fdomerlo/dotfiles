@@ -14,6 +14,20 @@ notify() {
         notify-send -a "Yazi" "$@" 2>/dev/null || true
 }
 
+ya_bin() {
+    if command -v ya >/dev/null 2>&1; then
+        command -v ya
+    elif [ -x "$HOME/.local/bin/ya" ]; then
+        printf '%s\n' "$HOME/.local/bin/ya"
+    fi
+}
+
+ya_emit() {
+    local bin
+    bin="$(ya_bin || true)"
+    [ -n "$bin" ] && "$bin" emit "$@"
+}
+
 prompt_dmenu() {
     local prompt="$1" lines="$2"
     shift 2
@@ -69,7 +83,7 @@ cmd_drag() {
 cmd_compress() {
     [ $# -gt 0 ] || exit 0
     local fmt default_base out_name dest
-    fmt="$(prompt_dmenu "Comprimir como: " 3 ".zip" ".tar.gz" ".7z")"
+    fmt="$(prompt_dmenu "Comprimir como: " 6 ".zip" ".tar.gz" ".tar.xz" ".tar.zst" ".tar.bz2" ".7z")"
     [ -n "$fmt" ] || exit 0
 
     if [ $# -eq 1 ]; then
@@ -111,6 +125,15 @@ cmd_compress() {
                 ;;
             .tar.gz)
                 tar -czf "$dest" "${rel_items[@]}"
+                ;;
+            .tar.xz)
+                tar -cJf "$dest" "${rel_items[@]}"
+                ;;
+            .tar.zst)
+                tar --zstd -cf "$dest" "${rel_items[@]}"
+                ;;
+            .tar.bz2)
+                tar -cjf "$dest" "${rel_items[@]}"
                 ;;
             .7z)
                 7z a -bd "$dest" "${rel_items[@]}" >/dev/null
@@ -178,6 +201,28 @@ cmd_props() {
             target="$(readlink -f "$f" 2>/dev/null || readlink "$f" || true)"
             info+="Destino: $target"$'\n'
         fi
+        if [ -f "$f" ]; then
+            local extra=""
+            if command -v mediainfo >/dev/null 2>&1; then
+                case "$mime" in
+                    video/*|audio/*|image/*)
+                        extra="$(mediainfo --Inform="General;%Duration/String3%" "$f" 2>/dev/null || true)"
+                        [ -n "$extra" ] && info+="Duración: $extra"$'\n'
+                        extra="$(mediainfo --Inform="Image;%Width%x%Height%" "$f" 2>/dev/null || true)"
+                        [ -z "$extra" ] && extra="$(mediainfo --Inform="Video;%Width%x%Height%" "$f" 2>/dev/null || true)"
+                        [ -n "$extra" ] && [ "$extra" != "x" ] && info+="Resolución: $extra"$'\n'
+                        ;;
+                esac
+            fi
+            if command -v exiftool >/dev/null 2>&1; then
+                case "$mime" in
+                    image/*|application/pdf)
+                        extra="$(exiftool -s3 -ImageSize -PageCount -DateTimeOriginal "$f" 2>/dev/null | paste -sd ' · ' - || true)"
+                        [ -n "$extra" ] && info+="Meta: $extra"$'\n'
+                        ;;
+                esac
+            fi
+        fi
         info+="Ruta: $(readlink -f "$f" 2>/dev/null || printf '%s' "$f")"
         notify "Propiedades · $name" "$info"
         break
@@ -222,6 +267,146 @@ cmd_set_wallpaper() {
     fi
 }
 
+cmd_checksum() {
+    [ $# -gt 0 ] || exit 0
+    if ! command -v sha256sum >/dev/null 2>&1; then
+        notify -u critical "SHA256" "No se encontró sha256sum."
+        exit 1
+    fi
+    local -a files=()
+    local f
+    for f in "$@"; do
+        [ -f "$f" ] && files+=("$f")
+    done
+    if [ "${#files[@]}" -eq 0 ]; then
+        notify "SHA256" "Seleccioná al menos un archivo regular."
+        exit 0
+    fi
+    local out copied=0
+    out="$(sha256sum -- "${files[@]}")"
+    if command -v wl-copy >/dev/null 2>&1; then
+        if [ "${#files[@]}" -eq 1 ]; then
+            printf '%s' "${out%% *}" | wl-copy 2>/dev/null && copied=1 || true
+        else
+            printf '%s\n' "$out" | wl-copy 2>/dev/null && copied=1 || true
+        fi
+    fi
+    if [ "${#files[@]}" -eq 1 ]; then
+        if [ "$copied" -eq 1 ]; then
+            notify "SHA256 copiado" "$(basename "${files[0]}"): ${out%% *}"
+        else
+            notify "SHA256" "$(basename "${files[0]}"): ${out%% *}"
+        fi
+    else
+        if [ "$copied" -eq 1 ]; then
+            notify "SHA256 copiado" "${#files[@]} hashes copiados al portapapeles."
+        else
+            notify -u normal "SHA256" "No se pudo copiar al portapapeles (calculados ${#files[@]} hashes)."
+        fi
+    fi
+}
+
+cmd_bookmark_add() {
+    local target="${1:-$PWD}"
+    [ -d "$target" ] || target="$(dirname "$target")"
+    target="$(readlink -f "$target" 2>/dev/null || printf '%s' "$target")"
+    local bm_file="${XDG_CONFIG_HOME:-$HOME/.config}/yazi/bookmarks"
+    mkdir -p "$(dirname "$bm_file")"
+    touch "$bm_file"
+    if awk -F'|' -v t="$target" '$0 == t || (NF >= 2 && $2 == t) { found=1; exit } END { exit !found }' "$bm_file" 2>/dev/null; then
+        notify "Marcadores" "Ya está guardado: $(basename "$target")"
+        exit 0
+    fi
+    printf '%s\n' "$target" >>"$bm_file"
+    notify "Marcador guardado" "$target"
+}
+
+cmd_bookmarks() {
+    local bm_file="${XDG_CONFIG_HOME:-$HOME/.config}/yazi/bookmarks"
+    if [ ! -s "$bm_file" ]; then
+        notify "Marcadores" "No hay marcadores aún (usá g B para guardar esta carpeta)."
+        exit 0
+    fi
+    local -a lines=()
+    local line
+    while IFS= read -r line; do
+        case "$line" in
+            ""|\#*) continue ;;
+            *) lines+=("$line") ;;
+        esac
+    done <"$bm_file"
+    if [ "${#lines[@]}" -eq 0 ]; then
+        notify "Marcadores" "No hay marcadores válidos en $bm_file."
+        exit 0
+    fi
+    local pick path
+    pick="$(prompt_dmenu "Marcadores: " 10 "${lines[@]}")"
+    [ -n "$pick" ] || exit 0
+    path="${pick#*|}"
+    if [ -d "$path" ]; then
+        ya_emit cd "$path"
+    else
+        notify -u normal "Marcadores" "La ruta no existe: $path"
+    fi
+}
+
+cmd_recent() {
+    local xbel="${XDG_DATA_HOME:-$HOME/.local/share}/recently-used.xbel"
+    if [ ! -r "$xbel" ]; then
+        notify "Recientes" "No se encontró $xbel."
+        exit 0
+    fi
+    local -a items=()
+    mapfile -t items < <(python3 - "$xbel" <<'PY' 2>/dev/null || true
+import os, sys, urllib.parse, xml.etree.ElementTree as ET
+
+path = sys.argv[1]
+try:
+    root = ET.parse(path).getroot()
+except Exception:
+    sys.exit(0)
+
+entries = []
+for bm in root.findall("bookmark"):
+    href = bm.get("href", "")
+    if not href.startswith("file://"):
+        continue
+    parsed = urllib.parse.urlparse(href)
+    if parsed.netloc not in ("", "localhost"):
+        continue
+    local = urllib.parse.unquote(parsed.path)
+    if not os.path.exists(local):
+        continue
+    ts = bm.get("modified") or bm.get("visited") or bm.get("added") or ""
+    entries.append((ts, local))
+
+entries.sort(key=lambda x: x[0], reverse=True)
+seen = set()
+count = 0
+for _, local in entries:
+    if local in seen:
+        continue
+    seen.add(local)
+    print(local)
+    count += 1
+    if count >= 40:
+        break
+PY
+)
+    if [ "${#items[@]}" -eq 0 ]; then
+        notify "Recientes" "No hay archivos o carpetas recientes disponibles."
+        exit 0
+    fi
+    local pick
+    pick="$(prompt_dmenu "Recientes: " 12 "${items[@]}")"
+    [ -n "$pick" ] || exit 0
+    if [ -d "$pick" ]; then
+        ya_emit cd "$pick"
+    elif [ -e "$pick" ]; then
+        ya_emit reveal "$pick"
+    fi
+}
+
 cmd_goto() {
     local kind="${1:-}" target=""
     case "$kind" in
@@ -250,8 +435,8 @@ cmd_goto() {
             [ -d "$target" ] || target="$HOME/Downloads"
             ;;
     esac
-    if [ -n "$target" ] && [ -d "$target" ] && command -v ya >/dev/null 2>&1; then
-        ya emit cd "$target"
+    if [ -n "$target" ] && [ -d "$target" ]; then
+        ya_emit cd "$target"
     fi
 }
 
@@ -264,12 +449,16 @@ case "$action" in
     compress)       cmd_compress "$@" ;;
     extract)        cmd_extract "$@" ;;
     props)          cmd_props "$@" ;;
+    checksum)       cmd_checksum "$@" ;;
+    bookmarks)      cmd_bookmarks ;;
+    bookmark-add)   cmd_bookmark_add "${1:-$PWD}" ;;
+    recent)         cmd_recent ;;
     open-terminal)  cmd_open_terminal "${1:-$PWD}" ;;
     trash-empty)    cmd_trash_empty ;;
     set-wallpaper)  cmd_set_wallpaper "${1:-}" ;;
     goto)           cmd_goto "${1:-}" ;;
     *)
-        echo "Uso: $0 {copy-uri|drag|compress|extract|props|open-terminal|trash-empty|set-wallpaper|goto} [args...]" >&2
+        echo "Uso: $0 {copy-uri|drag|compress|extract|props|checksum|bookmarks|bookmark-add|recent|open-terminal|trash-empty|set-wallpaper|goto} [args...]" >&2
         exit 2
         ;;
 esac

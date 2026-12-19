@@ -36,3 +36,20 @@ function Entity:click(event, up)
 		last_url, last_at = url, now
 	end
 end
+
+-- Carga defensiva de plugins para no romper el arranque si falta alguno.
+local function setup_plugin(name, opts)
+	local ok, plugin = pcall(require, name)
+	if not ok or type(plugin) ~= "table" or type(plugin.setup) ~= "function" then
+		return
+	end
+	if opts ~= nil then
+		plugin:setup(opts)
+	else
+		plugin:setup()
+	end
+end
+
+setup_plugin("full-border", { set = "rounded" })
+setup_plugin("git", { order = 1500 })
+setup_plugin("mime-ext")

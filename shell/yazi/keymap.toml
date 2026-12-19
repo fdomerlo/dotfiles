@@ -114,9 +114,44 @@ run  = "plugin mount"
 desc = "Montar / desmontar discos, USB e ISOs"
 
 [[mgr.prepend_keymap]]
+on   = "<Delete>"
+run  = "remove"
+desc = "Mover a la papelera"
+
+[[mgr.prepend_keymap]]
+on   = "<S-Delete>"
+run  = "remove --permanently"
+desc = "Eliminar permanentemente"
+
+[[mgr.prepend_keymap]]
+on   = "<Backspace>"
+run  = "leave"
+desc = "Subir a la carpeta padre"
+
+[[mgr.prepend_keymap]]
+on   = "T"
+run  = "plugin toggle-pane min-preview"
+desc = "Mostrar/ocultar panel de preview"
+
+[[mgr.prepend_keymap]]
+on   = "F"
+run  = "plugin smart-filter"
+desc = "Filtro inteligente"
+
+[[mgr.prepend_keymap]]
+on   = "<A-d>"
+run  = "plugin diff"
+desc = "Diff contra archivo seleccionado (copia al portapapeles)"
+
+[[mgr.prepend_keymap]]
 on   = [ "c", "m" ]
 run  = "plugin chmod"
 desc = "Cambiar permisos (chmod)"
+
+[[mgr.prepend_keymap]]
+on   = [ "c", "h" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" checksum %s'
+desc = "Calcular SHA256 y copiar al portapapeles"
 
 [[mgr.prepend_keymap]]
 on   = "<C-d>"
@@ -131,7 +166,7 @@ desc = "Copiar archivos al portapapeles (Ctrl+V en apps)"
 [[mgr.prepend_keymap]]
 on   = "<C-e>"
 run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" compress %s'
-desc = "Comprimir selección (.zip / .tar.gz / .7z)"
+desc = "Comprimir selección (.zip / .tar.* / .7z)"
 
 [[mgr.prepend_keymap]]
 on   = "E"
@@ -160,8 +195,28 @@ desc = "Vaciar papelera"
 
 [[mgr.prepend_keymap]]
 on   = [ "g", "t" ]
-run  = "cd ~/.local/share/Trash/files"
-desc = "Ir a la Papelera"
+run  = "plugin trash"
+desc = "Abrir Papelera (restaurar / ruta original)"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+run  = "plugin vcs-files"
+desc = "Listar archivos modificados en Git"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "b" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" bookmarks'
+desc = "Ir a un marcador guardado"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "B" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" bookmark-add "$PWD"'
+desc = "Guardar carpeta actual como marcador"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "r" ]
+run  = 'shell -- "$HOME/.config/yazi/yazi-actions.sh" recent'
+desc = "Ir a archivos/carpetas recientes"
 
 [[mgr.prepend_keymap]]
 on   = [ "g", "m" ]
