@@ -12,14 +12,17 @@ _HYPR_PKG_REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$_HYPR_PKG_REPO_DIR/scripts/lib/packages.sh"
 
 # Paquetes núcleo del stack Hyprland (Debian Testing main).
+# shellcheck disable=SC2034
 HYPR_CORE_PKGS=()
 read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland-core.txt" HYPR_CORE_PKGS
 
 # Utilidades y soporte del escritorio en Testing main.
+# shellcheck disable=SC2034
 HYPR_MAIN_PKGS=()
 read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland.txt" HYPR_MAIN_PKGS
 
 # Binarios esenciales esperados en PATH tras instalar el perfil Hyprland.
+# shellcheck disable=SC2034
 HYPR_REQUIRED_BINS=(
     Hyprland hyprctl hypridle hyprlock hyprpicker hyprsunset
     waybar rofi fuzzel grim slurp swappy wf-recorder wl-copy cliphist swaybg

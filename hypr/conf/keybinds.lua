@@ -9,7 +9,8 @@ local scripts = home .. "/.config/hypr/scripts"
 local terminal    = "kitty"
 local launcher    = scripts .. "/launcher-toggle.sh"
 local menuToggle  = scripts .. "/toggle-menu.sh"
-local fileManager = "nautilus"
+local fileManager         = terminal .. " --class=yazi --title=Yazi -- yazi"
+local fallbackFileManager = "nautilus"
 local browser     = scripts .. "/browser.sh"
 local editor      = scripts .. "/editor.sh"
 
@@ -71,8 +72,8 @@ hl.bind(mod .. " + I", hl.dsp.exec_cmd(scripts .. "/dashboard-toggle.sh"))
 -- Overview / selector visual de ventanas y workspaces
 hl.bind(mod .. " + A", hl.dsp.exec_cmd(scripts .. "/overview-toggle.sh"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd(fileManager))
-hl.bind(mod .. " + Y", hl.dsp.exec_cmd(terminal .. " --class=yazi --title=Yazi -- yazi"))
+hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd(fallbackFileManager))
+hl.bind(mod .. " + Y", hl.dsp.exec_cmd(fileManager))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd(editor))

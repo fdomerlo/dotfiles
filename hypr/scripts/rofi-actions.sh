@@ -129,7 +129,7 @@ list_dev() {
     emit_row "devctl-clean"  "󰃢" "Limpieza profunda (devctl clean)"         ""              "devctl clean limpiar cache"
     emit_row "btop"          "󰍛" "Monitor de sistema (btop)"                ""              "btop monitor cpu ram procesos htop"
     emit_row "lazydocker"    "󰡨" "Contenedores (lazydocker)"                ""              "lazydocker podman docker contenedores tui"
-    emit_row "yazi"          "󰉋" "Gestor de archivos TUI (yazi)"            "Super+Y"       "yazi archivos gestor file manager tui"
+    emit_row "yazi"          "󰉋" "Gestor de archivos (yazi)"                "Super+E"       "yazi archivos gestor file manager tui"
 }
 
 list_capturar() {

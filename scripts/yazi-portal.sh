@@ -51,20 +51,20 @@ echo "==> Instalando xdg-desktop-portal-termfilechooser..."
 sudo ninja -C build install
 
 mkdir -p "$CONFIG_HOME/xdg-desktop-portal-termfilechooser" "$CONFIG_HOME/xdg-desktop-portal" "$CONFIG_HOME/yazi" "$HOME/.local/share/applications"
+# shellcheck source=scripts/lib/yazi.sh
+source "$REPO_DIR/scripts/lib/yazi.sh"
+
 ln -sfn "$PORTAL_DIR/termfilechooser-config" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/config"
 ln -sfn "$PORTAL_DIR/yazi-wrapper.sh" "$CONFIG_HOME/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh"
 chmod +x "$PORTAL_DIR/yazi-wrapper.sh"
 
-ln -sfn "$REPO_DIR/shell/yazi/package.toml" "$CONFIG_HOME/yazi/package.toml"
-ln -sfn "$REPO_DIR/shell/yazi/yazi-actions.sh" "$CONFIG_HOME/yazi/yazi-actions.sh"
-ln -sfn "$REPO_DIR/shell/yazi/yazi-drag.py" "$CONFIG_HOME/yazi/yazi-drag.py"
-ln -sfn "$REPO_DIR/shell/yazi/yazi.desktop" "$HOME/.local/share/applications/yazi.desktop"
+yazi_link_configs "$REPO_DIR" "$CONFIG_HOME"
 
 ln -sfn "$PORTAL_DIR/hyprland-portals-termfilechooser.conf" \
     "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
 
 if command -v xdg-mime >/dev/null 2>&1; then
-    xdg-mime default yazi.desktop inode/directory 2>/dev/null || true
+    xdg-mime default yazi.desktop inode/directory x-directory/normal 2>/dev/null || true
 fi
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
