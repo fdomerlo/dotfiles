@@ -41,6 +41,7 @@ Escritorio, perfiles e IA:
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA (ask, open, diff, backend, model, service...)
+  devctl yazi                       Estado de Yazi (versión, plugins, previews, MIME y portal)
 EOF
 }
 
@@ -252,6 +253,82 @@ memory_cmd() {
   bash "$script" --status
 }
 
+yazi_cmd() {
+  # shellcheck source=scripts/lib/yazi.sh
+  source "$BASE_DIR/scripts/lib/yazi.sh"
+  local cfg_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local ver="no instalado"
+  local bin=""
+  if command -v yazi >/dev/null 2>&1; then
+    bin="$(command -v yazi)"
+  elif [ -x "$HOME/.local/bin/yazi" ]; then
+    bin="$HOME/.local/bin/yazi"
+  fi
+  if [ -n "$bin" ]; then
+    ver="$("$bin" --version 2>/dev/null | awk '/Version:/ {print $2; exit} /^Yazi [0-9]/ {print $2; exit}' || true)"
+    [ -n "$ver" ] || ver="presente"
+  fi
+
+  local -a missing_plugins=()
+  mapfile -t missing_plugins < <(yazi_missing_plugins "$BASE_DIR/shell/yazi/package.toml" "$cfg_home/yazi/plugins")
+
+  local -a preview_ok=() preview_miss=()
+  local tool
+  for tool in resvg magick pdftoppm ffmpeg 7z; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      preview_ok+=("$tool")
+    else
+      preview_miss+=("$tool")
+    fi
+  done
+
+  local -a opt_ok=() opt_miss=()
+  for tool in mediainfo exiftool glow duf batcat lazygit; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      opt_ok+=("$tool")
+    else
+      opt_miss+=("$tool")
+    fi
+  done
+
+  local mime_def="no disponible"
+  command -v xdg-mime >/dev/null 2>&1 && mime_def="$(xdg-mime query default inode/directory 2>/dev/null || echo "sin asignar")"
+
+  local portal="inactivo (opcional: make yazi-portal)"
+  if [ -f /usr/share/xdg-desktop-portal/portals/termfilechooser.portal ]; then
+    portal="activo (termfilechooser)"
+  fi
+
+  local -a stale_flavors=()
+  local lnk
+  if [ -d "$cfg_home/yazi/flavors" ]; then
+    while IFS= read -r -d '' lnk; do
+      stale_flavors+=("$(basename "$lnk")")
+    done < <(find "$cfg_home/yazi/flavors" -maxdepth 1 -type l -xtype l -print0 2>/dev/null)
+  fi
+
+  echo "================================================================="
+  echo "  devctl yazi — Estado de Yazi y previews"
+  echo "================================================================="
+  printf '  %-16s %s\n' "Binario:" "$ver"
+  if [ "${#missing_plugins[@]}" -eq 0 ]; then
+    printf '  %-16s %s\n' "Plugins:" "todos desplegados"
+  else
+    printf '  %-16s faltan: %s\n' "Plugins:" "${missing_plugins[*]}"
+  fi
+  printf '  %-16s OK: %s' "Previews:" "${preview_ok[*]:-ninguno}"
+  [ "${#preview_miss[@]}" -gt 0 ] && printf ' | Faltan: %s' "${preview_miss[*]}"
+  printf '\n'
+  printf '  %-16s OK: %s' "Opcionales:" "${opt_ok[*]:-ninguno}"
+  [ "${#opt_miss[@]}" -gt 0 ] && printf ' | Ausentes: %s' "${opt_miss[*]}"
+  printf '\n'
+  printf '  %-16s %s\n' "MIME carpetas:" "$mime_def"
+  printf '  %-16s %s\n' "Portal:" "$portal"
+  if [ "${#stale_flavors[@]}" -gt 0 ]; then
+    printf '  %-16s %s\n' "Flavors rotos:" "${stale_flavors[*]}"
+  fi
+}
+
 # --------------------------------------------------
 # ROUTER
 # --------------------------------------------------
@@ -300,6 +377,10 @@ case "${1:-}" in
   memory)
     shift
     memory_cmd "$@"
+    ;;
+  yazi)
+    shift
+    yazi_cmd "$@"
     ;;
   help|-h|--help|"")
     usage

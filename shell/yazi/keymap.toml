@@ -144,6 +144,16 @@ run  = "plugin diff"
 desc = "Diff contra archivo seleccionado (copia al portapapeles)"
 
 [[mgr.prepend_keymap]]
+on   = "+"
+run  = "plugin zoom 1"
+desc = "Ampliar preview de imagen"
+
+[[mgr.prepend_keymap]]
+on   = "-"
+run  = "plugin zoom -1"
+desc = "Reducir preview de imagen"
+
+[[mgr.prepend_keymap]]
 on   = [ "c", "m" ]
 run  = "plugin chmod"
 desc = "Cambiar permisos (chmod)"
@@ -202,6 +212,11 @@ desc = "Abrir Papelera (restaurar / ruta original)"
 on   = [ "g", "s" ]
 run  = "plugin vcs-files"
 desc = "Listar archivos modificados en Git"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "l" ]
+run  = '''shell --block -- sh -c 'if command -v lazygit >/dev/null 2>&1; then exec lazygit; else echo "lazygit no instalado"; read -r _ || true; fi' '''
+desc = "Abrir lazygit en la carpeta actual"
 
 [[mgr.prepend_keymap]]
 on   = [ "g", "b" ]

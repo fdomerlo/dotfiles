@@ -116,3 +116,14 @@ rules = [
     { url = "*/", is = "dummy", fg = "#d8f3f8", bg = "#ff2a4b" },
     { url = "*/", fg = "#2de2e6" },
 ]
+
+[git]
+unknown   = { fg = "#5c8291" }
+ignored   = { fg = "#3f6274" }
+untracked = { fg = "#9ebcff" }
+unstaged  = { fg = "#ff9e2c" }
+staged    = { fg = "#2ceaa3" }
+added     = { fg = "#2ceaa3" }
+deleted   = { fg = "#ff2a4b" }
+updated   = { fg = "#ffb85c" }
+clean     = { fg = "#5c8291" }

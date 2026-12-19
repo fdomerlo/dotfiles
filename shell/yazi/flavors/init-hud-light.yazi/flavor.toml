@@ -122,3 +122,14 @@ rules = [
     { url = "*/", is = "dummy", fg = "#ffffff", bg = "#cc193b" },
     { url = "*/", fg = "#00768a" },
 ]
+
+[git]
+unknown   = { fg = "#4f6f7e" }
+ignored   = { fg = "#8db2bf" }
+untracked = { fg = "#4356b8" }
+unstaged  = { fg = "#b85600" }
+staged    = { fg = "#0b8057" }
+added     = { fg = "#0b8057" }
+deleted   = { fg = "#cc193b" }
+updated   = { fg = "#9c4700" }
+clean     = { fg = "#4f6f7e" }

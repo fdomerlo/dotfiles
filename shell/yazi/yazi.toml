@@ -85,3 +85,12 @@ group = "git"
 url   = "*/"
 run   = "git"
 group = "git"
+
+# Previews enriquecidos opcionales con piper (Markdown con glow/batcat y CSV con batcat).
+[[plugin.prepend_previewers]]
+url = "*.md"
+run = '''piper -- sh -c 'if command -v glow >/dev/null 2>&1; then theme=dark; [ "$2" = "light" ] && theme=light; CLICOLOR_FORCE=1 exec glow -w="$3" -s="$theme" "$1"; elif command -v batcat >/dev/null 2>&1; then exec batcat -p --color=always "$1"; elif command -v bat >/dev/null 2>&1; then exec bat -p --color=always "$1"; else exec head -n 200 "$1"; fi' -- "$1" "$t" "$w"'''
+
+[[plugin.prepend_previewers]]
+url = "*.csv"
+run = '''piper -- sh -c 'if command -v batcat >/dev/null 2>&1; then exec batcat -p --color=always "$1"; elif command -v bat >/dev/null 2>&1; then exec bat -p --color=always "$1"; else exec head -n 200 "$1"; fi' -- "$1"'''

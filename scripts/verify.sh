@@ -293,6 +293,18 @@ else
     check_optional "Faltan: ${yazi_preview_missing[*]} (ejecutá 'make host' / 'make hyprland')"
 fi
 
+echo -n "Gestor de carpetas por defecto (MIME)... "
+if command -v xdg-mime >/dev/null 2>&1; then
+    yazi_mime_def="$(xdg-mime query default inode/directory 2>/dev/null || true)"
+    if [ "$yazi_mime_def" = "yazi.desktop" ]; then
+        check_status 0 "yazi.desktop"
+    else
+        check_optional "Actual: '${yazi_mime_def:-ninguno}' (esperado: yazi.desktop)"
+    fi
+else
+    check_optional "xdg-mime no disponible"
+fi
+
 echo -n "Identidad Git local (user.name / user.email)... "
 GIT_NAME=$(git config --includes --global --get user.name 2>/dev/null || true)
 GIT_EMAIL=$(git config --includes --global --get user.email 2>/dev/null || true)
