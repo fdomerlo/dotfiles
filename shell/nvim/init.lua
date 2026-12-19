@@ -10,6 +10,7 @@ vim.g.maplocalleader = " "
 require("config.options")
 require("config.keymaps")
 require("config.autocmds")
+require("config.agent")
 
 -- Bootstrap de lazy.nvim (gestor de plugins declarativo y veloz)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

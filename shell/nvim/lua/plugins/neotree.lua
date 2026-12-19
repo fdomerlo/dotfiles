@@ -10,6 +10,7 @@ return {
     keys = {
       { "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Explorador de archivos (Árbol)" },
       { "<C-b>", "<cmd>Neotree toggle<CR>", desc = "Alternar árbol lateral (estilo Zed)" },
+      { "<leader>ag", "<cmd>Neotree toggle git_status<CR>", desc = "Panel de cambios Git" },
     },
     opts = {
       close_if_last_window = true,

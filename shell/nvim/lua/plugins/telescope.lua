@@ -11,6 +11,7 @@ return {
       { "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Listar buffers abiertos" },
       { "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Buscar ayuda" },
       { "<leader>fr", "<cmd>Telescope oldfiles<CR>", desc = "Archivos recientes" },
+      { "<leader>as", "<cmd>Telescope git_status<CR>", desc = "Cambios Git del agente (preview)" },
     },
     config = function()
       local telescope = require("telescope")

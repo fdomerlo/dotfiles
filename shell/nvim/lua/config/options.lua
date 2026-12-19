@@ -32,6 +32,7 @@ opt.sidescrolloff = 8
 -- Comportamiento y buffers
 opt.mouse = "a"
 opt.clipboard = "unnamedplus" -- Integración nativa con wl-clipboard / X11
+opt.autoread = true -- Recarga buffers modificados externamente (agentes CLI)
 opt.splitright = true
 opt.splitbelow = true
 opt.undofile = true
