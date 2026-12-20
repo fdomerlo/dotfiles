@@ -122,19 +122,6 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,   bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = "m3_decel", style = "slidevert" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 3.8, bezier = "m3_decel", style = "fade" })
 
--- Smart Gaps configurables (automático w[tv1]/f[1] o modo isla/notch vía smart-gaps-sync.sh)
-local smart_gaps_cfg = conf_dir .. "/smart-gaps.lua"
-local sg_file = io.open(smart_gaps_cfg, "r")
-if sg_file then
-    sg_file:close()
-    dofile(smart_gaps_cfg)
-else
-    hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-    hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-    hl.window_rule({ name = "no-gaps-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
-    hl.window_rule({ name = "no-gaps-f1",   match = { float = false, workspace = "f[1]" },   border_size = 0, rounding = 0 })
-end
-
 -- Reglas de capas Wayland (namespaces del escritorio Waybar)
 -- Stack Waybar + Rofi + Fuzzel + SwayNC + SwayOSD
 hl.layer_rule({
@@ -220,3 +207,17 @@ hl.gesture({
 
 -- Overrides visuales y animaciones propios del tema activo
 dofile(conf_dir .. "/theme.lua")
+
+-- Smart Gaps / modo de barra (auto | isla | fija) se carga después de theme.lua
+-- para que el modo 'fija' pueda fijar gaps_in/gaps_out a 0 sin ser sobrescrito.
+local smart_gaps_cfg = conf_dir .. "/smart-gaps.lua"
+local sg_file = io.open(smart_gaps_cfg, "r")
+if sg_file then
+    sg_file:close()
+    dofile(smart_gaps_cfg)
+else
+    hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+    hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
+    hl.window_rule({ name = "no-gaps-wtv1", match = { float = false, workspace = "w[tv1]" }, border_size = 0, rounding = 0 })
+    hl.window_rule({ name = "no-gaps-f1",   match = { float = false, workspace = "f[1]" },   border_size = 0, rounding = 0 })
+end

@@ -7,8 +7,9 @@
 #                  barra acoplada .solo/.fullscreen)
 #   isla / notch : Smart Gaps desactivadas (ventanas conservan gaps, borde y
 #                  redondeo; barra flotante siempre visible)
-#   fija / fixed : Smart Gaps activas en ventanas, barra siempre fija pegada al
-#                  borde superior (sin margen flotante en ningún workspace)
+#   fija / fixed : Modo compacto (barra siempre fija arriba; ventanas en tiling
+#                  sin gaps ni redondeo en ningún workspace, manteniendo borde
+#                  en 2+ ventanas para distinguir el foco)
 #
 # Uso:
 #   smart-gaps-sync.sh [--no-reload] [sync|status|toggle|auto|isla|fija|bar|notch|islands|fixed|dock]
@@ -107,6 +108,39 @@ hl.window_rule({
     border_size = 0,
 })
 EOF
+elif [ "$TARGET_MODE" = "fija" ]; then
+    cat >"$TMP_FILE" <<'EOF'
+-- Generado automáticamente por smart-gaps-sync.sh (modo: fija/fixed).
+-- Modo compacto: barra fija arriba y ventanas en tiling sin gaps ni redondeo
+-- en ningún workspace. Mantiene border_size del tema con 2+ ventanas para
+-- distinguir el foco; deja intactas las ventanas flotantes.
+hl.config({
+    general = {
+        gaps_in  = 0,
+        gaps_out = { top = 0, right = 0, bottom = 0, left = 0 },
+    },
+})
+
+hl.window_rule({
+    name     = "fixed-tiled-no-rounding",
+    match    = { float = false },
+    rounding = 0,
+})
+
+hl.window_rule({
+    name        = "no-gaps-wtv1",
+    match       = { float = false, workspace = "w[tv1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+
+hl.window_rule({
+    name        = "no-gaps-f1",
+    match       = { float = false, workspace = "f[1]" },
+    border_size = 0,
+    rounding    = 0,
+})
+EOF
 else
     cat >"$TMP_FILE" <<'EOF'
 -- Generado automáticamente por smart-gaps-sync.sh (modo: auto/bar).
@@ -157,7 +191,7 @@ if [ "$NO_RELOAD" = "0" ] && { [ "$MODE_CHANGED" = "1" ] || [ "$LUA_CHANGED" = "
                 notify-send -a "Apariencia" -t 2000 "Modo Isla activo" "Gaps, redondeo y barra flotante siempre activos" >/dev/null 2>&1 || true
                 ;;
             fija)
-                notify-send -a "Apariencia" -t 2000 "Barra Fija activa" "Waybar pegada al borde superior; Smart Gaps en ventanas" >/dev/null 2>&1 || true
+                notify-send -a "Apariencia" -t 2000 "Modo Fijo activo" "Barra fija arriba y ventanas en tiling sin gaps ni redondeo" >/dev/null 2>&1 || true
                 ;;
             *)
                 notify-send -a "Apariencia" -t 2000 "Smart Gaps automático" "Ventana única sin márgenes; múltiples ventanas en isla" >/dev/null 2>&1 || true
