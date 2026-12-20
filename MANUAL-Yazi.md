@@ -88,7 +88,7 @@ idempotente en `~/.config/yazi/` mediante `make shell`, `make hyprland` o
 | :--- | :--- |
 | `g s` | Listar archivos modificados/untracked del repo Git (`vcs-files`) |
 | `<A-d>` | Diff (`-Naur`) entre el archivo seleccionado y el hovered (copiado al portapapeles) |
-| `g l` | Abrir `lazygit` en la carpeta actual *(requiere instalar `lazygit`)* |
+| `g l` | Abrir `lazygit` en la carpeta actual |
 
 ### Acciones avanzadas tipo Nautilus (`yazi-actions.sh` y plugins)
 
@@ -163,7 +163,7 @@ Definidos en `shell/yazi/yazi.toml`:
 
 ## 6. Previews y herramientas
 
-### Previews automáticos y enriquecidos
+### Previews y utilidades complementarias
 
 | Tipo | Herramienta | Origen APT |
 | :--- | :--- | :--- |
@@ -172,20 +172,13 @@ Definidos en `shell/yazi/yazi.toml`:
 | AVIF / HEIC / JXL y `zoom` | `magick` (`imagemagick`) | `packages/apt-hyprland.txt` |
 | Video / audio | `ffmpeg` / `ffprobe` | `packages/apt-base.txt` |
 | Comprimidos | `7z` (`7zip`) | `packages/apt-base.txt` |
-| Markdown (`*.md`) | `piper` + `glow` *(fallback: `batcat` / `bat` / `head`)* | `glow` opcional / `bat` base |
+| Markdown (`*.md`) | `piper` + `glow` *(fallback: `batcat` / `bat` / `head`)* | `packages/apt-base.txt` |
 | CSV (`*.csv`) | `piper` + `batcat` *(fallback: `bat` / `head`)* | `packages/apt-base.txt` |
+| Metadatos / `Alt+Enter` | `mediainfo`, `exiftool` (`libimage-exiftool-perl`) | `packages/apt-base.txt` |
+| Uso de disco / Git TUI | `duf`, `lazygit` (`g l`) | `packages/apt-base.txt` |
 
-### Herramientas opcionales (`packages/apt-optional.txt`)
-
-- `mediainfo` y `libimage-exiftool-perl`: enriquecen `Alt+Enter` (duración,
-  resolución y metadatos).
-- `glow`: renderiza Markdown con formato dentro del preview.
-- `duf`: utilidad de uso de disco en terminal.
-- *(No declarada aún)* `lazygit`: usada por `g l`.
-
-> Las entradas de `apt-optional.txt` no se instalan automáticamente en
-> `make host`; `devctl update` solo las actualiza con `--only-upgrade` si ya
-> están instaladas.
+Todos estos paquetes se instalan automáticamente durante el aprovisionamiento
+(`make host` / `make hyprland`).
 
 ---
 

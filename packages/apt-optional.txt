@@ -23,12 +23,6 @@ firefox-l10n-es-ar
 code
 google-chrome-stable
 
-# Utilidades opcionales para Yazi (propiedades enriquecidas, preview Markdown, uso de disco)
-mediainfo
-libimage-exiftool-perl
-glow
-duf
-
 # Virtualización opcional sin daemon (scripts/virt.sh -> make virt)
 quickemu
 qemu-system-x86

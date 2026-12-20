@@ -35,11 +35,16 @@ atuin
 starship
 tmux
 
-# Visores ligeros y previews de documentos
+# Visores ligeros, previews y utilidades de Yazi
 zathura
 zathura-pdf-poppler
 poppler-utils
 imv
+mediainfo
+libimage-exiftool-perl
+glow
+duf
+lazygit
 
 # Keyring y gestión de secretos
 gnome-keyring
