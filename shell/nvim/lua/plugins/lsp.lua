@@ -36,9 +36,23 @@ return {
         map("K", vim.lsp.buf.hover, "Mostrar documentación flotante")
         map("<leader>rn", vim.lsp.buf.rename, "Renombrar símbolo")
         map("<leader>ca", vim.lsp.buf.code_action, "Acción de código")
-        map("<leader>e", vim.diagnostic.open_float, "Mostrar diagnóstico")
-        map("[d", vim.diagnostic.goto_prev, "Diagnóstico anterior")
-        map("]d", vim.diagnostic.goto_next, "Siguiente diagnóstico")
+        -- gl / <leader>cd para no pisar <leader>e (Neo-tree)
+        map("gl", vim.diagnostic.open_float, "Mostrar diagnóstico")
+        map("<leader>cd", vim.diagnostic.open_float, "Mostrar diagnóstico")
+        map("[d", function()
+          if vim.diagnostic.jump then
+            vim.diagnostic.jump({ count = -1, float = true })
+          else
+            vim.diagnostic.goto_prev()
+          end
+        end, "Diagnóstico anterior")
+        map("]d", function()
+          if vim.diagnostic.jump then
+            vim.diagnostic.jump({ count = 1, float = true })
+          else
+            vim.diagnostic.goto_next()
+          end
+        end, "Siguiente diagnóstico")
       end
 
       -- Autocomando global de LspAttach para asegurar atajos en cualquier LSP
@@ -52,12 +66,17 @@ return {
       local lspconfig = require("lspconfig")
       local mason_lspconfig = require("mason-lspconfig")
 
+      local ensure_installed = { "lua_ls", "bashls", "marksman" }
+      if vim.fn.executable("npm") == 1 then
+        vim.list_extend(ensure_installed, { "jsonls", "yamlls", "ts_ls", "pyright" })
+      end
+      if vim.fn.executable("go") == 1 then
+        table.insert(ensure_installed, "gopls")
+      end
+
       mason_lspconfig.setup({
-        -- LSPs instalados por defecto
-        ensure_installed = {
-          "lua_ls",
-          "bashls",
-        },
+        -- LSPs instalados según los runtimes disponibles en la estación
+        ensure_installed = ensure_installed,
         automatic_installation = true,
       })
 

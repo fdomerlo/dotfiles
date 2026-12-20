@@ -97,6 +97,16 @@ return {
     event = "VeryLazy",
     opts = {
       preset = "helix",
+      spec = {
+        { "<leader>a", group = "Agente" },
+        { "<leader>b", group = "Buffers" },
+        { "<leader>c", group = "Código" },
+        { "<leader>f", group = "Buscar" },
+        { "<leader>g", group = "Git" },
+        { "<leader>h", group = "Hunks" },
+        { "<leader>s", group = "Splits" },
+        { "<leader>x", group = "Diagnósticos" },
+      },
     },
   },
 }
