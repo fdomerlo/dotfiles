@@ -153,8 +153,9 @@ idempotente en `~/.config/yazi/` mediante `make shell`, `make hyprland` o
 Definidos en `shell/yazi/yazi.toml`:
 
 - **Carpetas (`folder/*`):** abre por defecto en **Zed** (primer opener de `edit`).
-  Con **`F4`** también ofrece **Neovim**, **VS Code**, **nano**, **Kitty (terminal)**
-  (opener `dir`) y `xdg-open`.
+  Con **`F4`** también ofrece **Neovim**, **VS Code**, **nano**,
+  **Dev (tmux: nvim + agy)** (`open-dev`), **Kitty (terminal)** (opener `dir`)
+  y `xdg-open`.
 - **PDF (`application/pdf`):** **Zathura** o app del sistema.
 - **Imágenes (`image/*`):** **imv (Wayland)**, anotar con **Swappy** o app del sistema.
 - **Otros:** `xdg-open` y revelar carpeta contenedora.

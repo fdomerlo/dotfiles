@@ -235,6 +235,48 @@ cmd_open_terminal() {
     setsid kitty --directory "$target" >/dev/null 2>&1 </dev/null &
 }
 
+cmd_open_dev() {
+    local target="${1:-$PWD}"
+    [ -d "$target" ] || target="$(dirname "$target")"
+    target="$(readlink -f "$target" 2>/dev/null || printf '%s' "$target")"
+
+    if ! command -v tmux >/dev/null 2>&1; then
+        notify -u critical "Dev (nvim + agy)" "Falta tmux para abrir la sesión persistente."
+        exit 1
+    fi
+
+    local base session
+    base="$(basename "$target")"
+    # tmux no admite ':' ni '.' en nombres de sesión; limpiar prefijo oculto y caracteres no válidos.
+    session="$(printf '%s' "$base" | sed -E 's/^\.+//; s/[^A-Za-z0-9_-]+/-/g; s/^-+|-+$//g')"
+    [ -n "$session" ] || session="dev"
+
+    if ! tmux has-session -t "=$session" 2>/dev/null; then
+        local nvim_bin="" agy_bin="" nvim_cmd agy_cmd pane_id
+        [ -x "$HOME/.local/bin/nvim" ] && nvim_bin="$HOME/.local/bin/nvim"
+        [ -z "$nvim_bin" ] && nvim_bin="$(command -v nvim || true)"
+        [ -x "$HOME/.local/bin/agy" ] && agy_bin="$HOME/.local/bin/agy"
+        [ -z "$agy_bin" ] && agy_bin="$(command -v agy || true)"
+
+        if [ -n "$nvim_bin" ]; then
+            printf -v nvim_cmd '%q .' "$nvim_bin"
+        else
+            printf -v nvim_cmd '%q' "${SHELL:-bash}"
+        fi
+        if [ -n "$agy_bin" ]; then
+            printf -v agy_cmd '%q' "$agy_bin"
+        else
+            printf -v agy_cmd '%q' "${SHELL:-bash}"
+        fi
+
+        pane_id="$(tmux new-session -d -P -F '#{pane_id}' -s "$session" -c "$target" "$nvim_cmd")"
+        tmux split-window -h -l 35% -t "$pane_id" -c "$target" "$agy_cmd"
+        tmux select-pane -t "$pane_id"
+    fi
+
+    setsid kitty --directory "$target" --class=dev --title="dev · $session" -- tmux attach-session -t "=$session" >/dev/null 2>&1 </dev/null &
+}
+
 cmd_trash_empty() {
     local trash_files="${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files"
     local count=0
@@ -454,11 +496,12 @@ case "$action" in
     bookmark-add)   cmd_bookmark_add "${1:-$PWD}" ;;
     recent)         cmd_recent ;;
     open-terminal)  cmd_open_terminal "${1:-$PWD}" ;;
+    open-dev)       cmd_open_dev "${1:-$PWD}" ;;
     trash-empty)    cmd_trash_empty ;;
     set-wallpaper)  cmd_set_wallpaper "${1:-}" ;;
     goto)           cmd_goto "${1:-}" ;;
     *)
-        echo "Uso: $0 {copy-uri|drag|compress|extract|props|checksum|bookmarks|bookmark-add|recent|open-terminal|trash-empty|set-wallpaper|goto} [args...]" >&2
+        echo "Uso: $0 {copy-uri|drag|compress|extract|props|checksum|bookmarks|bookmark-add|recent|open-terminal|open-dev|trash-empty|set-wallpaper|goto} [args...]" >&2
         exit 2
         ;;
 esac
