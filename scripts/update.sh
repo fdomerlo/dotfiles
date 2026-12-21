@@ -339,7 +339,7 @@ if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/
     T3_CUR_VER="$("$T3_BIN" version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
 
     if [ -n "$T3_GO_BIN" ]; then
-        T3_LATEST_VER="$(GOPATH="$HOME/.go" "$T3_GO_BIN" list -m -f '{{.Version}}' "github.com/fdomerlo/tui-task-traker@latest" 2>/dev/null || true)"
+        T3_LATEST_VER="$(GOPATH="$HOME/.go" "$T3_GO_BIN" list -m -f '{{.Version}}' "github.com/fdomerlo/t3@latest" 2>/dev/null || true)"
         if [ -n "$T3_LATEST_VER" ] && [ -n "$T3_CUR_VER" ] && [ "$T3_CUR_VER" = "$T3_LATEST_VER" ]; then
             if [ -x "$HOME/.go/bin/t3" ] && [ ! -e "$HOME/.local/bin/t3" ]; then
                 mkdir -p "$HOME/.local/bin"
@@ -349,7 +349,7 @@ if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/
         else
             mkdir -p "$HOME/.local/bin" "$HOME/.go/bin"
             if CGO_ENABLED=0 GOPATH="$HOME/.go" GOBIN="$HOME/.go/bin" \
-                "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/tui-task-traker/cmd/t3@latest" >/dev/null 2>&1 \
+                "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/t3/cmd/t3@latest" >/dev/null 2>&1 \
                 && [ -x "$HOME/.go/bin/t3" ]; then
                 ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
                 T3_NEW_VER="$("$HOME/.local/bin/t3" version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
@@ -368,7 +368,7 @@ if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/
             T3_ARCH=""
         fi
         if [ -n "$T3_ARCH" ]; then
-            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/tui-task-traker/releases/latest 2>/dev/null || echo "")
+            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/t3/releases/latest 2>/dev/null || echo "")
             T3_VERSION="${T3_LATEST_URL##*/}"
             if [ -n "$T3_VERSION" ] && [ "$T3_VERSION" != "latest" ]; then
                 if [ -n "$T3_CUR_VER" ] && [ "$T3_CUR_VER" = "$T3_VERSION" ]; then
@@ -377,9 +377,9 @@ if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/
                     T3_VER_NUM="${T3_VERSION#v}"
                     T3_ASSET="t3_${T3_VER_NUM}_linux_${T3_ARCH}.tar.gz"
                     TMP_DIR=$(mktemp -d)
-                    if curl -fsSL "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" 2>/dev/null \
+                    if curl -fsSL "https://github.com/fdomerlo/t3/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" 2>/dev/null \
                         && verify_sha256_url "$TMP_DIR/$T3_ASSET" "$T3_ASSET" \
-                            "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/checksums.txt" \
+                            "https://github.com/fdomerlo/t3/releases/download/${T3_VERSION}/checksums.txt" \
                         && tar -xzf "$TMP_DIR/$T3_ASSET" -C "$TMP_DIR" 2>/dev/null \
                         && [ -f "$TMP_DIR/t3" ]; then
                         mv "$TMP_DIR/t3" "$HOME/.local/bin/t3"

@@ -11,7 +11,7 @@ segura, estructurada e idempotente mediante su servidor MCP (`t3 mcp`).
 ## Regla de oro (obligatoria)
 
 - **NUNCA acceder directamente a `data.db`:** está estrictamente prohibido leer,
-  consultar o modificar la base SQLite de `t3` (`~/.local/share/tui-task-traker/data.db`
+  consultar o modificar la base SQLite de `t3` (`~/.local/share/t3/data.db`
   o `$T3_DB_PATH`) mediante `sqlite3`, scripts Python/Go, o herramientas de lectura
   de archivos.
 - Toda consulta o mutación debe pasar exclusivamente por las **herramientas MCP de `t3`**

@@ -156,7 +156,7 @@ if ! command -v t3 &> /dev/null && [ ! -x "$HOME/.local/bin/t3" ]; then
 
     if [ -n "$T3_GO_BIN" ]; then
         CGO_ENABLED=0 GOPATH="$HOME/.go" GOBIN="$HOME/.go/bin" \
-            "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/tui-task-traker/cmd/t3@latest"
+            "$T3_GO_BIN" install -trimpath "github.com/fdomerlo/t3/cmd/t3@latest"
         if [ -x "$HOME/.go/bin/t3" ]; then
             ln -sf "$HOME/.go/bin/t3" "$HOME/.local/bin/t3"
             echo "✔ t3 compilado (CGO_ENABLED=0) y enlazado en ~/.local/bin/t3"
@@ -173,15 +173,15 @@ if ! command -v t3 &> /dev/null && [ ! -x "$HOME/.local/bin/t3" ]; then
             T3_ARCH=""
         fi
         if [ -n "$T3_ARCH" ]; then
-            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/tui-task-traker/releases/latest 2>/dev/null || echo "")
+            T3_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/fdomerlo/t3/releases/latest 2>/dev/null || echo "")
             T3_VERSION="${T3_LATEST_URL##*/}"
             if [ -n "$T3_VERSION" ] && [ "$T3_VERSION" != "latest" ]; then
                 T3_VER_NUM="${T3_VERSION#v}"
                 T3_ASSET="t3_${T3_VER_NUM}_linux_${T3_ARCH}.tar.gz"
                 TMP_DIR=$(mktemp -d)
-                if curl -fsSL "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" \
+                if curl -fsSL "https://github.com/fdomerlo/t3/releases/download/${T3_VERSION}/${T3_ASSET}" -o "$TMP_DIR/$T3_ASSET" \
                     && verify_sha256_url "$TMP_DIR/$T3_ASSET" "$T3_ASSET" \
-                        "https://github.com/fdomerlo/tui-task-traker/releases/download/${T3_VERSION}/checksums.txt" \
+                        "https://github.com/fdomerlo/t3/releases/download/${T3_VERSION}/checksums.txt" \
                     && tar -xzf "$TMP_DIR/$T3_ASSET" -C "$TMP_DIR" \
                     && [ -f "$TMP_DIR/t3" ]; then
                     mv "$TMP_DIR/t3" "$HOME/.local/bin/t3"
