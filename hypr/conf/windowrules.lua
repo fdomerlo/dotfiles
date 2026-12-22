@@ -106,7 +106,8 @@ hl.window_rule({
     size   = { "monitor_w * 0.85", "monitor_h * 0.85" },
 })
 
--- Ventanas modales de IA (hypr/scripts/ai.sh con kitty --class=ai-float).
+-- Ventanas flotantes de IA: "Preguntar a la IA" (TUI mini) y diálogos de acciones
+-- usan kitty --class=ai-float. Abrir OpenCode y Abrir Antigravity usan ventana normal (tiling).
 hl.window_rule({
     name   = "modal-ai-float",
     match  = { class = "^(ai-float)$" },

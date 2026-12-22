@@ -10,8 +10,8 @@
 # Uso:
 #   ai.sh menu             # abrir menú de acciones (fuzzel)
 #   ai.sh open             # abrir TUI completa de OpenCode en el repo (Super+Shift+I)
-#   ai.sh open-antigravity # abrir TUI de Antigravity (si agy está instalado)
-#   ai.sh ask-tui          # preguntar abriendo TUI mini de OpenCode (opencode mini)
+#   ai.sh open-antigravity # abrir TUI de Antigravity en ventana normal (si agy está instalado)
+#   ai.sh ask-tui          # preguntar abriendo TUI mini flotante de OpenCode (opencode mini)
 #   ai.sh explain          # explicar selección primaria o portapapeles (Super+Ctrl+I)
 #   ai.sh error|summarize|translate|window|image|diff|commit
 #   ai.sh service start|stop|toggle|status      # servicio de fondo opcional de OpenCode
@@ -272,6 +272,21 @@ launch_ai_terminal() {
     fi
 
     setsid kitty "${common_args[@]}" -- "$@" >/dev/null 2>&1 </dev/null &
+    return 0
+}
+
+# Abre una TUI en una ventana normal (tiling), sin clase ai-float ni tamaño modal.
+launch_ai_window() {
+    local title="$1"
+    shift
+
+    if ! command -v kitty >/dev/null 2>&1; then
+        notify "IA" "No se encontró kitty para mostrar el resultado."
+        echo "No se encontró kitty para mostrar el resultado." >&2
+        return 1
+    fi
+
+    setsid kitty --title="◈ $title" -- "$@" >/dev/null 2>&1 </dev/null &
     return 0
 }
 
@@ -751,9 +766,9 @@ action_open() {
     start_dir="$(open_start_dir)"
     require_opencode
     if service_running; then
-        launch_ai_terminal "OpenCode" 85 85 opencode "$start_dir"
+        launch_ai_window "OpenCode" opencode "$start_dir"
     else
-        launch_ai_terminal "OpenCode" 85 85 opencode --standalone "$start_dir"
+        launch_ai_window "OpenCode" opencode --standalone "$start_dir"
     fi
 }
 
@@ -761,7 +776,7 @@ action_open_antigravity() {
     local start_dir
     require_agy
     start_dir="$(open_start_dir)"
-    launch_ai_terminal "Antigravity" 85 85 env -C "$start_dir" agy
+    launch_ai_window "Antigravity" env -C "$start_dir" agy
 }
 
 action_service() {
@@ -867,7 +882,7 @@ usage() {
 
 case "${1:-}" in
     menu) menu ;;
-    ask-tui) action_ask_tui ;;
+    ask|ask-tui) action_ask_tui ;;
     explain) action_explain ;;
     error) action_error ;;
     summarize) action_summarize ;;

@@ -134,8 +134,8 @@ con el contexto del repo.
 | Pestaña `Dev & IA` (accesos globales de IA) | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
 | Menú IA independiente (acciones `IA: ...`) | Click izquierdo en el indicador `󰚩 IA` de Waybar (o **Menú IA** desde `Dev & IA`) |
 | Preguntar a la IA (TUI mini de OpenCode) | `ai ask-tui`, desde el menú IA, o click derecho en el indicador `󰚩 IA` |
-| Abrir TUI completa de OpenCode | `Super+Shift+I` (o `c` en terminal; click medio en el indicador `󰚩 IA`) |
-| Abrir TUI de Antigravity (si `agy` está instalado) | Desde el menú IA o **Dev & IA** (`ai open-antigravity`) |
+| Abrir TUI completa de OpenCode (ventana normal) | `Super+Shift+I` (o `c` en terminal; click medio en el indicador `󰚩 IA`) |
+| Abrir TUI de Antigravity (ventana normal, si `agy` está instalado) | Desde el menú IA o **Dev & IA** (`ai open-antigravity`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima en terminal | `cc` / `cm` (`opencode mini --standalone`) |
 | Pipes en Zsh | `git diff \| ai commit` o `cmd \| ai explain` |

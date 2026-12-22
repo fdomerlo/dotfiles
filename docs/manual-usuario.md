@@ -368,9 +368,9 @@ cuando lo pedís.
 | :--- | :--- |
 | Pestaña **Dev & IA** | `Super+Shift+A` |
 | Menú IA independiente | Click izquierdo en el indicador **IA** de Waybar, o **Menú IA** desde **Dev & IA** |
-| Preguntar a la IA (TUI mini) | `ai ask-tui`, desde el menú IA, o click derecho en el indicador **IA** |
-| Abrir TUI completa de OpenCode | `Super+Shift+I` (o click medio en el indicador **IA**) |
-| Abrir TUI de Antigravity | Desde el menú IA o **Dev & IA** (`ai open-antigravity`, requiere `agy`) |
+| Preguntar a la IA (TUI mini flotante) | `ai ask-tui`, desde el menú IA, o click derecho en el indicador **IA** |
+| Abrir TUI completa de OpenCode (ventana normal) | `Super+Shift+I` (o click medio en el indicador **IA**) |
+| Abrir TUI de Antigravity (ventana normal) | Desde el menú IA o **Dev & IA** (`ai open-antigravity`, requiere `agy`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`c` abre OpenCode standalone) |
 | Servicio de fondo | `oc-on`, `oc-off`, `oc-st` |
