@@ -60,11 +60,7 @@ wait_swaync_ready() {
 }
 
 station_has_backlight() {
-    local profile="desktop"
-    if [ -x "$SCRIPT_DIR/station-profile.sh" ]; then
-        profile="$("$SCRIPT_DIR/station-profile.sh" detect 2>/dev/null || echo desktop)"
-    fi
-    [ "$profile" = "laptop" ] && compgen -G "/sys/class/backlight/*" >/dev/null 2>&1
+    compgen -G "/sys/class/backlight/*" >/dev/null 2>&1
 }
 
 build_swaync_desktop_config() {

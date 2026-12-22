@@ -9,10 +9,8 @@
 -- (o intercambiar los cables). Ver salidas disponibles con: hyprctl monitors
 --
 -- Escala: se deja 1 en todas las salidas.
--- La escala es un zoom lógico por salida, no un ajuste automático de densidad.
--- Como los equipos de escritorio usan paneles 1080p de 92-96 PPI, a escala 1 se
--- ven iguales entre sí y no hace falta nada. `hypr/scripts/monitor-scale.sh`
--- sigue disponible para casos puntuales.
+-- La escala es un zoom lógico por salida; si una salida necesita otro valor,
+-- ajustarla en conf/local.lua.
 
 hl.monitor({
     output   = "HDMI-A-1",

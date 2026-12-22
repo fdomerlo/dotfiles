@@ -9,7 +9,7 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland yazi-portal hypr-desktop hypr-laptop verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland yazi-portal verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
@@ -39,8 +39,6 @@ help:
 	@echo "  make refresh         - Re-sincroniza configs/scripts de Hyprland y recarga (alias de: devctl refresh)"
 	@echo "  make clean           - Limpia paquetes residuales de APT y temporales (alias de: devctl clean)"
 	@echo "  make clean-deep      - Limpieza profunda post-upgrade (alias de: devctl clean --deep)"
-	@echo "  make hypr-desktop    - Aplica perfil local desktop (alias de: devctl profile desktop)"
-	@echo "  make hypr-laptop     - Aplica perfil local laptop (alias de: devctl profile laptop)"
 
 # Instalación completa con Hyprland como escritorio principal y GNOME estándar como fallback
 install: host power-auto podman shell devtools tooling devai desktop hyprland clean
@@ -210,13 +208,6 @@ hyprland:
 yazi-portal:
 	@echo "==> Instalando portal termfilechooser para Yazi..."
 	bash scripts/yazi-portal.sh
-
-# 7c. Perfiles locales de estación (wrappers compatibles de devctl profile)
-hypr-desktop:
-	@bash shell/devctl profile desktop
-
-hypr-laptop:
-	@bash shell/devctl profile laptop
 
 # 8. Verificación de salud (wrapper compatible de devctl doctor)
 verify:

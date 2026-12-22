@@ -166,7 +166,6 @@ menu_sistema() {
         "󰤨  Red y VPN (NetworkManager)"
         "󰕾  Audio (pavucontrol)"
         "󰂯  Bluetooth (blueman)"
-        "󰍺  Escala y PPI de monitores"
         "$(row "󰌌  Cheatsheet de atajos" "Super+F1")"
         "$(row "󰑐  Recargar configuración Hyprland" "Super+Esc")"
         "󰐥  Energía y sesión"
@@ -181,7 +180,6 @@ menu_sistema() {
         "󰤨 "*) "$SCRIPT_DIR/network-menu.sh" ;;
         "󰕾 "*) launch_bg pavucontrol ;;
         "󰂯 "*) launch_bg blueman-manager ;;
-        "󰍺 "*) launch_term_hold "Escala de monitores" "\"$SCRIPT_DIR/monitor-scale.sh\" --hyprconf" ;;
         "󰌌 "*) "$SCRIPT_DIR/keybinds.sh" ;;
         "󰑐 "*)
             if hyprctl reload >/dev/null 2>&1; then

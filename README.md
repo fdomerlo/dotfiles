@@ -77,14 +77,13 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | Comando | Uso |
 | :--- | :--- |
 | `devctl doctor` | Verifica salud del entorno, enlaces, Podman, ShellCheck y Hyprland (`make verify`) |
-| `devctl status` | Resumen local instantáneo (repo, perfil, tema, Hyprland, Podman e IA) |
+| `devctl status` | Resumen local instantáneo (repo, config local, tema, Hyprland, Podman e IA) |
 | `devctl update` | Actualiza paquetes APT (`packages/`), herramientas user-space y Flatpaks (`make update`) |
 | `devctl refresh [--no-reload]` | Re-enlaza configs/scripts de Hyprland y recarga la sesión (`make refresh`) |
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
 | `devctl memory` | Estado de zRAM, swap y sysctls de memoria (sin root) |
 | `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`init-hud`, `init-hud-light`) |
-| `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, TUI mini/completa, acciones OpenCode y servicio del asistente IA |
 
@@ -268,7 +267,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ### Personalización local (sin ensuciar Git)
 
 - **Git:** `~/.config/git/local.gitconfig` (`user.name`, `user.email`, firma, etc.).
-- **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, escalas por PPI, sensibilidad y binds locales). Se inicializa automáticamente con `devctl profile auto` (`desktop` deja `scale = 1`; `laptop` configura `scale = 1.2` en `eDP-1` y bloqueo al cerrar la tapa) o con `make hypr-desktop` / `make hypr-laptop`. Para calcular escalas exactas en monitores heterogéneos, usa `~/.config/hypr/scripts/monitor-scale.sh --lua`.
+- **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, escala de salida, sensibilidad y binds locales) es el único override por estación. Se crea vacío automáticamente al aplicar Hyprland (`make hyprland` o `devctl refresh`) y se edita a mano.
 - **Waybar:** `~/.config/waybar/local.jsonc` (módulos o formato por equipo).
 - **Paquetes:** edita los manifiestos en [`packages/`](packages/) si haces un fork para tu equipo.
 

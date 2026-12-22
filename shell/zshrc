@@ -209,7 +209,6 @@ if (( $+functions[compdef] )); then
       'sync:git pull --ff-only en ~/.dotfiles y refresco de sesión'
       'clean:Limpieza estándar o profunda (--deep)'
       'theme:Cambia o consulta el modo visual (dark / light)'
-      'profile:Detecta o aplica perfil local (desktop / laptop)'
       'webapp:Gestiona Web Apps/PWAs en Chrome'
       'ai:Atajos y configuración del asistente IA'
       'help:Muestra la ayuda de devctl'
@@ -229,9 +228,6 @@ if (( $+functions[compdef] )); then
         ;;
       theme)
         _values 'modo' 'dark' 'light' 'toggle' 'list' 'menu' '--no-reload'
-        ;;
-      profile)
-        _values 'perfil' 'detect' 'auto' 'desktop' 'laptop' 'apply'
         ;;
       webapp)
         _values 'acción' 'install' 'list' 'remove' 'menu'

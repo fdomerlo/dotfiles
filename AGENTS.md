@@ -25,11 +25,10 @@ asumir un hardware concreto.
 - **Hardware:** heterogéneo entre estaciones. No fijes CPU, RAM ni GPU en
   scripts ni documentación: si una decisión depende de recursos, medilos en la
   máquina actual (`nproc`, `free -h`, `lspci`, `df -h`). Las diferencias por
-  estación (monitores, escala por PPI, tapa/touchpad) van en
-  `~/.config/hypr/conf/local.lua` (gitignored), inicializado desde
-  `hypr/conf/profiles/{desktop,laptop}.lua` (`laptop.lua` aplica `scale = 1.2`
-  en `eDP-1` por defecto; `hypr/scripts/monitor-scale.sh --lua` calcula escalas
-  por salida).
+  estación (monitores, escala de salida, sensibilidad, tapa/touchpad) van en
+  `~/.config/hypr/conf/local.lua` (gitignored), el único override por equipo,
+  creado vacío si falta. Los binds de tapa son globales en
+  `hypr/conf/keybinds.lua`.
 - **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`,
   `zram-size = min(ram / 2, 4096)`, `zstd`, `pri=100`) respaldado por un
   `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre raíz **ext4**; `host/memory.sh`
@@ -76,7 +75,7 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.lua, conf/*.lua, conf/profiles/, scripts/,
+├── hypr/                     # hyprland.lua, conf/*.lua, scripts/,
 │                             # rofi/, waybar/, kitty/, fuzzel/,
 │                             # swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
@@ -157,7 +156,7 @@ idempotencia.
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
 - `devctl memory`: estado de zRAM, swap y sysctls (sin root).
-- `devctl theme` / `devctl profile` / `devctl webapp` / `devctl ai`: operación
+- `devctl theme` / `devctl webapp` / `devctl ai`: operación
   cotidiana del escritorio desde cualquier ruta.
 
 ## Convenciones de código

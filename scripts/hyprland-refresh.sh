@@ -88,19 +88,15 @@ done
 
 LOCAL_LUA="$CONFIG_HOME/hypr/conf/local.lua"
 if [ ! -e "$LOCAL_LUA" ] && [ ! -L "$LOCAL_LUA" ]; then
-    if [ -x "$HYPR_SRC/scripts/station-profile.sh" ]; then
-        bash "$HYPR_SRC/scripts/station-profile.sh" apply auto
-    else
-        mkdir -p "$(dirname "$LOCAL_LUA")"
-        cat >"$LOCAL_LUA" <<'EOF'
+    mkdir -p "$(dirname "$LOCAL_LUA")"
+    cat >"$LOCAL_LUA" <<'EOF'
 -- ==============================================================================
 -- Overrides locales por máquina (no versionado).
 -- Se carga al final de hyprland.lua; sirve para monitores, sensibilidad o
 -- variables específicas de este equipo sin ensuciar el repositorio.
 -- ==============================================================================
 EOF
-        ok "$LOCAL_LUA (plantilla local)"
-    fi
+    ok "$LOCAL_LUA (plantilla local)"
 fi
 
 WEBAPPS_LUA="$CONFIG_HOME/hypr/conf/webapps.lua"

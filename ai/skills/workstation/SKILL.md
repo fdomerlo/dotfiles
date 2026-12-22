@@ -80,8 +80,8 @@ ruta); `Makefile` queda reservado al aprovisionamiento inicial en `~/.dotfiles`:
   `sudo apt full-upgrade` manualmente tras revisar `apt-listbugs`).
 - Traer cambios del repo y recargar sesión Hyprland: `devctl sync` o `devctl refresh`.
 - Limpieza de APT, huérfanos y cachés: `devctl clean` / `devctl clean --deep`.
-- Gestión diaria de tema, perfil hardware, PWAs e IA: `devctl theme`,
-  `devctl profile`, `devctl webapp`, `devctl ai`.
+- Gestión diaria de tema, PWAs e IA: `devctl theme`, `devctl webapp`,
+  `devctl ai`.
 
 ## Límites no negociables
 

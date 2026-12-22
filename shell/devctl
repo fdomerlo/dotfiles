@@ -36,9 +36,8 @@ Mantenimiento y diagnóstico:
   devctl clean [--deep]             Limpieza estándar (o profunda con --deep)
   devctl memory                     Estado de zRAM, swap y sysctls (sin root)
 
-Escritorio, perfiles e IA:
+Escritorio e IA:
   devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, init-hud-light)
-  devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA OpenCode (ask-tui, open, diff, service...)
   devctl yazi                       Estado de Yazi (versión, plugins, previews, MIME y portal)
@@ -55,7 +54,7 @@ doctor() {
 
 status_cmd() {
   local branch commit dirty dirty_label codename suite
-  local profile local_lua_state theme_mode
+  local local_lua_state theme_mode
   local hypr_state ui_state podman_state oc_service
 
   if command -v git >/dev/null 2>&1 && git -C "$BASE_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -75,7 +74,6 @@ status_cmd() {
 
   codename="$(debian_codename 2>/dev/null || echo "desconocido")"
   suite="$(debian_suite 2>/dev/null || echo "desconocida")"
-  profile="$(bash "$BASE_DIR/hypr/scripts/station-profile.sh" detect 2>/dev/null || echo "desconocido")"
   if [ -e "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/conf/local.lua" ]; then
     local_lua_state="local.lua presente"
   else
@@ -116,7 +114,7 @@ status_cmd() {
   echo "================================================================="
   printf '  %-14s %s (%s · %s)\n' "Repo:" "$BASE_DIR" "$branch@$commit" "$dirty_label"
   printf '  %-14s Debian %s (%s · %s · %s)\n' "Sistema:" "$suite" "$codename" "$(uname -r)" "$(uname -m)"
-  printf '  %-14s %s (%s)\n' "Perfil:" "$profile" "$local_lua_state"
+  printf '  %-14s %s\n' "Local.lua:" "$local_lua_state"
   printf '  %-14s %s\n' "Tema:" "$theme_mode"
   printf '  %-14s %s · %s\n' "Escritorio:" "$hypr_state" "$ui_state"
   printf '  %-14s %s\n' "Podman:" "$podman_state"
@@ -196,42 +194,13 @@ clean_cmd() {
 }
 
 # --------------------------------------------------
-# ESCRITORIO, PERFILES, WEBAPPS E IA
+# ESCRITORIO, WEBAPPS E IA
 # --------------------------------------------------
 
 theme_cmd() {
   local script="$BASE_DIR/hypr/scripts/theme-switch.sh"
   [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
   bash "$script" "$@"
-}
-
-profile_cmd() {
-  local script="$BASE_DIR/hypr/scripts/station-profile.sh"
-  [ -f "$script" ] || { echo "No se encontró $script" >&2; exit 1; }
-
-  case "${1:-detect}" in
-    detect)
-      bash "$script" detect
-      ;;
-    desktop|laptop)
-      bash "$script" apply "$1" --force
-      ;;
-    auto)
-      shift
-      bash "$script" apply auto "$@"
-      ;;
-    apply)
-      shift
-      bash "$script" apply "$@"
-      ;;
-    -h|--help)
-      bash "$script" --help
-      ;;
-    *)
-      echo "Uso: devctl profile {detect|auto [--force]|desktop|laptop|apply ...}" >&2
-      return 2
-      ;;
-  esac
 }
 
 webapp_cmd() {
@@ -360,10 +329,6 @@ case "${1:-}" in
   theme)
     shift
     theme_cmd "$@"
-    ;;
-  profile)
-    shift
-    profile_cmd "$@"
     ;;
   webapp)
     shift

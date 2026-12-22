@@ -234,3 +234,8 @@ hl.bind("XF86AudioStop", hl.dsp.exec_cmd("playerctl stop"),       { locked = tru
 -- Indicadores de teclado (no consumen la tecla, activos también en bloqueo)
 hl.bind("Caps_Lock", hl.dsp.exec_cmd(scripts .. "/osd.sh lock caps"), { locked = true, non_consuming = true })
 hl.bind("Num_Lock",  hl.dsp.exec_cmd(scripts .. "/osd.sh lock num"),  { locked = true, non_consuming = true })
+
+-- Tapa de notebook: bloquea de inmediato; systemd-logind (/etc/systemd/logind.conf.d/)
+-- ejecuta suspend al cerrar la tapa. En equipos sin switch de tapa no se dispara.
+hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("pidof hyprlock || hyprlock --grace 0"), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "enable" }),                        { locked = true })

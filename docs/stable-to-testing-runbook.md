@@ -101,14 +101,11 @@ devctl clean --deep
 
 ## 5. Migrar overrides locales (`.conf` → `.lua`)
 
-1. Aplicá o regenerá tu perfil local:
+1. Editá tu override local (se crea vacío si falta):
    ```bash
-   devctl profile auto --force   # o: devctl profile desktop / laptop
+   ${EDITOR:-nano} ~/.config/hypr/conf/local.lua
    ```
-2. Si tenías monitores o escalas personalizadas en `~/backup-hypr-stable/local.conf`, pasalos a `~/.config/hypr/conf/local.lua` con sintaxis `hl.monitor(...)`, o generá bloques sugeridos con:
-   ```bash
-   ~/.config/hypr/scripts/monitor-scale.sh --lua
-   ```
+2. Si tenías monitores o escalas personalizadas en `~/backup-hypr-stable/local.conf`, pasalos a `~/.config/hypr/conf/local.lua` con sintaxis `hl.monitor(...)`.
 3. Si tenías Web Apps en `webapps.conf`, recrealas con `devctl webapp menu` para que se generen en `~/.config/hypr/conf/webapps.lua`.
 
 ---

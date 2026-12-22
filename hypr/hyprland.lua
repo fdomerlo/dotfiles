@@ -31,5 +31,5 @@ dofile(conf_dir .. "/windowrules.lua")
 dofile(conf_dir .. "/plugins.lua")
 dofile(conf_dir .. "/autostart.lua")
 
--- Overrides locales por máquina (no versionado; sembrado según perfil desktop/laptop).
+-- Overrides locales por máquina (no versionado; se crea vacío si falta).
 load_optional(conf_dir .. "/local.lua")

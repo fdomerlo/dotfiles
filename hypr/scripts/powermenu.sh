@@ -75,7 +75,7 @@ show_main_menu() {
     header="<b>Sesión y energía · ${HOST_NAME}</b>"$'\n'"<span size='small' alpha='72%'>← / → elegir · Enter confirmar · Esc cerrar</span>"
     options="$(printf '%s|%s|%s|%s|%s' \
         "$(card_markup '󰌾' 'Bloquear')" \
-        "$(card_markup '󰍃' 'Cerrar sesión')" \
+        "$(card_markup '󰍃' 'Salir')" \
         "$(card_markup '󰤄' 'Suspender')" \
         "$(card_markup '󰑐' 'Reiniciar')" \
         "$(card_markup '󰐥' 'Apagar')")"

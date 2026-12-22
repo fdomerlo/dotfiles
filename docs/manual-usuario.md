@@ -190,9 +190,10 @@ reescritura de CSS en runtime:
 - **Widgets Bento:** calibrados directamente a esa base fija.
 
 Las diferencias físicas entre monitores (por ejemplo, laptop HiDPI frente a
-monitor de escritorio) se resuelven únicamente con `scale` por salida en
-`~/.config/hypr/conf/local.lua` (`monitor-scale.sh --lua`), que el compositor
-aplica de forma proporcional a todo el escritorio.
+monitor de escritorio) se resuelven, si hace falta, únicamente con `scale` por
+salida en `~/.config/hypr/conf/local.lua`, que el compositor aplica de forma
+proporcional a todo el escritorio. Los tamaños de fuente no se adaptan
+automáticamente al monitor.
 
 ---
 
@@ -489,22 +490,21 @@ Estos archivos son locales y no se versionan:
 | Archivo | Qué controla | Cómo se aplica |
 | :--- | :--- | :--- |
 | `~/.config/git/local.gitconfig` | Identidad Git, firma | Inmediato |
-| `~/.config/hypr/conf/local.lua` | Monitores, escalas, binds y ajustes por equipo | `devctl refresh` o `hyprctl reload` |
+| `~/.config/hypr/conf/local.lua` | Monitores, escala de salida, binds y ajustes por equipo | `devctl refresh` o `hyprctl reload` |
 | `~/.config/hypr/widgets.json` | Widgets GTK/Waybar (posición, monitor, Bento, opacidad, alertas) | `widgets-toggle.sh` o editor Bento |
 | `~/.config/waybar/local.jsonc` | Módulos o formato de Waybar | `devctl refresh` |
 | `~/.config/hypr/wallpapers/` | Wallpapers propios (opcional por tema) | `Super+W` / daemon de rotación |
 
-Perfiles de Hyprland:
+Overrides locales de Hyprland (`~/.config/hypr/conf/local.lua`):
 
 ```bash
-devctl profile auto      # detecta desktop/laptop
-devctl profile desktop   # escala 1 en monitores
-devctl profile laptop    # escala 1.2 en eDP-1 y bloqueo al cerrar tapa
+$EDITOR ~/.config/hypr/conf/local.lua
+devctl refresh
 ```
 
-Para monitores heterogéneos, `~/.config/hypr/scripts/monitor-scale.sh --lua`
-calcula la escala por PPI. Los secretos (`auth.json`, tokens, `.env*`) nunca van
-al repo.
+`local.lua` se crea vacío en la primera aplicación de Hyprland y es el único
+punto de personalización por estación: monitores, escala de salida, sensibilidad
+y binds propios. Los secretos (`auth.json`, tokens, `.env*`) nunca van al repo.
 
 ---
 
@@ -547,12 +547,12 @@ la barra).
 ### Escala o monitores incorrectos
 
 ```bash
-devctl profile auto
-~/.config/hypr/scripts/monitor-scale.sh --lua
+hyprctl monitors
 devctl refresh
 ```
 
-Ajusta luego `~/.config/hypr/conf/local.lua` si hace falta.
+Ajusta `~/.config/hypr/conf/local.lua` (reglas `hl.monitor(...)`) y recargá con
+`devctl refresh` o `hyprctl reload`.
 
 ### La IA no responde o pide autenticación
 

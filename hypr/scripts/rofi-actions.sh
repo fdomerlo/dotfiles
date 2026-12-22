@@ -208,7 +208,6 @@ list_sistema() {
     emit_row "clipboard"     "󰅌" "Historial del portapapeles"               "Super+V"       "portapapeles clipboard historial pegar cliphist"
     emit_row "file-search"   "󰈞" "Buscar archivos"                          "Super+Ctrl+F"  "buscar archivos ficheros fd search"
     emit_row "webapps"       "󰖟" "Web Apps / PWAs (instalar, abrir, quitar)" ""             "webapp pwa chrome instalar abrir quitar web"
-    emit_row "monitor-scale" "󰍺" "Escala y PPI de monitores"                ""              "monitor escala ppi dpi pantalla resolucion"
     emit_row "keybinds"      "󰌌" "Cheatsheet de atajos"                     "Super+F1"      "atajos keybinds teclas ayuda shortcuts"
     emit_row "hypr-reload"   "󰑐" "Recargar configuración Hyprland"          "Super+Esc"     "recargar reload hyprland configuracion"
     emit_row "powermenu"     "󰐥" "Energía y sesión"                         "Super+X"       "energia sesion apagar reiniciar suspender hibernar bloquear power logout hibernate"
@@ -263,7 +262,6 @@ run_action() {
         clipboard)     detach_delayed 0.09 "$SCRIPTS/clipboard.sh" ;;
         file-search)   detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Archivo:' "$SCRIPTS/file-search.sh" ;;
         webapps)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Web Apps' "$SCRIPTS/webapp-install.sh" menu ;;
-        monitor-scale) detach_term_hold "Escala de monitores" "\"$SCRIPTS/monitor-scale.sh\" --lua" ;;
         keybinds)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Atajos' "$SCRIPTS/keybinds.sh" ;;
         hypr-reload)
             detach bash -c "if hyprctl reload >/dev/null 2>&1; then notify-send -a Hyprland 'Hyprland' 'Configuración recargada'; else notify-send -u critical -a Hyprland 'Hyprland' 'Error al recargar configuración'; fi"
