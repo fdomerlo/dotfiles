@@ -5,7 +5,7 @@
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/conf/theme.lua, hypr/waybar/style.css, hypr/rofi/theme.rasi,
 # etc.) son symlinks a hypr/themes/active/<archivo>. Cambiar de tema solo mueve
-# el symlink "active" y sincroniza apps TUI/GTK/Qt, sin tocar archivos versionados.
+# el symlink "active" y sincroniza apps TUI/GTK, sin tocar archivos versionados.
 #
 # Uso:
 #   theme-switch.sh                 # muestra el tema activo
@@ -15,7 +15,7 @@
 #   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
-#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, kitty, GTK y Qt5/Qt6
+#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, kitty y GTK
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -148,84 +148,6 @@ sync_gtk_css() {
     fi
 }
 
-qt_fonts_for_theme() {
-    local theme="$1"
-    local ui_family ui_pt
-    ui_family="$(desktop_theme_prop "FONT_UI" "$theme" "Inter")"
-    ui_pt="$(desktop_theme_prop "FONT_UI_PT" "$theme" "11")"
-    printf '%s\n%s\n' "$ui_family" "$ui_pt"
-}
-
-set_qt_conf_key() {
-    local file="$1" section="$2" key="$3" value="$4"
-    if grep -qE "^[[:space:]]*${key}=" "$file"; then
-        grep -qxF "${key}=${value}" "$file" \
-            || sed -i "s|^[[:space:]]*${key}=.*|${key}=${value}|" "$file"
-    elif grep -qF "[$section]" "$file"; then
-        sed -i "/^\[${section}\]/a ${key}=${value}" "$file"
-    else
-        printf '\n[%s]\n%s=%s\n' "$section" "$key" "$value" >>"$file"
-    fi
-}
-
-sync_qt_tool_theme() {
-    local tool="$1" theme="$2" mode="$3"
-    local qt_dir="${XDG_CONFIG_HOME:-$HOME/.config}/$tool"
-    local qt_conf="$qt_dir/${tool}.conf"
-    local colors_dir="$qt_dir/colors"
-    local active_colors="$colors_dir/active.conf"
-    local src="" share_dir="/usr/share/$tool"
-
-    if [ -f "$THEMES_DIR/$theme/qt6ct-colors.conf" ]; then
-        src="$THEMES_DIR/$theme/qt6ct-colors.conf"
-    elif [ "$mode" = "light" ] && [ -f "$share_dir/colors/airy.conf" ]; then
-        src="$share_dir/colors/airy.conf"
-    elif [ -f "$share_dir/colors/darker.conf" ]; then
-        src="$share_dir/colors/darker.conf"
-    fi
-
-    [ -n "$src" ] || return 0
-    mkdir -p "$colors_dir"
-    ln -sfn "$src" "$active_colors"
-
-    local ui_family ui_pt general_val fixed_val
-    mapfile -t _qt_font < <(qt_fonts_for_theme "$theme")
-    ui_family="${_qt_font[0]}"
-    ui_pt="${_qt_font[1]}"
-    general_val="\"${ui_family},${ui_pt},-1,5,400,0,0,0,0,0,0,0,0,0,0,1\""
-    fixed_val="\"JetBrains Mono,${ui_pt},-1,5,400,0,0,0,0,0,0,0,0,0,0,1\""
-
-    if [ ! -f "$qt_conf" ] && command -v "$tool" >/dev/null 2>&1; then
-        cat >"$qt_conf" <<EOF
-[Appearance]
-color_scheme_path=$active_colors
-custom_palette=true
-icon_theme=Adwaita
-standard_dialogs=gtk3
-style=Fusion
-
-[Fonts]
-fixed=$fixed_val
-general=$general_val
-EOF
-        return 0
-    fi
-
-    if [ -f "$qt_conf" ]; then
-        set_qt_conf_key "$qt_conf" "Appearance" "color_scheme_path" "$active_colors"
-        set_qt_conf_key "$qt_conf" "Appearance" "custom_palette" "true"
-        set_qt_conf_key "$qt_conf" "Fonts" "fixed" "$fixed_val"
-        set_qt_conf_key "$qt_conf" "Fonts" "general" "$general_val"
-    fi
-}
-
-sync_qt6ct_theme() {
-    sync_qt_tool_theme "qt6ct" "$1" "$2"
-    if command -v qt5ct >/dev/null 2>&1 || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/qt5ct" ]; then
-        sync_qt_tool_theme "qt5ct" "$1" "$2"
-    fi
-}
-
 sync_all_apps() {
     local theme="$1"
     local mode
@@ -235,7 +157,6 @@ sync_all_apps() {
     sync_tmux_theme "$theme" "$mode"
     sync_yazi_theme "$theme"
     sync_gtk_css "$theme"
-    sync_qt6ct_theme "$theme" "$mode"
 }
 
 list_themes() {

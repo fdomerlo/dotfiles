@@ -126,7 +126,7 @@ APP_GLYPH_HINTS: list[tuple[tuple[str, ...], str]] = [
     (("kitty", "alacritty", "wezterm", "tmux", "terminal", "tui-float", "scratchpad"), "󰆍"),
     (("zed", "code", "codium", "nvim", "neovim", "antigravity", "cursor", "sublime"), "󰅩"),
     (("dbeaver", "bruno", "postman", "insomnia", "pgadmin"), "󰆼"),
-    (("wireshark", "remmina", "rustdesk", "nm-connection"), "󰤨"),
+    (("tshark", "remmina", "rustdesk", "nm-connection"), "󰤨"),
     (("nautilus", "thunar", "dolphin", "nemo", "yazi"), "󰉋"),
     (("obsidian", "libreoffice", "evince", "papers", "okular", "zathura"), "󰈙"),
     (("pavucontrol", "vlc", "mpv", "spotify", "obs", "audacity"), "󰎆"),

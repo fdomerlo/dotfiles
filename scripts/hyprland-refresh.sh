@@ -167,12 +167,6 @@ for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
 
-QT6CT_CONF="$CONFIG_HOME/qt6ct/qt6ct.conf"
-if [ ! -e "$QT6CT_CONF" ] && [ ! -L "$QT6CT_CONF" ] && [ -f "$HYPR_SRC/qt6ct/qt6ct.conf" ]; then
-    mkdir -p "$(dirname "$QT6CT_CONF")"
-    cp "$HYPR_SRC/qt6ct/qt6ct.conf" "$QT6CT_CONF"
-    ok "$QT6CT_CONF (semilla Qt6)"
-fi
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
 done

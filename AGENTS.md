@@ -55,6 +55,8 @@ idempotencia.
 │                             # full-install, host, memory, power, podman, shell,
 │                             # devtools, tooling, devai, virt, hyprland, yazi-portal
 │                             # (y wrappers devctl)
+├── docs/                     # Documentación técnica (runbook, política de swap) y
+│                             # manuales de usuario en docs/manuales/*.md
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (desde Testing main)
@@ -131,6 +133,14 @@ idempotencia.
 - Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
   `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
 - Después: `make refresh` (re-enlaza y recarga Hyprland y el escritorio Waybar).
+
+### Agregar una guía de ayuda
+- Crear `docs/manuales/<tema>.md` (minúsculas, sin prefijo `MANUAL-`).
+- El título de la primera línea (`# ...`) se usa como nombre en el menú.
+- Aparece automáticamente en la pestaña **Ayuda** del Centro Unificado y
+  en `hypr/scripts/manuals.sh` (`list`, `menu`, `open <id>`); no hay que
+  registrar nada en scripts ni configuración.
+- Después de agregarlo: `devctl refresh` si faltan symlinks de scripts.
 
 ### Agregar una skill global de IA
 - Crear `ai/skills/<id>/SKILL.md` con frontmatter YAML (`name` y `description`).

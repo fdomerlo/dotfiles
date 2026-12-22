@@ -1,4 +1,4 @@
-# Manual de uso de Neovim (`~/.dotfiles`)
+# Manual de uso de Neovim
 
 Guía práctica de **Neovim (`v0.13+`)** configurado como IDE liviano para
 reemplazar la capa de **Zed** en el flujo **`agy` + terminal threads** sobre

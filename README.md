@@ -10,7 +10,7 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 > El perfil de servidor ([`preseed-server.cfg`](preseed-server.cfg)) permanece independiente y fijado a **Debian Stable**.
 
-📖 **Manual de usuario:** [`docs/manual-usuario.md`](docs/manual-usuario.md) — guía de operación diaria (atajos, temas, widgets, IA, mantenimiento y problemas frecuentes) para una estación ya aprovisionada.
+📖 **Ayuda:** [`docs/manuales/`](docs/manuales/) — [usuario](docs/manuales/usuario.md), [Neovim](docs/manuales/neovim.md), [Yazi](docs/manuales/yazi.md) y [TShark](docs/manuales/tshark.md). También disponibles desde la pestaña **Ayuda** del Centro Unificado.
 
 ![Tiling en Hyprland con Zed, btop y Bruno](assets/hyprland-tiling.png)
 
@@ -64,7 +64,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl`, `t3` (tareas y time-tracking) |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
-| **Navegadores, Editores & IA** | Firefox (Mozilla APT, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Wireshark, Obsidian, LibreOffice |
+| **Navegadores, Editores & IA** | Firefox (Mozilla APT, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Tshark, Obsidian, LibreOffice |
 
 ---
 
@@ -225,7 +225,7 @@ objetivo realista.
 
 ## 🪟 Guía rápida de Hyprland
 
-Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **GNOME estándar** queda intacto en el selector de sesión como fallback. El detalle de cada flujo (lanzador, workspaces, widgets, capturas, IA y diagnóstico) está en el [manual de usuario](docs/manual-usuario.md).
+Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **GNOME estándar** queda intacto en el selector de sesión como fallback. El detalle de cada flujo (lanzador, workspaces, widgets, capturas, IA y diagnóstico) está en el [manual de usuario](docs/manuales/usuario.md).
 
 ### Atajos esenciales
 

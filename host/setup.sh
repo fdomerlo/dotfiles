@@ -81,7 +81,7 @@ if [ "$FUSE2_DISPONIBLE" = false ]; then
     fi
 fi
 
-echo "==> Preconfigurando Wireshark para captura de paquetes sin root..."
+echo "==> Preconfigurando Tshark (wireshark-common) para captura de paquetes sin root..."
 echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
 
 BASE_APT_PKGS=()

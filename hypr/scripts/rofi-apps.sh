@@ -39,7 +39,7 @@ APP_GLYPH_HINTS = [
     # Bases de datos / APIs
     (("dbeaver", "bruno", "postman", "insomnia", "pgadmin", "beekeeper", "sqlite"), "󰆼"),
     # Red / Acceso remoto / Análisis de tráfico
-    (("wireshark", "remmina", "rustdesk", "nm-connection-editor", "nm-applet", "openvpn", "wireguard"), "󰤨"),
+    (("tshark", "remmina", "rustdesk", "nm-connection-editor", "nm-applet", "openvpn", "wireguard"), "󰤨"),
     # Gestores de archivos
     (("nautilus", "files", "thunar", "dolphin", "nemo", "pcmanfm", "yazi", "mc"), "󰉋"),
     # Notas / Oficina / Documentos

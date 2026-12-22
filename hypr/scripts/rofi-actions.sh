@@ -3,7 +3,7 @@
 # Proveedor de pestañas personalizadas para Rofi 2.0 (protocolo script-mode).
 #
 # Reemplaza el catálogo de acciones sin daemon residente:
-#   rofi-actions.sh <dev|capturar|estilo|sistema>
+#   rofi-actions.sh <dev|capturar|estilo|sistema|manuales>
 #
 # Protocolo Rofi script-mode:
 #   ROFI_RETV=0 (o vacío): emite opciones y filas con \0info\x1f<id>\x1fmeta\x1f<keywords>
@@ -213,8 +213,24 @@ list_sistema() {
     emit_row "powermenu"     "󰐥" "Energía y sesión"                         "Super+X"       "energia sesion apagar reiniciar suspender hibernar bloquear power logout hibernate"
 }
 
+list_manuales() {
+    printf '\0prompt\x1fAyuda\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    if [ -x "$SCRIPTS/manuals.sh" ]; then
+        local mid mtitle
+        while IFS=$'\t' read -r mid mtitle; do
+            [ -n "$mid" ] || continue
+            emit_row "manual:${mid}" "󰈙" "${mtitle:-$mid}" "" "ayuda manpage manpages guia documentacion ${mid} ${mtitle:-}"
+        done < <("$SCRIPTS/manuals.sh" list 2>/dev/null || true)
+    fi
+}
+
 run_action() {
     case "$1" in
+        # Ayuda
+        manual:*)      detach "$SCRIPTS/manuals.sh" open "${1#manual:}" ;;
+
         # Dev & IA
         ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Asistente IA' "$SCRIPTS/ai-menu.sh" ;;
         ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
@@ -277,9 +293,10 @@ fi
 
 case "$CATEGORY" in
     dev)      list_dev ;;
-    capturar) list_capturar ;;
-    estilo)   list_estilo ;;
-    sistema)  list_sistema ;;
+    capturar)  list_capturar ;;
+    estilo)    list_estilo ;;
+    sistema)   list_sistema ;;
+    manuales)  list_manuales ;;
     *)
         printf '\0message\x1fCategoría desconocida: %s\n' "$CATEGORY"
         ;;

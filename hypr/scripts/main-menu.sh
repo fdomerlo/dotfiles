@@ -282,6 +282,7 @@ while true; do
         "󰄀  Capturar"
         "󰏘  Estilo"
         "󰒓  Sistema"
+        "󰈙  Ayuda"
         "󰍉  Buscar & Utilidades"
     )
 
@@ -293,6 +294,7 @@ while true; do
         "󰄀 "*) menu_capturar ;;
         "󰏘 "*) menu_estilo ;;
         "󰒓 "*) menu_sistema ;;
+        "󰈙 "*) "$SCRIPT_DIR/manuals.sh" menu ;;
         "󰍉 "*) menu_buscar ;;
     esac
 done

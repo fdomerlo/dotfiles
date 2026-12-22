@@ -27,9 +27,10 @@ SOURCES = [
     ("cap", "Capturar", [os.path.join(SCRIPTS, "rofi-actions.sh"), "capturar"], "capturar captura"),
     ("est", "Estilo",   [os.path.join(SCRIPTS, "rofi-actions.sh"), "estilo"],   "estilo tema"),
     ("sis", "Sistema",  [os.path.join(SCRIPTS, "rofi-actions.sh"), "sistema"],  "sistema"),
+    ("man", "Ayuda",    [os.path.join(SCRIPTS, "rofi-actions.sh"), "manuales"], "ayuda manpage guia"),
 ]
 
-CAT_MAP = {"dev": "dev", "cap": "capturar", "est": "estilo", "sis": "sistema"}
+CAT_MAP = {"dev": "dev", "cap": "capturar", "est": "estilo", "sis": "sistema", "man": "manuales"}
 
 
 def dispatch(info: str) -> None:

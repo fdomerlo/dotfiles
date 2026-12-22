@@ -10,6 +10,7 @@
 #   launcher-toggle.sh capturar     # abre en Capturar / Media
 #   launcher-toggle.sh estilo       # abre en Estilo / Apariencia
 #   launcher-toggle.sh sistema      # abre en Sistema
+#   launcher-toggle.sh manuales     # abre en Ayuda
 #   launcher-toggle.sh ventanas     # delega en overview-toggle.sh
 # ==============================================================================
 set -euo pipefail
@@ -47,7 +48,7 @@ done
 case "$tab" in
     todo|all|"") mode="todo" ;;
     apps|drun) mode="apps" ;;
-    dev|capturar|estilo|sistema) mode="$tab" ;;
+    dev|capturar|estilo|sistema|manuales) mode="$tab" ;;
     *) mode="todo" ;;
 esac
 

@@ -169,9 +169,9 @@ if [ -f "$HOME/.local/share/neovim/share/applications/nvim.desktop" ]; then
     update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 fi
 
-# 6. Herramientas Sysadmin APT (Remmina RDP/VNC + Wireshark sin root)
+# 6. Herramientas Sysadmin APT (Remmina RDP/VNC + Tshark sin root)
 SYSADMIN_APT=()
-for spkg in remmina remmina-plugin-rdp remmina-plugin-vnc remmina-plugin-secret wireshark tshark; do
+for spkg in remmina remmina-plugin-rdp remmina-plugin-vnc remmina-plugin-secret tshark; do
     if ! dpkg -s "$spkg" &>/dev/null; then
         SYSADMIN_APT+=("$spkg")
     fi
@@ -188,7 +188,7 @@ if [ "${#SYSADMIN_APT[@]}" -gt 0 ]; then
         echo "  (Pendiente sudo apt install ${SYSADMIN_APT[*]} o ejecutar 'make host')"
     fi
 else
-    echo "✔ Remmina y Wireshark ya están instalados"
+    echo "✔ Remmina y Tshark ya están instalados"
 fi
 
 # 7. Suite de Aplicaciones Flatpak (manifiesto packages/flatpak.txt)

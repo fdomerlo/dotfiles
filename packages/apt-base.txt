@@ -56,7 +56,6 @@ remmina
 remmina-plugin-rdp
 remmina-plugin-vnc
 remmina-plugin-secret
-wireshark
 tshark
 network-manager-openvpn
 network-manager-openvpn-gnome

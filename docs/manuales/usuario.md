@@ -1,8 +1,8 @@
-# Manual de usuario — Debian Workstation (Hyprland)
+# 01. Manual de usuario — Debian Workstation (Hyprland)
+## Guía de operación diaria de la estación ya aprovisionada: escritorio, atajos, apariencia, widgets, IA, terminal y mantenimiento. 
 
-Guía de operación diaria de la estación ya aprovisionada: escritorio, atajos,
-apariencia, widgets, IA, terminal y mantenimiento. Para instalar o re-aplicar
-capas del repositorio, consulta el [README](../README.md).
+Para instalar o re-aplicar
+capas del repositorio, consulta el [README](../../README.md).
 
 > **Regla de oro:** el repositorio es la fuente de verdad. Los archivos de
 > `~/.config` son symlinks al repo; los ajustes por máquina van en los archivos
@@ -86,9 +86,10 @@ Los temas `init-hud*` usan Waybar/Rofi. Cambiar de tema mueve los symlinks de
 
 | Acción | Atajo | Qué abre |
 | :--- | :--- | :--- |
-| Lanzador / Centro Unificado | `Super` (un toque), `Super+D` o `Super+Space` | Buscador con pestañas **Todo, Apps, Dev & IA, Capturar, Estilo, Sistema** (Rofi 2.0) |
+| Lanzador / Centro Unificado | `Super` (un toque), `Super+D` o `Super+Space` | Buscador con pestañas **Todo, Apps, Dev & IA, Capturar, Estilo, Sistema, Ayuda** (Rofi 2.0) |
 | Dashboard | `Super+I` | Panel de indicadores (calendario, media, sistema) en el Centro Unificado |
 | Overview | `Super+A` | Selector visual de ventanas y workspaces; filtra por texto, gestiona ventanas y alterna vacíos/recientes |
+| Ayuda | Pestaña **Ayuda** del lanzador | Guías de usuario (estación, Neovim, Yazi, TShark, …) renderizadas con `glow` en terminal flotante |
 | Cheatsheet | `Super+F1` | Todos los atajos activos, incluidos mouse y teclado numérico |
 
 - Escribe para filtrar, `↑`/`↓` para elegir, `Enter` para ejecutar y `Esc` para
@@ -100,7 +101,10 @@ Los temas `init-hud*` usan Waybar/Rofi. Cambiar de tema mueve los symlinks de
   muestra u oculta los workspaces vacíos.
 - En Waybar, las categorías del lanzador son accesos directos:
   `Super+Shift+A` abre **Dev & IA**; desde el menú también puedes ir a
-  **Capturar**, **Estilo** o **Sistema**.
+  **Capturar**, **Estilo**, **Sistema** o **Ayuda**.
+- La pestaña **Ayuda** lista automáticamente los archivos de
+  `docs/manuales/`; al elegir uno se abre con `glow` en un Kitty flotante.
+  También se puede abrir desde el selector de Fuzzel (`manuals.sh`).
 
 ---
 
@@ -353,7 +357,7 @@ para cerrar el MP4.
   `~/.config/hypr/scripts/power-profile.sh cycle` (Rendimiento / Equilibrado /
   Ahorro).
 - **Memoria:** `devctl memory` muestra zRAM, swap y sysctls. La política completa
-  está en [memory-swap-policy.md](memory-swap-policy.md).
+  está en [memory-swap-policy.md](../memory-swap-policy.md).
 
 ---
 
@@ -574,7 +578,7 @@ comprueba el portal.
 
 Elige **GNOME** en GDM. Si además querés quitar los symlinks del escritorio
 Hyprland, usa el bloque de rollback del
-[README](../README.md#rollback-a-gnome).
+[README](../../README.md#rollback-a-gnome).
 
 ### `devctl sync` falla
 
@@ -637,6 +641,7 @@ git -C ~/.dotfiles stash pop
 | Ruta | Contenido |
 | :--- | :--- |
 | `~/.dotfiles` | Repositorio (fuente de verdad) |
+| `~/.dotfiles/docs/manuales/` | Guías de ayuda (se listan en la pestaña **Ayuda** del lanzador) |
 | `~/.config/hypr/scripts/` | Scripts del escritorio (`widgets-toggle.sh`, `theme-switch.sh`, `ai.sh`, …) |
 | `~/.config/hypr/conf/` | Configuración Lua de Hyprland y `local.lua` |
 | `~/.config/hypr/themes/active` | Symlink al tema activo |

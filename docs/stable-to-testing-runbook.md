@@ -90,10 +90,11 @@ make shell
 make refresh
 ```
 
-Opcional: purgar paquetes Qt heredados de Trixie que ya no se usan:
+Opcional: purgar paquetes Qt/quickshell heredados de Trixie que ya no se usan:
 ```bash
-sudo apt purge -y qt5ct qt6ct qtwayland5 gnome-themes-extra 2>/dev/null || true
-rm -rf ~/.config/qt6ct ~/.config/quickshell
+sudo apt purge -y wireshark qt5ct qt6ct qtwayland5 quickshell gnome-themes-extra 2>/dev/null || true
+sudo apt autoremove --purge -y
+rm -rf ~/.config/qt5ct ~/.config/qt6ct ~/.config/quickshell
 devctl clean --deep
 ```
 

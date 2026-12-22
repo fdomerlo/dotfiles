@@ -4,7 +4,7 @@
  * ============================================================================== */
 
 configuration {
-    modes: "todo:~/.config/hypr/scripts/rofi-all.sh,apps:~/.config/hypr/scripts/rofi-apps.sh,dev:~/.config/hypr/scripts/rofi-dev.sh,capturar:~/.config/hypr/scripts/rofi-capturar.sh,estilo:~/.config/hypr/scripts/rofi-estilo.sh,sistema:~/.config/hypr/scripts/rofi-sistema.sh";
+    modes: "todo:~/.config/hypr/scripts/rofi-all.sh,apps:~/.config/hypr/scripts/rofi-apps.sh,dev:~/.config/hypr/scripts/rofi-dev.sh,capturar:~/.config/hypr/scripts/rofi-capturar.sh,estilo:~/.config/hypr/scripts/rofi-estilo.sh,sistema:~/.config/hypr/scripts/rofi-sistema.sh,manuales:~/.config/hypr/scripts/rofi-manuales.sh";
     show-icons: false;
     terminal: "kitty";
     disable-history: false;
@@ -26,6 +26,7 @@ configuration {
     display-capturar: "󰄀 Capturar";
     display-estilo:   "󰏘 Estilo";
     display-sistema:  "󰒓 Sistema";
+    display-manuales: "󰈙 Ayuda";
 
     /* En Rofi 2.0 Tab / ISO_Left_Tab vienen atados a kb-element-next/prev y
        Left / Right a kb-move-char-back/forward: se liberan para navegar ítems
