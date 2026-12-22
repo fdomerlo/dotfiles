@@ -86,7 +86,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`init-hud`, `init-hud-light`) |
 | `devctl profile [detect\|desktop\|laptop\|auto]` | Detecta o aplica el perfil local en `~/.config/hypr/conf/local.lua` |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
-| `devctl ai [subcomando...]` | Atajos, backend (`opencode`/`agy`), modelo y servicio del asistente IA |
+| `devctl ai [subcomando...]` | Atajos, TUI mini/completa, acciones OpenCode y servicio del asistente IA |
 
 ### Aprovisionamiento inicial (`Makefile`)
 
@@ -123,39 +123,45 @@ La estación replica el **comportamiento** de Fedora Workstation (zRAM + swap pe
 
 ## 🤖 IA integrada (OpenCode / Antigravity)
 
-La estación **no ejecuta modelos locales**. OpenCode y Antigravity consumen modelos cloud
-y la integración con el escritorio es una capa de curaduría: atajos, menús y una skill con el contexto del repo.
+La estación **no ejecuta modelos locales**. El menú IA y todas las acciones de `ai.sh`
+usan **OpenCode como único backend** (modelos cloud); Antigravity y otras TUIs
+instaladas se abren como accesos directos, sin actuar como motor de las acciones.
+La integración con el escritorio es una capa de curaduría: atajos, menús y una skill
+con el contexto del repo.
 
 | Acción | Cómo |
 | :--- | :--- |
 | Pestaña `Dev & IA` (accesos globales de IA) | `Super+Shift+A` (o `Dev & IA` en el Centro Unificado / Lanzador) |
 | Menú IA independiente (acciones `IA: ...`) | Click izquierdo en el indicador `󰚩 IA` de Waybar (o **Menú IA** desde `Dev & IA`) |
-| Abrir TUI de OpenCode / Antigravity | `Super+Shift+I` (o `c` en terminal; `Super+Shift+A` abre `Dev & IA`) |
+| Preguntar a la IA (TUI mini de OpenCode) | `ai ask-tui`, desde el menú IA, o click derecho en el indicador `󰚩 IA` |
+| Abrir TUI completa de OpenCode | `Super+Shift+I` (o `c` en terminal; click medio en el indicador `󰚩 IA`) |
+| Abrir TUI de Antigravity (si `agy` está instalado) | Desde el menú IA o **Dev & IA** (`ai open-antigravity`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
-| Continuar sesión / TUI mínima | `cc` / `cm` (`opencode mini --standalone`) |
+| Continuar sesión / TUI mínima en terminal | `cc` / `cm` (`opencode mini --standalone`) |
 | Pipes en Zsh | `git diff \| ai commit` o `cmd \| ai explain` |
 | Encender/apagar servicio de fondo | `oc-on`, `oc-off`, `oc-st` (o desde `Dev & IA`) |
 | Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ...` |
 
-`hypr/scripts/ai.sh` permite preguntar, explicar selección primaria o
-portapapeles, analizar errores, resumir, traducir, capturar ventanas o
-imágenes, revisar el diff del repo Git activo y generar mensajes de commit
-(también desde `stdin` por pipe en Zsh). Sus diálogos corren en `kitty`
-flotante (`ai-float`) con salida renderizada en Markdown (`batcat`). Por
-defecto usa `opencode run --archived --standalone` (servidor efímero que muere
-con el proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
+`hypr/scripts/ai.sh` permite explicar selección primaria o portapapeles,
+analizar errores, resumir, traducir, capturar ventanas o imágenes, revisar el
+diff del repo Git activo y generar mensajes de commit (también desde `stdin` por
+pipe en Zsh). Sus diálogos corren en `kitty` flotante (`ai-float`) con salida
+renderizada en Markdown (`batcat`). Por defecto usa
+`opencode run --archived --standalone` (servidor efímero que muere con el
+proceso); solo reutiliza `opencode service` cuando ya está encendido, sin
 auto-iniciarlo, y rutea el modelo por tarea salvo override con `AI_MODEL`.
+La TUI mini (`ai.sh ask-tui`) ejecuta `opencode mini`.
 
 Así, el servicio de fondo de OpenCode queda **apagado** por defecto. El
 indicador `󰚩 IA` de Waybar está siempre visible: atenuado cuando trabaja en
 modo independiente y en verde cuando el servicio corre. El clic izquierdo abre
-el menú IA independiente (`ai-menu.sh`), con las acciones `IA: ...` y accesos
-rápidos de pregunta, motor y modelo; el clic medio abre la TUI (`ai.sh open`) y
-el clic derecho lanza una pregunta rápida (`ai.sh ask`). Desde `Dev & IA` se
-mantiene el acceso global al menú IA, junto con los accesos compartidos y el
-control del servicio bajo demanda con `oc-on`/`oc-off` o `ai.sh service`. Los
-alias `c`, `cc` y `cm` pasan `--standalone` para no levantar el servicio
-accidentalmente.
+el menú IA independiente (`ai-menu.sh`), con la TUI mini, la apertura de
+OpenCode y Antigravity y las acciones `IA: ...`; el clic medio abre la TUI
+completa (`ai.sh open`) y el clic derecho abre la TUI mini (`ai.sh ask-tui`).
+Desde `Dev & IA` se mantiene el acceso global al menú IA, junto con la apertura
+de OpenCode/Antigravity y el control del servicio bajo demanda con
+`oc-on`/`oc-off` o `ai.sh service`. Los alias `c`, `cc` y `cm` pasan
+`--standalone` para no levantar el servicio accidentalmente.
 
 `make devai` enlaza `ai/opencode/opencode.json` en `~/.config/opencode/opencode.json`
 para fijar la configuración base entre estaciones, junto con cada skill en

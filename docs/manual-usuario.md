@@ -358,37 +358,39 @@ para cerrar el MP4.
 
 ## 10. IA integrada (OpenCode / Antigravity)
 
-La estación **no ejecuta modelos locales**: OpenCode y Antigravity usan modelos
-cloud. El servicio de fondo de OpenCode está apagado por defecto y se enciende
-solo cuando lo pedís.
+La estación **no ejecuta modelos locales**: todas las acciones usan **OpenCode
+como único backend** con modelos cloud. Antigravity y otras TUIs instaladas se
+abren como accesos directos desde el menú, sin ser backend de las acciones. El
+servicio de fondo de OpenCode está apagado por defecto y se enciende solo
+cuando lo pedís.
 
 | Acción | Cómo |
 | :--- | :--- |
 | Pestaña **Dev & IA** | `Super+Shift+A` |
 | Menú IA independiente | Click izquierdo en el indicador **IA** de Waybar, o **Menú IA** desde **Dev & IA** |
-| Abrir TUI del motor activo | `Super+Shift+I` |
+| Preguntar a la IA (TUI mini) | `ai ask-tui`, desde el menú IA, o click derecho en el indicador **IA** |
+| Abrir TUI completa de OpenCode | `Super+Shift+I` (o click medio en el indicador **IA**) |
+| Abrir TUI de Antigravity | Desde el menú IA o **Dev & IA** (`ai open-antigravity`, requiere `agy`) |
 | Explicar selección o portapapeles | `Super+Ctrl+I` |
-| Pregunta rápida con streaming | `ai ask`, desde el menú IA o desde **Dev & IA** |
 | Continuar sesión / TUI mínima | `cc` / `cm` (`c` abre OpenCode standalone) |
 | Servicio de fondo | `oc-on`, `oc-off`, `oc-st` |
-| Cambiar motor / modelo | `ai backend toggle`, `ai model next`, menú IA o **Dev & IA** |
-| Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ask ...` |
+| Forzar un modelo puntual | `AI_MODEL=provider/modelo ai ...` |
 
-El menú IA independiente concentra las acciones propias de IA: explicar texto o
-error, analizar la ventana activa o una imagen del portapapeles, resumir,
-traducir, revisar el diff del repo Git activo y generar un mensaje de commit.
-Mantiene también los accesos compartidos de pregunta, apertura, motor y modelo.
-La pestaña global **Dev & IA** conserva esos accesos compartidos y el control del
-servicio. Las acciones también funcionan por pipe:
+El menú IA independiente concentra las acciones propias de IA (siempre con
+OpenCode): explicar texto o error, analizar la ventana activa o una imagen del
+portapapeles, resumir, traducir, revisar el diff del repo Git activo y generar
+un mensaje de commit. Incluye además la TUI mini (`opencode mini`), la apertura
+de la TUI completa de OpenCode y el acceso a la TUI de Antigravity si está
+instalada. La pestaña global **Dev & IA** conserva la apertura de OpenCode y
+Antigravity y el control del servicio. Las acciones también funcionan por pipe:
 
 ```bash
 git diff | ai commit
 comando | ai explain
 ```
 
-El backend y el modelo se guardan en `~/.config/opencode/ai-backend.json`;
-las credenciales viven fuera del repo. Para autenticar, usa `/connect` dentro de
-OpenCode o el login de Antigravity.
+Las credenciales viven fuera del repo. Para autenticar, usa `/connect` dentro de
+OpenCode (Antigravity conserva su propio login si se abre su TUI).
 
 ---
 
@@ -491,7 +493,6 @@ Estos archivos son locales y no se versionan:
 | `~/.config/hypr/widgets.json` | Widgets GTK/Waybar (posición, monitor, Bento, opacidad, alertas) | `widgets-toggle.sh` o editor Bento |
 | `~/.config/waybar/local.jsonc` | Módulos o formato de Waybar | `devctl refresh` |
 | `~/.config/hypr/wallpapers/` | Wallpapers propios (opcional por tema) | `Super+W` / daemon de rotación |
-| `~/.config/opencode/ai-backend.json` | Motor y modelo de IA (sin credenciales) | Inmediato |
 
 Perfiles de Hyprland:
 
@@ -556,12 +557,12 @@ Ajusta luego `~/.config/hypr/conf/local.lua` si hace falta.
 ### La IA no responde o pide autenticación
 
 ```bash
-ai backend status
 ai service status
 opencode auth login    # o /connect dentro de OpenCode
 ```
 
-Revisa el modelo con `ai model status` y prueba `AI_MODEL=<provider/modelo> ai ask hola`.
+Revisa el modelo configurado en `~/.config/opencode/opencode.json` y prueba
+`ai ask-tui` o una acción con `AI_MODEL=<provider/modelo> ai explain`.
 
 ### Compartir pantalla no funciona
 

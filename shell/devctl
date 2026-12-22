@@ -40,7 +40,7 @@ Escritorio, perfiles e IA:
   devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-hud, init-hud-light)
   devctl profile [detect|desktop|laptop|auto]  Detecta o aplica perfil local de Hyprland
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
-  devctl ai [subcomando...]         Asistente IA (ask, open, diff, backend, model, service...)
+  devctl ai [subcomando...]         Asistente IA OpenCode (ask-tui, open, diff, service...)
   devctl yazi                       Estado de Yazi (versión, plugins, previews, MIME y portal)
 EOF
 }
@@ -56,7 +56,7 @@ doctor() {
 status_cmd() {
   local branch commit dirty dirty_label codename suite
   local profile local_lua_state theme_mode
-  local hypr_state ui_state podman_state ai_backend oc_service
+  local hypr_state ui_state podman_state oc_service
 
   if command -v git >/dev/null 2>&1 && git -C "$BASE_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     branch="$(git -C "$BASE_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "desconocida")"
@@ -105,7 +105,6 @@ status_cmd() {
     podman_state="no instalado"
   fi
 
-  ai_backend="$(bash "$BASE_DIR/hypr/scripts/ai.sh" backend status 2>/dev/null | sed 's/^Motor activo: //' || echo "desconocido")"
   if pgrep -u "${USER:-$(id -un)}" -f '(^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$)' >/dev/null 2>&1; then
     oc_service="servicio activo"
   else
@@ -121,7 +120,7 @@ status_cmd() {
   printf '  %-14s %s\n' "Tema:" "$theme_mode"
   printf '  %-14s %s · %s\n' "Escritorio:" "$hypr_state" "$ui_state"
   printf '  %-14s %s\n' "Podman:" "$podman_state"
-  printf '  %-14s %s · OpenCode: %s\n' "IA:" "$ai_backend" "$oc_service"
+  printf '  %-14s OpenCode (%s)\n' "IA:" "$oc_service"
 }
 
 # --------------------------------------------------

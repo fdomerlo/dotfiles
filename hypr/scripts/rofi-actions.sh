@@ -47,47 +47,13 @@ detach_delayed() {
 detach_term_hold() {
     local title="$1" cmd="$2"
     setsid -f kitty --class=tui-float --title="◈ $title" -- bash -lc \
-        "$cmd; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
+        "export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$HOME/.local/share/fnm:/usr/local/bin:\$PATH\"; $cmd; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
         >/dev/null 2>&1 </dev/null
 }
 
 list_dev() {
     printf '\0prompt\x1fDev & IA\n'
     printf '\0markup-rows\x1ftrue\n'
-
-    local cfg="$CONFIG_HOME/opencode/ai-backend.json"
-    local backend="${AI_BACKEND:-}" model="${AI_AGY_MODEL:-}"
-    local src=""
-    if [ -f "$cfg" ]; then
-        src="$cfg"
-    fi
-    if [ -n "$src" ] && { [ -z "$backend" ] || [ -z "$model" ]; } && command -v jq >/dev/null 2>&1; then
-        local jq_b="" jq_m=""
-        IFS=$'\t' read -r jq_b jq_m < <(jq -r '[(.aiBackend // ""), (.aiAgyModel // "")] | @tsv' "$src" 2>/dev/null || true)
-        [ -z "$backend" ] && backend="$jq_b"
-        [ -z "$model" ] && model="$jq_m"
-    fi
-
-    local is_agy=0 backend_label="OpenCode" open_title="Abrir OpenCode"
-    case "${backend,,}" in
-        agy|antigravity)
-            is_agy=1
-            backend_label="Antigravity"
-            open_title="Abrir Antigravity"
-            ;;
-    esac
-
-    local model_label="Hydrogen (auto)"
-    case "${model,,}" in
-        hydrogen-low|low|flash-low|gemini-4-hydrogen-low)
-            model_label="Hydrogen Low" ;;
-        hydrogen-medium|hydrogen-med|medium|med|flash-medium|flash-med|gemini-4-hydrogen-medium)
-            model_label="Hydrogen Med" ;;
-        hydrogen-high|high|flash-high|gemini-4-hydrogen-high)
-            model_label="Hydrogen High" ;;
-        default|pro)
-            model_label="Default (Pro)" ;;
-    esac
 
     local svc_on=0 comm_file proc_name cmdline
     for comm_file in /proc/[0-9]*/comm; do
@@ -103,19 +69,15 @@ list_dev() {
     done
 
     emit_row "ai-menu"       "󰙵" "Menú IA (acciones rápidas)"                ""              "ia ai menu asistente acciones rapidas"
-    emit_row "ai-ask"        "󰚩" "Preguntar a la IA (prompt rápido)"          ""              "ia ai preguntar ask consulta asistente prompt rapido"
-    emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI rápida)"             ""              "ia ai preguntar tui mini hydrogen rapido chat"
-    emit_row "ai-open"       "󰆍" "$open_title"                                "Super+Shift+I" "opencode antigravity agy agente ia ai terminal code"
-    emit_row "ai-backend"    "󰔡" "Cambiar motor IA (actual: $backend_label)"  ""              "ia motor backend opencode antigravity cambiar"
-    if [ "$is_agy" -eq 1 ]; then
-        emit_row "ai-model"  "󰓅" "Modelo Antigravity (actual: $model_label)"  ""              "ia modelo hydrogen pro antigravity"
+    emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI mini)"             ""              "ia ai preguntar tui mini chat"
+    emit_row "ai-open"       "󰆍" "Abrir OpenCode"                            "Super+Shift+I" "opencode agente ia ai terminal code"
+    if command -v agy >/dev/null 2>&1 || [ -x "$HOME/.local/bin/agy" ]; then
+        emit_row "ai-open-antigravity" "󰓅" "Abrir Antigravity"               ""              "antigravity agy agente ia ai terminal"
     fi
-    if [ "$is_agy" -eq 0 ] || [ "$svc_on" -eq 1 ]; then
-        if [ "$svc_on" -eq 1 ]; then
-            emit_row "ai-svc-toggle" "󰐥" "Detener servicio OpenCode"          ""              "opencode servicio service daemon stop detener apagar"
-        else
-            emit_row "ai-svc-toggle" "󰐊" "Iniciar servicio OpenCode"          ""              "opencode servicio service daemon start iniciar encender"
-        fi
+    if [ "$svc_on" -eq 1 ]; then
+        emit_row "ai-svc-toggle" "󰐥" "Detener servicio OpenCode"              ""              "opencode servicio service daemon stop detener apagar"
+    else
+        emit_row "ai-svc-toggle" "󰐊" "Iniciar servicio OpenCode"              ""              "opencode servicio service daemon start iniciar encender"
     fi
 
     emit_row "editor"        "󰅩" "Abrir editor (Zed)"                       "Super+C"       "editor zed code vscode nvim codigo abrir"
@@ -256,11 +218,9 @@ run_action() {
     case "$1" in
         # Dev & IA
         ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Asistente IA' "$SCRIPTS/ai-menu.sh" ;;
-        ai-ask)        detach "$SCRIPTS/ai.sh" ask ;;
         ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
         ai-open)       detach "$SCRIPTS/ai.sh" open ;;
-        ai-backend)    detach "$SCRIPTS/ai.sh" backend toggle ;;
-        ai-model)      detach "$SCRIPTS/ai.sh" model next ;;
+        ai-open-antigravity) detach "$SCRIPTS/ai.sh" open-antigravity ;;
         ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;
         editor)        detach "$SCRIPTS/editor.sh" ;;
         t3-open)       detach "$HOME/.local/bin/t3-quick-menu" --open ;;

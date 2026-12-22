@@ -93,7 +93,7 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd(menuToggle .. " 'Tareas t3' " .. home .. 
 hl.bind(mod .. " + CTRL + T", hl.dsp.exec_cmd(home .. "/.local/bin/t3-quick-menu --open"))
 hl.bind(mod .. " + ALT + N", hl.dsp.exec_cmd(home .. "/.local/bin/t3-quick-menu --note"))
 
--- IA integrada (OpenCode / Antigravity): pestaña Dev & IA, TUI directa y explicación del portapapeles.
+-- IA integrada (OpenCode + TUIs externas): pestaña Dev & IA, TUI directa y explicación del portapapeles.
 -- Se usa "I" (de IA) en lugar de "O": las letras existen en cualquier layout y
 -- no comparten tecla física con los dígitos de workspace.
 hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(launcher .. " dev"))

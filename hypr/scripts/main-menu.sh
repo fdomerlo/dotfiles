@@ -200,6 +200,11 @@ menu_dev() {
     local -a opts=(
         "$(row "󰚩  Asistente IA (acciones rápidas)" "Super+Shift+A")"
         "$(row "󰆍  Abrir OpenCode" "Super+Shift+I")"
+    )
+    if command -v agy >/dev/null 2>&1 || [ -x "$HOME/.local/bin/agy" ]; then
+        opts+=("󰓅  Abrir Antigravity")
+    fi
+    opts+=(
         "$(row "󰅩  Abrir editor (Zed)" "Super+C")"
         "$(row "󰄬  Abrir t3 (tareas y timers)" "Super+Ctrl+T")"
         "$(row "󰝖  Nota rápida en t3 (INBOX)" "Super+Alt+N")"
@@ -225,6 +230,7 @@ menu_dev() {
     case "$choice" in
         "󰚩 "*) launch_bg "$SCRIPT_DIR/ai.sh" menu ;;
         "󰆍 "*) launch_bg "$SCRIPT_DIR/ai.sh" open ;;
+        "󰓅 "*) launch_bg "$SCRIPT_DIR/ai.sh" open-antigravity ;;
         "󰅩 "*) launch_bg "$SCRIPT_DIR/editor.sh" ;;
         "󰄬 "*) launch_bg "$HOME/.local/bin/t3-quick-menu" --open ;;
         "󰝖 "*) launch_bg "$HOME/.local/bin/t3-quick-menu" --note ;;

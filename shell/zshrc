@@ -237,7 +237,7 @@ if (( $+functions[compdef] )); then
         _values 'acción' 'install' 'list' 'remove' 'menu'
         ;;
       ai)
-        _values 'acción' 'menu' 'open' 'ask' 'explain' 'error' 'summarize' 'translate' 'window' 'image' 'diff' 'commit' 'backend' 'model' 'service'
+        _values 'acción' 'menu' 'open' 'open-antigravity' 'ask-tui' 'explain' 'error' 'summarize' 'translate' 'window' 'image' 'diff' 'commit' 'service'
         ;;
     esac
   }
