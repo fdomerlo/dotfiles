@@ -129,7 +129,8 @@ list_dev() {
     emit_row "devctl-clean"  "󰃢" "Limpieza profunda (devctl clean)"         ""              "devctl clean limpiar cache"
     emit_row "btop"          "󰍛" "Monitor de sistema (btop)"                ""              "btop monitor cpu ram procesos htop"
     emit_row "lazydocker"    "󰡨" "Contenedores (lazydocker)"                ""              "lazydocker podman docker contenedores tui"
-    emit_row "yazi"          "󰉋" "Gestor de archivos (yazi)"                "Super+E"       "yazi archivos gestor file manager tui"
+    emit_row "nautilus"      "󰉋" "Archivos gráficos (Nautilus)"            "Super+E"       "nautilus archivos gestor file manager grafico"
+    emit_row "yazi"          "󰉋" "Gestor de archivos (yazi)"                "Super+Y"       "yazi archivos gestor file manager tui"
 }
 
 list_capturar() {
@@ -272,6 +273,7 @@ run_action() {
         devctl-clean)  detach_term_hold "devctl clean"  "devctl clean" ;;
         btop)          detach kitty --class=tui-float -- btop ;;
         lazydocker)    detach "$SCRIPTS/tui-float.sh" lazydocker ;;
+        nautilus)      detach nautilus ;;
         yazi)          detach kitty --class=yazi --title=Yazi -- yazi ;;
 
         # Capturar

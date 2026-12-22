@@ -396,7 +396,7 @@ OpenCode o el login de Antigravity.
 
 - **Terminal:** `Super+Return` abre Kitty; `Super+Shift+Return` abre/retoma una
   sesión `tmux` llamada `main`.
-- **Archivos:** `Super+E` o `Super+Y` abren Yazi; `Super+Shift+F` abre Nautilus como respaldo.
+- **Archivos:** `Super+Y` abre Yazi; `Super+E` (o `Super+Shift+F`) abre Nautilus como respaldo gráfico.
 - **Búsqueda y monitoreo:** `Super+Ctrl+F` (archivos), `btop`, `lazydocker`.
 - **Aliases de Zsh:** `p`/`d` (podman), `pc`/`dc` (podman compose), `lzd`,
   `pdir` (`~/Proyectos`), `adir` (`~/Aplicaciones`), `v`/`vim` (Neovim).
@@ -598,8 +598,8 @@ git -C ~/.dotfiles stash pop
 | `Super+F1` | Cheatsheet de atajos |
 | `Super+Return` / `Super+Shift+Return` | Kitty / Kitty con sesión `tmux` |
 | `Super+B` / `Super+Shift+B` | Navegador predeterminado |
-| `Super+E` / `Super+Y` | Yazi (gestor de archivos principal) |
-| `Super+Shift+F` | Nautilus (respaldo gráfico) |
+| `Super+Y` | Yazi (gestor de archivos principal) |
+| `Super+E` / `Super+Shift+F` | Nautilus (respaldo gráfico) |
 | `Super+C` | Editor (Zed, con fallback a VS Code/Nvim) |
 | `Super+Shift+C` | Calculadora |
 | `Super+Q` / `Super+Ctrl+Q` | Cerrar / matar ventana |

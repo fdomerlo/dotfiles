@@ -213,7 +213,8 @@ menu_dev() {
         "󰃢  Limpieza profunda (devctl clean)"
         "󰍛  Monitor de sistema (btop)"
         "󰡨  Contenedores (lazydocker)"
-        "$(row "󰉋  Gestor de archivos (yazi)" "Super+E")"
+        "$(row "󰉋  Archivos gráficos (Nautilus)" "Super+E")"
+        "$(row "󰉋  Gestor de archivos (yazi)" "Super+Y")"
         "󰁍  Volver"
     )
 
@@ -237,6 +238,7 @@ menu_dev() {
         "󰃢 "*) launch_term_hold "devctl clean" "devctl clean" ;;
         "󰍛 "*) launch_bg kitty -- btop ;;
         "󰡨 "*) launch_bg "$SCRIPT_DIR/tui-float.sh" lazydocker ;;
+        "󰉋  Archivos gráficos"*) launch_bg nautilus ;;
         "󰉋 "*) launch_bg kitty --class=yazi --title=Yazi -e yazi ;;
         "󰁍 "*) return 0 ;;
     esac

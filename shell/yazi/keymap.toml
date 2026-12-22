@@ -2,7 +2,7 @@
 # Se usa prepend_keymap para conservar las teclas nativas:
 #   hjkl / flechas, s (fd), S (rg), d/D (papelera / borrado permanente),
 #   r (renombrar), w (tareas), t t (pestañas), o/O (abrir), c c (copiar ruta),
-#   f (filtrar), . (ocultos).
+#   f (filtrar), . (ocultos). `l` usa smart-enter (entra o abre).
 # C-f se reasigna a rga (búsqueda en PDFs/documentos); para bajar una página
 # quedan <PageDown> y C-b.
 # No usar chords que empiecen con teclas individuales (p. ej. «d T»): Yazi los
@@ -77,6 +77,11 @@ run  = "leave"
 desc = "Subir a la carpeta padre"
 
 [[mgr.prepend_keymap]]
+on   = "l"
+run  = "plugin smart-enter"
+desc = "Entrar en carpeta o abrir archivo"
+
+[[mgr.prepend_keymap]]
 on   = "<C-h>"
 run  = "hidden toggle"
 desc = "Mostrar/ocultar archivos ocultos"
@@ -100,6 +105,16 @@ desc = "Buscar y saltar con fzf"
 on   = "<C-g>"
 run  = "plugin zoxide"
 desc = "Saltar con zoxide"
+
+[[mgr.prepend_keymap]]
+on   = "z"
+run  = "plugin fzf"
+desc = "Buscar y saltar a archivo o carpeta con fzf"
+
+[[mgr.prepend_keymap]]
+on   = "Z"
+run  = "plugin zoxide"
+desc = "Saltar a carpeta frecuente con zoxide"
 
 [[mgr.prepend_keymap]]
 on   = "<C-f>"

@@ -11,8 +11,8 @@ sincronizados (`init-hud` / `init-hud-light`).
 
 | Acción / Atajo global | Qué hace |
 | :--- | :--- |
-| `Super+E` / `Super+Y` | Abre **Yazi** en Kitty (`--class=yazi --title=Yazi`) |
-| `Super+Shift+F` | Abre **Nautilus** como respaldo gráfico |
+| `Super+Y` | Abre **Yazi** en Kitty (`--class=yazi --title=Yazi`) |
+| `Super+E` / `Super+Shift+F` | Abre **Nautilus** como respaldo gráfico |
 | App por defecto de carpetas | `yazi.desktop` (`inode/directory;x-directory/normal;`, `%f`) |
 | Diálogo Abrir/Guardar *(opcional)* | `make yazi-portal` activa `xdg-desktop-portal-termfilechooser` |
 | Tema visual | Sincronizado automáticamente por `theme-switch.sh` (`init-hud` / `init-hud-light`) |
@@ -42,6 +42,12 @@ idempotente en `~/.config/yazi/` mediante `make shell`, `make hyprland` o
 
 ## 3. Atajos personalizados (configurados en `shell/yazi/keymap.toml`)
 
+> Todos los atajos personalizados llevan `desc` en castellano, por lo que se
+> listan con su descripción en la ayuda integrada (`~` / `F1`). Los atajos
+> nativos que no se pisan conservan la descripción original en inglés (Yazi no
+> ofrece traducción de keymaps); `l`, `z` y `Z` se reasignan con descripción en
+> castellano.
+
 ### Estilo gestor gráfico (GUI)
 
 | Atajo | Acción |
@@ -64,13 +70,14 @@ idempotente en `~/.config/yazi/` mediante `make shell`, `make hyprland` o
 | `<C-l>` | Ir a una ruta (interactivo) |
 | `<A-Left>` / `<A-Right>` | Atrás / Adelante en el historial |
 | `<A-Up>` | Subir a la carpeta padre |
+| `l` | Entrar en carpeta o abrir archivo (`smart-enter`; `l` reasignada) |
 
 ### Búsqueda y filtros
 
 | Atajo | Acción |
 | :--- | :--- |
-| `<C-p>` | Buscar y saltar con `fzf` |
-| `<C-g>` | Saltar a carpeta frecuente con `zoxide` |
+| `z` / `<C-p>` | Buscar y saltar con `fzf` (plugin integrado) |
+| `Z` / `<C-g>` | Saltar a carpeta frecuente con `zoxide` (plugin integrado) |
 | `<C-f>` | Buscar dentro de PDFs y documentos (`rga` / `ripgrep-all`) |
 | `F` | Filtro inteligente (`smart-filter`: auto-entra si queda una carpeta única) |
 
@@ -128,7 +135,7 @@ idempotente en `~/.config/yazi/` mediante `make shell`, `make hyprland` o
 
 | Atajo | Acción |
 | :--- | :--- |
-| `h` / `j` / `k` / `l` o flechas | Salir / bajar / subir / entrar |
+| `h` / `j` / `k` / flechas | Salir / bajar / subir / entrar (`→` = `enter`; `l` usa `smart-enter`) |
 | `g g` / `G` | Ir al primero / último elemento |
 | `<Space>` / `v` / `V` | Marcar elemento / modo visual / invertir o limpiar selección |
 | `o` / `O` / `<Enter>` | Abrir / abrir interactivo |
@@ -190,8 +197,13 @@ Todos provienen de `yazi-rs/plugins` y se fijan por `rev`/`hash`:
 - `mount`, `chmod`, `smart-paste`
 - `full-border`, `smart-filter`, `toggle-pane`
 - `git`, `diff`, `vcs-files`, `mime-ext`
-- `piper`, `zoom`
-- *(Integrado en Yazi 26.9.1)* `trash`
+- `piper`, `zoom`, `smart-enter`
+
+Además, Yazi 26.9.1 incluye **plugins integrados** (preset, no van en
+`package.toml` ni necesitan `ya pkg`): `fzf`, `zoxide`, `trash` y los que usa
+internamente (previewers, `dds`, `clipboard`, etc.). Por eso `z`/`<C-p>`
+(`fzf`), `Z`/`<C-g>` (`zoxide`) y `g t` (papelera) funcionan sin instalación
+extra; solo requieren los binarios `fzf` y `zoxide` en `PATH` (ambos presentes).
 
 No se instalan `compress` ni `rclone` porque requieren Yazi nightly y esta
 estación usa la rama estable (`26.9.1`). En `shell/yazi/init.lua`, `full-border`,
@@ -203,7 +215,7 @@ arranque si faltara algún plugin.
 ## 8. Flujos de trabajo rápidos
 
 ### Revisar cambios de un repositorio Git
-1. Abrí el repo (`Super+E` o `z`/`<C-g>`): el estado aparece en cada fila.
+1. Abrí el repo (`Super+Y` o `z`/`<C-g>`): el estado aparece en cada fila.
 2. Pulsá `g s` para listar solo archivos modificados / untracked.
 3. Para comparar dos archivos: marcá uno con `<Space>`, posicionate en el otro
    y pulsá `<A-d>` (el diff `-Naur` queda en el portapapeles).

@@ -58,5 +58,10 @@ use = "yazi-rs/plugins:zoom"
 rev = "67cefda"
 hash = "558bbb58e3dd36d488280a8f10e7b904"
 
+[[plugin.deps]]
+use = "yazi-rs/plugins:smart-enter"
+rev = "67cefda"
+hash = "187cc58ba7ac3befd49c342129e6f1b6"
+
 [flavor]
 deps = []

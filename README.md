@@ -231,7 +231,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 | `Super+A` | **Overview / selector visual de ventanas y workspaces** (tarjetas en Rofi 2.0); dentro: escribir filtra, `Alt+T` trae, `Alt+N` mueve de monitor, `Alt+M` alterna flotante, `Alt+X` maximiza, `Ctrl+X` cierra, `Alt+W` cambia Workspaces/Recientes y `Alt+E` muestra vacíos |
 | `Super+F1` | **Cheatsheet interactivo** con todos los atajos activos (teclado + mouse) |
 | `Super+Return` / `Super+Shift+Return` | Terminal (`kitty`) / terminal con sesión `tmux` persistente |
-| `Super+B` / `Super+E` (`Super+Y`) / `Super+Shift+F` | Navegador predeterminado (`firefox`) / archivos (`yazi` TUI) / respaldo (`nautilus`) |
+| `Super+B` / `Super+Y` / `Super+E` (`Super+Shift+F`) | Navegador predeterminado (`firefox`) / Yazi TUI / Nautilus (respaldo gráfico) |
 | `Super+C` | Editor de código predeterminado (`zed`, con respaldo `code` y `nvim` en Kitty) |
 | `Super+Shift+S` / `Super+Ctrl+S` | Mostrar/ocultar terminal flotante (scratchpad) / enviar ventana al scratchpad |
 | `Super+Q` / `Super+F` / `Super+M` / `Super+S` | Cerrar / pantalla completa / maximizar / alternar flotante |
