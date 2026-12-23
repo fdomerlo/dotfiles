@@ -383,7 +383,7 @@ cmd_remove() {
     rm -f "$desktop_file" "$ICON_DIR/$slug.png"
     remove_hypr_rule_block "$slug"
     if [ "$purge" -eq 1 ] && [ -d "$PROFILE_ROOT/$slug" ]; then
-        rm -rf "$PROFILE_ROOT/$slug"
+        rm -rf "${PROFILE_ROOT:?}/${slug:?}"
     fi
 
     refresh_desktop_db

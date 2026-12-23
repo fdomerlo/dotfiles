@@ -370,6 +370,80 @@ if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
     check_skills_dir "Antigravity IDE" "$HOME/.gemini/antigravity/skills"
 fi
 
+check_t3_mcp() {
+    local label="$1"
+    local cfg_file="$2"
+    local mode="$3" # antigravity | zed
+    echo -n "MCP 't3' ($label): "
+    if [ ! -f "$cfg_file" ]; then
+        check_optional "No encontrado ($cfg_file; ejecuta 'make devai')"
+        return 0
+    fi
+    if ! command -v python3 >/dev/null 2>&1; then
+        check_optional "python3 no disponible para validar $cfg_file"
+        return 0
+    fi
+    if python3 - "$cfg_file" "$mode" <<'PY' >/dev/null 2>&1
+import json, re, sys
+path, mode = sys.argv[1], sys.argv[2]
+def strip_jsonc(text):
+    out, i, n, in_str, esc = [], 0, len(text), False, False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if esc: esc = False
+            elif c == "\\": esc = True
+            elif c == '"': in_str = False
+            i += 1
+        elif c == '"':
+            in_str = True; out.append(c); i += 1
+        elif c == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n": i += 1
+        elif c == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"): i += 1
+            i += 2
+        else:
+            out.append(c); i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+raw = open(path, encoding="utf-8").read().strip()
+if not raw:
+    sys.exit(1)
+try:
+    data = json.loads(raw)
+except json.JSONDecodeError:
+    if mode != "zed":
+        sys.exit(1)
+    data = json.loads(strip_jsonc(raw))
+if not isinstance(data, dict):
+    sys.exit(1)
+if mode == "antigravity":
+    ok = (data.get("mcpServers") or {}).get("t3") == {"command": "t3", "args": ["mcp"]}
+elif mode == "zed":
+    ok = (data.get("context_servers") or {}).get("t3") == {"command": {"path": "t3", "args": ["mcp"]}}
+else:
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+    then
+        check_status 0 "Registrado ($cfg_file)"
+    else
+        check_optional "No registrado o difiere en $cfg_file (ejecuta 'make devai')"
+    fi
+}
+
+if [ -d "$HOME/.gemini/config" ] || command -v agy &>/dev/null || [ -x "$HOME/.local/bin/agy" ]; then
+    check_t3_mcp "Antigravity CLI" "$HOME/.gemini/config/mcp_config.json" "antigravity"
+fi
+if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+    check_t3_mcp "Antigravity IDE" "$HOME/.gemini/antigravity/mcp_config.json" "antigravity"
+fi
+if command -v zed &>/dev/null || [ -x "$HOME/.local/bin/zed" ] || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/zed" ]; then
+    check_t3_mcp "Zed" "${XDG_CONFIG_HOME:-$HOME/.config}/zed/settings.json" "zed"
+fi
+
 echo -n "Acciones IA de Hyprland (ai.sh): "
 if [ -x "$HOME/.config/hypr/scripts/ai.sh" ]; then
     check_status 0 "Presente"

@@ -208,9 +208,11 @@ if (( $+functions[compdef] )); then
       'refresh:Re-enlaza configs de Hyprland y recarga la sesión'
       'sync:git pull --ff-only en ~/.dotfiles y refresco de sesión'
       'clean:Limpieza estándar o profunda (--deep)'
+      'memory:Estado de zRAM, swap y sysctls (sin root)'
       'theme:Cambia o consulta el modo visual (dark / light)'
       'webapp:Gestiona Web Apps/PWAs en Chrome'
       'ai:Atajos y configuración del asistente IA'
+      'yazi:Estado de Yazi (versión, plugins, previews, MIME y portal)'
       'help:Muestra la ayuda de devctl'
     )
 
