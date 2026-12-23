@@ -73,10 +73,16 @@ Los grupos en `which-key` aparecen al presionar `<Space>`:
 
 ### Explorador de archivos (`neo-tree.nvim`)
 
+Al abrir una carpeta (`nvim .` o modo **Dev** desde Yazi), el árbol lateral se
+abre automáticamente junto al área de edición, con pestañas en la barra superior
+(**Archivos** · **Buffers** · **Git**) clicables o navegables con `<` / `>`.
+
 | Atajo | Acción |
 | :--- | :--- |
 | `<C-b>` / `<Space>e` | Abrir/cerrar árbol lateral de archivos |
 | `<Space>ag` | Abrir/cerrar panel `git_status` en Neo-tree |
+| `<` / `>` (en el árbol) | Cambiar entre pestañas Archivos, Buffers y Git |
+| `D` (en el árbol) | Abrir diff lado a lado (`DiffviewOpen`) del archivo o repo |
 | Dentro del árbol: `a`, `d`, `r`, `c`, `x`, `p`, `H` | Crear, borrar, renombrar, copiar, cortar, pegar, alternar ocultos |
 
 ### Búsqueda y navegación (`telescope.nvim`)
@@ -159,10 +165,11 @@ Podés gestionar o sumar servidores en vivo con `:Mason`.
 - **Formateo al guardar:** activo con `lsp_format = "never"` (solo corre si el formateador dedicado está instalado: `stylua`, `shfmt`, `ruff_format`/`black`, `prettierd`/`prettier`, `gofmt`), evitando diffs masivos inesperados.
 - **Linting:** `shellcheck` automático en archivos `sh`/`bash` al abrir, guardar y salir de Insert (si `shellcheck` está en `PATH`).
 
-### Resaltado y sintaxis (`nvim-treesitter`)
-Parsers preinstalados: `bash`, `c`, `diff`, `html`, `javascript`, `json`, `lua`,
-`luadoc`, `markdown`, `markdown_inline`, `python`, `query`, `regex`, `toml`,
-`vim`, `vimdoc`, `yaml` (`auto_install = true`).
+### Resaltado y sintaxis (treesitter nativo de Neovim)
+Sin plugin `nvim-treesitter` ni `tree-sitter-cli` (para evitar dependencias de
+Node). Neovim incluye y activa de forma nativa los parsers integrados (`c`,
+`diff`, `lua`, `markdown`, `markdown_inline`, `query`, `vim`, `vimdoc`), y usa
+el resaltado de sintaxis integrado de Vim para el resto de los lenguajes.
 
 ---
 
@@ -218,7 +225,6 @@ Parsers preinstalados: `bash`, `c`, `diff`, `html`, `javascript`, `json`, `lua`,
 | `lua/plugins/colorscheme.lua` | Paletas `init-hud` / `init-hud-light` sobre `tokyonight` |
 | `lua/plugins/lsp.lua` | Mason, `mason-lspconfig` condicional, atajos LSP y `vim.diagnostic.jump` |
 | `lua/plugins/completion.lua` | `nvim-cmp` + `LuaSnip` |
-| `lua/plugins/treesitter.lua` | Parsers y resaltado/indentación |
 | `lua/plugins/formatting.lua` | `conform.nvim` y `nvim-lint` (`shellcheck`) |
 | `lua/plugins/git.lua` | `diffview.nvim` y `neogit` |
 | `lua/plugins/ide.lua` | `trouble.nvim` (diagnósticos, símbolos, quickfix) |

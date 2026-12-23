@@ -16,6 +16,21 @@ return {
         globalstatus = true,
         component_separators = { left = "|", right = "|" },
         section_separators = { left = "", right = "" },
+        disabled_filetypes = {
+          winbar = {
+            "neo-tree",
+            "Trouble",
+            "qf",
+            "help",
+            "grug-far",
+            "dap-repl",
+            "dapui_console",
+            "dapui_scopes",
+            "dapui_breakpoints",
+            "dapui_stacks",
+            "dapui_watches",
+          },
+        },
       },
       sections = {
         lualine_a = { "mode" },
@@ -24,6 +39,20 @@ return {
         lualine_x = { "encoding", "fileformat", "filetype" },
         lualine_y = { "progress" },
         lualine_z = { "location" },
+      },
+      winbar = {
+        lualine_c = {
+          {
+            function()
+              local ok, navic = pcall(require, "nvim-navic")
+              return ok and navic.get_location() or ""
+            end,
+            cond = function()
+              local ok, navic = pcall(require, "nvim-navic")
+              return ok and navic.is_available()
+            end,
+          },
+        },
       },
     },
   },
@@ -101,10 +130,13 @@ return {
         { "<leader>a", group = "Agente" },
         { "<leader>b", group = "Buffers" },
         { "<leader>c", group = "Código" },
+        { "<leader>d", group = "Debug" },
         { "<leader>f", group = "Buscar" },
         { "<leader>g", group = "Git" },
         { "<leader>h", group = "Hunks" },
+        { "<leader>p", group = "Sesión" },
         { "<leader>s", group = "Splits" },
+        { "<leader>t", group = "Terminal" },
         { "<leader>x", group = "Diagnósticos" },
       },
     },

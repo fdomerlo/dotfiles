@@ -44,11 +44,11 @@ edit = [
     { run = "sh -c 'exec kitty --class=nano --title=nano -- nano \"$@\"' -- %s", desc = "nano", orphan = true },
 ]
 # Carpetas: openers extra para abrir una terminal (Kitty) o un entorno dev
-# persistente (tmux con nvim + agy) en el directorio elegido. Se combina con
+# persistente (tmux con agy + nvim) en el directorio elegido. Se combina con
 # `edit` en la regla `folder/*`, por lo que aparece en F4 sin cambiar la
 # apertura por defecto (Zed).
 dir = [
-    { run = "sh -c 'exec \"$HOME/.config/yazi/yazi-actions.sh\" open-dev \"$1\"' -- %s", desc = "Dev (tmux: nvim + agy)", orphan = true },
+    { run = "sh -c 'exec \"$HOME/.config/yazi/yazi-actions.sh\" open-dev \"$1\"' -- %s", desc = "Dev (tmux: agy + nvim)", orphan = true },
     { run = "sh -c 'exec \"$HOME/.config/yazi/yazi-actions.sh\" open-terminal \"$1\"' -- %s", desc = "Kitty (terminal)", orphan = true },
 ]
 # Reproducción y apertura delegadas a visores nativos Wayland (zathura, imv) y xdg-open.

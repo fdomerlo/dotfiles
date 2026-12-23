@@ -48,19 +48,25 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local lint = require("lint")
-      local linters = {}
-      if vim.fn.executable("shellcheck") == 1 then
-        linters.sh = { "shellcheck" }
-        linters.bash = { "shellcheck" }
+      local function active_linters(ft)
+        local list = {}
+        if (ft == "sh" or ft == "bash") and vim.fn.executable("shellcheck") == 1 then
+          table.insert(list, "shellcheck")
+        elseif ft == "python" and vim.fn.executable("ruff") == 1 then
+          table.insert(list, "ruff")
+        end
+        return list
       end
-      lint.linters_by_ft = linters
 
       local grp = vim.api.nvim_create_augroup("UserLint", { clear = true })
       vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
         group = grp,
         callback = function()
-          if vim.bo.modifiable and vim.bo.buftype == "" and linters[vim.bo.filetype] then
-            lint.try_lint()
+          if vim.bo.modifiable and vim.bo.buftype == "" then
+            local linters = active_linters(vim.bo.filetype)
+            if #linters > 0 then
+              lint.try_lint(linters)
+            end
           end
         end,
       })

@@ -4,6 +4,29 @@ return {
     cmd = "Telescope",
     dependencies = {
       "nvim-lua/plenary.nvim",
+      {
+        "nvim-telescope/telescope-fzf-native.nvim",
+        build = "make",
+        cond = function()
+          return vim.fn.executable("make") == 1 and vim.fn.executable("gcc") == 1
+        end,
+      },
+      {
+        "nvim-telescope/telescope-ui-select.nvim",
+        init = function()
+          -- Intercepta vim.ui.select de forma diferida para que <leader>ca use Telescope
+          -- incluso antes de abrir :Telescope manualmente.
+          local orig_select = vim.ui.select
+          vim.ui.select = function(...)
+            vim.ui.select = orig_select
+            local ok_tel, telescope = pcall(require, "telescope")
+            if ok_tel then
+              pcall(telescope.load_extension, "ui-select")
+            end
+            return vim.ui.select(...)
+          end
+        end,
+      },
     },
     keys = {
       { "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Buscar archivos" },
@@ -17,6 +40,12 @@ return {
     },
     config = function()
       local telescope = require("telescope")
+      local themes_ok, themes = pcall(require, "telescope.themes")
+      local extensions = {}
+      if themes_ok then
+        extensions["ui-select"] = { themes.get_dropdown({}) }
+      end
+
       telescope.setup({
         defaults = {
           prompt_prefix = "   ",
@@ -31,7 +60,11 @@ return {
           },
           file_ignore_patterns = { "node_modules", ".git/", "__pycache__" },
         },
+        extensions = extensions,
       })
+
+      pcall(telescope.load_extension, "fzf")
+      pcall(telescope.load_extension, "ui-select")
     end,
   },
 }

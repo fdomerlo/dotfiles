@@ -241,7 +241,7 @@ cmd_open_dev() {
     target="$(readlink -f "$target" 2>/dev/null || printf '%s' "$target")"
 
     if ! command -v tmux >/dev/null 2>&1; then
-        notify -u critical "Dev (nvim + agy)" "Falta tmux para abrir la sesión persistente."
+        notify -u critical "Dev (agy + nvim)" "Falta tmux para abrir la sesión persistente."
         exit 1
     fi
 
@@ -252,26 +252,26 @@ cmd_open_dev() {
     [ -n "$session" ] || session="dev"
 
     if ! tmux has-session -t "=$session" 2>/dev/null; then
-        local nvim_bin="" agy_bin="" nvim_cmd agy_cmd pane_id
+        local nvim_bin="" agy_bin="" nvim_cmd agy_cmd agy_pane
         [ -x "$HOME/.local/bin/nvim" ] && nvim_bin="$HOME/.local/bin/nvim"
         [ -z "$nvim_bin" ] && nvim_bin="$(command -v nvim || true)"
         [ -x "$HOME/.local/bin/agy" ] && agy_bin="$HOME/.local/bin/agy"
         [ -z "$agy_bin" ] && agy_bin="$(command -v agy || true)"
 
-        if [ -n "$nvim_bin" ]; then
-            printf -v nvim_cmd '%q .' "$nvim_bin"
-        else
-            printf -v nvim_cmd '%q' "${SHELL:-bash}"
-        fi
         if [ -n "$agy_bin" ]; then
             printf -v agy_cmd '%q' "$agy_bin"
         else
             printf -v agy_cmd '%q' "${SHELL:-bash}"
         fi
+        if [ -n "$nvim_bin" ]; then
+            printf -v nvim_cmd '%q .' "$nvim_bin"
+        else
+            printf -v nvim_cmd '%q' "${SHELL:-bash}"
+        fi
 
-        pane_id="$(tmux new-session -d -P -F '#{pane_id}' -s "$session" -c "$target" "$nvim_cmd")"
-        tmux split-window -h -l 35% -t "$pane_id" -c "$target" "$agy_cmd"
-        tmux select-pane -t "$pane_id"
+        agy_pane="$(tmux new-session -d -P -F '#{pane_id}' -s "$session" -c "$target" "$agy_cmd")"
+        tmux split-window -h -l 65% -t "$agy_pane" -c "$target" "$nvim_cmd"
+        tmux select-pane -t "$agy_pane"
     fi
 
     setsid kitty --directory "$target" --class=dev --title="dev · $session" -- tmux attach-session -t "=$session" >/dev/null 2>&1 </dev/null &

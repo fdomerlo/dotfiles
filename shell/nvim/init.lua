@@ -11,6 +11,7 @@ require("config.options")
 require("config.keymaps")
 require("config.autocmds")
 require("config.agent")
+require("config.ide_layout")
 
 -- Bootstrap de lazy.nvim (gestor de plugins declarativo y veloz)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

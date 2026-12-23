@@ -837,7 +837,7 @@ La configuración documentada define:
 | Tipo de elemento | Comportamiento |
 |---|---|
 | Carpetas (`folder/*`) | Zed como primer opener de `edit` |
-| Carpetas con `F4` | Neovim, VS Code, nano, Dev (tmux: nvim + agy), Kitty y `xdg-open` |
+| Carpetas con `F4` | Neovim, VS Code, nano, Dev (tmux: agy + nvim), Kitty y `xdg-open` |
 | PDF | Zathura o aplicación del sistema |
 | Imágenes | imv para Wayland, Swappy para anotar o aplicación del sistema |
 | Otros | `xdg-open` y opción de revelar carpeta contenedora |
