@@ -4,7 +4,7 @@
 #
 # Diseñado para Hyprland (Fuzzel dmenu + kitty), sin daemons permanentes.
 # Explora *.conf dentro de ${VMS_DIR:-$HOME/VMs} y permite iniciar, conectar,
-# apagar (ACPI o --kill), gestionar snapshots, crear VMs con quickget,
+# apagar (ACPI o --kill), gestionar snapshots, crear VMs con quickget o desde .iso,
 # importar discos existentes (.qcow2/.img) o editar la configuración.
 #
 # Uso:
@@ -14,6 +14,7 @@ set -euo pipefail
 
 VMS_DIR="${VMS_DIR:-$HOME/VMs}"
 PROMPT_PREFIX="${VM_PROMPT_PREFIX:-VMs}"
+VIRTIO_WIN_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -271,6 +272,7 @@ pick_disk_in_home() {
 
 write_quickemu_conf() {
     local conf_file="$1" guest_os="$2" boot_mode="$3" disk_path="$4" tpm_mode="$5"
+    local disk_size="${6:-}" ram="${7:-}" iso_path="${8:-}" fixed_iso="${9:-}"
     local quickemu_bin
     quickemu_bin="$(command -v quickemu || printf '/usr/bin/quickemu')"
 
@@ -283,9 +285,459 @@ write_quickemu_conf() {
             printf 'tpm="on"\n'
             printf 'secureboot="off"\n'
         fi
+        if [ -n "$disk_size" ]; then
+            printf 'disk_size="%s"\n' "$disk_size"
+        fi
+        if [ -n "$ram" ]; then
+            printf 'ram="%s"\n' "$ram"
+        fi
         printf 'disk_img="%s"\n' "$disk_path"
+        if [ -n "$iso_path" ]; then
+            printf 'iso="%s"\n' "$iso_path"
+        fi
+        if [ -n "$fixed_iso" ]; then
+            printf 'fixed_iso="%s"\n' "$fixed_iso"
+        fi
     } > "$conf_file"
     chmod u+x "$conf_file"
+}
+
+list_isos_in_vms() {
+    [ -d "$VMS_DIR" ] || return 0
+    find "$VMS_DIR" -maxdepth 2 -type f -iname '*.iso' \
+        ! -iname 'virtio-win.iso' ! -iname 'unattended.iso' \
+        -print0 2>/dev/null | LC_ALL=C sort -z
+}
+
+pick_iso_in_home() {
+    local fd_bin
+    fd_bin="$(find_disk_tool || true)"
+    local -a found=()
+
+    if [ -n "$fd_bin" ]; then
+        while IFS= read -r f; do
+            [ -n "$f" ] && found+=("$f")
+        done < <("$fd_bin" --type f --max-depth 5 --exclude '.cache' --exclude '.local/share/Trash' \
+            -e iso . "$HOME" 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+    else
+        while IFS= read -r f; do
+            [ -n "$f" ] && found+=("$f")
+        done < <(find "$HOME" -maxdepth 4 -type f -iname '*.iso' \
+            ! -path '*/.cache/*' ! -path '*/.local/share/Trash/*' 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+    fi
+
+    if [ "${#found[@]}" -eq 0 ]; then
+        notify "Crear VM desde ISO" "No se encontraron archivos .iso en $HOME."
+        return 1
+    fi
+
+    local -a display_opts=()
+    local item
+    for item in "${found[@]}"; do
+        display_opts+=("${item/#$HOME\//~/}")
+    done
+
+    local picked
+    picked="$(dmenu "Elegir ISO en ~: " "${#display_opts[@]}" 64 "${display_opts[@]}")"
+    [ -n "$picked" ] || return 1
+    expand_tilde "$picked"
+}
+
+suggest_vm_name_from_iso() {
+    local iso_file="$1" stem lower
+    stem="$(basename "$iso_file")"
+    stem="${stem%.*}"
+    lower="${stem,,}"
+    if [[ "$lower" =~ win(dows)?[-_.\ ]*10 ]]; then
+        printf 'windows-10\n'
+    elif [[ "$lower" =~ win(dows)?[-_.\ ]*11 ]]; then
+        printf 'windows-11\n'
+    else
+        stem="$(sed -E 's/[^A-Za-z0-9._-]+/-/g; s/^-+//; s/-+$//' <<<"$stem")"
+        printf '%s\n' "${stem:-nueva-vm}"
+    fi
+}
+
+create_from_iso_menu() {
+    mkdir -p "$VMS_DIR"
+
+    local -a isos=() opts=()
+    while IFS= read -r -d '' f; do
+        [ -n "$f" ] && isos+=("$f")
+    done < <(list_isos_in_vms)
+
+    local f rel sz
+    for f in "${isos[@]}"; do
+        rel="${f#"$VMS_DIR"/}"
+        sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+        if [ -n "$sz" ]; then
+            opts+=("󰆧  $rel  [$sz]")
+        else
+            opts+=("󰆧  $rel")
+        fi
+    done
+
+    opts+=(
+        "󰈞  Buscar .iso en $HOME"
+        "󰌌  Escribir ruta del ISO manualmente"
+        "󰁍  Volver"
+    )
+
+    local src_pick="" src_iso=""
+    src_pick="$(dmenu "${PROMPT_PREFIX} · Crear VM desde ISO: " "${#opts[@]}" 64 "${opts[@]}")"
+    [ -n "$src_pick" ] || return 0
+
+    case "$src_pick" in
+        "󰁍 "*)
+            return 0
+            ;;
+        "󰈞 "*)
+            src_iso="$(pick_iso_in_home || true)"
+            [ -n "$src_iso" ] || return 0
+            ;;
+        "󰌌 "*)
+            src_iso="$(dmenu_input "Ruta del ISO (ej. ~/VMs/windows10.iso): " 64)"
+            [ -n "$src_iso" ] || return 0
+            src_iso="$(expand_tilde "$src_iso")"
+            ;;
+        "󰆧 "*)
+            local rel_clean
+            rel_clean="$(sed -E 's/^󰆧  (.*)  \[[^]]*\]$/\1/; s/^󰆧  //' <<<"$src_pick")"
+            src_iso="$VMS_DIR/$rel_clean"
+            ;;
+    esac
+
+    if [ ! -f "$src_iso" ]; then
+        notify -u critical "Crear VM desde ISO" "No existe el archivo: $src_iso"
+        return 0
+    fi
+
+    local suggested vmname=""
+    suggested="$(suggest_vm_name_from_iso "$src_iso")"
+
+    while true; do
+        local name_choice
+        name_choice="$(dmenu "Nombre de la VM: " 3 52 \
+            "󰄬  Usar: $suggested" \
+            "󰌌  Escribir otro nombre" \
+            "󰁍  Cancelar")"
+        [ -n "$name_choice" ] || return 0
+        case "$name_choice" in
+            "󰄬 "*) vmname="$suggested" ;;
+            "󰌌 "*)
+                vmname="$(dmenu_input "Nombre para el .conf (sin espacios): " 48)"
+                [ -n "$vmname" ] || return 0
+                vmname="${vmname%.conf}"
+                vmname="${vmname// /-}"
+                ;;
+            *) return 0 ;;
+        esac
+
+        if [[ ! "$vmname" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            notify -u critical "Crear VM desde ISO" "Nombre inválido: '$vmname' (usá letras, números, '-', '_' o '.')."
+            continue
+        fi
+
+        local target_conf="$VMS_DIR/$vmname.conf"
+        if [ -e "$target_conf" ]; then
+            local ov_choice
+            ov_choice="$(dmenu "$vmname.conf ya existe: " 3 50 \
+                "󰒓  Sobrescribir $vmname.conf" \
+                "󰌌  Elegir otro nombre" \
+                "󰁍  Cancelar")"
+            case "$ov_choice" in
+                "󰒓 "*) break ;;
+                "󰌌 "*) suggested="$vmname"; continue ;;
+                *) return 0 ;;
+            esac
+        else
+            break
+        fi
+    done
+
+    local os_choice guest_os="linux" tpm_mode="off" need_virtio=0 win_ver="w10"
+    os_choice="$(dmenu "Sistema operativo ($vmname): " 5 60 \
+        "󰍲  Windows 10 (VirtIO + disco 64G)" \
+        "󰍲  Windows 11 (VirtIO + TPM + disco 64G)" \
+        "󰍲  Windows sin drivers VirtIO (IDE compatibilidad)" \
+        "󰌽  Linux (Ubuntu / Debian / Fedora / Arch)" \
+        "󰁍  Cancelar")"
+    [ -n "$os_choice" ] || return 0
+
+    case "$os_choice" in
+        "󰍲  Windows 10"*)
+            guest_os="windows"
+            need_virtio=1
+            win_ver="w10"
+            ;;
+        "󰍲  Windows 11"*)
+            guest_os="windows"
+            tpm_mode="on"
+            need_virtio=1
+            win_ver="w11"
+            ;;
+        "󰍲  Windows sin drivers VirtIO"*)
+            guest_os="windows-server"
+            win_ver="w10"
+            ;;
+        "󰌽  Linux"*)
+            guest_os="linux"
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+
+    local size_choice disk_size="32G"
+    if [ "$guest_os" = "windows" ] || [ "$guest_os" = "windows-server" ]; then
+        size_choice="$(dmenu "Tamaño del disco ($vmname): " 6 52 \
+            "󰋊  64G (recomendado para Windows)" \
+            "󰋊  48G" \
+            "󰋊  80G" \
+            "󰋊  120G" \
+            "󰌌  Escribir otro tamaño (ej. 50G)" \
+            "󰁍  Cancelar")"
+    else
+        size_choice="$(dmenu "Tamaño del disco ($vmname): " 6 52 \
+            "󰋊  32G (recomendado para Linux)" \
+            "󰋊  20G" \
+            "󰋊  48G" \
+            "󰋊  64G" \
+            "󰌌  Escribir otro tamaño (ej. 40G)" \
+            "󰁍  Cancelar")"
+    fi
+    [ -n "$size_choice" ] || return 0
+
+    case "$size_choice" in
+        "󰁍 "*) return 0 ;;
+        "󰌌 "*)
+            disk_size="$(dmenu_input "Tamaño del disco (ej. 64G, 100G): " 44)"
+            disk_size="${disk_size^^}"
+            disk_size="${disk_size//[[:space:]]/}"
+            if [[ ! "$disk_size" =~ ^[0-9]+[GMK]$ ]]; then
+                notify -u critical "Crear VM desde ISO" "Tamaño inválido: '$disk_size' (usá ej. 64G)."
+                return 0
+            fi
+            ;;
+        *)
+            disk_size="$(awk '{print $2}' <<<"$size_choice")"
+            ;;
+    esac
+
+    local ram_choice ram_size=""
+    if [ "$guest_os" = "windows" ] || [ "$guest_os" = "windows-server" ]; then
+        ram_choice="$(dmenu "Memoria RAM ($vmname): " 6 50 \
+            "󰒓  4G (mínimo recomendado Windows)" \
+            "󰒓  6G" \
+            "󰒓  8G" \
+            "󰒓  Auto (definida por Quickemu)" \
+            "󰌌  Escribir otro valor (ej. 5G)" \
+            "󰁍  Cancelar")"
+    else
+        ram_choice="$(dmenu "Memoria RAM ($vmname): " 6 50 \
+            "󰒓  Auto (definida por Quickemu)" \
+            "󰒓  2G" \
+            "󰒓  4G" \
+            "󰒓  6G" \
+            "󰌌  Escribir otro valor (ej. 8G)" \
+            "󰁍  Cancelar")"
+    fi
+    [ -n "$ram_choice" ] || return 0
+
+    case "$ram_choice" in
+        "󰁍 "*) return 0 ;;
+        "󰒓  Auto"*) ram_size="" ;;
+        "󰌌 "*)
+            ram_size="$(dmenu_input "RAM (ej. 4G, 6G, 4096M): " 44)"
+            ram_size="${ram_size^^}"
+            ram_size="${ram_size//[[:space:]]/}"
+            if [[ ! "$ram_size" =~ ^[0-9]+[GM]$ ]]; then
+                notify -u critical "Crear VM desde ISO" "RAM inválida: '$ram_size' (usá ej. 4G)."
+                return 0
+            fi
+            ;;
+        *)
+            ram_size="$(awk '{print $2}' <<<"$ram_choice")"
+            ;;
+    esac
+
+    local boot_choice boot_mode="efi"
+    boot_choice="$(dmenu "Modo de arranque ($vmname): " 3 56 \
+        "󰒓  UEFI (recomendado)" \
+        "󰒓  Legacy BIOS (ISOs / sistemas antiguos)" \
+        "󰁍  Cancelar")"
+    [ -n "$boot_choice" ] || return 0
+
+    case "$boot_choice" in
+        "󰒓  UEFI"*) boot_mode="efi" ;;
+        "󰒓  Legacy BIOS"*) boot_mode="legacy" ;;
+        *) return 0 ;;
+    esac
+
+    local target_dir="$VMS_DIR/$vmname"
+    local final_disk="$target_dir/disk.qcow2"
+    local target_conf="$VMS_DIR/$vmname.conf"
+    local fixed_iso="" virtio_action="none"
+
+    if [ "$need_virtio" -eq 1 ]; then
+        if [ -f "$target_dir/virtio-win.iso" ]; then
+            fixed_iso="$target_dir/virtio-win.iso"
+            virtio_action="existing"
+        else
+            local -a v_opts=()
+            if [ -f "$VMS_DIR/virtio-win.iso" ]; then
+                v_opts+=("󰄬  Reusar $VMS_DIR/virtio-win.iso")
+            fi
+            v_opts+=(
+                "󰆞  Descargar virtio-win.iso (recomendado)"
+                "󰈙  Sin virtio-win.iso (manual)"
+                "󰁍  Cancelar"
+            )
+            local v_choice
+            v_choice="$(dmenu "Drivers VirtIO para Windows ($vmname): " "${#v_opts[@]}" 58 "${v_opts[@]}")"
+            [ -n "$v_choice" ] || return 0
+            case "$v_choice" in
+                "󰄬 "*)
+                    fixed_iso="$VMS_DIR/virtio-win.iso"
+                    virtio_action="existing"
+                    ;;
+                "󰆞 "*)
+                    fixed_iso="$target_dir/virtio-win.iso"
+                    virtio_action="download"
+                    ;;
+                "󰈙 "*)
+                    fixed_iso=""
+                    virtio_action="none"
+                    ;;
+                *)
+                    return 0
+                    ;;
+            esac
+        fi
+    fi
+
+    local iso_action="keep" final_iso="$src_iso"
+    local src_real target_dir_real dest_iso
+    src_real="$(readlink -f "$src_iso" 2>/dev/null || printf '%s' "$src_iso")"
+    target_dir_real="$(readlink -f "$target_dir" 2>/dev/null || printf '%s' "$target_dir")"
+    dest_iso="$target_dir/$(basename "$src_iso")"
+
+    if [ "$(dirname "$src_real")" != "$target_dir_real" ]; then
+        local loc_choice
+        loc_choice="$(dmenu "Ubicación de la ISO: " 4 62 \
+            "󰌷  Usar en su ruta actual (sin mover ni copiar)" \
+            "󰉋  Mover a $vmname/$(basename "$src_iso")" \
+            "󰆏  Copiar a $vmname/$(basename "$src_iso")" \
+            "󰁍  Cancelar")"
+        [ -n "$loc_choice" ] || return 0
+
+        case "$loc_choice" in
+            "󰌷 "*)
+                iso_action="keep"
+                final_iso="$src_iso"
+                ;;
+            "󰉋 "*)
+                if [ -e "$dest_iso" ]; then
+                    notify -u critical "Crear VM desde ISO" "Ya existe $dest_iso"
+                    return 0
+                fi
+                iso_action="move"
+                final_iso="$dest_iso"
+                ;;
+            "󰆏 "*)
+                if [ -e "$dest_iso" ]; then
+                    notify -u critical "Crear VM desde ISO" "Ya existe $dest_iso"
+                    return 0
+                fi
+                iso_action="copy"
+                final_iso="$dest_iso"
+                ;;
+            *)
+                return 0
+                ;;
+        esac
+    fi
+
+    if [ "$iso_action" = "copy" ] || [ "$virtio_action" = "download" ]; then
+        command -v kitty >/dev/null 2>&1 || die "No se encontró kitty para mostrar progreso."
+        local self
+        self="$(readlink -f "${BASH_SOURCE[0]}")"
+        setsid kitty --title "Crear VM · $vmname" -- bash -c '
+            set -uo pipefail
+            src_iso="$1" final_iso="$2" iso_action="$3" target_dir="$4"
+            virtio_action="$5" virtio_url="$6" fixed_iso="$7"
+            conf="$8" self="$9" gos="${10}" bmode="${11}"
+            disk_img="${12}" tmode="${13}" dsize="${14}" ram="${15}"
+            vname="${16}" win_ver="${17}"
+
+            finish() {
+                local rc=$?
+                if [ "$rc" -ne 0 ]; then
+                    printf "\n\033[1;31m✘ Error (código %s). No se modificó %s.\033[0m\n" "$rc" "$conf"
+                    command -v notify-send >/dev/null 2>&1 && \
+                        notify-send -u critical -a "VMs · Quickemu" "Error creando VM: $vname" "Revisá la terminal." 2>/dev/null || true
+                fi
+                printf "\nPresioná cualquier tecla para cerrar..."
+                read -rn1 -s _
+                exit "$rc"
+            }
+            trap finish EXIT
+            set -e
+
+            mkdir -p "$target_dir"
+
+            if [ "$iso_action" = "copy" ]; then
+                printf "==> Copiando ISO a %s...\n" "$final_iso"
+                cp --reflink=auto -v "$src_iso" "$final_iso"
+            elif [ "$iso_action" = "move" ]; then
+                printf "==> Moviendo ISO a %s...\n" "$final_iso"
+                mv -v "$src_iso" "$final_iso"
+            fi
+
+            if [ "$virtio_action" = "download" ]; then
+                printf "\n==> Descargando virtio-win.iso...\n"
+                tmp_virtio="${fixed_iso}.part"
+                if command -v curl >/dev/null 2>&1; then
+                    curl -fL --progress-bar -o "$tmp_virtio" "$virtio_url"
+                elif command -v wget >/dev/null 2>&1; then
+                    wget -O "$tmp_virtio" "$virtio_url"
+                else
+                    printf "ERROR: No se encontró curl ni wget para descargar virtio-win.iso.\n" >&2
+                    exit 1
+                fi
+                mv -f "$tmp_virtio" "$fixed_iso"
+            fi
+
+            "$self" __write-conf "$conf" "$gos" "$bmode" "$disk_img" "$tmode" "$dsize" "$ram" "$final_iso" "$fixed_iso"
+            command -v notify-send >/dev/null 2>&1 && \
+                notify-send -a "VMs · Quickemu" "VM creada: $vname" "$conf ($dsize · $bmode)" 2>/dev/null || true
+
+            printf "\n\033[1;32m✔ VM creada: %s\033[0m\n" "$conf"
+            printf "  Arrancar: quickemu --vm %q\n" "$conf"
+            if [ -n "$fixed_iso" ] && [ "$gos" = "windows" ]; then
+                printf "\n  \033[1;36mNota para instalar Windows:\033[0m\n"
+                printf "  Si no aparece el disco, pulsá \"Cargar controlador\" y elegí:\n"
+                printf "    Disco VirtIO: E:\\viostor\\%s\\amd64  (o E:\\amd64\\%s)\n" "$win_ver" "$win_ver"
+                printf "    Red VirtIO:   E:\\NetKVM\\%s\\amd64\n" "$win_ver"
+            fi
+        ' _ "$src_iso" "$final_iso" "$iso_action" "$target_dir" \
+            "$virtio_action" "$VIRTIO_WIN_URL" "$fixed_iso" \
+            "$target_conf" "$self" "$guest_os" "$boot_mode" \
+            "$final_disk" "$tpm_mode" "$disk_size" "$ram_size" \
+            "$vmname" "$win_ver" >/dev/null 2>&1 </dev/null &
+        notify "Creando VM ($vmname)" "Preparando ISO/drivers en terminal..."
+        exit 0
+    fi
+
+    if [ "$iso_action" = "move" ]; then
+        mkdir -p "$target_dir"
+        mv "$src_iso" "$final_iso"
+    fi
+
+    write_quickemu_conf "$target_conf" "$guest_os" "$boot_mode" "$final_disk" "$tpm_mode" \
+        "$disk_size" "$ram_size" "$final_iso" "$fixed_iso"
+    notify "VM creada: $vmname" "$final_iso ($guest_os · $boot_mode · $disk_size)"
+    menu_vm_actions "$target_conf"
 }
 
 import_disk_menu() {
@@ -684,6 +1136,7 @@ menu_main() {
 
         opts+=(
             "󰐕  Nueva VM (quickget en terminal)"
+            "󰆧  Crear VM desde ISO (.iso)"
             "󰋊  Importar disco existente (.qcow2)"
             "󰉋  Abrir carpeta de VMs ($VMS_DIR)"
         )
@@ -699,6 +1152,9 @@ menu_main() {
             "󰐕 "*)
                 open_quickget_shell
                 exit 0
+                ;;
+            "󰆧 "*)
+                create_from_iso_menu
                 ;;
             "󰋊 "*)
                 import_disk_menu
