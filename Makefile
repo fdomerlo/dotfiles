@@ -23,7 +23,7 @@ help:
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
 	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, go, yazi, lazydocker y sincroniza SSH de GitHub"
-	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Tshark, DBeaver, Bruno, Obsidian, Super Productivity)"
+	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Tshark, DBeaver, Bruno, Obsidian)"
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
 	@echo "  make desktop         - Mantiene GNOME Shell estándar (sin extensiones/extras) y directorios de trabajo"
@@ -153,10 +153,11 @@ shell:
 	@if [ -x /usr/bin/fdfind ]; then ln -sf /usr/bin/fdfind $(HOME)/.local/bin/fd; fi
 	@# Debian instala el wrapper `imv` en /usr/libexec/imv/imv por colisión de nombre con renameutils.
 	@if [ -x /usr/libexec/imv/imv ]; then ln -sf /usr/libexec/imv/imv $(HOME)/.local/bin/imv; fi
-	@# Asociación XDG de visores por defecto (PDF -> Zathura, Imágenes -> imv) si xdg-mime está presente.
+	@# Asociación XDG de visores por defecto (PDF -> Zathura, Imágenes -> imv, Carpetas -> Yazi) si xdg-mime está presente.
 	@if command -v xdg-mime >/dev/null 2>&1; then \
 		xdg-mime default org.pwmt.zathura.desktop application/pdf 2>/dev/null || true; \
 		xdg-mime default imv.desktop image/png image/jpeg image/webp image/gif image/bmp image/svg+xml 2>/dev/null || true; \
+		[ -f $(HOME)/.local/share/applications/yazi.desktop ] && xdg-mime default yazi.desktop inode/directory x-directory/normal 2>/dev/null || true; \
 	fi
 	chmod +x shell/devctl
 	ln -sf $(ROOT_DIR)/shell/devctl $(HOME)/.local/bin/devctl

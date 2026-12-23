@@ -240,6 +240,9 @@ fi
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 fi
+if command -v xdg-mime >/dev/null 2>&1 && [ -f "$HOME/.local/share/applications/yazi.desktop" ]; then
+    xdg-mime default yazi.desktop inode/directory x-directory/normal 2>/dev/null || true
+fi
 
 mkdir -p "$CONFIG_HOME/hypr/wallpapers"
 if [ -f "$HYPR_SRC/wallpapers/default.png" ]; then

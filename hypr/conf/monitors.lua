@@ -1,38 +1,14 @@
--- Layout de monitores.
--- Se usan nombres de conector (no modelo/serie) para no depender del monitor.
--- Si en otra PC los conectores se llaman distinto, ajustar en conf/local.lua.
+-- Layout genérico de monitores (portable entre estaciones).
+-- Los layouts específicos por equipo (orden físico, conectores, escala o
+-- tasas de refresco) van en ~/.config/hypr/conf/local.lua (no versionado).
 --
--- Izquierda: HDMI-A-1
--- Derecha:   HDMI-A-2
+-- Ver salidas conectadas en esta estación con: hyprctl monitors
 --
--- Para intercambiar el orden físico, invertir los nombres de las dos reglas
--- (o intercambiar los cables). Ver salidas disponibles con: hyprctl monitors
---
--- Escala: se deja 1 en todas las salidas.
--- La escala es un zoom lógico por salida; si una salida necesita otro valor,
--- ajustarla en conf/local.lua.
+-- Ejemplo para ~/.config/hypr/conf/local.lua (estación de doble monitor):
+--   hl.monitor({ output = "HDMI-A-1", mode = "preferred", position = "0x0",        scale = 1 })
+--   hl.monitor({ output = "HDMI-A-2", mode = "preferred", position = "auto-right", scale = 1 })
 
-hl.monitor({
-    output   = "HDMI-A-1",
-    mode     = "preferred",
-    position = "0x0",
-    scale    = 1,
-})
-
-hl.monitor({
-    output   = "HDMI-A-2",
-    mode     = "preferred",
-    position = "auto-right",
-    scale    = 1,
-})
-
--- Monitor 24" 1080p (Hexium Ltd. L23, ~92 PPI): usar VGA.
--- Por HDMI el panel aplica overscan (recorta los bordes) y no expone la opción
--- en el OSD, porque su EDID se anuncia como entrada de video CEA-861. Por VGA
--- aparece como DP-1 (la placa lo cuelga de un puente DP→VGA) y se muestra 1:1.
--- No lleva regla propia: el fallback lo deja en escala 1, igual que el resto.
-
--- Fallback para cualquier salida que no tenga una regla explícita.
+-- Fallback genérico para cualquier salida sin regla explícita en local.lua.
 hl.monitor({
     output   = "",
     mode     = "preferred",
