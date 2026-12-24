@@ -606,6 +606,7 @@ git -C ~/.dotfiles stash pop
 | `Super+Y` | Yazi (gestor de archivos principal) |
 | `Super+E` / `Super+Shift+F` | Nautilus (respaldo gráfico) |
 | `Super+C` | Editor (Zed, con fallback a VS Code/Nvim) |
+| `Super+Alt+C` | Notas rápidas (editor flotante `micro`) |
 | `Super+Shift+C` | Calculadora |
 | `Super+Q` / `Super+Ctrl+Q` | Cerrar / matar ventana |
 | `Super+F` / `Super+M` / `Super+S` | Pantalla completa / maximizar / flotante centrado |

@@ -116,6 +116,15 @@ hl.window_rule({
     size   = { "monitor_w * 0.72", "monitor_h * 0.72" },
 })
 
+-- Editor rápido de notas (micro / fallback nvim --clean)
+hl.window_rule({
+    name   = "modal-quick-editor",
+    match  = { class = "^(quick-editor)$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.65", "monitor_h * 0.70" },
+})
+
 -- Scratchpad: terminal flotante en el workspace especial "magic"
 hl.window_rule({
     name      = "scratchpad-magic",

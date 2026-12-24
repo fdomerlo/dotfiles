@@ -13,6 +13,7 @@ local fileManager         = terminal .. " --class=yazi --title=Yazi -- yazi"
 local fallbackFileManager = "nautilus"
 local browser     = scripts .. "/browser.sh"
 local editor      = scripts .. "/editor.sh"
+local quickEditor = scripts .. "/quick-editor.sh"
 
 -- Al pasar de tiling a flotante, ajusta un tamaño proporcional al área útil
 -- del monitor lógico (respetando escala y barras reservadas) y centra la ventana.
@@ -79,6 +80,7 @@ hl.bind(mod .. " + Y", hl.dsp.exec_cmd(fileManager))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd(editor))
+hl.bind(mod .. " + ALT + C", hl.dsp.exec_cmd(quickEditor))
 hl.bind(mod .. " + W", hl.dsp.exec_cmd(scripts .. "/wallpaper.sh --next"))
 
 -- Búsqueda y acciones rápidas

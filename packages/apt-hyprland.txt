@@ -21,6 +21,7 @@ pipewire-audio
 pipewire-pulse
 wireplumber
 kitty
+micro
 chafa
 zathura
 zathura-pdf-poppler
