@@ -5,7 +5,7 @@
 # ==============================================================================
 
 color-link default "#d8f3f8"
-color-link comment "italic #5c8291"
+color-link comment "#5c8291"
 
 color-link identifier "#d8f3f8"
 color-link identifier.class "#2de2e6"
@@ -16,10 +16,10 @@ color-link constant "#7ef0f2"
 color-link constant.string "#2ceaa3"
 color-link constant.string.char "#5ef2bc"
 color-link constant.number "#ffb85c"
-color-link constant.bool "bold #ff9e2c"
+color-link constant.bool "#ff9e2c"
 color-link constant.specialChar "#ff9e2c"
 
-color-link statement "bold #2de2e6"
+color-link statement "#2de2e6"
 color-link symbol "#7aa2f7"
 color-link symbol.brackets "#9ebcff"
 color-link symbol.operator "#2de2e6"
@@ -29,34 +29,35 @@ color-link preproc "#7aa2f7"
 color-link preproc.shebang "#5c8291"
 
 color-link type "#9ebcff"
-color-link type.keyword "bold #7aa2f7"
+color-link type.keyword "#7aa2f7"
 
 color-link special "#ff9e2c"
 color-link underlined "underline #2de2e6"
-color-link error "bold #ff5c75"
-color-link todo "bold #071017,#ff9e2c"
+color-link error "#ff5c75"
+color-link todo "#071017,#ff9e2c"
 
 # Interfaz HUD
 color-link statusline "#2de2e6,#0d1e2a"
 color-link statusline.inactive "#5c8291,#071017"
 color-link statusline.suggestions "#d8f3f8,#0d1e2a"
 color-link tabbar "#5c8291,#071017"
-color-link tabbar.active "bold #ff9e2c,#0d1e2a"
+color-link tabbar.active "#ff9e2c,#0d1e2a"
 
 color-link line-number "#5c8291"
-color-link current-line-number "bold #2de2e6,#0d1e2a"
-color-link cursor-line ",#0d1e2a"
-color-link color-column ",#0d1e2a"
+color-link current-line-number "#2de2e6,#0d1e2a"
+# En micro, cursor-line y color-column reciben un solo color (sin coma) como fondo.
+color-link cursor-line "#0d1e2a"
+color-link color-column "#0d1e2a"
 color-link indent-char "#1b4254"
 color-link divider "#1b4254"
 color-link scrollbar "#2de2e6"
 
 color-link selection "#d8f3f8,#168794"
-color-link hlsearch "bold #071017,#ff9e2c"
-color-link match-brace "bold #071017,#2de2e6"
+color-link hlsearch "#071017,#ff9e2c"
+color-link match-brace "#071017,#2de2e6"
 
 color-link message "#2de2e6,#0d1e2a"
-color-link error-message "bold #ff5c75,#0d1e2a"
+color-link error-message "#ff5c75,#0d1e2a"
 color-link trailingws "#071017,#ff2a4b"
 color-link tab-error "#071017,#ff2a4b"
 
