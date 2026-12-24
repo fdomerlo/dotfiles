@@ -1,0 +1,69 @@
+# ==============================================================================
+# Micro - Tema Init-HUD Light (Tactical Daylight HUD)
+# Fondo transparente (hereda #f3f7f9 de Kitty), tinta mineral (#0f212b),
+# acento teal (#00768a), foco ámbar (#b85600) y errores carmesí (#cc193b).
+# ==============================================================================
+
+color-link default "#0f212b"
+color-link comment "italic #4f6f7e"
+
+color-link identifier "#0f212b"
+color-link identifier.class "#005f70"
+color-link identifier.var "#0f212b"
+color-link identifier.macro "#4356b8"
+
+color-link constant "#005f70"
+color-link constant.string "#0b8057"
+color-link constant.string.char "#086b48"
+color-link constant.number "#8f4000"
+color-link constant.bool "bold #b85600"
+color-link constant.specialChar "#b85600"
+
+color-link statement "bold #00768a"
+color-link symbol "#4356b8"
+color-link symbol.brackets "#3647a3"
+color-link symbol.operator "#005f70"
+color-link symbol.tag "#b85600"
+
+color-link preproc "#4356b8"
+color-link preproc.shebang "#4f6f7e"
+
+color-link type "#3647a3"
+color-link type.keyword "bold #4356b8"
+
+color-link special "#b85600"
+color-link underlined "underline #00768a"
+color-link error "bold #cc193b"
+color-link todo "bold #f3f7f9,#b85600"
+
+# Interfaz HUD clara
+color-link statusline "#005f70,#dde6ec"
+color-link statusline.inactive "#4f6f7e,#e8eff3"
+color-link statusline.suggestions "#0f212b,#dde6ec"
+color-link tabbar "#4f6f7e,#e8eff3"
+color-link tabbar.active "bold #b85600,#dde6ec"
+
+color-link line-number "#4f6f7e"
+color-link current-line-number "bold #00768a,#dde6ec"
+color-link cursor-line ",#e3ecf1"
+color-link color-column ",#e8eff3"
+color-link indent-char "#8db2bf"
+color-link divider "#8db2bf"
+color-link scrollbar "#00768a"
+
+color-link selection "#0f212b,#c7e4ec"
+color-link hlsearch "bold #f3f7f9,#b85600"
+color-link match-brace "bold #f3f7f9,#00768a"
+
+color-link message "#005f70,#dde6ec"
+color-link error-message "bold #cc193b,#dde6ec"
+color-link trailingws "#f3f7f9,#cc193b"
+color-link tab-error "#f3f7f9,#cc193b"
+
+# Gutter y Git diff
+color-link gutter-error "#cc193b"
+color-link gutter-warning "#b85600"
+color-link gutter-info "#00768a"
+color-link diff-added "#0b8057"
+color-link diff-modified "#b85600"
+color-link diff-deleted "#cc193b"

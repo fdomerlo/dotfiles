@@ -1,0 +1,69 @@
+# ==============================================================================
+# Micro - Tema Init-HUD (INIT // Tactical Cyber-HUD)
+# Fondo transparente (hereda #071017 @ 0.96 de Kitty), acento cian (#2de2e6),
+# foco ámbar (#ff9e2c), cadenas esmeralda (#2ceaa3) y errores carmesí (#ff2a4b).
+# ==============================================================================
+
+color-link default "#d8f3f8"
+color-link comment "italic #5c8291"
+
+color-link identifier "#d8f3f8"
+color-link identifier.class "#2de2e6"
+color-link identifier.var "#d8f3f8"
+color-link identifier.macro "#7aa2f7"
+
+color-link constant "#7ef0f2"
+color-link constant.string "#2ceaa3"
+color-link constant.string.char "#5ef2bc"
+color-link constant.number "#ffb85c"
+color-link constant.bool "bold #ff9e2c"
+color-link constant.specialChar "#ff9e2c"
+
+color-link statement "bold #2de2e6"
+color-link symbol "#7aa2f7"
+color-link symbol.brackets "#9ebcff"
+color-link symbol.operator "#2de2e6"
+color-link symbol.tag "#ff9e2c"
+
+color-link preproc "#7aa2f7"
+color-link preproc.shebang "#5c8291"
+
+color-link type "#9ebcff"
+color-link type.keyword "bold #7aa2f7"
+
+color-link special "#ff9e2c"
+color-link underlined "underline #2de2e6"
+color-link error "bold #ff5c75"
+color-link todo "bold #071017,#ff9e2c"
+
+# Interfaz HUD
+color-link statusline "#2de2e6,#0d1e2a"
+color-link statusline.inactive "#5c8291,#071017"
+color-link statusline.suggestions "#d8f3f8,#0d1e2a"
+color-link tabbar "#5c8291,#071017"
+color-link tabbar.active "bold #ff9e2c,#0d1e2a"
+
+color-link line-number "#5c8291"
+color-link current-line-number "bold #2de2e6,#0d1e2a"
+color-link cursor-line ",#0d1e2a"
+color-link color-column ",#0d1e2a"
+color-link indent-char "#1b4254"
+color-link divider "#1b4254"
+color-link scrollbar "#2de2e6"
+
+color-link selection "#d8f3f8,#168794"
+color-link hlsearch "bold #071017,#ff9e2c"
+color-link match-brace "bold #071017,#2de2e6"
+
+color-link message "#2de2e6,#0d1e2a"
+color-link error-message "bold #ff5c75,#0d1e2a"
+color-link trailingws "#071017,#ff2a4b"
+color-link tab-error "#071017,#ff2a4b"
+
+# Gutter y Git diff
+color-link gutter-error "#ff2a4b"
+color-link gutter-warning "#ff9e2c"
+color-link gutter-info "#2de2e6"
+color-link diff-added "#2ceaa3"
+color-link diff-modified "#ff9e2c"
+color-link diff-deleted "#ff2a4b"

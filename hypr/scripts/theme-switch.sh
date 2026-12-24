@@ -15,7 +15,7 @@
 #   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
-#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, kitty y GTK
+#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, micro, kitty y GTK
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -119,6 +119,26 @@ sync_yazi_theme() {
     ln -sfn "$src" "$yazi_cfg/theme.toml"
 }
 
+sync_micro_theme() {
+    local theme="$1" mode="$2" fam
+    fam="$(family_for_theme "$theme")"
+    local micro_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/micro"
+    local src="$REPO_DIR/shell/micro/colorschemes/init-hud.micro"
+    if [ -f "$REPO_DIR/shell/micro/colorschemes/${theme}.micro" ]; then
+        src="$REPO_DIR/shell/micro/colorschemes/${theme}.micro"
+    elif [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
+        src="$REPO_DIR/shell/micro/colorschemes/${fam}.micro"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/init-hud-light.micro" ]; then
+        src="$REPO_DIR/shell/micro/colorschemes/init-hud-light.micro"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$micro_cfg/colorschemes"
+    ln -sfn "$src" "$micro_cfg/colorschemes/active.micro"
+    if [ -f "$REPO_DIR/shell/micro/settings.json" ]; then
+        ln -sfn "$REPO_DIR/shell/micro/settings.json" "$micro_cfg/settings.json"
+    fi
+}
+
 sync_gtk_css() {
     local theme="$1"
     local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -156,6 +176,7 @@ sync_all_apps() {
     sync_mc_theme "$theme" "$mode"
     sync_tmux_theme "$theme" "$mode"
     sync_yazi_theme "$theme"
+    sync_micro_theme "$theme" "$mode"
     sync_gtk_css "$theme"
 }
 
