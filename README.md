@@ -60,7 +60,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con **Waybar + Rofi 2.0** (Centro Unificado y selector de ventanas) **+ SwayNC + SwayOSD**, además de `fuzzel`, `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, temas `init-hud` e `init-hud-light`, fuentes Debian y cursor `Bibata-Modern-Classic` |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con stack dual **Waybar + Rofi 2.0 + SwayNC + SwayOSD** (`init-hud`, `init-hud-light`) y **Quickshell 0.3.2** (`qt6-wayland` + `qml6-module-qtquick-shapes`; `qs-dark`, `qs-light`, `qs-init-hud`), además de `fuzzel`, `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, fuentes Debian y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl`, `t3` (tareas y time-tracking) |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
@@ -83,7 +83,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
 | `devctl memory` | Estado de zRAM, swap y sysctls de memoria (sin root) |
-| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`init-hud`, `init-hud-light`) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`init-hud`, `init-hud-light`, `qs-dark`, `qs-light`, `qs-init-hud`) |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, TUI mini/completa, acciones OpenCode y servicio del asistente IA |
 
@@ -258,9 +258,9 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 ~/.config/hypr/scripts/theme-switch.sh menu       # Selector interactivo (Super+Shift+T)
 ```
 
-- **`init-hud`:** tema táctico HUD (estética FUI ECHO) sobre el stack **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD**, con tipografía `Inter` / `JetBrains Mono` y acento GTK `teal` (`prefer-dark`).
-- **`init-hud-light`:** variante diurna del HUD táctico con el mismo stack, tono hielo/niebla y GTK/libadwaita (`prefer-light` + `teal`).
-- **Sincronización CLI/TUI:** al cambiar de tema, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`cyber-teal-dark` / `cyber-teal-light` / `init-hud`).
+- **`init-hud` / `init-hud-light`:** tema táctico HUD (estética FUI ECHO) oscuro y diurno sobre el stack **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (con barras flotantes `hyprbars` y widgets laterales GTK4), tipografía `Inter` / `JetBrains Mono` y acento GTK `teal`.
+- **`qs-dark` / `qs-light` / `qs-init-hud`:** temas sobre **Quickshell 0.3.2** (shell QML unificado con barra/notch, menú maestro con `HudGauge`/`HudWaveGraph` en todos los `qs-*`, OpenCode mini único en **Dev & IA**, notificaciones, portapapeles, OSD y overview; sin `hyprbars` ni widgets laterales). Escala tipográfica ajustable en caliente sin afectar a Waybar: `qs ipc call theme setFontScale 0.90` (persistida en `~/.config/quickshell/local.json`).
+- **Sincronización CLI/TUI:** al cambiar de tema, `theme-switch.sh` también sincroniza `btop`, `mc`, `tmux`, `micro`, Neovim (`tokyonight-day` / `tokyonight-night`) y Yazi (`init-hud` / `init-hud-light`).
 - **Wallpapers propios:** coloca imágenes en `~/.config/hypr/wallpapers/` y, si querés agruparlas por tema, en `~/.config/hypr/wallpapers/<tema>/`. Ambas carpetas se suman al pool de rotación; rota con `Super+W`.
 - **Bloqueo de pantalla (`Super+L`):** dos estilos seleccionables desde **Estilo → Estilo de pantalla de bloqueo** o `lockscreen-switch.sh menu`: `login-panel` (terminal HUD central con reloj, telemetría y autenticación, de bajo consumo: fondo sólido, feed cada 5 s y reloj sin segundos) y `editorial` (composición luminosa y tipográfica, sin telemetría).
 
@@ -269,6 +269,7 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM. **G
 - **Git:** `~/.config/git/local.gitconfig` (`user.name`, `user.email`, firma, etc.).
 - **Hyprland por equipo:** `~/.config/hypr/conf/local.lua` (monitores, escala de salida, sensibilidad y binds locales) es el único override por estación. Se crea vacío automáticamente al aplicar Hyprland (`make hyprland` o `devctl refresh`) y se edita a mano.
 - **Waybar:** `~/.config/waybar/local.jsonc` (módulos o formato por equipo).
+- **Quickshell:** `~/.config/quickshell/local.json` (`barStyle`, `barHeight`, `fontScale`).
 - **Paquetes:** edita los manifiestos en [`packages/`](packages/) si haces un fork para tu equipo.
 
 ### Rollback a GNOME

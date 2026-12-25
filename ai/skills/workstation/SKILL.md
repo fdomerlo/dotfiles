@@ -1,6 +1,6 @@
 ---
 name: Workstation Debian
-description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go, Hyprland 0.57 Lua/Wayland + Rofi 2.0 + Waybar). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
+description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go, Hyprland 0.57 Lua/Wayland + Waybar/Rofi 2.0 y Quickshell 0.3.2). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
 ---
 
 # Workstation Debian Testing
@@ -27,10 +27,11 @@ estación, no una máquina genérica ni un hardware fijo.
 - **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
-- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack visual
-  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd` y dos temas
-  (`init-hud`, `init-hud-light`). Usa `kitty` y portapapeles `wl-copy` /
-  `wl-paste`. GNOME estándar queda como fallback en GDM.
+- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack dual:
+  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd` (`init-hud`,
+  `init-hud-light`) y **Quickshell 0.3.2** (`qs-dark`, `qs-light`,
+  `qs-init-hud`; `qt6-wayland` + `qml6-module-qtquick-shapes`). Usa `kitty` y
+  portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)

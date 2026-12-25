@@ -12,9 +12,10 @@ sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con un único
-  stack UI: **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** y dos temas
-  (`init-hud`, `init-hud-light`) definidos en `hypr/themes/*/theme.env`.
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack
+  dual seleccionable por tema (`hypr/themes/*/theme.env`):
+  - **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (`init-hud`, `init-hud-light`, con `hyprbars` y widgets laterales GTK4).
+  - **Quickshell 0.3.2** (`qs-dark`, `qs-light`, `qs-init-hud`; requiere `quickshell`, `qt6-wayland` y `qml6-module-qtquick-shapes`, sin `hyprbars` ni widgets laterales; escala vía `Theme.fontScale` / `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`).
   **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
@@ -59,7 +60,7 @@ idempotencia.
 │                             # manuales de usuario en docs/manuales/*.md
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
-│   ├── apt-hyprland-core.txt # Núcleo Hyprland (desde Testing main)
+│   ├── apt-hyprland-core.txt # Núcleo Hyprland (Testing main; incluye quickshell, qt6-wayland y qml6-module-qtquick-shapes)
 │   ├── apt-hyprland.txt      # Utilidades del escritorio (waybar, rofi, fuzzel, swaync, swayosd, kitty)
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
 │   ├── flatpak.txt           # Apps Flatpak
@@ -77,7 +78,7 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.lua, conf/*.lua, scripts/,
+├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
 │                             # rofi/, waybar/, kitty/, fuzzel/,
 │                             # swaync/, swayosd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
@@ -132,7 +133,7 @@ idempotencia.
   `appearance-toggle.sh`, `notifications-toggle.sh`, `clipboard.sh`, `powermenu.sh`, `osd.sh`.
 - Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
   `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
-- Después: `make refresh` (re-enlaza y recarga Hyprland y el escritorio Waybar).
+- Después: `make refresh` (re-enlaza y recarga Hyprland y el stack UI activo: Waybar o Quickshell).
 
 ### Agregar una guía de ayuda
 - Crear `docs/manuales/<tema>.md` (minúsculas, sin prefijo `MANUAL-`).
@@ -162,7 +163,7 @@ idempotencia.
   user-space + Flatpak (en Testing avisa si quedan paquetes retenidos para
   `sudo apt full-upgrade` manual revisado por `apt-listbugs`).
 - `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y el
-  escritorio Waybar/SwayNC (`sync` hace `git pull --ff-only` previo).
+  stack UI activo (`sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
 - `devctl memory`: estado de zRAM, swap y sysctls (sin root).
