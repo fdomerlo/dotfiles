@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Orquesta el escritorio visual de Hyprland (Waybar + SwayNC + SwayOSD + widgets).
+# Orquesta el escritorio visual de Hyprland (Waybar/Rofi o Quickshell).
 #
 # Uso:
 #   ui-stack-sync.sh --start
 #   ui-stack-sync.sh --restart
+#   ui-stack-sync.sh --switch <prev_stack> <new_stack>
 #   ui-stack-sync.sh --status
 # ==============================================================================
 set -euo pipefail
@@ -45,6 +46,58 @@ stop_gtk_widgets() {
     for pid in $(pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' 2>/dev/null || true); do
         [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
     done
+}
+
+qs_mode_for_theme() {
+    local theme="$1" qs_theme
+    qs_theme="$(desktop_theme_prop "QS_THEME" "$theme" "")"
+    if [ -n "$qs_theme" ]; then
+        printf '%s\n' "$qs_theme"
+        return 0
+    fi
+    case "$theme" in
+        *init-hud*) printf 'init-hud\n' ;;
+        *light*)    printf 'light\n' ;;
+        *)          printf 'dark\n' ;;
+    esac
+}
+
+stop_quickshell_stack() {
+    if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
+        "$SCRIPT_DIR/start-quickshell.sh" --stop >/dev/null 2>&1 || true
+    else
+        command -v qs >/dev/null 2>&1 && qs kill >/dev/null 2>&1 || true
+        pkill -x qs 2>/dev/null || true
+        pkill -x quickshell 2>/dev/null || true
+    fi
+    wait_proc_gone qs
+    wait_proc_gone quickshell
+}
+
+stop_waybar_stack() {
+    pkill -x waybar 2>/dev/null || true
+    pkill -f '[s]waync-state.sh' 2>/dev/null || true
+    pkill -x swaync 2>/dev/null || true
+    pkill -x swayosd-server 2>/dev/null || true
+    pkill -x fuzzel 2>/dev/null || true
+    pkill -x rofi 2>/dev/null || true
+    stop_gtk_widgets
+    wait_proc_gone waybar
+    wait_proc_gone swaync
+    wait_proc_gone swayosd-server
+}
+
+apply_qs_ipc_mode() {
+    local qs_mode="$1" i
+    command -v qs >/dev/null 2>&1 || return 1
+    for ((i = 0; i < 40; i++)); do
+        if qs ipc call theme setMode "$qs_mode" >/dev/null 2>&1; then
+            qs ipc call system refresh >/dev/null 2>&1 || true
+            return 0
+        fi
+        sleep 0.1
+    done
+    return 1
 }
 
 wait_swaync_ready() {
@@ -196,23 +249,100 @@ start_waybar_stack() {
     fi
 }
 
+start_quickshell_stack() {
+    local theme="$1" mode="${2:-start}" qs_mode
+    has_hypr_session || return 0
+    command -v qs >/dev/null 2>&1 || return 1
+
+    if [ -x "$SCRIPT_DIR/smart-gaps-sync.sh" ]; then
+        "$SCRIPT_DIR/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
+    fi
+
+    qs_mode="$(qs_mode_for_theme "$theme")"
+
+    if [ "$mode" = "restart" ]; then
+        stop_quickshell_stack
+    fi
+    if ! pgrep -x qs >/dev/null 2>&1 && ! pgrep -x quickshell >/dev/null 2>&1; then
+        if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
+            setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
+        else
+            setsid qs -n >/dev/null 2>&1 </dev/null &
+        fi
+    fi
+
+    apply_qs_ipc_mode "$qs_mode" || true
+}
+
 cmd_start() {
+    local theme stack
+    theme="$(desktop_active_theme)"
+    stack="$(desktop_theme_stack "$theme")"
     has_hypr_session || exit 0
-    start_waybar_stack "start"
+
+    if [ "$stack" = "quickshell" ]; then
+        stop_waybar_stack
+        start_quickshell_stack "$theme" "start"
+    else
+        stop_quickshell_stack
+        start_waybar_stack "start"
+    fi
 }
 
 cmd_restart() {
+    local theme stack
+    theme="$(desktop_active_theme)"
+    stack="$(desktop_theme_stack "$theme")"
     has_hypr_session || exit 0
-    start_waybar_stack "restart"
+
+    if [ "$stack" = "quickshell" ]; then
+        stop_waybar_stack
+        start_quickshell_stack "$theme" "restart"
+    else
+        stop_quickshell_stack
+        start_waybar_stack "restart"
+    fi
+}
+
+cmd_switch() {
+    local prev_stack="${1:-}" new_stack="${2:-}" theme qs_mode
+    theme="$(desktop_active_theme)"
+    [ -n "$new_stack" ] || new_stack="$(desktop_theme_stack "$theme")"
+    [ -n "$prev_stack" ] || prev_stack="$new_stack"
+    has_hypr_session || exit 0
+
+    if [ "$prev_stack" = "$new_stack" ]; then
+        if [ "$new_stack" = "quickshell" ]; then
+            qs_mode="$(qs_mode_for_theme "$theme")"
+            if pgrep -x qs >/dev/null 2>&1 && apply_qs_ipc_mode "$qs_mode"; then
+                return 0
+            fi
+            start_quickshell_stack "$theme" "start"
+        else
+            start_waybar_stack "restart"
+        fi
+        return 0
+    fi
+
+    if [ "$new_stack" = "quickshell" ]; then
+        stop_waybar_stack
+        start_quickshell_stack "$theme" "start"
+    else
+        stop_quickshell_stack
+        start_waybar_stack "start"
+    fi
 }
 
 cmd_status() {
-    local theme active_proc="ninguno"
+    local theme stack active_proc="ninguno"
     theme="$(desktop_active_theme)"
-    if pgrep -x waybar >/dev/null 2>&1; then
+    stack="$(desktop_theme_stack "$theme")"
+    if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
+        active_proc="quickshell"
+    elif pgrep -x waybar >/dev/null 2>&1; then
         active_proc="waybar"
     fi
-    printf 'theme=%s running=%s config=%s\n' "$theme" "$active_proc" "$CONFIG_HOME"
+    printf 'theme=%s stack=%s running=%s config=%s\n' "$theme" "$stack" "$active_proc" "$CONFIG_HOME"
 }
 
 case "${1:-}" in
@@ -223,14 +353,14 @@ case "${1:-}" in
         cmd_restart
         ;;
     --switch)
-        # Compatibilidad: con un solo stack, cambiar de tema equivale a reiniciar.
-        cmd_restart
+        shift
+        cmd_switch "${1:-}" "${2:-}"
         ;;
     --status)
         cmd_status
         ;;
     *)
-        echo "Uso: $(basename "$0") {--start|--restart|--switch|--status}" >&2
+        echo "Uso: $(basename "$0") {--start|--restart|--switch <prev> <new>|--status}" >&2
         exit 2
         ;;
 esac

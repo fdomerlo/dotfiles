@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Menú visual de sesión y energía para Hyprland (tarjetas en Rofi 2.0).
+# Menú visual de sesión y energía para Hyprland (PowerPopup en Quickshell o
+# tarjetas horizontales en Rofi 2.0 según el stack visual del tema activo).
 # ==============================================================================
 set -euo pipefail
 
@@ -9,6 +10,26 @@ THEME="${XDG_CONFIG_HOME:-$HOME/.config}/rofi/powermenu.rasi"
 
 # shellcheck source=hypr/scripts/lib-desktop.sh
 source "$SCRIPT_DIR/lib-desktop.sh"
+
+stack="$(desktop_active_stack)"
+if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
+    pkill -x fuzzel 2>/dev/null || true
+    pkill -x rofi 2>/dev/null || true
+
+    if qs ipc call power toggle >/dev/null 2>&1; then
+        exit 0
+    fi
+
+    if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
+        setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
+        for _ in $(seq 1 30); do
+            if qs ipc call power toggle >/dev/null 2>&1; then
+                exit 0
+            fi
+            sleep 0.1
+        done
+    fi
+fi
 
 command -v rofi >/dev/null 2>&1 || exit 1
 

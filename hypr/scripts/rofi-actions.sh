@@ -167,14 +167,14 @@ list_estilo() {
         [ "$nl_val" = "on" ] && nl_title="Desactivar luz nocturna (4000K)"
     fi
 
-    emit_row "appearance-menu" "󰏘" "Menú Apariencia (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
+    emit_row "appearance-menu" "󰏘" "Menú Apariencia (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper quickshell"
     emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
-    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla fija fijo automatico barra waybar notch dock bordes redondeo"
-    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas)"           ""              "tema theme waybar ${theme_keywords}"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla fija fijo automatico barra waybar quickshell notch dock bordes redondeo"
+    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas · Waybar/QS)" ""           "tema theme quickshell waybar ${theme_keywords}"
     emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
     emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
     emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
-    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync panel alertas"
+    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync quickshell panel alertas"
 }
 
 list_sistema() {

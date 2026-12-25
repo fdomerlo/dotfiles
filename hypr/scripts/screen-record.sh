@@ -27,6 +27,9 @@ notify() {
 
 signal_waybar() {
     pkill -RTMIN+11 waybar 2>/dev/null || true
+    if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
+        qs ipc call system refresh >/dev/null 2>&1 || true
+    fi
 }
 
 is_recording() { pgrep -x wf-recorder >/dev/null 2>&1; }

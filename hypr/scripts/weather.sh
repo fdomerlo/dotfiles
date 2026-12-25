@@ -4,7 +4,8 @@
 #
 # Consulta Open-Meteo (con geocoding/geo-IP automático y fallback a wttr.in),
 # cachea resultados localmente en ${XDG_CACHE_HOME:-$HOME/.cache}/hypr/
-# y soporta overrides opcionales en ~/.config/hypr/weather.json:
+# y soporta overrides opcionales en ~/.config/hypr/weather.json (o
+# ~/.config/quickshell/local.json):
 #   - weatherLat / weatherLon (+ weatherCity opcional)
 #   - weatherLocation (nombre de ciudad)
 #
@@ -38,6 +39,7 @@ XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")
 XDG_CACHE = Path(os.environ.get("XDG_CACHE_HOME") or (Path.home() / ".cache"))
 CONFIG_PATHS = (
     XDG_CONFIG / "hypr" / "weather.json",
+    XDG_CONFIG / "quickshell" / "local.json",
 )
 CACHE_DIR = XDG_CACHE / "hypr"
 WEATHER_CACHE = CACHE_DIR / "weather.json"

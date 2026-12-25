@@ -711,6 +711,7 @@ else
     # shellcheck source=hypr/scripts/lib-desktop.sh
     source "$REPO_DIR/hypr/scripts/lib-desktop.sh"
     active_theme="$(desktop_active_theme)"
+    active_stack="$(desktop_active_stack)"
 
     echo -n "Widgets de escritorio GTK4 (LayerShell)... "
     if python3 -c 'import gi; gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk4LayerShell' >/dev/null 2>&1; then
@@ -749,7 +750,11 @@ else
              "$HOME/.config/swaync/config.json" \
              "$HOME/.local/bin/t3-waybar" \
              "$HOME/.local/bin/t3-quick-menu" \
-             "$HOME/.config/swayosd/config.toml"; do
+             "$HOME/.config/swayosd/config.toml" \
+             "$HOME/.config/quickshell/shell.qml" \
+             "$HOME/.config/quickshell/Theme.qml" \
+             "$HOME/.config/quickshell/qmldir" \
+             "$HOME/.config/quickshell/local.json"; do
         [ -e "$f" ] || cfg_missing+=("$f")
     done
     for f in "$HOME/.config/waybar/config.jsonc" \
@@ -759,10 +764,14 @@ else
              "$HOME/.config/rofi/overview.rasi" \
              "$HOME/.config/swaync/style.css" \
              "$HOME/.config/swayosd/style.css"; do
-        [ -e "$f" ] || cfg_missing+=("$f")
+        if [ "$active_stack" = "waybar" ]; then
+            [ -e "$f" ] || cfg_missing+=("$f")
+        else
+            [ -L "$f" ] || [ -e "$f" ] || cfg_missing+=("$f")
+        fi
     done
     if [ "${#cfg_missing[@]}" -eq 0 ]; then
-        check_status 0 "Symlinks de configuración presentes (tema: $active_theme)"
+        check_status 0 "Symlinks de configuración presentes (tema: $active_theme · stack: $active_stack)"
     else
         check_status 1 "Faltan: ${cfg_missing[*]} (ejecuta 'make hyprland')"
     fi
@@ -776,11 +785,27 @@ else
             check_status 1 "hyprctl reportó errores: $HYPR_ERRORS"
         fi
 
-        echo -n "Escritorio residente (Waybar + SwayNC · tema: $active_theme)... "
-        if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
-            check_status 0 "Waybar y SwayNC activos"
+        echo -n "Stack UI residente ($active_stack · tema: $active_theme)... "
+        if [ "$active_stack" = "quickshell" ]; then
+            if pgrep -x qs >/dev/null 2>&1 && qs ipc show >/dev/null 2>&1; then
+                if pgrep -x waybar >/dev/null 2>&1 || pgrep -x swaync >/dev/null 2>&1; then
+                    check_optional "Quickshell activo, pero Waybar/SwayNC siguen corriendo (ejecutá 'make refresh')"
+                else
+                    check_status 0 "Quickshell + IPC activos (sin solapamiento)"
+                fi
+            else
+                check_optional "Quickshell o IPC no detectados en sesión (ejecutá 'make refresh')"
+            fi
         else
-            check_optional "Waybar o SwayNC no detectados en sesión (ejecutá 'make refresh')"
+            if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
+                if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
+                    check_optional "Waybar/SwayNC activos, pero Quickshell sigue corriendo (ejecutá 'make refresh')"
+                else
+                    check_status 0 "Waybar y SwayNC activos (sin solapamiento)"
+                fi
+            else
+                check_optional "Waybar o SwayNC no detectados en sesión (ejecutá 'make refresh')"
+            fi
         fi
 
         echo -n "Agente SSH y Keyring en sesión... "
