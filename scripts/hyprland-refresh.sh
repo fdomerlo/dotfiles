@@ -166,6 +166,17 @@ done
 for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
+for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
+    [ -e "$f" ] || continue
+    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
+done
+
+QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
+if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
+    mkdir -p "$(dirname "$QS_LOCAL")"
+    printf '{}\n' >"$QS_LOCAL"
+    ok "$QS_LOCAL (override local vacío)"
+fi
 
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
@@ -208,7 +219,7 @@ prune_stale_links() {
         while IFS= read -r -d '' link; do
             local target
             target="$(readlink "$link" 2>/dev/null || true)"
-            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/*).
+            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/* cuando un tema Quickshell está activo).
             if [ -n "$target" ] && [ -L "$target" ]; then
                 continue
             fi
@@ -216,8 +227,6 @@ prune_stale_links() {
             warn "eliminado symlink roto: $link"
         done < <(find "$dir" -maxdepth 1 -type l -lname "$HYPR_SRC/*" -xtype l -print0 2>/dev/null)
     done
-    # El stack Quickshell se retiró: eliminar el directorio local si quedó vacío.
-    rmdir "$CONFIG_HOME/quickshell" 2>/dev/null || true
 }
 prune_stale_links
 
@@ -280,10 +289,11 @@ if command -v systemctl >/dev/null 2>&1; then
     done
 fi
 
-# Orquestar el escritorio visual (Waybar + SwayNC + SwayOSD + widgets).
+# Orquestar el stack UI activo del tema actual (waybar | quickshell).
 if [ -x "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --restart
-    ok "Escritorio Waybar sincronizado."
+    active_stack="$(bash "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --status 2>/dev/null | sed -n 's/.*stack=\([^ ]*\).*/\1/p' || true)"
+    ok "Stack UI sincronizado (${active_stack:-activo})."
 fi
 
 # Detener hyprsunset neutro heredado si la luz nocturna no está activa.

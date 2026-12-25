@@ -147,6 +147,9 @@ service_url() {
 
 signal_waybar_ai() {
     pkill -RTMIN+9 waybar 2>/dev/null || true
+    if command -v qs >/dev/null 2>&1 && pgrep -x qs >/dev/null 2>&1; then
+        qs ipc call system refresh >/dev/null 2>&1 || true
+    fi
 }
 
 # Modelo configurado en OpenCode (~/.config/opencode/opencode.json).
@@ -824,6 +827,12 @@ action_service() {
 }
 
 menu() {
+    if declare -F desktop_active_stack >/dev/null 2>&1 \
+        && [ "$(desktop_active_stack)" = "quickshell" ] \
+        && command -v qs >/dev/null 2>&1 \
+        && qs ipc call ai toggle >/dev/null 2>&1; then
+        return 0
+    fi
     command -v fuzzel >/dev/null 2>&1 || die "No se encontró fuzzel."
 
     local svc_on=0 lines choice
