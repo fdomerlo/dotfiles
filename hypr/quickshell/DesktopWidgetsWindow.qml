@@ -119,7 +119,7 @@ PanelWindow {
                         Text {
                             text: "󰢮  GPU"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.primary
                         }
@@ -127,7 +127,7 @@ PanelWindow {
                         Text {
                             text: (win.sysState && win.sysState.gpuName) ? win.sysState.gpuName : ""
                             font.family: Theme.monoFontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             color: Theme.fgSubtle
                             elide: Text.ElideRight
                             Layout.fillWidth: true
@@ -138,7 +138,7 @@ PanelWindow {
                                   ((win.sysState && win.sysState.gpuPowerW >= 0) ? (" · " + Math.round(win.sysState.gpuPowerW) + "W") : "")
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.weight: Font.Bold
                             color: (win.sysState && win.sysState.gpuTempC >= 82) ? Theme.error : Theme.fgMuted
                         }
@@ -179,7 +179,7 @@ PanelWindow {
                                     text: (win.sysState ? win.sysState.gpuCorePct : 0) + "%"
                                     font.family: Theme.monoFontFamily
                                     font.features: ({ "tnum": 1 })
-                                    font.pixelSize: 24
+                                    font.pixelSize: Theme.fs(24)
                                     font.weight: Font.Bold
                                     color: (win.sysState && win.sysState.gpuCorePct >= 90) ? Theme.error : Theme.fg
                                 }
@@ -190,7 +190,7 @@ PanelWindow {
                                     text: "VRAM " + (win.sysState ? win.sysState.gpuVramPct : 0) + "%"
                                     font.family: Theme.monoFontFamily
                                     font.features: ({ "tnum": 1 })
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.Bold
                                     color: (win.sysState && win.sysState.gpuVramPct >= 92)
                                         ? Theme.error
@@ -241,7 +241,7 @@ PanelWindow {
                         Text {
                             text: "  MEMORIA"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.secondary
                         }
@@ -252,7 +252,7 @@ PanelWindow {
                             text: win.memPct + "%"
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.weight: Font.Bold
                             color: win.memPct >= 90 ? Theme.error : Theme.fgMuted
                         }
@@ -297,7 +297,7 @@ PanelWindow {
                                     : "0.0 / 0.0 GiB"
                                 font.family: Theme.monoFontFamily
                                 font.features: ({ "tnum": 1 })
-                                font.pixelSize: 20
+                                font.pixelSize: Theme.fs(20)
                                 font.weight: Font.Bold
                                 color: win.memPct >= 90 ? Theme.error : Theme.fg
                                 elide: Text.ElideRight
@@ -310,7 +310,7 @@ PanelWindow {
                                     : ""
                                 font.family: Theme.monoFontFamily
                                 font.features: ({ "tnum": 1 })
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: Theme.fgMuted
                                 elide: Text.ElideRight
                             }
@@ -322,7 +322,7 @@ PanelWindow {
                                     : "Sin swap"
                                 font.family: Theme.monoFontFamily
                                 font.features: ({ "tnum": 1 })
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: (win.sysState && (win.sysState.swapInKBs > 10 || win.sysState.swapOutKBs > 10))
                                     ? Theme.hudAmber
                                     : Theme.fgSubtle
@@ -336,7 +336,7 @@ PanelWindow {
                                       " ↑" + Math.round(win.sysState ? win.sysState.swapOutKBs : 0) + " K/s"
                                 font.family: Theme.monoFontFamily
                                 font.features: ({ "tnum": 1 })
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 color: Theme.hudAmber
                             }
@@ -376,7 +376,7 @@ PanelWindow {
                         Text {
                             text: "  CPU"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.primary
                         }
@@ -388,7 +388,7 @@ PanelWindow {
                             text: (win.sysState ? win.sysState.cpuFreqGhz.toFixed(2) : "0.00") + " GHz"
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             color: (win.sysState && win.sysState.cpuThrottling) ? Theme.error : Theme.fgSubtle
                         }
 
@@ -397,7 +397,7 @@ PanelWindow {
                             text: (win.sysState ? win.sysState.cpuTempC : 0) + "°C"
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.weight: Font.Bold
                             color: (win.sysState && (win.sysState.cpuTempC >= 82 || win.sysState.cpuThrottling))
                                 ? Theme.error
@@ -413,7 +413,7 @@ PanelWindow {
                             text: (win.sysState ? win.sysState.cpuUsage : 0) + "%"
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 24
+                            font.pixelSize: Theme.fs(24)
                             font.weight: Font.Bold
                             color: (win.sysState && win.sysState.cpuUsage >= 85) ? Theme.error : Theme.fg
                         }
@@ -422,7 +422,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             text: (win.sysState && win.sysState.cpuModel) ? win.sysState.cpuModel : ""
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             color: Theme.fgMuted
                             elide: Text.ElideRight
                         }
@@ -431,7 +431,7 @@ PanelWindow {
                             text: "carga " + (win.sysState ? win.sysState.loadAvg : "0.00")
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             color: Theme.fgSubtle
                         }
                     }
@@ -477,7 +477,7 @@ PanelWindow {
                         Text {
                             text: "󰓅  PSI & TÉRMICA"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.hudAmber
                         }
@@ -490,7 +490,7 @@ PanelWindow {
                                   " I:" + (win.sysState ? win.sysState.psiIoAvg10.toFixed(1) : "0.0")
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             font.weight: Font.DemiBold
                             color: win.maxPsi >= 20.0
                                 ? Theme.error
@@ -577,7 +577,7 @@ PanelWindow {
                         Text {
                             text: "󰋊  NVME & DISCO"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.tertiary
                         }
@@ -589,7 +589,7 @@ PanelWindow {
                                   " · W " + win.fmtDiskRateMB(win.sysState ? win.sysState.diskWriteMBs : 0)
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             font.weight: Font.DemiBold
                             color: Theme.fgMuted
                         }
@@ -648,7 +648,7 @@ PanelWindow {
                                 ? ("󰛳  RED · " + win.sysState.netLabel.toUpperCase())
                                 : "󰛳  RED & SERVICIOS"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: Theme.primary
                             elide: Text.ElideRight
@@ -660,7 +660,7 @@ PanelWindow {
                                   " · ↑" + win.fmtRateKB(win.sysState ? win.sysState.netTxKBs : 0)
                             font.family: Theme.monoFontFamily
                             font.features: ({ "tnum": 1 })
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             font.weight: Font.DemiBold
                             color: Theme.fgMuted
                         }

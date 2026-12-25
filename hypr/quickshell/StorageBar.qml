@@ -34,7 +34,7 @@ Item {
             Text {
                 text: bar.label
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pixelSize: Theme.fs(11)
                 font.weight: Font.Medium
                 color: Theme.fgMuted
             }
@@ -45,7 +45,7 @@ Item {
                 text: bar.usedText + " / " + bar.totalText + " (" + bar.clampedPct + "%)"
                 font.family: Theme.monoFontFamily
                 font.features: ({ "tnum": 1 })
-                font.pixelSize: 11
+                font.pixelSize: Theme.fs(11)
                 font.weight: Font.Medium
                 color: bar.clampedPct >= 90 ? Theme.error : (bar.clampedPct >= 80 ? Theme.hudAmber : Theme.fg)
             }

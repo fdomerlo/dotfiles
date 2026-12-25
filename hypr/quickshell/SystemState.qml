@@ -122,7 +122,7 @@ Item {
     property string barStyle: "bar" // "bar" | "notch" | "auto"
     property string aiBackend: "opencode" // "opencode" | "agy"
     property string aiAgyModel: "hydrogen"
-    property bool showDesktopWidgets: true
+    property bool showDesktopWidgets: false
     property string desktopWidgetsPosition: "right" // "right" | "left"
     property string desktopWidgetsMonitor: "secondary" // "secondary" | "primary" | "all" | <nombre>
     property bool alertsEnabled: true
@@ -176,6 +176,8 @@ Item {
             const cfg = JSON.parse(raw);
             if (typeof cfg.barHeight === "number" && cfg.barHeight >= 28 && cfg.barHeight <= 56)
                 sys.barHeight = Math.round(cfg.barHeight);
+            if (typeof cfg.fontScale === "number" && Number.isFinite(cfg.fontScale))
+                Theme.setFontScale(cfg.fontScale);
             if (typeof cfg.showTelemetry === "boolean")
                 sys.showTelemetry = cfg.showTelemetry;
             if (typeof cfg.showMedia === "boolean")
@@ -224,6 +226,15 @@ Item {
             key,
             JSON.stringify(value)
         ]);
+    }
+
+    function setFontScale(scale) {
+        const v = Number(scale);
+        if (!Number.isFinite(v))
+            return;
+        const clamped = Math.max(0.75, Math.min(1.35, Math.round(v * 100) / 100));
+        Theme.setFontScale(clamped);
+        updateLocalConfigKey("fontScale", clamped);
     }
 
     function setBarStyle(mode) {

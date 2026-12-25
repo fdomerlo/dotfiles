@@ -100,7 +100,7 @@ sync_tmux_theme() {
 }
 
 sync_yazi_theme() {
-    local theme="$1" fam
+    local theme="$1" mode="${2:-dark}" fam
     fam="$(family_for_theme "$theme")"
     local yazi_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/yazi"
     local src="$REPO_DIR/shell/yazi/theme.toml"
@@ -114,6 +114,10 @@ sync_yazi_theme() {
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
     elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-init-hud-light.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-init-hud-light.toml"
+    elif [ -f "$REPO_DIR/shell/yazi/theme-init-hud.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-init-hud.toml"
     fi
     [ -f "$src" ] || return 0
     ln -sfn "$src" "$yazi_cfg/theme.toml"
@@ -175,7 +179,7 @@ sync_all_apps() {
     sync_btop_theme "$theme" "$mode"
     sync_mc_theme "$theme" "$mode"
     sync_tmux_theme "$theme" "$mode"
-    sync_yazi_theme "$theme"
+    sync_yazi_theme "$theme" "$mode"
     sync_micro_theme "$theme" "$mode"
     sync_gtk_css "$theme"
 }

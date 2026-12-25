@@ -82,20 +82,25 @@ local function active_theme_family()
         end
     end
     if not f then
-        return "init-hud", "dark"
+        return "init-hud", "dark", "waybar"
     end
-    local fam, pol = "init-hud", "dark"
+    local fam, pol, ui_stack = "init-hud", "dark", "waybar"
     for line in f:lines() do
         local k, v = line:match("^([A-Z0-9_]+)=(.+)$")
         if k == "FAMILY" then
             fam = v:gsub('^"(.*)"$', "%1")
         elseif k == "POLARITY" then
             pol = v:gsub('^"(.*)"$', "%1")
+        elseif k == "UI_STACK" then
+            ui_stack = v:gsub('^"(.*)"$', "%1")
         end
     end
     f:close()
-    return fam, pol
+    return fam, pol, ui_stack
 end
+
+local _, theme_pol, theme_stack = active_theme_family()
+local use_hyprbars = (theme_stack ~= "quickshell")
 
 local hyprbars_paths = {
     "/usr/lib/x86_64-linux-gnu/hyprland/plugins/libhyprbars.so",
@@ -104,17 +109,17 @@ local hyprbars_paths = {
 }
 
 local hyprbars_declared = false
-for _, p in ipairs(hyprbars_paths) do
-    if load_plugin_if_present(p) then
-        hyprbars_declared = true
-        break
+if use_hyprbars then
+    for _, p in ipairs(hyprbars_paths) do
+        if load_plugin_if_present(p) then
+            hyprbars_declared = true
+            break
+        end
     end
 end
 
 if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
-    local fam, pol = active_theme_family()
-    local is_hud = (fam == "init-hud" or fam == "qs-init-hud")
-    local is_light = (pol == "light")
+    local is_light = (theme_pol == "light")
 
     -- Chasis cristal Init-HUD: superficie de panel (no la base del abismo) para
     -- que la barra se lea como cabecera incluso sobre apps oscuras.
@@ -123,25 +128,15 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local bar_font = "JetBrains Mono"
     local inactive_btn = "rgba(0, 0, 0, 0)"
 
-    if is_hud and is_light then
+    if is_light then
         bar_bg = "rgba(232, 239, 243, 0.90)"
         bar_fg = "rgb(b85600)"
         bar_font = "JetBrains Mono"
         inactive_btn = "rgba(0, 0, 0, 0)"
-    elseif not is_hud and is_light then
-        bar_bg = "rgba(241, 244, 249, 0.92)"
-        bar_fg = "rgb(23, 28, 36)"
-        bar_font = "Inter"
-        inactive_btn = "rgba(180, 190, 205, 0.55)"
-    elseif not is_hud then
-        bar_bg = "rgba(17, 21, 28, 0.90)"
-        bar_fg = "rgb(230, 236, 244)"
-        bar_font = "Inter"
-        inactive_btn = "rgba(64, 74, 92, 0.55)"
     end
 
-    -- Geometría HUD (30 px, mono 12 semibold) para Init-HUD; los temas QS
-    -- conservan la barra compacta original (24 px, bold 11).
+    -- Geometría HUD (30 px, mono 12 semibold) para los temas Waybar / Init-HUD.
+    -- En temas Quickshell (qs-*) hyprbars no se carga.
     local bar_height = 30
     local bar_text_size = 12
     local bar_text_weight = "semibold"
@@ -149,15 +144,6 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local bar_button_padding = 10
     local bar_button_size = 24
     local bar_part_of_window = false
-    if not is_hud then
-        bar_height = 24
-        bar_text_size = 11
-        bar_text_weight = "bold"
-        bar_padding = 10
-        bar_button_padding = 6
-        bar_button_size = 14
-        bar_part_of_window = true
-    end
 
     hl.config({
         plugin = {
@@ -189,54 +175,22 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local close_fg = is_light and "rgb(170, 18, 48)" or "rgb(ff2a4b)"
     local tile_fg  = is_light and "rgb(0, 95, 112)" or "rgb(2de2e6)"
 
-    if is_hud then
-        -- Botones R -> L, solo glifo sobre el cristal (sin chips circulares):
-        -- Cerrar · Volver a mosaico. Menos cromo, más lectura FUI.
-        hl.plugin.hyprbars.add_button({
-            bg_color = transparent,
-            fg_color = close_fg,
-            size     = bar_button_size,
-            icon     = "✕",
-            action   = "hyprctl dispatch 'hl.dsp.window.close()'",
-        })
-        hl.plugin.hyprbars.add_button({
-            bg_color = transparent,
-            fg_color = tile_fg,
-            size     = bar_button_size,
-            icon     = "◫",
-            action   = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']],
-        })
-    else
-        -- Temas QS: se conserva el cluster original de tres chips.
-        local close_bg = is_light and "rgba(204, 25, 59, 0.16)" or "rgba(255, 42, 75, 0.24)"
-        local close_chip_fg = is_light and "rgb(170, 18, 48)" or "rgb(255, 110, 130)"
-        local max_bg   = is_light and "rgba(0, 118, 138, 0.16)" or "rgba(45, 226, 230, 0.18)"
-        local max_fg   = is_light and "rgb(0, 95, 112)" or "rgb(45, 226, 230)"
-        local pin_bg   = is_light and "rgba(184, 86, 0, 0.16)" or "rgba(255, 158, 44, 0.18)"
-        local pin_fg   = is_light and "rgb(150, 70, 0)" or "rgb(255, 158, 44)"
-
-        hl.plugin.hyprbars.add_button({
-            bg_color = close_bg,
-            fg_color = close_chip_fg,
-            size     = bar_button_size,
-            icon     = "󰖭",
-            action   = "hyprctl dispatch 'hl.dsp.window.close()'",
-        })
-        hl.plugin.hyprbars.add_button({
-            bg_color = max_bg,
-            fg_color = max_fg,
-            size     = bar_button_size,
-            icon     = "󰖯",
-            action   = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']],
-        })
-        hl.plugin.hyprbars.add_button({
-            bg_color = pin_bg,
-            fg_color = pin_fg,
-            size     = bar_button_size,
-            icon     = "󰐃",
-            action   = [[hyprctl dispatch 'hl.dsp.window.pin({ action = "toggle" })']],
-        })
-    end
+    -- Botones R -> L, solo glifo sobre el cristal (sin chips circulares):
+    -- Cerrar · Volver a mosaico. Menos cromo, más lectura FUI.
+    hl.plugin.hyprbars.add_button({
+        bg_color = transparent,
+        fg_color = close_fg,
+        size     = bar_button_size,
+        icon     = "✕",
+        action   = "hyprctl dispatch 'hl.dsp.window.close()'",
+    })
+    hl.plugin.hyprbars.add_button({
+        bg_color = transparent,
+        fg_color = tile_fg,
+        size     = bar_button_size,
+        icon     = "◫",
+        action   = [[hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })']],
+    })
 
     -- Mostrar barra solo en ventanas flotantes/centradas no maximizadas
     hl.window_rule({

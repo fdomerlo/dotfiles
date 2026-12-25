@@ -159,7 +159,7 @@ Item {
             text: donut.centerText
             font.family: Theme.monoFontFamily
             font.features: ({ "tnum": 1 })
-            font.pixelSize: donut.centerPixelSize
+            font.pixelSize: Theme.fs(donut.centerPixelSize)
             font.weight: Font.Bold
             color: donut.clampedPrimary >= donut.critThreshold ? Theme.error : Theme.fg
         }
@@ -170,7 +170,7 @@ Item {
             text: donut.subText
             font.family: Theme.monoFontFamily
             font.features: ({ "tnum": 1 })
-            font.pixelSize: donut.subPixelSize
+            font.pixelSize: Theme.fs(donut.subPixelSize)
             color: Theme.fgMuted
         }
 
@@ -179,7 +179,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: donut.label
             font.family: Theme.monoFontFamily
-            font.pixelSize: donut.labelPixelSize
+            font.pixelSize: Theme.fs(donut.labelPixelSize)
             font.weight: Font.DemiBold
             font.letterSpacing: 1.0
             color: Theme.fgSubtle

@@ -364,7 +364,7 @@ PanelWindow {
                                 ? Theme.fgOnError
                                 : Theme.fgOnPrimaryContainer
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.bold: true
                         }
                     }
@@ -382,7 +382,7 @@ PanelWindow {
                         }
                         color: parent.hasHoveredWin ? Theme.fg : Theme.fgMuted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         font.weight: parent.hasHoveredWin ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
                     }
@@ -391,7 +391,7 @@ PanelWindow {
                         text: parent.hasHoveredWin ? "Medio: cerrar" : "Clic"
                         color: Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                     }
                 }
             }
@@ -505,7 +505,7 @@ PanelWindow {
                                 text: "󰖯"
                                 color: Theme.primary
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fs(10)
                             }
                         }
 
@@ -533,7 +533,7 @@ PanelWindow {
                                 text: "󰖯"
                                 color: Theme.primary
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                             }
                         }
 

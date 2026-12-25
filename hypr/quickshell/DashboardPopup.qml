@@ -184,10 +184,10 @@ PanelWindow {
         batteryDev.state === UPowerDeviceState.PendingCharge
     )
 
-    // Acciones IA unificadas
+    // Acciones IA unificadas (OpenCode como único backend)
     readonly property var aiQuickActions: [
-        { cmd: "ask", glyph: "󰚩", title: "Preguntar", subtitle: "Consulta rápida", delay: false },
-        { cmd: "open", glyph: "󰆍", title: (sysState && sysState.aiBackend === "agy") ? "Abrir Antigravity" : "Abrir OpenCode", subtitle: "Super+Shift+I", delay: false },
+        { cmd: "ask", glyph: "󰚩", title: "Preguntar", subtitle: "OpenCode mini", delay: false },
+        { cmd: "open", glyph: "󰆍", title: "Abrir OpenCode", subtitle: "Super+Shift+I", delay: false },
         { cmd: "explain", glyph: "󰆧", title: "Explicar texto", subtitle: "Selección o clip", delay: false },
         { cmd: "error", glyph: "󰀪", title: "Explicar error", subtitle: "Desde portapapeles", delay: false }
     ]
@@ -353,8 +353,6 @@ PanelWindow {
     function focusableDescriptors() {
         const out = [];
         if (activeTab === 1) {
-            out.push({ item: aiBackendToggle, id: "aiBackend" });
-            out.push({ item: aiAgyModelBtn, id: "aiAgyModel" });
             out.push({ item: aiSvcBtn, id: "aiService" });
             for (let i = 0; i < aiQuickRepeater.count; i++)
                 out.push({ repeater: aiQuickRepeater, index: i, id: "aiQuick", data: aiQuickActions[i] });
@@ -631,14 +629,6 @@ PanelWindow {
             break;
         case "capture":
             actionActivated(fd.data);
-            break;
-        case "aiBackend":
-            if (sysState)
-                sysState.setAiBackend(sysState.aiBackend === "agy" ? "opencode" : "agy");
-            break;
-        case "aiAgyModel":
-            if (sysState)
-                sysState.setAiAgyModel(tabDevAi.nextAgyModelKey(tabDevAi.agyModelKey));
             break;
         case "aiService":
             runScript("ai.sh", ["service", "toggle"]);
@@ -1165,7 +1155,7 @@ PanelWindow {
                                         Text {
                                             text: tabBtn.modelData.glyph
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 16
+                                            font.pixelSize: Theme.fs(16)
                                             color: tabBtn.isCurrent ? Theme.primary : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
 
@@ -1177,7 +1167,7 @@ PanelWindow {
                                                 ? ("0" + (tabBtn.index + 1) + " // " + tabBtn.modelData.label.toUpperCase())
                                                 : tabBtn.modelData.label
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.isHud ? 11 : 13
+                                            font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
                                             font.weight: tabBtn.isCurrent ? Font.Bold : Font.Medium
                                             color: tabBtn.isCurrent ? (Theme.isHud ? Theme.primary : Theme.fg) : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
@@ -1335,7 +1325,7 @@ PanelWindow {
                                                         ? dashWin.sysState.weatherCity
                                                         : "Clima"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs(12)
                                                     font.weight: Font.Bold
                                                     color: Theme.fg
                                                     Layout.fillWidth: true
@@ -1357,7 +1347,7 @@ PanelWindow {
                                                             ? "󰑐"
                                                             : (dashWin.sysState.weatherMinC + "°/" + dashWin.sysState.weatherMaxC + "°")
                                                         font.family: parent.showRefresh ? Theme.fontFamily : Theme.monoFontFamily
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: Theme.fs(11)
                                                         font.weight: Font.Bold
                                                         color: Theme.fgMuted
                                                     }
@@ -1378,14 +1368,14 @@ PanelWindow {
                                                     Text {
                                                         text: dashWin.sysState ? dashWin.sysState.weatherGlyph : "󰖐"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 26
+                                                        font.pixelSize: Theme.fs(26)
                                                         color: Theme.primary
                                                     }
 
                                                     Text {
                                                         text: (dashWin.sysState ? dashWin.sysState.weatherTempC : 0) + "°"
                                                         font.family: Theme.monoFontFamily
-                                                        font.pixelSize: 24
+                                                        font.pixelSize: Theme.fs(24)
                                                         font.weight: Font.Bold
                                                         color: Theme.fg
                                                     }
@@ -1397,7 +1387,7 @@ PanelWindow {
                                                         Text {
                                                             text: dashWin.sysState ? dashWin.sysState.weatherCondition : ""
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: 12
+                                                            font.pixelSize: Theme.fs(12)
                                                             font.weight: Font.DemiBold
                                                             color: Theme.fg
                                                             Layout.fillWidth: true
@@ -1407,7 +1397,7 @@ PanelWindow {
                                                         Text {
                                                             text: "ST " + (dashWin.sysState ? dashWin.sysState.weatherFeelsLikeC : 0) + "°"
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: 11
+                                                            font.pixelSize: Theme.fs(11)
                                                             color: Theme.fgSubtle
                                                             Layout.fillWidth: true
                                                             elide: Text.ElideRight
@@ -1423,14 +1413,14 @@ PanelWindow {
                                                     Text {
                                                         text: "󰖎 " + (dashWin.sysState ? dashWin.sysState.weatherHumidity : 0) + "%"
                                                         font.family: Theme.monoFontFamily
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: Theme.fs(11)
                                                         color: Theme.fgSubtle
                                                     }
 
                                                     Text {
                                                         text: "󰖝 " + (dashWin.sysState ? dashWin.sysState.weatherWindKmh : 0) + " km/h"
                                                         font.family: Theme.monoFontFamily
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: Theme.fs(11)
                                                         color: Theme.fgSubtle
                                                         Layout.fillWidth: true
                                                         elide: Text.ElideRight
@@ -1440,7 +1430,7 @@ PanelWindow {
                                                         visible: dashWeatherCard.stale
                                                         text: "caché"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 10
+                                                        font.pixelSize: Theme.fs(10)
                                                         color: Theme.fgSubtle
                                                     }
                                                 }
@@ -1456,7 +1446,7 @@ PanelWindow {
                                                 Text {
                                                     text: "󰖐"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 24
+                                                    font.pixelSize: Theme.fs(24)
                                                     color: Theme.fgSubtle
                                                 }
 
@@ -1469,7 +1459,7 @@ PanelWindow {
                                                             ? "Consultando clima..."
                                                             : ((dashWin.sysState && dashWin.sysState.weatherError) ? dashWin.sysState.weatherError : "Sin conexión")
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
+                                                        font.pixelSize: Theme.fs(12)
                                                         font.weight: Font.DemiBold
                                                         color: Theme.fgMuted
                                                         Layout.fillWidth: true
@@ -1479,7 +1469,7 @@ PanelWindow {
                                                     Text {
                                                         text: dashWeatherCard.loading ? "Obteniendo datos locales" : "Clic para reintentar"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: Theme.fs(11)
                                                         color: Theme.fgSubtle
                                                         Layout.fillWidth: true
                                                         elide: Text.ElideRight
@@ -1523,7 +1513,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: ""
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 26
+                                                    font.pixelSize: Theme.fs(26)
                                                     color: Theme.fgOnPrimaryContainer
                                                 }
                                             }
@@ -1536,7 +1526,7 @@ PanelWindow {
                                                     Layout.fillWidth: true
                                                     text: "  " + (dashWin.sysState ? dashWin.sysState.osLabel : "Debian Stable")
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: Theme.fg
                                                     elide: Text.ElideRight
@@ -1548,7 +1538,7 @@ PanelWindow {
                                                         ? (dashWin.sysState.userName + "@" + dashWin.sysState.hostName)
                                                         : (dashWin.sysState ? dashWin.sysState.userName : "sesión"))
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs(12)
                                                     color: Theme.fgMuted
                                                     elide: Text.ElideRight
                                                 }
@@ -1560,7 +1550,7 @@ PanelWindow {
                                                     Text {
                                                         text: "󰥔  activo " + (dashWin.sysState ? dashWin.sysState.uptimeText : "0m")
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
+                                                        font.pixelSize: Theme.fs(12)
                                                         color: Theme.fgSubtle
                                                     }
 
@@ -1576,7 +1566,7 @@ PanelWindow {
                                                             anchors.centerIn: parent
                                                             text: (dashWin.batteryCharging ? "󰂄 " : "󰁹 ") + dashWin.batteryPct + "%"
                                                             font.family: Theme.monoFontFamily
-                                                            font.pixelSize: 11
+                                                            font.pixelSize: Theme.fs(11)
                                                             font.weight: Font.Bold
                                                             color: dashWin.batteryCharging ? Theme.fgOnSecondaryContainer : Theme.fg
                                                         }
@@ -1629,7 +1619,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: "‹"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 16
+                                                        font.pixelSize: Theme.fs(16)
                                                         font.weight: Font.Bold
                                                         color: Theme.fg
                                                     }
@@ -1649,7 +1639,7 @@ PanelWindow {
                                                     text: dashWin.monthNames[dashWin.displayMonth] + " " + dashWin.displayYear
                                                     elide: Text.ElideRight
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 14
+                                                    font.pixelSize: Theme.fs(14)
                                                     font.weight: Font.Bold
                                                     color: Theme.fg
                                                     MouseArea {
@@ -1672,7 +1662,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: "Hoy"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 11
+                                                        font.pixelSize: Theme.fs(11)
                                                         font.weight: Font.Bold
                                                         color: todayChipM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer
                                                     }
@@ -1696,7 +1686,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: "›"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 16
+                                                        font.pixelSize: Theme.fs(16)
                                                         font.weight: Font.Bold
                                                         color: Theme.fg
                                                     }
@@ -1725,7 +1715,7 @@ PanelWindow {
                                                         horizontalAlignment: Text.AlignHCenter
                                                         text: modelData
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
+                                                        font.pixelSize: Theme.fs(12)
                                                         font.weight: Font.Bold
                                                         color: Theme.fgSubtle
                                                     }
@@ -1759,7 +1749,7 @@ PanelWindow {
                                                             anchors.centerIn: parent
                                                             text: String(modelData.day)
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: 13
+                                                            font.pixelSize: Theme.fs(13)
                                                             font.weight: modelData.isToday ? Font.Bold : Font.Medium
                                                             color: modelData.isToday
                                                                 ? Theme.fgOnPrimary
@@ -1793,7 +1783,7 @@ PanelWindow {
                                                     horizontalAlignment: Text.AlignHCenter
                                                     text: dashWin.sinkMuted ? "Mudo" : (dashWin.sinkVolumePct + "%")
                                                     font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     font.weight: Font.DemiBold
                                                     color: (dashWin.sinkMuted || dashWin.sinkVolumePct > 100)
                                                         ? Theme.error
@@ -1858,7 +1848,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: dashWin.sinkMuted ? "󰖁" : "󰕾"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 14
+                                                        font.pixelSize: Theme.fs(14)
                                                         color: dashWin.sinkMuted ? Theme.fgOnErrorContainer : Theme.primary
                                                     }
                                                     MouseArea {
@@ -1881,7 +1871,7 @@ PanelWindow {
                                                     horizontalAlignment: Text.AlignHCenter
                                                     text: dashWin.sourceMuted ? "Mudo" : (dashWin.sourceVolumePct + "%")
                                                     font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     font.weight: Font.DemiBold
                                                     color: dashWin.sourceMuted
                                                         ? Theme.error
@@ -1946,7 +1936,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: dashWin.sourceMuted ? "󰍭" : "󰍬"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 14
+                                                        font.pixelSize: Theme.fs(14)
                                                         color: dashWin.sourceMuted ? Theme.fgOnErrorContainer : Theme.secondary
                                                     }
                                                     MouseArea {
@@ -1970,7 +1960,7 @@ PanelWindow {
                                                     horizontalAlignment: Text.AlignHCenter
                                                     text: (dashWin.sysState ? dashWin.sysState.brightnessPercent : 0) + "%"
                                                     font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     font.weight: Font.DemiBold
                                                     color: (brSliderM.containsMouse || brSliderM.pressed) ? Theme.fg : Theme.fgSubtle
                                                 }
@@ -2030,7 +2020,7 @@ PanelWindow {
                                                         anchors.centerIn: parent
                                                         text: "󰃠"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 14
+                                                        font.pixelSize: Theme.fs(14)
                                                         color: Theme.tertiary
                                                     }
                                                 }
@@ -2081,7 +2071,7 @@ PanelWindow {
                                                 readonly property string kind: dashWin.sysState ? dashWin.sysState.netKind : "disconnected"
                                                 text: qNetTile.hasVpn ? "󰒃" : (kind === "wifi" ? "" : (kind === "ethernet" ? "󰈀" : "󰪎"))
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: qNetTile.active ? qNetTile.tileFg : Theme.fgSubtle
                                             }
                                             ColumnLayout {
@@ -2090,7 +2080,7 @@ PanelWindow {
                                                 Text {
                                                     text: qNetTile.hasVpn ? "VPN" : "Red"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qNetTile.tileFg
                                                 }
@@ -2099,7 +2089,7 @@ PanelWindow {
                                                         ? dashWin.sysState.vpnName
                                                         : (dashWin.sysState && dashWin.sysState.netLabel ? dashWin.sysState.netLabel : "Sin red")
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: qNetTile.active ? qNetTile.tileFg : Theme.fgSubtle
                                                     opacity: qNetTile.active ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -2142,7 +2132,7 @@ PanelWindow {
                                             Text {
                                                 text: dashWin.btConnectedDevice ? "󰂱" : (dashWin.btEnabled ? "󰂯" : "󰂲")
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: qBtTile.active ? qBtTile.tileFg : Theme.fgSubtle
                                             }
                                             ColumnLayout {
@@ -2151,7 +2141,7 @@ PanelWindow {
                                                 Text {
                                                     text: "Bluetooth"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qBtTile.tileFg
                                                 }
@@ -2162,7 +2152,7 @@ PanelWindow {
                                                             ? String(dashWin.btConnectedDevice.name || dashWin.btConnectedDevice.deviceName || "Conectado")
                                                             : (dashWin.btEnabled ? "Activo" : "Apagado"))
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: qBtTile.active ? qBtTile.tileFg : Theme.fgSubtle
                                                     opacity: qBtTile.active ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -2204,7 +2194,7 @@ PanelWindow {
                                             Text {
                                                 text: dashWin.dndEnabled ? "󰂛" : "󰂚"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: dashWin.dndEnabled ? qDndTile.tileFg : Theme.fgMuted
                                             }
                                             ColumnLayout {
@@ -2213,7 +2203,7 @@ PanelWindow {
                                                 Text {
                                                     text: "No molestar"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qDndTile.tileFg
                                                     elide: Text.ElideRight
@@ -2222,7 +2212,7 @@ PanelWindow {
                                                 Text {
                                                     text: dashWin.dndEnabled ? "Silenciado" : "Normal"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: dashWin.dndEnabled ? qDndTile.tileFg : Theme.fgSubtle
                                                     opacity: dashWin.dndEnabled ? 0.85 : 1.0
                                                 }
@@ -2260,7 +2250,7 @@ PanelWindow {
                                             Text {
                                                 text: ""
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: qNlTile.active ? qNlTile.tileFg : Theme.fgMuted
                                             }
                                             ColumnLayout {
@@ -2269,7 +2259,7 @@ PanelWindow {
                                                 Text {
                                                     text: "Luz nocturna"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qNlTile.tileFg
                                                     elide: Text.ElideRight
@@ -2278,7 +2268,7 @@ PanelWindow {
                                                 Text {
                                                     text: qNlTile.active ? "4000K" : "Apagada"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: qNlTile.active ? qNlTile.tileFg : Theme.fgSubtle
                                                     opacity: qNlTile.active ? 0.85 : 1.0
                                                 }
@@ -2319,7 +2309,7 @@ PanelWindow {
                                             Text {
                                                 text: dashWin.idleInhibited ? "󰅶" : "󰾪"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: dashWin.idleInhibited ? qIdleTile.tileFg : Theme.fgMuted
                                             }
                                             ColumnLayout {
@@ -2328,14 +2318,14 @@ PanelWindow {
                                                 Text {
                                                     text: "Reposo"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qIdleTile.tileFg
                                                 }
                                                 Text {
                                                     text: dashWin.idleInhibited ? "Inhibido" : "Auto"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: dashWin.idleInhibited ? qIdleTile.tileFg : Theme.fgSubtle
                                                     opacity: dashWin.idleInhibited ? 0.85 : 1.0
                                                 }
@@ -2378,7 +2368,7 @@ PanelWindow {
                                             Text {
                                                 text: dashWin.powerProfileGlyph()
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: (qPpTile.isPerf || qPpTile.isSaver) ? qPpTile.tileFg : Theme.primary
                                             }
                                             ColumnLayout {
@@ -2387,14 +2377,14 @@ PanelWindow {
                                                 Text {
                                                     text: "Energía"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: qPpTile.tileFg
                                                 }
                                                 Text {
                                                     text: dashWin.powerProfileLabel()
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: (qPpTile.isPerf || qPpTile.isSaver) ? qPpTile.tileFg : Theme.fgSubtle
                                                     opacity: (qPpTile.isPerf || qPpTile.isSaver) ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -2451,7 +2441,7 @@ PanelWindow {
                                                 visible: tab0ArtImg.status !== Image.Ready
                                                 text: "󰎆"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 26
+                                                font.pixelSize: Theme.fs(26)
                                                 color: Theme.fgOnPrimaryContainer
                                             }
 
@@ -2474,7 +2464,7 @@ PanelWindow {
                                                     : "Sin reproducción"
                                                 textFormat: Text.PlainText
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: Theme.fg
                                                 elide: Text.ElideRight
@@ -2488,7 +2478,7 @@ PanelWindow {
                                                     : ("Salida: " + (dashWin.sinkMuted ? "Mudo" : dashWin.sinkVolumePct + "%"))
                                                 textFormat: Text.PlainText
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: Theme.fgSubtle
                                                 elide: Text.ElideRight
                                             }
@@ -2508,7 +2498,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: "󰒮"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 15
+                                                    font.pixelSize: Theme.fs(15)
                                                     color: dashWin.activePlayer ? Theme.fg : Theme.fgSubtle
                                                 }
                                                 MouseArea {
@@ -2529,7 +2519,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: (dashWin.activePlayer && dashWin.activePlayer.isPlaying) ? "󰏤" : "󰐊"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 16
+                                                    font.pixelSize: Theme.fs(16)
                                                     color: dashWin.activePlayer ? Theme.fgOnPrimary : Theme.fgSubtle
                                                 }
                                                 MouseArea {
@@ -2555,7 +2545,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: "󰒭"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 15
+                                                    font.pixelSize: Theme.fs(15)
                                                     color: dashWin.activePlayer ? Theme.fg : Theme.fgSubtle
                                                 }
                                                 MouseArea {
@@ -2631,7 +2621,7 @@ PanelWindow {
                                                     width: Math.min(implicitWidth, 128)
                                                     text: String(modelData.identity || "Reproductor")
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     font.weight: isSel ? Font.Bold : Font.Medium
                                                     color: isSel ? Theme.fgOnPrimaryContainer : Theme.fgMuted
                                                     elide: Text.ElideRight
@@ -2675,7 +2665,7 @@ PanelWindow {
                                                 visible: tab1ArtImg.status !== Image.Ready
                                                 text: "󰎆"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 42
+                                                font.pixelSize: Theme.fs(42)
                                                 color: Theme.fgOnPrimaryContainer
                                             }
                                         }
@@ -2691,7 +2681,7 @@ PanelWindow {
                                                     : "Ningún reproductor activo"
                                                 textFormat: Text.PlainText
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 15
+                                                font.pixelSize: Theme.fs(15)
                                                 font.weight: Font.Bold
                                                 color: Theme.fg
                                                 wrapMode: Text.Wrap
@@ -2706,7 +2696,7 @@ PanelWindow {
                                                     : "Abrí un reproductor o navegador para controlar la reproducción"
                                                 textFormat: Text.PlainText
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 color: Theme.fgMuted
                                                 wrapMode: Text.Wrap
                                                 maximumLineCount: 2
@@ -2719,7 +2709,7 @@ PanelWindow {
                                                 text: dashWin.activePlayer ? String(dashWin.activePlayer.trackAlbum || "") : ""
                                                 textFormat: Text.PlainText
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: Theme.fgSubtle
                                                 elide: Text.ElideRight
                                             }
@@ -2778,14 +2768,14 @@ PanelWindow {
                                             Text {
                                                 text: dashWin.formatTrackTime(mediaSeekBox.trackPos)
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 color: Theme.fgSubtle
                                             }
                                             Item { Layout.fillWidth: true }
                                             Text {
                                                 text: mediaSeekBox.trackLen > 0 ? dashWin.formatTrackTime(mediaSeekBox.trackLen) : "--:--"
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 color: Theme.fgSubtle
                                             }
                                         }
@@ -2806,7 +2796,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: "󰒮"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 18
+                                                font.pixelSize: Theme.fs(18)
                                                 color: Theme.fg
                                             }
                                             MouseArea {
@@ -2827,7 +2817,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: (dashWin.activePlayer && dashWin.activePlayer.isPlaying) ? "󰏤" : "󰐊"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 20
+                                                font.pixelSize: Theme.fs(20)
                                                 color: Theme.fgOnPrimary
                                             }
                                             MouseArea {
@@ -2848,7 +2838,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: "󰒭"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 18
+                                                font.pixelSize: Theme.fs(18)
                                                 color: Theme.fg
                                             }
                                             MouseArea {
@@ -2886,7 +2876,7 @@ PanelWindow {
                                             Text {
                                                 text: "SALIDA DE AUDIO"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 font.weight: Font.Bold
                                                 font.letterSpacing: 0.6
                                                 color: Theme.fgSubtle
@@ -2897,7 +2887,7 @@ PanelWindow {
                                                     ? String(dashWin.defaultSink.description || dashWin.defaultSink.nickname || "Predeterminada")
                                                     : "No disponible"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: Theme.fgMuted
                                                 elide: Text.ElideRight
                                                 Layout.maximumWidth: 230
@@ -2917,7 +2907,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: dashWin.sinkMuted ? "󰖁" : (dashWin.sinkVolumePct <= 33 ? "󰕿" : (dashWin.sinkVolumePct <= 66 ? "󰖀" : "󰕾"))
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 16
+                                                    font.pixelSize: Theme.fs(16)
                                                     color: dashWin.sinkMuted ? Theme.fgOnErrorContainer : Theme.primary
                                                 }
                                                 MouseArea {
@@ -2968,7 +2958,7 @@ PanelWindow {
                                                 horizontalAlignment: Text.AlignRight
                                                 text: dashWin.sinkMuted ? "Mudo" : (dashWin.sinkVolumePct + "%")
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: dashWin.sinkMuted ? Theme.error : Theme.fg
                                             }
@@ -2993,7 +2983,7 @@ PanelWindow {
                                             Text {
                                                 text: "MICRÓFONO"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 font.weight: Font.Bold
                                                 font.letterSpacing: 0.6
                                                 color: Theme.fgSubtle
@@ -3004,7 +2994,7 @@ PanelWindow {
                                                     ? String(dashWin.defaultSource.description || dashWin.defaultSource.nickname || "Entrada")
                                                     : "No disponible"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: Theme.fgMuted
                                                 elide: Text.ElideRight
                                                 Layout.maximumWidth: 230
@@ -3024,7 +3014,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: dashWin.sourceMuted ? "󰍭" : "󰍬"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 16
+                                                    font.pixelSize: Theme.fs(16)
                                                     color: dashWin.sourceMuted ? Theme.fgOnErrorContainer : Theme.secondary
                                                 }
                                                 MouseArea {
@@ -3075,7 +3065,7 @@ PanelWindow {
                                                 horizontalAlignment: Text.AlignRight
                                                 text: dashWin.sourceMuted ? "Mudo" : (dashWin.sourceVolumePct + "%")
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: dashWin.sourceMuted ? Theme.error : Theme.fg
                                             }
@@ -3097,7 +3087,7 @@ PanelWindow {
                                         anchors.centerIn: parent
                                         text: "󰓃  Abrir mezclador avanzado (pavucontrol)"
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs(13)
                                         font.weight: Font.DemiBold
                                         color: pavuM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                                     }
@@ -3120,7 +3110,7 @@ PanelWindow {
                             Text {
                                 text: "CAPTURA Y PANTALLA"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: Theme.fgSubtle
@@ -3156,7 +3146,7 @@ PanelWindow {
                                             Text {
                                                 text: capTile.modelData.glyph
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 15
+                                                font.pixelSize: Theme.fs(15)
                                                 color: capTile.modelData.isRec
                                                     ? Theme.fgOnError
                                                     : (capM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary)
@@ -3169,7 +3159,7 @@ PanelWindow {
                                                 Text {
                                                     text: capTile.modelData.title
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs(12)
                                                     font.weight: Font.DemiBold
                                                     color: capTile.modelData.isRec
                                                         ? Theme.fgOnError
@@ -3182,7 +3172,7 @@ PanelWindow {
                                                     visible: capTile.modelData.shortcut !== ""
                                                     text: capTile.modelData.shortcut
                                                     font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: capTile.modelData.isRec
                                                         ? Theme.fgOnError
                                                         : (capM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle)
@@ -3223,9 +3213,8 @@ PanelWindow {
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
-                            // Franja de medidores radiales vectoriales FUI ECHO (solo init-hud)
+                            // Franja de medidores radiales vectoriales (todos los temas qs-*)
                             Rectangle {
-                                visible: Theme.isHud
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 112
                                 radius: Theme.radiusMedium
@@ -3331,7 +3320,7 @@ PanelWindow {
                                             Text {
                                                 text: "  CPU"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: Theme.primary
                                             }
@@ -3341,7 +3330,7 @@ PanelWindow {
                                                 text: (dashWin.sysState ? dashWin.sysState.cpuFreqGhz.toFixed(2) : "0.00") + " GHz"
                                                 font.family: Theme.monoFontFamily
                                                 font.features: ({ "tnum": 1 })
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 color: (dashWin.sysState && dashWin.sysState.cpuThrottling) ? Theme.error : Theme.fgSubtle
                                             }
                                             Text {
@@ -3349,7 +3338,7 @@ PanelWindow {
                                                 text: (dashWin.sysState ? dashWin.sysState.cpuTempC : 0) + "°C"
                                                 font.family: Theme.monoFontFamily
                                                 font.features: ({ "tnum": 1 })
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: (dashWin.sysState && (dashWin.sysState.cpuTempC >= 82 || dashWin.sysState.cpuThrottling)) ? Theme.error : Theme.fgSubtle
                                             }
                                         }
@@ -3359,7 +3348,7 @@ PanelWindow {
                                             Text {
                                                 text: (dashWin.sysState ? dashWin.sysState.cpuUsage : 0) + "%"
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 26
+                                                font.pixelSize: Theme.fs(26)
                                                 font.weight: Font.Bold
                                                 color: (dashWin.sysState && dashWin.sysState.cpuUsage >= 85) ? Theme.error : Theme.fg
                                             }
@@ -3367,7 +3356,7 @@ PanelWindow {
                                             Text {
                                                 text: "carga " + (dashWin.sysState ? dashWin.sysState.loadAvg : "0.00")
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 color: Theme.fgSubtle
                                             }
                                         }
@@ -3376,51 +3365,19 @@ PanelWindow {
                                             Layout.fillWidth: true
                                             text: (dashWin.sysState && dashWin.sysState.cpuModel) ? dashWin.sysState.cpuModel : "Procesador"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             color: Theme.fgMuted
                                             elide: Text.ElideRight
                                         }
 
-                                        // Osciloscopio vectorial FUI ECHO de CPU (init-hud)
+                                        // Osciloscopio vectorial de CPU (todos los temas qs-*)
                                         HudWaveGraph {
-                                            visible: Theme.isHud
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 68
                                             values: dashWin.sysState ? dashWin.sysState.cpuHistory : []
                                             lineColor: Theme.primary
                                             warnThreshold: 70
                                             critThreshold: 85
-                                        }
-
-                                        // Sparkline de CPU (24 muestras, dark / light)
-                                        Row {
-                                            id: cpuSparkRow
-                                            visible: !Theme.isHud
-                                            Layout.fillWidth: true
-                                            Layout.preferredHeight: 68
-                                            spacing: 3
-
-                                            Repeater {
-                                                model: 24
-                                                Item {
-                                                    required property int index
-                                                    readonly property var hist: dashWin.sysState ? dashWin.sysState.cpuHistory : []
-                                                    readonly property int offset: Math.max(0, 24 - hist.length)
-                                                    readonly property int val: index >= offset ? (hist[index - offset] || 0) : 0
-                                                    width: Math.max(4, Math.floor((cpuSparkRow.width - 23 * 3) / 24))
-                                                    height: 68
-
-                                                    Rectangle {
-                                                        anchors.left: parent.left
-                                                        anchors.right: parent.right
-                                                        anchors.bottom: parent.bottom
-                                                        height: Math.max(3, Math.round(68 * Math.max(0, Math.min(100, parent.val)) / 100.0))
-                                                        radius: 2
-                                                        color: parent.val >= 85 ? Theme.error : (parent.val > 0 ? Theme.primary : Theme.surfaceContainerHighest)
-                                                        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                                                    }
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -3447,7 +3404,7 @@ PanelWindow {
                                             Text {
                                                 text: "  MEMORIA"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: Theme.secondary
                                             }
@@ -3455,7 +3412,7 @@ PanelWindow {
                                             Text {
                                                 text: memPerfCard.memPct + "%"
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 font.weight: Font.Bold
                                                 color: Theme.fgMuted
                                             }
@@ -3465,7 +3422,7 @@ PanelWindow {
                                             text: (dashWin.sysState ? dashWin.sysState.memUsedGiB.toFixed(1) : "0.0") + " / " +
                                                   (dashWin.sysState ? dashWin.sysState.memTotalGiB.toFixed(1) : "0.0") + " GiB"
                                             font.family: Theme.monoFontFamily
-                                            font.pixelSize: 20
+                                            font.pixelSize: Theme.fs(20)
                                             font.weight: Font.Bold
                                             color: Theme.fg
                                         }
@@ -3477,51 +3434,19 @@ PanelWindow {
                                                 : ("Disp " + (dashWin.sysState ? dashWin.sysState.memAvailableGiB.toFixed(1) : "0.0") + "G · Sin swap")
                                             font.family: Theme.monoFontFamily
                                             font.features: ({ "tnum": 1 })
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             color: (dashWin.sysState && (dashWin.sysState.swapInKBs > 10 || dashWin.sysState.swapOutKBs > 10)) ? Theme.hudAmber : Theme.fgMuted
                                             elide: Text.ElideRight
                                         }
 
-                                        // Osciloscopio vectorial FUI ECHO de Memoria (init-hud)
+                                        // Osciloscopio vectorial de Memoria (todos los temas qs-*)
                                         HudWaveGraph {
-                                            visible: Theme.isHud
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 68
                                             values: dashWin.sysState ? dashWin.sysState.memHistory : []
                                             lineColor: Theme.hudEmerald
                                             warnThreshold: 75
                                             critThreshold: 88
-                                        }
-
-                                        // Sparkline de Memoria (24 muestras, dark / light)
-                                        Row {
-                                            id: memSparkRow
-                                            visible: !Theme.isHud
-                                            Layout.fillWidth: true
-                                            Layout.preferredHeight: 68
-                                            spacing: 3
-
-                                            Repeater {
-                                                model: 24
-                                                Item {
-                                                    required property int index
-                                                    readonly property var hist: dashWin.sysState ? dashWin.sysState.memHistory : []
-                                                    readonly property int offset: Math.max(0, 24 - hist.length)
-                                                    readonly property int val: index >= offset ? (hist[index - offset] || 0) : 0
-                                                    width: Math.max(4, Math.floor((memSparkRow.width - 23 * 3) / 24))
-                                                    height: 68
-
-                                                    Rectangle {
-                                                        anchors.left: parent.left
-                                                        anchors.right: parent.right
-                                                        anchors.bottom: parent.bottom
-                                                        height: Math.max(3, Math.round(68 * Math.max(0, Math.min(100, parent.val)) / 100.0))
-                                                        radius: 2
-                                                        color: parent.val >= 90 ? Theme.error : (parent.val > 0 ? Theme.secondary : Theme.surfaceContainerHighest)
-                                                        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                                                    }
-                                                }
-                                            }
                                         }
                                     }
                                 }
@@ -3543,7 +3468,7 @@ PanelWindow {
                                             Text {
                                                 text: "󰋊  SISTEMA"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 13
+                                                font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: Theme.tertiary
                                             }
@@ -3551,7 +3476,7 @@ PanelWindow {
                                             Text {
                                                 text: (dashWin.sysState && dashWin.sysState.kernelVersion) ? ("Linux " + dashWin.sysState.kernelVersion) : ""
                                                 font.family: Theme.monoFontFamily
-                                                font.pixelSize: 11
+                                                font.pixelSize: Theme.fs(11)
                                                 color: Theme.fgSubtle
                                             }
                                         }
@@ -3571,7 +3496,7 @@ PanelWindow {
                                                   (dashWin.sysState ? dashWin.sysState.diskWriteMBs.toFixed(1) : "0.0") + " MB/s"
                                             font.family: Theme.monoFontFamily
                                             font.features: ({ "tnum": 1 })
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fs(10)
                                             color: (dashWin.sysState && dashWin.sysState.nvmeTempC >= 70) ? Theme.error : Theme.fgSubtle
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
@@ -3591,7 +3516,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: "󰄨  Abrir btop"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 12
+                                                font.pixelSize: Theme.fs(12)
                                                 font.weight: Font.DemiBold
                                                 color: openBtopM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                                             }
@@ -3661,7 +3586,7 @@ PanelWindow {
                                                 Text {
                                                     text: (dashWin.sysState && dashWin.sysState.gpuName) ? dashWin.sysState.gpuName : "GPU"
                                                     font.family: Theme.monoFontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     font.weight: Font.Bold
                                                     color: Theme.primary
                                                     elide: Text.ElideRight
@@ -3673,7 +3598,7 @@ PanelWindow {
                                                           ((dashWin.sysState && dashWin.sysState.gpuPowerW >= 0) ? (" · " + Math.round(dashWin.sysState.gpuPowerW) + "W") : "")
                                                     font.family: Theme.monoFontFamily
                                                     font.features: ({ "tnum": 1 })
-                                                    font.pixelSize: 10
+                                                    font.pixelSize: Theme.fs(10)
                                                     color: (dashWin.sysState && dashWin.sysState.gpuTempC >= 82) ? Theme.error : Theme.fgMuted
                                                 }
                                             }
@@ -3723,7 +3648,7 @@ PanelWindow {
                                                           "  I:" + (dashWin.sysState ? dashWin.sysState.psiIoAvg10.toFixed(1) : "0.0")
                                                     font.family: Theme.monoFontFamily
                                                     font.features: ({ "tnum": 1 })
-                                                    font.pixelSize: 10
+                                                    font.pixelSize: Theme.fs(10)
                                                     font.weight: Font.DemiBold
                                                     color: Theme.fg
                                                     elide: Text.ElideRight
@@ -3735,7 +3660,7 @@ PanelWindow {
                                                           " ↑" + (dashWin.sysState ? dashWin.sysState.netTxKBs.toFixed(0) : "0") + " KB/s"
                                                     font.family: Theme.monoFontFamily
                                                     font.features: ({ "tnum": 1 })
-                                                    font.pixelSize: 10
+                                                    font.pixelSize: Theme.fs(10)
                                                     color: Theme.fgMuted
                                                     elide: Text.ElideRight
                                                     Layout.fillWidth: true
@@ -3788,7 +3713,7 @@ PanelWindow {
                                     Text {
                                         text: "BANDEJA"
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fs(11)
                                         font.weight: Font.Bold
                                         font.letterSpacing: 0.6
                                         color: Theme.fgSubtle
@@ -3798,7 +3723,7 @@ PanelWindow {
                                         visible: SystemTray.items.values.length === 0
                                         text: "Sin aplicaciones en segundo plano"
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs(12)
                                         color: Theme.fgSubtle
                                     }
 
@@ -3840,7 +3765,7 @@ PanelWindow {
                                                         width: Math.min(implicitWidth, 160)
                                                         elide: Text.ElideRight
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
+                                                        font.pixelSize: Theme.fs(12)
                                                         color: Theme.fg
                                                         anchors.verticalCenter: parent.verticalCenter
                                                     }
@@ -3877,7 +3802,7 @@ PanelWindow {
                             Text {
                                 text: "UTILIDADES DEL SISTEMA"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: Theme.fgSubtle
@@ -3911,7 +3836,7 @@ PanelWindow {
                                             Text {
                                                 text: sysUtilTile.modelData.glyph
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 15
+                                                font.pixelSize: Theme.fs(15)
                                                 color: sysUtilM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
                                             }
 
@@ -3922,7 +3847,7 @@ PanelWindow {
                                                 Text {
                                                     text: sysUtilTile.modelData.title
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs(12)
                                                     font.weight: Font.DemiBold
                                                     color: sysUtilM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                                                     elide: Text.ElideRight
@@ -3932,7 +3857,7 @@ PanelWindow {
                                                 Text {
                                                     text: sysUtilTile.modelData.subtitle
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: sysUtilM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                                     opacity: sysUtilM.containsMouse ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -3971,41 +3896,10 @@ PanelWindow {
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
-                            readonly property string aiBackend: (dashWin.sysState && dashWin.sysState.aiBackend === "agy") ? "agy" : "opencode"
-                            readonly property bool isAgy: aiBackend === "agy"
-                            readonly property string agyModelKey: (dashWin.sysState && dashWin.sysState.aiAgyModel) ? dashWin.sysState.aiAgyModel : "hydrogen"
                             readonly property bool aiOn: Boolean(dashWin.sysState && dashWin.sysState.aiActive)
                             readonly property string aiDet: dashWin.sysState ? String(dashWin.sysState.aiDetail || "") : ""
 
-                            function agyModelLabel(key) {
-                                const k = String(key || "hydrogen").toLowerCase();
-                                if (k === "hydrogen" || k === "auto" || k === "flash")
-                                    return "Hydrogen (auto)";
-                                if (k === "hydrogen-low" || k === "low" || k === "flash-low" || k === "gemini-4-hydrogen-low")
-                                    return "Hydrogen Low";
-                                if (k === "hydrogen-medium" || k === "hydrogen-med" || k === "medium" || k === "med" || k === "flash-medium" || k === "flash-med" || k === "gemini-4-hydrogen-medium")
-                                    return "Hydrogen Med";
-                                if (k === "hydrogen-high" || k === "high" || k === "flash-high" || k === "gemini-4-hydrogen-high")
-                                    return "Hydrogen High";
-                                if (k === "default" || k === "pro")
-                                    return "Default (Pro)";
-                                return String(key);
-                            }
-
-                            function nextAgyModelKey(key) {
-                                const k = String(key || "hydrogen").toLowerCase();
-                                if (k === "hydrogen" || k === "auto" || k === "flash")
-                                    return "hydrogen-low";
-                                if (k === "hydrogen-low" || k === "low" || k === "flash-low" || k === "gemini-4-hydrogen-low")
-                                    return "hydrogen-medium";
-                                if (k === "hydrogen-medium" || k === "hydrogen-med" || k === "medium" || k === "med" || k === "flash-medium" || k === "flash-med" || k === "gemini-4-hydrogen-medium")
-                                    return "hydrogen-high";
-                                if (k === "hydrogen-high" || k === "high" || k === "flash-high" || k === "gemini-4-hydrogen-high")
-                                    return "default";
-                                return "hydrogen";
-                            }
-
-                            // Barra de motor y servicio IA
+                            // Barra de estado y servicio IA (OpenCode)
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 10
@@ -4014,7 +3908,7 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 40
                                     radius: Theme.radiusFull
-                                    color: (tabDevAi.isAgy || tabDevAi.aiOn) ? Theme.tertiaryContainer : Theme.surfaceContainer
+                                    color: tabDevAi.aiOn ? Theme.tertiaryContainer : Theme.surfaceContainer
                                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
                                     RowLayout {
@@ -4026,157 +3920,30 @@ PanelWindow {
                                         Text {
                                             text: "󰚩"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 16
-                                            color: (tabDevAi.isAgy || tabDevAi.aiOn) ? Theme.fgOnTertiaryContainer : Theme.tertiary
+                                            font.pixelSize: Theme.fs(16)
+                                            color: tabDevAi.aiOn ? Theme.fgOnTertiaryContainer : Theme.tertiary
                                         }
                                         Text {
-                                            text: tabDevAi.isAgy ? "Antigravity · Asistente IA" : "OpenCode · Asistente IA"
+                                            text: "OpenCode · Asistente IA"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fs(13)
                                             font.weight: Font.Bold
-                                            color: (tabDevAi.isAgy || tabDevAi.aiOn) ? Theme.fgOnTertiaryContainer : Theme.fg
+                                            color: tabDevAi.aiOn ? Theme.fgOnTertiaryContainer : Theme.fg
                                         }
                                         Item { Layout.fillWidth: true }
                                         Text {
-                                            text: tabDevAi.isAgy
-                                                ? tabDevAi.agyModelLabel(tabDevAi.agyModelKey)
-                                                : (tabDevAi.aiOn
-                                                    ? (tabDevAi.aiDet ? ("Servicio activo · " + tabDevAi.aiDet) : "Servicio activo")
-                                                    : "Modo independiente")
+                                            text: tabDevAi.aiOn
+                                                ? (tabDevAi.aiDet ? ("Servicio activo · " + tabDevAi.aiDet) : "Servicio activo")
+                                                : "Modo independiente"
                                             font.family: Theme.monoFontFamily
-                                            font.pixelSize: 12
-                                            color: (tabDevAi.isAgy || tabDevAi.aiOn) ? Theme.fgOnTertiaryContainer : Theme.fgSubtle
-                                        }
-                                    }
-                                }
-
-                                // Selector de motor (OpenCode | Antigravity)
-                                Rectangle {
-                                    id: aiBackendToggle
-                                    Layout.preferredHeight: 40
-                                    Layout.preferredWidth: aiBackendRow.implicitWidth + 8
-                                    radius: Theme.radiusFull
-                                    color: Theme.surfaceContainer
-
-                                    Row {
-                                        id: aiBackendRow
-                                        anchors.centerIn: parent
-                                        spacing: 4
-
-                                        Rectangle {
-                                            readonly property bool selected: !tabDevAi.isAgy
-                                            height: 32
-                                            width: ocOptTxt.implicitWidth + 20
-                                            radius: Theme.radiusFull
-                                            color: selected
-                                                ? Theme.primary
-                                                : (ocOptM.containsMouse ? Theme.surfaceContainerHigh : "transparent")
-                                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                            Text {
-                                                id: ocOptTxt
-                                                anchors.centerIn: parent
-                                                text: "OpenCode"
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 12
-                                                font.weight: parent.selected ? Font.Bold : Font.Medium
-                                                color: parent.selected ? Theme.fgOnPrimary : Theme.fgMuted
-                                            }
-
-                                            MouseArea {
-                                                id: ocOptM
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    if (dashWin.sysState)
-                                                        dashWin.sysState.setAiBackend("opencode");
-                                                }
-                                            }
-                                        }
-
-                                        Rectangle {
-                                            readonly property bool selected: tabDevAi.isAgy
-                                            height: 32
-                                            width: agyOptTxt.implicitWidth + 20
-                                            radius: Theme.radiusFull
-                                            color: selected
-                                                ? Theme.primary
-                                                : (agyOptM.containsMouse ? Theme.surfaceContainerHigh : "transparent")
-                                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                            Text {
-                                                id: agyOptTxt
-                                                anchors.centerIn: parent
-                                                text: "Antigravity"
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 12
-                                                font.weight: parent.selected ? Font.Bold : Font.Medium
-                                                color: parent.selected ? Theme.fgOnPrimary : Theme.fgMuted
-                                            }
-
-                                            MouseArea {
-                                                id: agyOptM
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
-                                                    if (dashWin.sysState)
-                                                        dashWin.sysState.setAiBackend("agy");
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Selector rápido de modelo Hydrogen / Default para Antigravity
-                                Rectangle {
-                                    id: aiAgyModelBtn
-                                    visible: tabDevAi.isAgy
-                                    Layout.preferredHeight: 40
-                                    Layout.preferredWidth: aiAgyModelRow.implicitWidth + 22
-                                    radius: Theme.radiusFull
-                                    color: aiAgyModelM.containsMouse ? Theme.tertiaryContainer : Theme.surfaceContainer
-                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                    Row {
-                                        id: aiAgyModelRow
-                                        anchors.centerIn: parent
-                                        spacing: 6
-
-                                        Text {
-                                            text: "󰓅"
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 14
-                                            color: aiAgyModelM.containsMouse ? Theme.fgOnTertiaryContainer : Theme.tertiary
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-
-                                        Text {
-                                            text: tabDevAi.agyModelLabel(tabDevAi.agyModelKey)
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 12
-                                            font.weight: Font.DemiBold
-                                            color: aiAgyModelM.containsMouse ? Theme.fgOnTertiaryContainer : Theme.fg
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: aiAgyModelM
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (dashWin.sysState)
-                                                dashWin.sysState.setAiAgyModel(tabDevAi.nextAgyModelKey(tabDevAi.agyModelKey));
+                                            font.pixelSize: Theme.fs(12)
+                                            color: tabDevAi.aiOn ? Theme.fgOnTertiaryContainer : Theme.fgSubtle
                                         }
                                     }
                                 }
 
                                 Rectangle {
                                     id: aiSvcBtn
-                                    visible: !tabDevAi.isAgy || tabDevAi.aiOn
                                     Layout.preferredHeight: 40
                                     Layout.preferredWidth: aiSvcRow.implicitWidth + 24
                                     radius: Theme.radiusFull
@@ -4192,7 +3959,7 @@ PanelWindow {
                                         Text {
                                             text: tabDevAi.aiOn ? "󰐥" : "󰐊"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 14
+                                            font.pixelSize: Theme.fs(14)
                                             color: tabDevAi.aiOn
                                                 ? (aiSvcM.containsMouse ? Theme.fgOnErrorContainer : Theme.error)
                                                 : (aiSvcM.containsMouse ? Theme.fgOnTertiaryContainer : Theme.tertiary)
@@ -4201,7 +3968,7 @@ PanelWindow {
                                         Text {
                                             text: tabDevAi.aiOn ? "Detener servicio" : "Iniciar servicio"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fs(12)
                                             font.weight: Font.DemiBold
                                             color: tabDevAi.aiOn
                                                 ? (aiSvcM.containsMouse ? Theme.fgOnErrorContainer : Theme.fg)
@@ -4255,7 +4022,7 @@ PanelWindow {
                                                     anchors.centerIn: parent
                                                     text: aiQTile.modelData.glyph
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 14
+                                                    font.pixelSize: Theme.fs(14)
                                                     color: aiQM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnTertiaryContainer
                                                 }
                                             }
@@ -4266,7 +4033,7 @@ PanelWindow {
                                                 Text {
                                                     text: aiQTile.modelData.title
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: aiQM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                                                     elide: Text.ElideRight
@@ -4275,7 +4042,7 @@ PanelWindow {
                                                 Text {
                                                     text: aiQTile.modelData.subtitle
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: aiQM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                                     opacity: aiQM.containsMouse ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -4324,7 +4091,7 @@ PanelWindow {
                                             Text {
                                                 text: aiCTile.modelData.glyph
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 15
+                                                font.pixelSize: Theme.fs(15)
                                                 color: aiCM.containsMouse ? Theme.primary : Theme.fgMuted
                                             }
 
@@ -4334,7 +4101,7 @@ PanelWindow {
                                                 Text {
                                                     text: aiCTile.modelData.title
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 13
+                                                    font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
                                                     color: Theme.fg
                                                     elide: Text.ElideRight
@@ -4343,7 +4110,7 @@ PanelWindow {
                                                 Text {
                                                     text: aiCTile.modelData.subtitle
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: Theme.fgSubtle
                                                     elide: Text.ElideRight
                                                     Layout.fillWidth: true
@@ -4366,7 +4133,7 @@ PanelWindow {
                             Text {
                                 text: "HERRAMIENTAS DEV"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: Theme.fgSubtle
@@ -4400,7 +4167,7 @@ PanelWindow {
                                             Text {
                                                 text: devTile.modelData.glyph
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 15
+                                                font.pixelSize: Theme.fs(15)
                                                 color: devM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
                                             }
 
@@ -4411,7 +4178,7 @@ PanelWindow {
                                                 Text {
                                                     text: devTile.modelData.title
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                    font.pixelSize: Theme.fs(12)
                                                     font.weight: Font.DemiBold
                                                     color: devM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                                                     elide: Text.ElideRight
@@ -4421,7 +4188,7 @@ PanelWindow {
                                                 Text {
                                                     text: devTile.modelData.subtitle
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
+                                                    font.pixelSize: Theme.fs(11)
                                                     color: devM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                                     opacity: devM.containsMouse ? 0.85 : 1.0
                                                     elide: Text.ElideRight
@@ -4474,7 +4241,7 @@ PanelWindow {
                             Text {
                                 text: "󰍉"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 17
+                                font.pixelSize: Theme.fs(17)
                                 color: Theme.primary
                             }
 
@@ -4483,7 +4250,7 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 color: Theme.fg
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 15
+                                font.pixelSize: Theme.fs(15)
                                 clip: true
                                 selectByMouse: true
                                 activeFocusOnTab: false
@@ -4550,7 +4317,7 @@ PanelWindow {
                                         : "Escribí desde cualquier pestaña para buscar apps o acciones..."
                                     color: Theme.fgSubtle
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fs(14)
                                     elide: Text.ElideRight
                                     visible: !globalSearchInput.text
                                 }
@@ -4571,7 +4338,7 @@ PanelWindow {
                                         : (tabApps.resultCount + " resultados")
                                     color: Theme.fgSubtle
                                     font.family: Theme.monoFontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs(11)
                                     font.weight: Font.Medium
                                 }
                             }
@@ -4588,7 +4355,7 @@ PanelWindow {
                                     text: "󰅖"
                                     color: Theme.fgSubtle
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                 }
 
                                 MouseArea {
@@ -4618,7 +4385,7 @@ PanelWindow {
                                 ? "↑↓: mover · Enter: ejecutar · Tab: pestaña · F1: ayuda · Esc: cerrar"
                                 : "←↑→↓: mover · Enter: activar · Tab: pestaña · F1: ayuda · Esc: cerrar"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fs(11)
                             color: Theme.fgSubtle
                             opacity: 0.78
                             elide: Text.ElideRight
@@ -4637,7 +4404,7 @@ PanelWindow {
                                 text: "󰕰  Actividades (Super+A)"
                                 color: ovHintM.containsMouse ? Theme.fg : Theme.fgSubtle
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs(12)
                                 font.weight: Font.Medium
                             }
 
@@ -4715,7 +4482,7 @@ PanelWindow {
                             Text {
                                 text: "Atajos de teclado · " + (dashWin.activeTab === 0 ? "Apps" : dashWin.tabMeta[dashWin.activeTab].label)
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 16
+                                font.pixelSize: Theme.fs(16)
                                 font.weight: Font.Bold
                                 color: Theme.fg
                             }
@@ -4726,7 +4493,7 @@ PanelWindow {
                                     : "← ↑ → ↓  mover ·  Home/End  primero/último ·  Enter/Espacio  activar\n" +
                                       "↑ ↓ o ← →  ajustar sliders ·  Enter  mute ·  Tab  pestaña ·  Esc  cerrar"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 color: Theme.fgMuted
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -4735,7 +4502,7 @@ PanelWindow {
                             Text {
                                 text: "1–5  pestañas ·  Escribí en cualquier pestaña para buscar ·  F1  cerrar ayuda"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs(12)
                                 color: Theme.fgSubtle
                                 wrapMode: Text.WordWrap
                                 width: parent.width

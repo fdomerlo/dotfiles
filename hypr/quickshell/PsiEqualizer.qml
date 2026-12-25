@@ -80,7 +80,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: modelData.key
                     font.family: Theme.monoFontFamily
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.fs(10)
                     font.weight: modelData.val >= 5.0 ? Font.Bold : Font.DemiBold
                     color: modelData.val >= 20.0 ? Theme.error : (modelData.val >= 5.0 ? Theme.hudAmber : Theme.fgSubtle)
                 }

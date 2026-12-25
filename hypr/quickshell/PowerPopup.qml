@@ -430,14 +430,14 @@ PanelWindow {
                         Text {
                             text: "󰐥"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             color: Theme.error
                         }
 
                         Text {
                             text: "Energía y sesión"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.fs(15)
                             font.weight: Font.Bold
                             color: Theme.fg
                             Layout.fillWidth: true
@@ -456,7 +456,7 @@ PanelWindow {
                                     ? (pwrWin.sysState.userName + (pwrWin.sysState.hostName ? "@" + pwrWin.sysState.hostName : ""))
                                     : ""
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
                             }
                         }
@@ -512,7 +512,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: pwrTile.isConfirming ? "󰀪" : pwrTile.modelData.glyph
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 16
+                                            font.pixelSize: Theme.fs(16)
                                             color: pwrTile.isConfirming
                                                 ? (pwrTile.modelData.danger ? Theme.fgOnErrorContainer : Theme.fgOnPrimaryContainer)
                                                 : (pwrTile.active
@@ -528,7 +528,7 @@ PanelWindow {
                                         Text {
                                             text: pwrTile.isConfirming ? "¿Confirmar?" : pwrTile.modelData.title
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fs(13)
                                             font.weight: pwrTile.isConfirming ? Font.Bold : Font.DemiBold
                                             color: pwrTile.isConfirming
                                                 ? (pwrTile.modelData.danger ? Theme.fgOnError : Theme.fgOnPrimary)
@@ -544,7 +544,7 @@ PanelWindow {
                                                 ? ("Clic, Enter o " + pwrTile.modelData.key)
                                                 : pwrTile.modelData.subtitle
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             color: pwrTile.isConfirming
                                                 ? (pwrTile.modelData.danger ? Theme.fgOnError : Theme.fgOnPrimary)
                                                 : (pwrTile.active
@@ -569,7 +569,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: pwrTile.modelData.key
                                             font.family: Theme.monoFontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             font.weight: Font.Bold
                                             color: pwrTile.isConfirming
                                                 ? (pwrTile.modelData.danger ? Theme.fgOnErrorContainer : Theme.fgOnPrimaryContainer)

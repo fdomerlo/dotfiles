@@ -27,6 +27,13 @@ Item {
     onWidthChanged: canvas.requestPaint()
     onHeightChanged: canvas.requestPaint()
 
+    Connections {
+        target: Theme
+        function onThemeNameChanged() {
+            canvas.requestPaint();
+        }
+    }
+
     Canvas {
         id: canvas
         anchors.fill: parent

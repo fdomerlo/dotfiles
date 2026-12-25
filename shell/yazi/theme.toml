@@ -1,9 +1,8 @@
 # Yazi - selección automática de flavor según el modo del terminal.
 #
-# Las paletas viven en flavors/cyber-teal-{dark,light}.yazi/ y Yazi elige
+# Las paletas disponibles viven en flavors/init-hud{,-light}.yazi/ y Yazi elige
 # una u otra según detecte fondo oscuro o claro (OSC 11 del terminal).
-# Así el tema claro usa colores de alto contraste y el oscuro conserva Nord.
 
 [flavor]
-dark  = "cyber-teal-dark"
-light = "cyber-teal-light"
+dark  = "init-hud"
+light = "init-hud-light"

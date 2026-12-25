@@ -231,14 +231,23 @@ PanelWindow {
         )
         readonly property real notchTargetX: Math.round((barFrame.width - notchTargetW) / 2)
 
-        states: State {
-            name: "barMode"
-            when: !barWin.notchMode
-            ParentChange { target: appsBtn; parent: barAppsSlot; x: 0; y: 0 }
-            ParentChange { target: aiBtn; parent: barAiSlot; x: 0; y: 0 }
-            ParentChange { target: centerClock; parent: barClockSlot; x: 0; y: 0 }
-            ParentChange { target: sysBtn; parent: barSysSlot; x: 0; y: 0 }
+        function syncSlotLayout() {
+            leftCluster.forceLayout();
+            centerCluster.forceLayout();
+            rightCluster.forceLayout();
         }
+
+        Connections {
+            target: barWin
+            function onNotchModeChanged() {
+                // Evita el bug de ParentChange en Qt 6.11 al salir de barMode:
+                // el parent se actualiza de forma declarativa en cada botón y
+                // aquí solo forzamos el recálculo inmediato de los tres Row.
+                Qt.callLater(barFrame.syncSlotLayout);
+            }
+        }
+
+        Component.onCompleted: Qt.callLater(barFrame.syncSlotLayout)
 
         Item {
             id: notchMaskBox
@@ -547,7 +556,7 @@ PanelWindow {
                                         return (Theme.isHud && /^\d$/.test(raw)) ? ("0" + raw) : raw;
                                     }
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                    font.pixelSize: Theme.isHud ? 12 : 14
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 12 : 14)
                                     font.weight: isActive ? Font.Bold : (hasWins ? Font.DemiBold : Font.Normal)
                                     color: Theme.isHud
                                         ? (isUrgent ? Theme.error : (isActive ? Theme.primary : (hasWins ? Theme.fg : Theme.fgSubtle)))
@@ -651,6 +660,7 @@ PanelWindow {
 
                     Rectangle {
                         id: appsBtn
+                        parent: barWin.notchMode ? notchAppsSlot : barAppsSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
@@ -680,7 +690,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "󰀻"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
                         }
 
@@ -712,6 +722,7 @@ PanelWindow {
                     // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
                     Rectangle {
                         id: aiBtn
+                        parent: barWin.notchMode ? notchAiSlot : barAiSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
@@ -751,7 +762,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "󰚩"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             color: barWin.isNotchAiHere
                                 ? Theme.fgOnPrimary
                                 : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
@@ -795,6 +806,7 @@ PanelWindow {
                     // Reloj / Dashboard / Media / Sistema
                     Rectangle {
                         id: centerClock
+                        parent: barWin.notchMode ? notchClockSlot : barClockSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: clockRow.implicitWidth + 26
@@ -838,7 +850,7 @@ PanelWindow {
                             Text {
                                 text: barWin.formattedDate
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 font.weight: Font.Medium
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fgMuted
                                 anchors.verticalCenter: parent.verticalCenter
@@ -857,7 +869,7 @@ PanelWindow {
                                 visible: Theme.isHud
                                 text: "::"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -865,7 +877,7 @@ PanelWindow {
                             Text {
                                 text: barWin.formattedTime
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 15
+                                font.pixelSize: Theme.fs(15)
                                 font.weight: Font.Bold
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
                                 anchors.verticalCenter: parent.verticalCenter
@@ -876,7 +888,7 @@ PanelWindow {
                                 visible: barWin.idleInhibited
                                 text: "󰅶"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.secondary
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -886,7 +898,7 @@ PanelWindow {
                                 visible: barWin.sinkMuted
                                 text: "󰖁"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -896,7 +908,7 @@ PanelWindow {
                                 visible: Boolean(barWin.sysState && barWin.sysState.netReady && barWin.sysState.netKind === "disconnected")
                                 text: "󰪎"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 14
+                                font.pixelSize: Theme.fs(14)
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -910,7 +922,7 @@ PanelWindow {
                                 Text {
                                     text: "󰂃"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fs(14)
                                     color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -918,7 +930,7 @@ PanelWindow {
                                 Text {
                                     text: barWin.batteryPct + "%"
                                     font.family: Theme.monoFontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.Bold
                                     color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.error
                                     anchors.verticalCenter: parent.verticalCenter
@@ -966,6 +978,7 @@ PanelWindow {
                     // Botón Sistema / Telemetría (temperatura CPU + RAM usada)
                     Rectangle {
                         id: sysBtn
+                        parent: barWin.notchMode ? notchSysSlot : barSysSlot
                         x: 0
                         y: 0
                         visible: barWin.showTelemetry
@@ -1006,7 +1019,7 @@ PanelWindow {
                                 Text {
                                     text: Theme.isHud ? "CPU" : ""
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
                                     font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1020,7 +1033,7 @@ PanelWindow {
                                     text: Theme.isHud ? (barWin.cpuTempC + "°C") : (barWin.cpuTempC + "°")
                                     font.family: Theme.monoFontFamily
                                     font.features: ({ "tnum": 1 })
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.DemiBold
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1037,7 +1050,7 @@ PanelWindow {
                                 visible: Theme.isHud && barWin.cpuTempC >= 0 && barWin.hasGpu
                                 text: "::"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -1051,7 +1064,7 @@ PanelWindow {
                                 Text {
                                     text: Theme.isHud ? "VRAM" : "󰢮"
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
                                     font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1067,7 +1080,7 @@ PanelWindow {
                                     text: barWin.gpuVramPct + "%"
                                     font.family: Theme.monoFontFamily
                                     font.features: ({ "tnum": 1 })
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.DemiBold
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1082,7 +1095,7 @@ PanelWindow {
                                 visible: Theme.isHud && (barWin.cpuTempC >= 0 || barWin.hasGpu)
                                 text: "::"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: barWin.isNotchSysHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
                                 anchors.verticalCenter: parent.verticalCenter
                             }
@@ -1095,7 +1108,7 @@ PanelWindow {
                                 Text {
                                     text: Theme.isHud ? "MEM" : ""
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                    font.pixelSize: Theme.isHud ? 11 : 13
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
                                     font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1111,7 +1124,7 @@ PanelWindow {
                                         : "--G"
                                     font.family: Theme.monoFontFamily
                                     font.features: ({ "tnum": 1 })
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.DemiBold
                                     color: barWin.isNotchSysHere
                                         ? Theme.fgOnPrimary
@@ -1264,7 +1277,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: Theme.isHud ? "󰍹" : (Theme.isDark ? "󰖔" : "󰖨")
                         font.family: Theme.fontFamily
-                        font.pixelSize: 16
+                        font.pixelSize: Theme.fs(16)
                         color: barWin.isAppearanceHere
                             ? Theme.fgOnPrimary
                             : Theme.primary
@@ -1338,7 +1351,7 @@ PanelWindow {
                                 ? "󰂛"
                                 : (barWin.notifCount > 0 ? "󰂚" : "󰂜")
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             color: barWin.isNotifCenterHere
                                 ? Theme.fgOnPrimary
                                 : (barWin.dndEnabled
@@ -1351,7 +1364,7 @@ PanelWindow {
                             visible: barWin.notifCount > 0 && !barWin.dndEnabled
                             text: String(barWin.notifCount)
                             font.family: Theme.fontFamily
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.fs(13)
                             font.weight: Font.Bold
                             color: barWin.isNotifCenterHere ? Theme.fgOnPrimary : Theme.fg
                             anchors.verticalCenter: parent.verticalCenter
@@ -1426,7 +1439,7 @@ PanelWindow {
                         Text {
                             text: "󰐥"
                             font.family: Theme.fontFamily
-                            font.pixelSize: barWin.notchMode ? 15 : 14
+                            font.pixelSize: Theme.fs(barWin.notchMode ? 15 : 14)
                             color: barWin.isPowerHere ? Theme.fgOnError : Theme.error
                             anchors.verticalCenter: parent.verticalCenter
                         }
@@ -1435,7 +1448,7 @@ PanelWindow {
                             visible: !barWin.notchMode
                             text: Theme.isHud ? "PWR" : "Off"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.weight: Font.DemiBold
                             color: barWin.isPowerHere ? Theme.fgOnError : Theme.error
                             anchors.verticalCenter: parent.verticalCenter

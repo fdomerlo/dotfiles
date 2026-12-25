@@ -242,7 +242,7 @@ PanelWindow {
                     Text {
                         text: popupWin.displayPopups.length + " avisos activos"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         font.weight: Font.DemiBold
                         color: Theme.fgSubtle
                     }
@@ -261,7 +261,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             text: "Ocultar todos"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.fs(10)
                             font.weight: Font.DemiBold
                             color: dismissAllM.containsMouse ? Theme.fg : Theme.fgMuted
                         }

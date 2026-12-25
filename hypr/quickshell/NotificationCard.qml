@@ -218,7 +218,7 @@ Rectangle {
                     visible: iconImg.status !== Image.Ready
                     text: card.isCritical ? "󰀪" : "󰂚"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fs(16)
                     color: card.isCritical ? Theme.fgOnErrorContainer : Theme.primary
                 }
             }
@@ -236,7 +236,7 @@ Rectangle {
                             ? ((card.isCritical ? "ALERT // " : "") + card.appNameText.toUpperCase())
                             : card.appNameText
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         font.weight: Font.DemiBold
                         color: card.isCritical ? Theme.error : Theme.fgSubtle
                         elide: Text.ElideRight
@@ -247,7 +247,7 @@ Rectangle {
                         visible: card.relativeTime.length > 0
                         text: card.relativeTime
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         color: Theme.fgSubtle
                     }
 
@@ -264,7 +264,7 @@ Rectangle {
                             anchors.centerIn: parent
                             text: "✕"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fs(12)
                             font.weight: Font.Bold
                             color: closeMouse.containsMouse ? Theme.fgOnErrorContainer : Theme.fgSubtle
                         }
@@ -288,7 +288,7 @@ Rectangle {
                     text: card.summaryText
                     textFormat: Text.PlainText
                     font.family: Theme.fontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fs(14)
                     font.weight: Font.DemiBold
                     color: Theme.fg
                     wrapMode: Text.Wrap
@@ -302,7 +302,7 @@ Rectangle {
                     text: card.bodyText
                     textFormat: Text.PlainText
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     color: Theme.fgMuted
                     wrapMode: Text.Wrap
                     maximumLineCount: card.compact ? 4 : 8
@@ -354,7 +354,7 @@ Rectangle {
                         text: String(modelData.text || "")
                         textFormat: Text.PlainText
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         font.weight: Font.DemiBold
                         color: actMouse.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
                         elide: Text.ElideRight
@@ -396,7 +396,7 @@ Rectangle {
                     anchors.rightMargin: 10
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fs(13)
                     color: Theme.fg
                     selectionColor: Theme.primary
                     selectedTextColor: Theme.fgOnPrimary
@@ -417,7 +417,7 @@ Rectangle {
                             ? card.notif.inlineReplyPlaceholder
                             : "Responder..."
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         color: Theme.fgSubtle
                         visible: replyInput.text.length === 0
                         elide: Text.ElideRight
@@ -437,7 +437,7 @@ Rectangle {
                     anchors.centerIn: parent
                     text: "󰒊"
                     font.family: Theme.fontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.fs(14)
                     color: sendMouse.containsMouse ? Theme.fgOnPrimary : Theme.primary
                 }
 

@@ -281,7 +281,7 @@ PanelWindow {
                             text: "󰍉"
                             color: Theme.accent
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                         }
 
                         TextInput {
@@ -289,7 +289,7 @@ PanelWindow {
                             Layout.fillWidth: true
                             color: Theme.textBright
                             font.family: Theme.fontFamily
-                            font.pixelSize: 14
+                            font.pixelSize: Theme.fs(14)
                             clip: true
                             selectByMouse: true
                             activeFocusOnTab: false
@@ -319,7 +319,7 @@ PanelWindow {
                                 text: "Buscar ventana... (Tab: actividades · Enter: ir · Esc: cerrar)"
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 elide: Text.ElideRight
                                 visible: !searchInput.text
                             }
@@ -342,7 +342,7 @@ PanelWindow {
                         text: win.hyprMonitor ? win.hyprMonitor.name : ""
                         color: Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         font.bold: true
                     }
                 }
@@ -413,7 +413,7 @@ PanelWindow {
                                         text: ws.name
                                         color: (wsCard.isCurrentWs || wsCard.isSelectedWs) ? Theme.accentText : Theme.textBright
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 13
+                                        font.pixelSize: Theme.fs(13)
                                         font.bold: true
                                     }
                                 }
@@ -424,7 +424,7 @@ PanelWindow {
                                         : (wsWindows.length === 1 ? "1 ventana" : wsWindows.length + " ventanas")
                                     color: Theme.muted
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                 }
 
                                 Item { Layout.fillWidth: true }
@@ -444,7 +444,7 @@ PanelWindow {
                                         text: "Enter ↵"
                                         color: Theme.activeBorder
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fs(11)
                                         font.bold: true
                                     }
                                 }
@@ -461,7 +461,7 @@ PanelWindow {
                                     text: "Sin coincidencias"
                                     color: Theme.fgSubtle
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                 }
 
                                 Column {
@@ -484,7 +484,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: "󰐕"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 16
+                                            font.pixelSize: Theme.fs(16)
                                             color: (wsHover.containsMouse || wsCard.isSelectedWs) ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                         }
                                     }
@@ -494,7 +494,7 @@ PanelWindow {
                                         text: "Clic para ir al workspace " + ws.name
                                         color: Theme.fgMuted
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs(12)
                                         opacity: (wsHover.containsMouse || wsCard.isSelectedWs) ? 1.0 : 0.0
 
                                         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
@@ -567,7 +567,7 @@ PanelWindow {
                                                         text: clientCard.appDisplayName
                                                         color: Theme.muted
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: 13
+                                                        font.pixelSize: Theme.fs(13)
                                                     }
                                                 }
 
@@ -604,7 +604,7 @@ PanelWindow {
                                                                 text: "󰖯"
                                                                 color: Theme.primary
                                                                 font.family: Theme.fontFamily
-                                                                font.pixelSize: 13
+                                                                font.pixelSize: Theme.fs(13)
                                                             }
                                                         }
 
@@ -612,7 +612,7 @@ PanelWindow {
                                                             text: clientCard.appDisplayName
                                                             color: Theme.primary
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: 12
+                                                            font.pixelSize: Theme.fs(12)
                                                             font.weight: Font.DemiBold
                                                         }
 
@@ -621,7 +621,7 @@ PanelWindow {
                                                             text: clientCard.toplevel.title || ""
                                                             color: Theme.fgMuted
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: 12
+                                                            font.pixelSize: Theme.fs(12)
                                                             elide: Text.ElideRight
                                                         }
                                                     }

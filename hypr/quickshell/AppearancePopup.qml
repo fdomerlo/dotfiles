@@ -352,14 +352,14 @@ PanelWindow {
                         Text {
                             text: "󰏘"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             color: Theme.primary
                         }
 
                         Text {
                             text: Theme.isHud ? "SYS // APARIENCIA" : "Apariencia"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.fs(15)
                             font.weight: Font.Bold
                             color: Theme.fg
                             Layout.fillWidth: true
@@ -376,7 +376,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: Theme.isHud ? "INIT // HUD" : (Theme.isDark ? "Oscuro" : "Claro")
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
                             }
                         }
@@ -421,7 +421,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: modelData.glyph + "  " + modelData.label
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: selected ? Font.Bold : Font.Medium
                                     color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
                                 }
@@ -462,7 +462,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: "󰸨"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 16
+                                    font.pixelSize: Theme.fs(16)
                                     color: wallM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer
                                 }
                             }
@@ -474,7 +474,7 @@ PanelWindow {
                                 Text {
                                     text: "Siguiente wallpaper"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                     font.weight: Font.DemiBold
                                     color: Theme.fg
                                     elide: Text.ElideRight
@@ -484,7 +484,7 @@ PanelWindow {
                                 Text {
                                     text: "Rotar fondo del tema activo"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs(11)
                                     color: Theme.fgSubtle
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
@@ -502,7 +502,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: "Super+W"
                                     font.family: Theme.monoFontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs(11)
                                     color: Theme.fgSubtle
                                 }
                             }
@@ -529,14 +529,14 @@ PanelWindow {
                             Text {
                                 text: "󰕮"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 color: Theme.primary
                             }
 
                             Text {
                                 text: "BARRA SUPERIOR"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: Theme.fgSubtle
@@ -556,7 +556,7 @@ PanelWindow {
                                         ? "Notch"
                                         : (appWin.barStyle === "auto" ? "Auto" : "Barra")
                                     font.family: Theme.monoFontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs(11)
                                     color: Theme.fgSubtle
                                 }
                             }
@@ -592,7 +592,7 @@ PanelWindow {
                                         anchors.centerIn: parent
                                         text: modelData.label
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs(12)
                                         font.weight: selected ? Font.Bold : Font.Medium
                                         color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
                                     }
@@ -609,78 +609,6 @@ PanelWindow {
                         }
                     }
 
-                    // Panel lateral de widgets de escritorio
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 48
-                        radius: Theme.radiusMedium
-                        color: dwM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer
-                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 10
-
-                            Text {
-                                text: "󰕮"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 15
-                                color: appWin.desktopWidgetsVisible ? Theme.primary : Theme.fgSubtle
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 1
-
-                                Text {
-                                    text: "Widgets de escritorio"
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 12
-                                    font.weight: Font.DemiBold
-                                    color: Theme.fg
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-
-                                Text {
-                                    text: "Telemetría lateral (GPU, RAM, PSI, I/O)"
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: 10
-                                    color: Theme.fgSubtle
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.preferredHeight: 22
-                                Layout.preferredWidth: dwStateTxt.implicitWidth + 14
-                                radius: Theme.radiusFull
-                                color: appWin.desktopWidgetsVisible ? Theme.primaryContainer : Theme.surfaceContainerHigh
-
-                                Text {
-                                    id: dwStateTxt
-                                    anchors.centerIn: parent
-                                    text: appWin.desktopWidgetsVisible ? "Activo" : "Oculto"
-                                    font.family: Theme.monoFontFamily
-                                    font.pixelSize: 10
-                                    font.weight: Font.DemiBold
-                                    color: appWin.desktopWidgetsVisible ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: dwM
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: appWin.desktopWidgetsToggled()
-                        }
-                    }
-
                     // Selector cross-stack de todos los temas (Quickshell qs-* y Waybar)
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -694,14 +622,14 @@ PanelWindow {
                             Text {
                                 text: "󰔎"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 color: Theme.primary
                             }
 
                             Text {
                                 text: "TODOS LOS TEMAS (QS · WAYBAR)"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: Theme.fgSubtle
@@ -711,7 +639,7 @@ PanelWindow {
                             Text {
                                 text: appWin.allThemes.length + " disponibles"
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.fs(10)
                                 color: Theme.fgSubtle
                             }
                         }
@@ -750,14 +678,14 @@ PanelWindow {
                                     Text {
                                         text: modelData.polarity === "light" ? "󰖨" : "󰖔"
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fs(12)
                                         color: isActive ? Theme.fgOnPrimaryContainer : Theme.primary
                                     }
 
                                     Text {
                                         text: modelData.id
                                         font.family: Theme.monoFontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fs(11)
                                         font.weight: isActive ? Font.Bold : Font.Medium
                                         color: isActive ? Theme.fgOnPrimaryContainer : Theme.fg
                                     }
@@ -765,7 +693,7 @@ PanelWindow {
                                     Text {
                                         text: modelData.label
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fs(11)
                                         color: isActive ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                         opacity: isActive ? 0.85 : 1.0
                                         elide: Text.ElideRight
@@ -785,7 +713,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: isQs ? "QS" : "Waybar"
                                             font.family: Theme.monoFontFamily
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.fs(10)
                                             font.weight: Font.Medium
                                             color: isActive
                                                 ? Theme.primary

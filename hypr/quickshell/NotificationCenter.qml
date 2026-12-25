@@ -379,7 +379,7 @@ PanelWindow {
                         Text {
                             text: "Notificaciones"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 16
+                            font.pixelSize: Theme.fs(16)
                             font.weight: Font.Bold
                             color: Theme.fg
                         }
@@ -396,7 +396,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: String(centerWin.notifications.length)
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs(12)
                                 font.weight: Font.Bold
                                 color: Theme.fgOnPrimaryContainer
                             }
@@ -423,7 +423,7 @@ PanelWindow {
                                 Text {
                                     text: centerWin.dndEnabled ? "󰂛" : "󰂚"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.fs(14)
                                     color: centerWin.dndEnabled ? Theme.fgOnErrorContainer : Theme.fgMuted
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -431,7 +431,7 @@ PanelWindow {
                                 Text {
                                     text: "No molestar"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     font.weight: Font.DemiBold
                                     color: centerWin.dndEnabled ? Theme.fgOnErrorContainer : Theme.fgMuted
                                     anchors.verticalCenter: parent.verticalCenter
@@ -462,7 +462,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: "Limpiar"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs(12)
                                 font.weight: Font.DemiBold
                                 color: clearMouse.containsMouse ? Theme.fgOnErrorContainer : Theme.fg
                             }
@@ -534,7 +534,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: centerWin.dndEnabled ? "󰂛" : "󰂜"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 28
+                                    font.pixelSize: Theme.fs(28)
                                     color: centerWin.dndEnabled ? Theme.fgOnErrorContainer : Theme.fgSubtle
                                 }
                             }
@@ -543,7 +543,7 @@ PanelWindow {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: centerWin.dndEnabled ? "No molestar activo" : "Todo al día"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 15
+                                font.pixelSize: Theme.fs(15)
                                 font.weight: Font.DemiBold
                                 color: Theme.fg
                             }
@@ -554,7 +554,7 @@ PanelWindow {
                                     ? "Las notificaciones emergentes están silenciadas"
                                     : "No hay notificaciones pendientes"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fs(12)
                                 color: Theme.fgSubtle
                             }
                         }
@@ -566,7 +566,7 @@ PanelWindow {
                         horizontalAlignment: Text.AlignHCenter
                         text: "↑↓: seleccionar · Enter: acción · Supr: descartar · Esc: cerrar"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         color: Theme.fgSubtle
                         opacity: 0.78
                     }

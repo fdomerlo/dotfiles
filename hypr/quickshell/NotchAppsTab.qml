@@ -712,7 +712,7 @@ Item {
                         text: rowItem.modelData.glyph
                         color: rowItem.isSelected ? Theme.fgOnPrimaryContainer : Theme.primary
                         font.family: Theme.fontFamily
-                        font.pixelSize: 17
+                        font.pixelSize: Theme.fs(17)
                     }
                 }
 
@@ -725,7 +725,7 @@ Item {
                         text: rowItem.modelData.title
                         color: rowItem.isSelected ? Theme.fgOnPrimaryContainer : Theme.fg
                         font.family: Theme.fontFamily
-                        font.pixelSize: 14
+                        font.pixelSize: Theme.fs(14)
                         font.weight: rowItem.isSelected ? Font.Bold : Font.Medium
                         elide: Text.ElideRight
                     }
@@ -737,7 +737,7 @@ Item {
                         color: rowItem.isSelected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                         opacity: rowItem.isSelected ? 0.80 : 1.0
                         font.family: Theme.fontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         elide: Text.ElideRight
                     }
                 }
@@ -755,7 +755,7 @@ Item {
                         text: rowItem.modelData.shortcut || ""
                         color: rowItem.isSelected ? Theme.primary : Theme.fgSubtle
                         font.family: Theme.monoFontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         font.weight: Font.Medium
                     }
                 }
@@ -773,7 +773,7 @@ Item {
                         text: rowItem.modelData.badge
                         color: rowItem.isSelected ? Theme.fg : Theme.fgSubtle
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         font.weight: rowItem.isSelected ? Font.DemiBold : Font.Medium
                     }
                 }
@@ -799,7 +799,7 @@ Item {
         text: "Sin resultados para \"" + appsRoot.searchQuery.trim() + "\""
         color: Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pixelSize: Theme.fs(14)
     }
 
     // Desvanecimiento inferior suave cuando hay más resultados debajo

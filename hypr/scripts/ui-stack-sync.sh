@@ -91,7 +91,7 @@ apply_qs_ipc_mode() {
     local qs_mode="$1" i
     command -v qs >/dev/null 2>&1 || return 1
     for ((i = 0; i < 40; i++)); do
-        if qs ipc call theme set "$qs_mode" >/dev/null 2>&1; then
+        if qs ipc call theme setMode "$qs_mode" >/dev/null 2>&1; then
             qs ipc call system refresh >/dev/null 2>&1 || true
             return 0
         fi

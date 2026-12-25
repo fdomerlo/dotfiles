@@ -130,7 +130,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: gauge.valueText.length > 0 ? gauge.valueText : (Math.round(gauge.value) + gauge.unit)
             font.family: Theme.monoFontFamily
-            font.pixelSize: 15
+            font.pixelSize: Theme.fs(15)
             font.weight: Font.Bold
             color: gauge.value >= gauge.critThreshold ? Theme.error : Theme.fg
         }
@@ -139,7 +139,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: gauge.label
             font.family: Theme.monoFontFamily
-            font.pixelSize: 9
+            font.pixelSize: Theme.fs(9)
             font.weight: Font.DemiBold
             font.letterSpacing: 1.1
             color: Theme.fgSubtle

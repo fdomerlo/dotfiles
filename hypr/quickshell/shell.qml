@@ -1180,16 +1180,9 @@ ShellRoot {
     }
 
     function shouldShowDesktopWidgetsOn(scr) {
-        if (!scr || !systemState || !systemState.showDesktopWidgets)
-            return false;
-        const mode = String(systemState.desktopWidgetsMonitor || "secondary").trim().toLowerCase();
-        if (mode === "all")
-            return true;
-        if (mode === "primary")
-            return scr === resolvePrimaryScreen();
-        if (mode === "secondary")
-            return scr === resolveSecondaryScreen();
-        return String(scr.name || "").toLowerCase() === mode;
+        // En Quickshell los widgets viven en el menú maestro superior; no se
+        // renderizan tarjetas laterales sobre el escritorio.
+        return false;
     }
 
     function resolveFocusedScreen() {
@@ -1446,6 +1439,14 @@ ShellRoot {
 
         function barStyle(): string {
             return systemState.barStyle;
+        }
+
+        function setFontScale(scale: real): void {
+            systemState.setFontScale(scale);
+        }
+
+        function fontScale(): real {
+            return Theme.fontScale;
         }
     }
 
@@ -1713,20 +1714,6 @@ ShellRoot {
                 enabled: alertEngine.enabled,
                 telemetryReady: systemState.telemetryReady
             });
-        }
-    }
-
-    // Widgets laterales de escritorio en capa inferior (monitor secundario en multi-monitor)
-    Variants {
-        model: Quickshell.screens
-
-        DesktopWidgetsWindow {
-            required property var modelData
-            screen: modelData
-            sysState: systemState
-            barHeight: root.effectiveBarHeight(modelData)
-            activeOnScreen: root.shouldShowDesktopWidgetsOn(modelData)
-            position: systemState.desktopWidgetsPosition
         }
     }
 

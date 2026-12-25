@@ -228,7 +228,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     text: osdWin.iconGlyph
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pixelSize: Theme.fs(18)
                     color: osdWin.badgeFg
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }
@@ -245,7 +245,7 @@ PanelWindow {
                     Text {
                         text: osdWin.titleText
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fs(13)
                         font.weight: Font.DemiBold
                         color: Theme.fg
                         Layout.fillWidth: true
@@ -255,7 +255,7 @@ PanelWindow {
                     Text {
                         text: osdWin.valueText
                         font.family: Theme.monoFontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fs(12)
                         font.weight: Font.Bold
                         color: osdWin.isAlertState
                             ? Theme.error

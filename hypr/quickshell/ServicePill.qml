@@ -45,7 +45,7 @@ Rectangle {
         Text {
             text: pill.label
             font.family: Theme.monoFontFamily
-            font.pixelSize: 11
+            font.pixelSize: Theme.fs(11)
             font.weight: pill.isDown ? Font.Bold : Font.DemiBold
             font.letterSpacing: 0.4
             color: pill.isDown
@@ -59,7 +59,7 @@ Rectangle {
             text: pill.detail
             font.family: Theme.monoFontFamily
             font.features: ({ "tnum": 1 })
-            font.pixelSize: 10
+            font.pixelSize: Theme.fs(10)
             color: pill.isDown ? Theme.fgOnErrorContainer : Theme.fgMuted
             anchors.verticalCenter: parent.verticalCenter
         }

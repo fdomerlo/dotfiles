@@ -45,7 +45,7 @@ Item {
             Text {
                 text: meter.label
                 font.family: Theme.monoFontFamily
-                font.pixelSize: 10
+                font.pixelSize: Theme.fs(10)
                 font.weight: Font.Bold
                 font.letterSpacing: 0.6
                 color: meter.alertFlag ? Theme.error : Theme.fgSubtle
@@ -58,7 +58,7 @@ Item {
                 text: meter.subText
                 font.family: Theme.monoFontFamily
                 font.features: ({ "tnum": 1 })
-                font.pixelSize: 10
+                font.pixelSize: Theme.fs(10)
                 font.weight: Font.Medium
                 color: meter.alertFlag ? Theme.error : Theme.fgMuted
                 elide: Text.ElideRight
@@ -69,7 +69,7 @@ Item {
             text: meter.available ? (Math.round(meter.value) + meter.unit) : "--"
             font.family: Theme.monoFontFamily
             font.features: ({ "tnum": 1 })
-            font.pixelSize: 20
+            font.pixelSize: Theme.fs(20)
             font.weight: Font.Bold
             color: (meter.available && (meter.value > meter.hotThreshold || meter.alertFlag))
                 ? Theme.error

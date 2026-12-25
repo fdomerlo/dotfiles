@@ -104,7 +104,7 @@ Item {
         anchors.rightMargin: root.inset + root.bracketSize + 4
         text: root.tagText
         font.family: Theme.monoFontFamily
-        font.pixelSize: 9
+        font.pixelSize: Theme.fs(9)
         font.letterSpacing: 1.0
         color: Qt.alpha(root.bracketColor, 0.48)
     }

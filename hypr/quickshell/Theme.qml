@@ -112,6 +112,22 @@ Singleton {
     // =========================================================================
     // Tipografía, geometría y movimiento (M3 Expressive · FUI ECHO)
     // =========================================================================
+    // Factor global de escala tipográfica exclusivo de Quickshell (no afecta Waybar/GTK).
+    // Configurable desde ~/.config/quickshell/local.json ("fontScale": 0.90) o en
+    // caliente con: qs ipc call theme setFontScale 0.90
+    property real fontScale: 1.0
+
+    function setFontScale(scale) {
+        const v = Number(scale);
+        if (!Number.isFinite(v))
+            return;
+        fontScale = Math.max(0.75, Math.min(1.35, Math.round(v * 100) / 100));
+    }
+
+    function fs(px) {
+        return Math.max(8, Math.round(Number(px) * fontScale));
+    }
+
     readonly property string fontFamily: isHud ? "JetBrains Mono" : "Inter"
     readonly property string monoFontFamily: "JetBrains Mono"
 

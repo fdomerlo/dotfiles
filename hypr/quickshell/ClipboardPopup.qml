@@ -488,14 +488,14 @@ PanelWindow {
                         Text {
                             text: "󰅌"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 17
+                            font.pixelSize: Theme.fs(17)
                             color: Theme.primary
                         }
 
                         Text {
                             text: "Portapapeles"
                             font.family: Theme.fontFamily
-                            font.pixelSize: 15
+                            font.pixelSize: Theme.fs(15)
                             font.weight: Font.Bold
                             color: Theme.fg
                         }
@@ -511,7 +511,7 @@ PanelWindow {
                                 anchors.centerIn: parent
                                 text: clipWin.filteredItems.length + (clipWin.filteredItems.length === 1 ? " elemento" : " elementos")
                                 font.family: Theme.monoFontFamily
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
                             }
                         }
@@ -546,7 +546,7 @@ PanelWindow {
                                         anchors.centerIn: parent
                                         text: modelData.label
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fs(11)
                                         font.weight: active ? Font.Bold : Font.Medium
                                         color: active ? Theme.fgOnPrimaryContainer : Theme.fgMuted
                                     }
@@ -582,14 +582,14 @@ PanelWindow {
                                 Text {
                                     text: clipWin.confirmWipe ? "󰀦" : "󰃢"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                     color: clipWin.confirmWipe ? Theme.fgOnErrorContainer : Theme.error
                                 }
 
                                 Text {
                                     text: clipWin.confirmWipe ? "¿Confirmar?" : "Vaciar"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fs(11)
                                     font.weight: Font.DemiBold
                                     color: clipWin.confirmWipe ? Theme.fgOnErrorContainer : Theme.fgMuted
                                 }
@@ -671,7 +671,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: "󰋩"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 22
+                                                font.pixelSize: Theme.fs(22)
                                                 color: rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.primary
                                             }
                                         }
@@ -688,7 +688,7 @@ PanelWindow {
                                                 anchors.centerIn: parent
                                                 text: "󰦨"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: 16
+                                                font.pixelSize: Theme.fs(16)
                                                 color: rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.primary
                                             }
                                         }
@@ -703,7 +703,7 @@ PanelWindow {
                                             visible: rowCard.isImg
                                             text: "Imagen copiada"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 13
+                                            font.pixelSize: Theme.fs(13)
                                             font.weight: rowCard.isSelected ? Font.Bold : Font.DemiBold
                                             color: rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.fg
                                             elide: Text.ElideRight
@@ -714,7 +714,7 @@ PanelWindow {
                                             visible: rowCard.isImg
                                             text: String(rowCard.modelData.meta || rowCard.modelData.preview || "")
                                             font.family: Theme.monoFontFamily
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fs(11)
                                             color: rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
                                             opacity: rowCard.isSelected ? 0.85 : 1.0
                                             elide: Text.ElideRight
@@ -725,7 +725,7 @@ PanelWindow {
                                             visible: !rowCard.isImg
                                             text: clipWin.normalizePreview(rowCard.modelData.preview)
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fs(12)
                                             font.weight: rowCard.isSelected ? Font.DemiBold : Font.Normal
                                             color: rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.fg
                                             wrapMode: Text.Wrap
@@ -750,7 +750,7 @@ PanelWindow {
                                             anchors.centerIn: parent
                                             text: "󰆴"
                                             font.family: Theme.fontFamily
-                                            font.pixelSize: 14
+                                            font.pixelSize: Theme.fs(14)
                                             color: delM.containsMouse
                                                 ? Theme.fgOnErrorContainer
                                                 : (rowCard.isSelected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle)
@@ -811,7 +811,7 @@ PanelWindow {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: clipWin.loading ? "󰔟" : "󰅌"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 28
+                                font.pixelSize: Theme.fs(28)
                                 color: Theme.fgSubtle
                             }
 
@@ -823,7 +823,7 @@ PanelWindow {
                                         ? "Sin coincidencias para este filtro"
                                         : "El portapapeles está vacío")
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.fs(13)
                                 font.weight: Font.Medium
                                 color: Theme.fgSubtle
                             }
@@ -850,7 +850,7 @@ PanelWindow {
                             Text {
                                 text: "󰍉"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 15
+                                font.pixelSize: Theme.fs(15)
                                 color: Theme.primary
                             }
 
@@ -864,7 +864,7 @@ PanelWindow {
                                     anchors.right: parent.right
                                     text: "Filtrar historial del portapapeles..."
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                     color: Theme.fgSubtle
                                     elide: Text.ElideRight
                                     visible: clipSearchInput.text.length === 0
@@ -876,7 +876,7 @@ PanelWindow {
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fs(13)
                                     color: Theme.fg
                                     selectionColor: Theme.primaryContainer
                                     selectedTextColor: Theme.fgOnPrimaryContainer
@@ -931,7 +931,7 @@ PanelWindow {
                                     anchors.centerIn: parent
                                     text: "󰅖"
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fs(12)
                                     color: Theme.fgSubtle
                                 }
 
@@ -955,7 +955,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         text: "↑↓: mover · Enter: copiar · Shift+Supr: borrar · Tab: filtro · Esc: cerrar"
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fs(11)
                         color: Theme.fgSubtle
                         elide: Text.ElideRight
                     }
