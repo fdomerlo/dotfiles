@@ -71,16 +71,15 @@ hl.bind(mod .. " + Space", hl.dsp.exec_cmd(launcher))
 hl.bind(mod .. " + I", hl.dsp.exec_cmd(scripts .. "/dashboard-toggle.sh"))
 
 -- Overview / selector visual de ventanas y workspaces
--- Archivos: Super+Y abre Yazi (principal); Super+E y Super+Shift+F abren
--- Nautilus como respaldo gráfico.
+-- Archivos: Super+Y abre Yazi (principal); Super+Shift+F abre Nautilus como
+-- respaldo gráfico. Super+E abre el editor rápido de notas (micro).
 hl.bind(mod .. " + A", hl.dsp.exec_cmd(scripts .. "/overview-toggle.sh"))
-hl.bind(mod .. " + E", hl.dsp.exec_cmd(fallbackFileManager))
 hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd(fallbackFileManager))
 hl.bind(mod .. " + Y", hl.dsp.exec_cmd(fileManager))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd(browser))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd(editor))
-hl.bind(mod .. " + ALT + C", hl.dsp.exec_cmd(quickEditor))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd(quickEditor))
 hl.bind(mod .. " + W", hl.dsp.exec_cmd(scripts .. "/wallpaper.sh --next"))
 
 -- Búsqueda y acciones rápidas

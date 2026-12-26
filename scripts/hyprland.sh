@@ -346,7 +346,7 @@ Próximos pasos:
 
 Atajos y gestos principales:
   Super                abrir/cerrar lanzador     Super+I       Dashboard / Centro Unificado
-  Super+A              ventanas y workspaces     Super+Y       yazi (Super+E nautilus)
+  Super+A              ventanas y workspaces     Super+Y       yazi (Super+Shift+F nautilus)
   Super+Return         terminal (kitty)          Super+L       bloquear (hyprlock)
   Super+Shift+Return   terminal con tmux         Super+Q       cerrar ventana
   Alt+Tab              cambiar de ventana        Super+N       notificaciones (QS / SwayNC)
