@@ -55,6 +55,12 @@ PanelWindow {
     readonly property int barH: notchMode ? notchH : baseBarH
     readonly property int pillH: Math.max(26, baseBarH - 10)
     readonly property int pillInnerPad: 4
+    readonly property int islandRadius: barWin.notchMode
+        ? Theme.radiusFull
+        : (Theme.isHud ? 2 : 10)
+    readonly property int btnRadius: barWin.notchMode
+        ? Theme.radiusFull
+        : (Theme.isHud ? 2 : 6)
     readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor((notchH - notchTopFrameH) * 0.36))
     readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor((notchH - notchTopFrameH) * 0.44))
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
@@ -440,22 +446,19 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA IZQUIERDA: [Notch] Workspaces · [Barra] Apps | Workspaces
+        // ZONA IZQUIERDA: Workspaces (centrada junto al resto en notch y barra)
         // =====================================================================
         Rectangle {
             id: leftIsland
             z: 5
-            readonly property bool leftIslandActive: !barWin.notchMode && (barWin.isNotchAppsHere || barWin.overviewOpen)
-            visible: !barWin.notchMode || barWin.monitorWorkspaces.length > 0
+            visible: barWin.monitorWorkspaces.length > 0
             anchors.verticalCenter: parent.verticalCenter
-            x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
+            x: barFrame.notchTargetX + barWin.notchInnerPad
             height: barWin.pillH
             width: leftCluster.implicitWidth + barWin.pillInnerPad * 2
-            radius: Theme.radiusFull
-            color: Theme.isHud
-                ? "transparent"
-                : (leftIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-            border.width: (!Theme.isHud && leftIslandActive) ? 1 : 0
+            radius: barWin.islandRadius
+            color: Theme.isHud ? "transparent" : Theme.surfaceContainer
+            border.width: 0
             border.color: Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
@@ -473,18 +476,18 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Slot de Apps / Overview en modo barra
+                // Slot reservado (Apps permanece centrado en centerIsland en ambos modos)
                 Item {
                     id: barAppsSlot
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: appsBtn.targetWidth
                     height: appsBtn.targetHeight
                 }
 
-                // Separador entre Apps y Workspaces en modo barra
+                // Separador oculto (Apps permanece en centerIsland)
                 Rectangle {
-                    visible: !barWin.notchMode && barWin.monitorWorkspaces.length > 0
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
@@ -534,7 +537,7 @@ PanelWindow {
                                     : (isActive
                                         ? Math.max(36, wsLabel.implicitWidth + 18)
                                         : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20))
-                                radius: Theme.isHud ? 2 : (height / 2)
+                                radius: barWin.notchMode ? (Theme.isHud ? 2 : (height / 2)) : barWin.btnRadius
                                 color: Theme.isHud
                                     ? (isUrgent
                                         ? Qt.alpha(Theme.error, 0.24)
@@ -625,25 +628,24 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA CENTRAL UNIFICADA (Solo Notch): Apps | IA | Media | Reloj · Fecha | Sistema
+        // ZONA CENTRAL UNIFICADA (Notch y Barra): Apps | IA | Media | Reloj · Fecha | Sistema
         // =====================================================================
         Rectangle {
             id: centerIsland
             z: 5
-            visible: barWin.notchMode
+            readonly property bool centerIslandActive: barWin.isDashboardHere || barWin.overviewOpen
+            visible: true
             anchors.verticalCenter: parent.verticalCenter
-            x: barWin.notchMode
-                ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
-                : Math.round((barFrame.width - width) / 2)
+            x: barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0)
             height: barWin.pillH
             width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
-            radius: Theme.radiusFull
+            radius: barWin.islandRadius
             color: Theme.isHud
                 ? "transparent"
-                : (barWin.isDashboardHere
+                : (centerIslandActive
                     ? Theme.surfaceContainerHigh
                     : Theme.surfaceContainer)
-            border.width: (!Theme.isHud && barWin.isDashboardHere) ? 1 : 0
+            border.width: (!Theme.isHud && centerIslandActive) ? 1 : 0
             border.color: Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
@@ -670,19 +672,19 @@ PanelWindow {
 
                     Rectangle {
                         id: appsBtn
-                        parent: barWin.notchMode ? notchAppsSlot : barAppsSlot
+                        parent: notchAppsSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchAppsHere && !barWin.overviewOpen && launcherM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -690,7 +692,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.primary
                             opacity: (barWin.isNotchAppsHere || barWin.overviewOpen) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -732,19 +734,19 @@ PanelWindow {
                     // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
                     Rectangle {
                         id: aiBtn
-                        parent: barWin.notchMode ? notchAiSlot : barAiSlot
+                        parent: notchAiSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchAiHere && !barWin.aiActive && aiM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -752,7 +754,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.tertiaryContainer
                             border.width: 1
                             border.color: Qt.alpha(Theme.tertiary, 0.45)
@@ -762,7 +764,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.primary
                             opacity: barWin.isNotchAiHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -808,19 +810,19 @@ PanelWindow {
                     // Botón Multimedia (clic izq: pestaña Media · clic der: mutear app activa)
                     Rectangle {
                         id: mediaBtn
-                        parent: barWin.notchMode ? notchMediaSlot : barMediaSlot
+                        parent: notchMediaSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchMediaHere && !barWin.mediaMuted && !barWin.mediaPlaying && mediaM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -828,7 +830,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.errorContainer
                             border.width: 1
                             border.color: Qt.alpha(Theme.error, 0.45)
@@ -838,7 +840,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.secondaryContainer
                             border.width: 1
                             border.color: Qt.alpha(Theme.secondary, 0.45)
@@ -848,7 +850,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.primary
                             opacity: barWin.isNotchMediaHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -902,19 +904,19 @@ PanelWindow {
                     // Reloj / Dashboard / Media / Sistema
                     Rectangle {
                         id: centerClock
-                        parent: barWin.notchMode ? notchClockSlot : barClockSlot
+                        parent: notchClockSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: clockRow.implicitWidth + 26
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchDashHere && clkM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -922,7 +924,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.primary
                             opacity: barWin.isNotchDashHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1122,7 +1124,7 @@ PanelWindow {
                     // Botón Sistema / Telemetría (temperatura CPU + RAM usada)
                     Rectangle {
                         id: sysBtn
-                        parent: barWin.notchMode ? notchSysSlot : barSysSlot
+                        parent: notchSysSlot
                         x: 0
                         y: 0
                         visible: barWin.showTelemetry
@@ -1130,12 +1132,12 @@ PanelWindow {
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: "transparent"
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchSysHere && sysM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1143,7 +1145,7 @@ PanelWindow {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: Theme.radiusFull
+                            radius: barWin.btnRadius
                             color: Theme.primary
                             opacity: barWin.isNotchSysHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1315,9 +1317,7 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA DERECHA UNIFICADA:
-        // [Notch] Apariencia | Notificaciones | Off
-        // [Barra] Sistema | IA | Media | Apariencia | Notificaciones | Reloj · Fecha | Off
+        // ZONA DERECHA UNIFICADA (Notch y Barra): Apariencia | Notificaciones | Off
         // =====================================================================
         Rectangle {
             id: rightIsland
@@ -1325,14 +1325,11 @@ PanelWindow {
             readonly property bool rightIslandActive: barWin.isAppearanceHere
                 || barWin.isNotifCenterHere
                 || barWin.isPowerHere
-                || (!barWin.notchMode && (barWin.isNotchAiHere || barWin.isNotchMediaHere || barWin.isNotchDashHere || barWin.isNotchSysHere))
             anchors.verticalCenter: parent.verticalCenter
-            x: barWin.notchMode
-                ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
-                : (barFrame.width - width - 12)
+            x: barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width
             height: barWin.pillH
             width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
-            radius: Theme.radiusFull
+            radius: barWin.islandRadius
             color: Theme.isHud
                 ? "transparent"
                 : (rightIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
@@ -1356,54 +1353,49 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Slot Sistema / Telemetría en modo barra
+                // Slots reservados (permanecen centrados en centerIsland en ambos modos)
                 Item {
                     id: barSysSlot
-                    visible: !barWin.notchMode && barWin.showTelemetry
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: sysBtn.targetWidth
                     height: sysBtn.targetHeight
                 }
 
-                // Separador sutil de 1 px (Sistema | IA en modo barra)
                 Rectangle {
-                    visible: !barWin.notchMode && barWin.showTelemetry
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
-                // Slot Dev & IA en modo barra
                 Item {
                     id: barAiSlot
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: aiBtn.targetWidth
                     height: aiBtn.targetHeight
                 }
 
-                // Separador sutil de 1 px (IA | Media en modo barra)
                 Rectangle {
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
-                // Slot Multimedia en modo barra
                 Item {
                     id: barMediaSlot
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: mediaBtn.targetWidth
                     height: mediaBtn.targetHeight
                 }
 
-                // Separador sutil de 1 px (Media | Apariencia en modo barra)
                 Rectangle {
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
@@ -1416,12 +1408,12 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     width: 34
-                    radius: Theme.radiusFull
+                    radius: barWin.btnRadius
                     color: "transparent"
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: Theme.surfaceContainerHighest
                         opacity: (!barWin.anyDockedOpen && !barWin.isAppearanceHere && themeM.containsMouse) ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1429,7 +1421,7 @@ PanelWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: Theme.primary
                         opacity: barWin.isAppearanceHere ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1476,12 +1468,12 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     width: notifRow.implicitWidth + 20
-                    radius: Theme.radiusFull
+                    radius: barWin.btnRadius
                     color: "transparent"
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: Theme.surfaceContainerHighest
                         opacity: (!barWin.anyDockedOpen && !barWin.isNotifCenterHere && !barWin.dndEnabled && notifM.containsMouse) ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1489,7 +1481,7 @@ PanelWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: Theme.errorContainer
                         opacity: (!barWin.isNotifCenterHere && barWin.dndEnabled) ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1497,7 +1489,7 @@ PanelWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: Theme.radiusFull
+                        radius: barWin.btnRadius
                         color: Theme.primary
                         opacity: barWin.isNotifCenterHere ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1550,19 +1542,19 @@ PanelWindow {
                     }
                 }
 
-                // Separador sutil de 1 px (Notificaciones | Reloj en modo barra)
+                // Separador oculto (el reloj permanece centrado en centerIsland)
                 Rectangle {
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
-                // Slot Reloj / Dashboard en modo barra
+                // Slot reservado (el reloj permanece centrado en centerIsland)
                 Item {
                     id: barClockSlot
-                    visible: !barWin.notchMode
+                    visible: false
                     anchors.verticalCenter: parent.verticalCenter
                     width: centerClock.targetWidth
                     height: centerClock.targetHeight
@@ -1582,7 +1574,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                     width: barWin.notchMode ? 34 : (pwrRow.implicitWidth + 20)
-                    radius: Theme.radiusFull
+                    radius: barWin.btnRadius
                     color: barWin.isPowerHere
                         ? Theme.error
                         : (pwrM.containsMouse
