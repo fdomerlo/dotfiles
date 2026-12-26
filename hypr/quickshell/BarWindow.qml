@@ -82,6 +82,10 @@ PanelWindow {
     readonly property int gpuTempC: sysState ? sysState.gpuTempC : -1
     readonly property bool hasDownService: Boolean(sysState && sysState.hasDownCriticalService)
     readonly property int memPercent: (sysState && sysState.memTotalGiB > 0) ? Math.round((sysState.memUsedGiB / sysState.memTotalGiB) * 100) : 0
+    readonly property bool weatherReady: Boolean(sysState && sysState.weatherReady)
+    readonly property bool weatherStale: Boolean(sysState && sysState.weatherStale)
+    readonly property int weatherTempC: sysState ? sysState.weatherTempC : 0
+    readonly property string weatherGlyph: sysState ? sysState.weatherGlyph : "󰖐"
     readonly property bool isNotifCenterHere: notifCenterOpen && (!notifCenterScreen || notifCenterScreen === screen)
     readonly property bool isAppearanceHere: appearanceOpen && (!appearanceScreen || appearanceScreen === screen)
     readonly property bool isClipboardHere: clipboardOpen && (!clipboardScreen || clipboardScreen === screen)
@@ -881,6 +885,54 @@ PanelWindow {
                                 font.weight: Font.Bold
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
                                 anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Separador hacia el clima actual
+                            Rectangle {
+                                visible: barWin.weatherReady && !Theme.isHud
+                                width: 4
+                                height: 4
+                                radius: 2
+                                color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.outline
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                visible: barWin.weatherReady && Theme.isHud
+                                text: "::"
+                                font.family: Theme.monoFontFamily
+                                font.pixelSize: Theme.fs(11)
+                                color: barWin.isNotchDashHere ? Qt.alpha(Theme.fgOnPrimary, 0.72) : Theme.fgSubtle
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            // Clima actual (icono + temperatura)
+                            Row {
+                                visible: barWin.weatherReady
+                                spacing: 4
+                                anchors.verticalCenter: parent.verticalCenter
+
+                                Text {
+                                    text: barWin.weatherGlyph
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(14)
+                                    color: barWin.isNotchDashHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.weatherStale ? Theme.fgSubtle : Theme.primary)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: barWin.weatherTempC + "°"
+                                    font.family: Theme.monoFontFamily
+                                    font.features: ({ "tnum": 1 })
+                                    font.pixelSize: Theme.fs(13)
+                                    font.weight: Font.DemiBold
+                                    color: barWin.isNotchDashHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.weatherStale ? Theme.fgSubtle : Theme.fgMuted)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
                             }
 
                             // Indicador discreto de reposo inhibido
