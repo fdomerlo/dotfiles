@@ -106,6 +106,12 @@ Item {
     property int weatherMaxC: 0
     property int weatherHumidity: 0
     property int weatherWindKmh: 0
+    property int weatherPrecipProb: -1
+    property int weatherPressureHpa: -1
+    property int weatherUvIndex: -1
+    property string weatherSunrise: ""
+    property string weatherSunset: ""
+    property var weatherHourly: []
     property string weatherCondition: ""
     property string weatherGlyph: "󰖐"
     property bool weatherIsDay: true
@@ -472,6 +478,12 @@ Item {
                         sys.weatherMaxC = Number(data.maxC) || 0;
                         sys.weatherHumidity = Number(data.humidity) || 0;
                         sys.weatherWindKmh = Number(data.windKmh) || 0;
+                        sys.weatherPrecipProb = (data.precipProb !== undefined && data.precipProb !== null) ? Number(data.precipProb) : -1;
+                        sys.weatherPressureHpa = (data.pressureHpa !== undefined && data.pressureHpa !== null) ? Number(data.pressureHpa) : -1;
+                        sys.weatherUvIndex = (data.uvIndex !== undefined && data.uvIndex !== null) ? Number(data.uvIndex) : -1;
+                        sys.weatherSunrise = String(data.sunrise || "");
+                        sys.weatherSunset = String(data.sunset || "");
+                        sys.weatherHourly = Array.isArray(data.hourly) ? data.hourly : [];
                         sys.weatherCondition = String(data.condition || "");
                         sys.weatherGlyph = String(data.glyph || "󰖐");
                         sys.weatherIsDay = data.isDay !== false;

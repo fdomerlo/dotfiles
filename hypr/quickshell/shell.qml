@@ -2089,6 +2089,7 @@ ShellRoot {
             currentDate: sysClock.date
             dndEnabled: root.dndEnabled
             idleInhibited: root.idleInhibited
+            notifCount: root.notifEntries.length
             activeTheme: root.activeThemeName
             barHeight: root.effectiveBarHeight(root.dashboardScreen || root.resolveFocusedScreen())
             notchMode: root.isScreenNotchBar(root.dashboardScreen || root.resolveFocusedScreen())
@@ -2097,6 +2098,7 @@ ShellRoot {
             onTabSelected: tabIdx => { root.dashboardTab = tabIdx; }
             onToggleDndRequested: root.toggleDnd()
             onToggleIdleInhibitRequested: root.idleInhibited = !root.idleInhibited
+            onNotifCenterRequested: root.toggleNotifCenter()
             onPowerRequested: root.openPower(root.dashboardScreen)
             onAppActivated: entry => root.launchAppEntry(entry)
             onActionActivated: act => root.launchAction(act)

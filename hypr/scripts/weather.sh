@@ -241,20 +241,83 @@ def resolve_geo(cfg, now):
     return lat, lon, city
 
 
+def _hhmm_from_iso(val):
+    s = str(val or "").strip()
+    if "T" in s:
+        s = s.split("T", 1)[1]
+    return s[:5] if len(s) >= 5 and s[2] == ":" else ""
+
+
+def _hhmm_from_ampm(val):
+    s = str(val or "").strip().upper()
+    try:
+        parts = s.split()
+        hh, mm = [int(x) for x in parts[0].split(":")[:2]]
+        if len(parts) > 1:
+            if parts[1] == "PM" and hh != 12:
+                hh += 12
+            elif parts[1] == "AM" and hh == 12:
+                hh = 0
+        return f"{hh:02d}:{mm:02d}"
+    except Exception:
+        return ""
+
+
 def fetch_open_meteo(lat, lon, city, now):
     url = (
         f"https://api.open-meteo.com/v1/forecast?latitude={lat:.4f}&longitude={lon:.4f}"
-        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m"
-        "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1"
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl"
+        "&hourly=temperature_2m,weather_code,precipitation_probability,is_day"
+        "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max"
+        "&timezone=auto&forecast_days=2"
     )
     data = fetch_json(url)
     cur = data["current"]
     daily = data.get("daily") or {}
+    hourly_raw = data.get("hourly") or {}
     tmax = daily.get("temperature_2m_max") or [cur["temperature_2m"]]
     tmin = daily.get("temperature_2m_min") or [cur["temperature_2m"]]
+    sunrise_list = daily.get("sunrise") or []
+    sunset_list = daily.get("sunset") or []
+    uv_list = daily.get("uv_index_max") or []
+    precip_day_list = daily.get("precipitation_probability_max") or []
+
     is_day = bool(int(cur.get("is_day", 1)))
     code = int(cur.get("weather_code", -1))
     cond, glyph = map_wmo(code, is_day)
+
+    pressure_val = cur.get("pressure_msl")
+    pressure_hpa = round(float(pressure_val)) if pressure_val is not None else -1
+    uv_index = round(float(uv_list[0])) if uv_list and uv_list[0] is not None else -1
+    precip_prob = round(float(precip_day_list[0])) if precip_day_list and precip_day_list[0] is not None else -1
+
+    h_times = hourly_raw.get("time") or []
+    h_temps = hourly_raw.get("temperature_2m") or []
+    h_codes = hourly_raw.get("weather_code") or []
+    h_precips = hourly_raw.get("precipitation_probability") or []
+    h_is_day = hourly_raw.get("is_day") or []
+    cur_time = str(cur.get("time") or "")
+    start_idx = 0
+    for idx, ts in enumerate(h_times):
+        if str(ts) > cur_time:
+            start_idx = idx
+            break
+    hourly = []
+    for offset in (0, 2, 4, 6, 8):
+        idx = start_idx + offset
+        if idx >= len(h_times) or idx >= len(h_temps):
+            break
+        hc = int(h_codes[idx]) if idx < len(h_codes) and h_codes[idx] is not None else -1
+        hd = bool(int(h_is_day[idx])) if idx < len(h_is_day) and h_is_day[idx] is not None else True
+        _, hglyph = map_wmo(hc, hd)
+        hp = round(float(h_precips[idx])) if idx < len(h_precips) and h_precips[idx] is not None else 0
+        hourly.append({
+            "time": _hhmm_from_iso(h_times[idx]),
+            "tempC": round(float(h_temps[idx])),
+            "glyph": hglyph,
+            "precipProb": max(0, min(100, hp)),
+        })
+
     return {
         "ok": True,
         "stale": False,
@@ -264,6 +327,12 @@ def fetch_open_meteo(lat, lon, city, now):
         "maxC": round(float(tmax[0])),
         "humidity": round(float(cur.get("relative_humidity_2m", 0))),
         "windKmh": round(float(cur.get("wind_speed_10m", 0))),
+        "precipProb": precip_prob,
+        "pressureHpa": pressure_hpa,
+        "uvIndex": uv_index,
+        "sunrise": _hhmm_from_iso(sunrise_list[0]) if sunrise_list else "",
+        "sunset": _hhmm_from_iso(sunset_list[0]) if sunset_list else "",
+        "hourly": hourly,
         "condition": cond,
         "glyph": glyph,
         "isDay": is_day,
@@ -299,6 +368,38 @@ def fetch_wttr(cfg, now):
         cond = str(lang_es[0]["value"]).strip()
 
     temp_c = round(float(cur["temp_C"]))
+    astro = (day.get("astronomy") or [{}])[0]
+    sunrise = _hhmm_from_ampm(astro.get("sunrise"))
+    sunset = _hhmm_from_ampm(astro.get("sunset"))
+    pressure_raw = cur.get("pressure")
+    pressure_hpa = round(float(pressure_raw)) if pressure_raw is not None else -1
+    uv_raw = cur.get("uvIndex")
+    uv_index = round(float(uv_raw)) if uv_raw is not None else -1
+
+    hourly = []
+    max_rain = -1
+    cur_hour = time.localtime(now).tm_hour
+    for d_idx, d_obj in enumerate((data.get("weather") or [])[:2]):
+        for slot in (d_obj.get("hourly") or []):
+            try:
+                slot_hour = int(slot.get("time", "0")) // 100
+            except Exception:
+                continue
+            rain = int(slot.get("chanceofrain", 0) or 0)
+            if d_idx == 0 and rain > max_rain:
+                max_rain = rain
+            if d_idx == 0 and slot_hour <= cur_hour:
+                continue
+            if len(hourly) < 5:
+                sc = WTTR_WMO_MAP.get(int(slot.get("weatherCode", -1)), -1)
+                _, sg = map_wmo(sc, 6 <= slot_hour < 20)
+                hourly.append({
+                    "time": f"{slot_hour:02d}:00",
+                    "tempC": round(float(slot.get("tempC", temp_c))),
+                    "glyph": sg,
+                    "precipProb": max(0, min(100, rain)),
+                })
+
     return {
         "ok": True,
         "stale": False,
@@ -308,6 +409,12 @@ def fetch_wttr(cfg, now):
         "maxC": round(float(day.get("maxtempC", temp_c))),
         "humidity": round(float(cur.get("humidity", 0))),
         "windKmh": round(float(cur.get("windspeedKmph", 0))),
+        "precipProb": max_rain,
+        "pressureHpa": pressure_hpa,
+        "uvIndex": uv_index,
+        "sunrise": sunrise,
+        "sunset": sunset,
+        "hourly": hourly,
         "condition": cond,
         "glyph": glyph,
         "isDay": True,

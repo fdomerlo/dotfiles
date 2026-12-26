@@ -20,6 +20,7 @@ PanelWindow {
     required property date currentDate
     required property bool dndEnabled
     required property bool idleInhibited
+    property int notifCount: 0
     property string activeTheme: "dark"
     property string searchQuery: ""
     property int barHeight: 40
@@ -30,6 +31,7 @@ PanelWindow {
     signal tabSelected(int tabIndex)
     signal toggleDndRequested()
     signal toggleIdleInhibitRequested()
+    signal notifCenterRequested()
     signal powerRequested()
     signal appActivated(var entry)
     signal actionActivated(var actionObj)
@@ -370,28 +372,27 @@ PanelWindow {
             out.push({ item: outSliderM, id: "outVol", kind: "hslider" });
             out.push({ item: micMuteM, id: "micMute" });
             out.push({ item: micSliderHM, id: "micVol", kind: "hslider" });
+            if (sysState && sysState.hasBacklight)
+                out.push({ item: brSliderHM, id: "bright", kind: "hslider" });
             for (let i = 0; i < capRepeater.count; i++)
                 out.push({ repeater: capRepeater, index: i, id: "capture", data: captureActions[i] });
             out.push({ item: pavuM, id: "pavu" });
         } else if (activeTab === 3) {
+            out.push({ item: dashWeatherCard, id: "weather" });
             out.push({ item: qNetTile, id: "net" });
             out.push({ item: qBtTile, id: "bt" });
             out.push({ item: qDndTile, id: "dnd" });
             out.push({ item: qNlTile, id: "nightlight" });
             out.push({ item: qIdleTile, id: "idle" });
             out.push({ item: qPpTile, id: "powerprofile" });
-            out.push({ item: volSliderM, id: "vol", kind: "vslider" });
-            out.push({ item: micSliderM, id: "mic", kind: "vslider" });
-            if (sysState && sysState.hasBacklight)
-                out.push({ item: brSliderM, id: "bright", kind: "vslider" });
-            out.push({ item: dPrevM, id: "mediaPrev" });
-            out.push({ item: dPlayM, id: "mediaPlay" });
-            out.push({ item: dNextM, id: "mediaNext" });
+            out.push({ item: dashNotifTile, id: "notifCenter" });
+            out.push({ item: dashSvcTile, id: "sysServices" });
+            out.push({ item: dashSshTile, id: "sysSsh" });
+            out.push({ item: dashSessionTile, id: "dashSession" });
             out.push({ item: cPrevM, id: "calPrev" });
             if (!isViewingCurrentMonth)
                 out.push({ item: todayChipM, id: "calToday" });
             out.push({ item: cNextM, id: "calNext" });
-            out.push({ item: dashWeatherCard, id: "weather" });
         } else if (activeTab === 4) {
             out.push({ item: openBtopM, id: "btop" });
             for (let i = 0; i < trayRepeater.count; i++)
@@ -581,6 +582,16 @@ PanelWindow {
         case "weather":
             if (sysState)
                 sysState.refreshWeather(true);
+            break;
+        case "notifCenter":
+            notifCenterRequested();
+            break;
+        case "sysServices":
+        case "sysSsh":
+            tabSelected(4);
+            break;
+        case "dashSession":
+            tabSelected((sysState && sysState.recordingActive) ? 2 : 1);
             break;
         case "vol":
         case "outVol":
@@ -1288,94 +1299,122 @@ PanelWindow {
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
-                            // COLUMNA PRINCIPAL IZQUIERDA (Estado + Identidad arriba · Calendario + Sliders abajo)
+                            // COLUMNA PRINCIPAL IZQUIERDA (Clima expandido + Calendario)
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                spacing: 12
+                                spacing: 10
 
-                                // Fila superior: Conectividad/Estado + Tarjeta OS/Hyprland/Uptime
-                                RowLayout {
+                                // Tarjeta Estado del Tiempo expandida (clic refresca el clima)
+                                Rectangle {
+                                    id: dashWeatherCard
+                                    readonly property bool ready: Boolean(dashWin.sysState && dashWin.sysState.weatherReady)
+                                    readonly property bool loading: Boolean(dashWin.sysState && dashWin.sysState.weatherLoading)
+                                    readonly property bool stale: Boolean(dashWin.sysState && dashWin.sysState.weatherStale)
+                                    readonly property var hourly: (dashWin.sysState && Array.isArray(dashWin.sysState.weatherHourly))
+                                        ? dashWin.sysState.weatherHourly
+                                        : []
+                                    readonly property int precipProb: dashWin.sysState ? dashWin.sysState.weatherPrecipProb : -1
+                                    readonly property int uvIndex: dashWin.sysState ? dashWin.sysState.weatherUvIndex : -1
+                                    readonly property int pressureHpa: dashWin.sysState ? dashWin.sysState.weatherPressureHpa : -1
+                                    readonly property string sunrise: dashWin.sysState ? String(dashWin.sysState.weatherSunrise || "") : ""
+                                    readonly property string sunset: dashWin.sysState ? String(dashWin.sysState.weatherSunset || "") : ""
                                     Layout.fillWidth: true
-                                    spacing: 10
+                                    Layout.preferredHeight: 162
+                                    radius: Theme.radiusMedium
+                                    color: weatherM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer
+                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-                                    // Tarjeta Estado del Tiempo (clic refresca el clima)
-                                    Rectangle {
-                                        id: dashWeatherCard
-                                        readonly property bool ready: Boolean(dashWin.sysState && dashWin.sysState.weatherReady)
-                                        readonly property bool loading: Boolean(dashWin.sysState && dashWin.sysState.weatherLoading)
-                                        readonly property bool stale: Boolean(dashWin.sysState && dashWin.sysState.weatherStale)
-                                        Layout.preferredWidth: 224
-                                        Layout.preferredHeight: 112
-                                        radius: Theme.radiusMedium
-                                        color: weatherM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer
-                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 6
 
-                                        ColumnLayout {
-                                            anchors.fill: parent
-                                            anchors.margins: 12
-                                            spacing: 4
+                                        // Encabezado: ciudad + caché + sol + mín/máx o refrescar
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 8
 
-                                            RowLayout {
+                                            Text {
+                                                text: (dashWeatherCard.ready && dashWin.sysState.weatherCity)
+                                                    ? dashWin.sysState.weatherCity
+                                                    : "Clima"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: Theme.fg
                                                 Layout.fillWidth: true
-                                                spacing: 6
-
-                                                Text {
-                                                    text: (dashWeatherCard.ready && dashWin.sysState.weatherCity)
-                                                        ? dashWin.sysState.weatherCity
-                                                        : "Clima"
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(12)
-                                                    font.weight: Font.Bold
-                                                    color: Theme.fg
-                                                    Layout.fillWidth: true
-                                                    elide: Text.ElideRight
-                                                }
-
-                                                Rectangle {
-                                                    readonly property bool showRefresh: dashWeatherCard.loading || weatherM.containsMouse
-                                                    visible: showRefresh || dashWeatherCard.ready
-                                                    height: 20
-                                                    width: weatherChipTxt.implicitWidth + 10
-                                                    radius: Theme.radiusFull
-                                                    color: Theme.surfaceContainerHighest
-
-                                                    Text {
-                                                        id: weatherChipTxt
-                                                        anchors.centerIn: parent
-                                                        text: parent.showRefresh
-                                                            ? "󰑐"
-                                                            : (dashWin.sysState.weatherMinC + "°/" + dashWin.sysState.weatherMaxC + "°")
-                                                        font.family: parent.showRefresh ? Theme.fontFamily : Theme.monoFontFamily
-                                                        font.pixelSize: Theme.fs(11)
-                                                        font.weight: Font.Bold
-                                                        color: Theme.fgMuted
-                                                    }
-                                                }
+                                                elide: Text.ElideRight
                                             }
 
-                                            // Estado con datos
-                                            ColumnLayout {
-                                                visible: dashWeatherCard.ready
+                                            Text {
+                                                visible: dashWeatherCard.ready && dashWeatherCard.stale
+                                                text: "caché"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(10)
+                                                color: Theme.fgSubtle
+                                            }
+
+                                            Text {
+                                                visible: dashWeatherCard.ready && dashWeatherCard.sunrise !== "" && dashWeatherCard.sunset !== ""
+                                                text: "󰖜 " + dashWeatherCard.sunrise + "  󰖛 " + dashWeatherCard.sunset
+                                                font.family: Theme.monoFontFamily
+                                                font.features: ({ "tnum": 1 })
+                                                font.pixelSize: Theme.fs(10)
+                                                color: Theme.fgSubtle
+                                            }
+
+                                            Rectangle {
+                                                readonly property bool showRefresh: dashWeatherCard.loading || weatherM.containsMouse
+                                                visible: showRefresh || dashWeatherCard.ready
+                                                height: 20
+                                                width: weatherChipTxt.implicitWidth + 12
+                                                radius: Theme.radiusFull
+                                                color: Theme.surfaceContainerHighest
+
+                                                Text {
+                                                    id: weatherChipTxt
+                                                    anchors.centerIn: parent
+                                                    text: parent.showRefresh
+                                                        ? "󰑐"
+                                                        : (dashWin.sysState.weatherMinC + "° / " + dashWin.sysState.weatherMaxC + "°")
+                                                    font.family: parent.showRefresh ? Theme.fontFamily : Theme.monoFontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.Bold
+                                                    color: Theme.fgMuted
+                                                }
+                                            }
+                                        }
+
+                                        // Estado con datos
+                                        ColumnLayout {
+                                            visible: dashWeatherCard.ready
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+                                            spacing: 8
+                                            opacity: dashWeatherCard.stale ? 0.78 : 1.0
+
+                                            // Fila principal: temperatura actual + métricas 2x2
+                                            RowLayout {
                                                 Layout.fillWidth: true
-                                                Layout.fillHeight: true
-                                                spacing: 4
+                                                spacing: 12
 
                                                 RowLayout {
                                                     Layout.fillWidth: true
-                                                    spacing: 8
+                                                    spacing: 10
 
                                                     Text {
                                                         text: dashWin.sysState ? dashWin.sysState.weatherGlyph : "󰖐"
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(26)
+                                                        font.pixelSize: Theme.fs(32)
                                                         color: Theme.primary
                                                     }
 
                                                     Text {
                                                         text: (dashWin.sysState ? dashWin.sysState.weatherTempC : 0) + "°"
                                                         font.family: Theme.monoFontFamily
-                                                        font.pixelSize: Theme.fs(24)
+                                                        font.features: ({ "tnum": 1 })
+                                                        font.pixelSize: Theme.fs(30)
                                                         font.weight: Font.Bold
                                                         color: Theme.fg
                                                     }
@@ -1387,7 +1426,7 @@ PanelWindow {
                                                         Text {
                                                             text: dashWin.sysState ? dashWin.sysState.weatherCondition : ""
                                                             font.family: Theme.fontFamily
-                                                            font.pixelSize: Theme.fs(12)
+                                                            font.pixelSize: Theme.fs(13)
                                                             font.weight: Font.DemiBold
                                                             color: Theme.fg
                                                             Layout.fillWidth: true
@@ -1395,7 +1434,7 @@ PanelWindow {
                                                         }
 
                                                         Text {
-                                                            text: "ST " + (dashWin.sysState ? dashWin.sysState.weatherFeelsLikeC : 0) + "°"
+                                                            text: "Sensación " + (dashWin.sysState ? dashWin.sysState.weatherFeelsLikeC : 0) + "°"
                                                             font.family: Theme.fontFamily
                                                             font.pixelSize: Theme.fs(11)
                                                             color: Theme.fgSubtle
@@ -1405,623 +1444,353 @@ PanelWindow {
                                                     }
                                                 }
 
-                                                RowLayout {
-                                                    Layout.fillWidth: true
-                                                    spacing: 8
-                                                    opacity: dashWeatherCard.stale ? 0.72 : 1.0
+                                                GridLayout {
+                                                    columns: 2
+                                                    columnSpacing: 12
+                                                    rowSpacing: 3
 
                                                     Text {
                                                         text: "󰖎 " + (dashWin.sysState ? dashWin.sysState.weatherHumidity : 0) + "%"
                                                         font.family: Theme.monoFontFamily
+                                                        font.features: ({ "tnum": 1 })
                                                         font.pixelSize: Theme.fs(11)
-                                                        color: Theme.fgSubtle
+                                                        color: Theme.fgMuted
                                                     }
 
                                                     Text {
                                                         text: "󰖝 " + (dashWin.sysState ? dashWin.sysState.weatherWindKmh : 0) + " km/h"
                                                         font.family: Theme.monoFontFamily
+                                                        font.features: ({ "tnum": 1 })
                                                         font.pixelSize: Theme.fs(11)
-                                                        color: Theme.fgSubtle
-                                                        Layout.fillWidth: true
-                                                        elide: Text.ElideRight
+                                                        color: Theme.fgMuted
                                                     }
 
                                                     Text {
-                                                        visible: dashWeatherCard.stale
-                                                        text: "caché"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(10)
-                                                        color: Theme.fgSubtle
+                                                        text: dashWeatherCard.precipProb >= 0
+                                                            ? ("󰖗 " + dashWeatherCard.precipProb + "%")
+                                                            : "󰖗 --"
+                                                        font.family: Theme.monoFontFamily
+                                                        font.features: ({ "tnum": 1 })
+                                                        font.pixelSize: Theme.fs(11)
+                                                        color: dashWeatherCard.precipProb >= 50 ? Theme.primary : Theme.fgSubtle
+                                                    }
+
+                                                    Text {
+                                                        text: dashWeatherCard.uvIndex >= 0
+                                                            ? ("󰖙 UV " + dashWeatherCard.uvIndex)
+                                                            : (dashWeatherCard.pressureHpa >= 0
+                                                                ? (dashWeatherCard.pressureHpa + " hPa")
+                                                                : "UV --")
+                                                        font.family: Theme.monoFontFamily
+                                                        font.features: ({ "tnum": 1 })
+                                                        font.pixelSize: Theme.fs(11)
+                                                        color: dashWeatherCard.uvIndex >= 8
+                                                            ? Theme.error
+                                                            : (dashWeatherCard.uvIndex >= 6 ? Theme.hudAmber : Theme.fgSubtle)
                                                     }
                                                 }
                                             }
 
-                                            // Estado inicial o sin conexión
+                                            // Divisor sutil hacia pronóstico por horas
+                                            Rectangle {
+                                                Layout.fillWidth: true
+                                                height: 1
+                                                color: Qt.alpha(Theme.outlineVariant, 0.45)
+                                            }
+
+                                            // Tira de próximas horas
                                             RowLayout {
-                                                visible: !dashWeatherCard.ready
+                                                visible: dashWeatherCard.hourly.length > 0
                                                 Layout.fillWidth: true
                                                 Layout.fillHeight: true
-                                                spacing: 10
+                                                spacing: 6
 
-                                                Text {
-                                                    text: "󰖐"
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(24)
-                                                    color: Theme.fgSubtle
-                                                }
+                                                Repeater {
+                                                    model: dashWeatherCard.hourly
 
-                                                ColumnLayout {
-                                                    Layout.fillWidth: true
-                                                    spacing: 2
-
-                                                    Text {
-                                                        text: dashWeatherCard.loading
-                                                            ? "Consultando clima..."
-                                                            : ((dashWin.sysState && dashWin.sysState.weatherError) ? dashWin.sysState.weatherError : "Sin conexión")
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(12)
-                                                        font.weight: Font.DemiBold
-                                                        color: Theme.fgMuted
+                                                    Rectangle {
+                                                        required property var modelData
                                                         Layout.fillWidth: true
-                                                        elide: Text.ElideRight
-                                                    }
+                                                        Layout.fillHeight: true
+                                                        Layout.minimumHeight: 42
+                                                        radius: Theme.radiusSmall
+                                                        color: Theme.surfaceContainerLow
 
-                                                    Text {
-                                                        text: dashWeatherCard.loading ? "Obteniendo datos locales" : "Clic para reintentar"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(11)
-                                                        color: Theme.fgSubtle
-                                                        Layout.fillWidth: true
-                                                        elide: Text.ElideRight
+                                                        Row {
+                                                            anchors.centerIn: parent
+                                                            spacing: 5
+
+                                                            Text {
+                                                                text: String(modelData.time || "")
+                                                                font.family: Theme.monoFontFamily
+                                                                font.features: ({ "tnum": 1 })
+                                                                font.pixelSize: Theme.fs(10)
+                                                                color: Theme.fgSubtle
+                                                                anchors.verticalCenter: parent.verticalCenter
+                                                            }
+
+                                                            Text {
+                                                                text: String(modelData.glyph || "󰖐")
+                                                                font.family: Theme.fontFamily
+                                                                font.pixelSize: Theme.fs(14)
+                                                                color: Theme.primary
+                                                                anchors.verticalCenter: parent.verticalCenter
+                                                            }
+
+                                                            Text {
+                                                                text: String(modelData.tempC !== undefined ? modelData.tempC : 0) + "°"
+                                                                font.family: Theme.monoFontFamily
+                                                                font.features: ({ "tnum": 1 })
+                                                                font.pixelSize: Theme.fs(12)
+                                                                font.weight: Font.Bold
+                                                                color: Theme.fg
+                                                                anchors.verticalCenter: parent.verticalCenter
+                                                            }
+                                                        }
                                                     }
                                                 }
                                             }
-                                        }
 
-                                        MouseArea {
-                                            id: weatherM
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                if (dashWin.sysState)
-                                                    dashWin.sysState.refreshWeather(true);
+                                            Text {
+                                                visible: dashWeatherCard.hourly.length === 0
+                                                Layout.fillWidth: true
+                                                Layout.fillHeight: true
+                                                verticalAlignment: Text.AlignVCenter
+                                                horizontalAlignment: Text.AlignHCenter
+                                                text: "Clic para cargar pronóstico por horas"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(11)
+                                                color: Theme.fgSubtle
                                             }
                                         }
-                                    }
 
-                                    // Tarjeta Identidad (Debian / Hyprland / Uptime / Batería opcional)
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.minimumWidth: 0
-                                        Layout.preferredHeight: 112
-                                        radius: Theme.radiusMedium
-                                        color: Theme.surfaceContainer
-
+                                        // Estado inicial o sin conexión
                                         RowLayout {
-                                            anchors.fill: parent
-                                            anchors.margins: 12
+                                            visible: !dashWeatherCard.ready
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
                                             spacing: 12
 
-                                            Rectangle {
-                                                Layout.preferredWidth: 50
-                                                Layout.preferredHeight: 50
-                                                radius: 25
-                                                color: Theme.primaryContainer
-
-                                                Text {
-                                                    anchors.centerIn: parent
-                                                    text: ""
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(26)
-                                                    color: Theme.fgOnPrimaryContainer
-                                                }
+                                            Text {
+                                                text: "󰖐"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(28)
+                                                color: Theme.fgSubtle
                                             }
 
                                             ColumnLayout {
                                                 Layout.fillWidth: true
-                                                spacing: 3
+                                                spacing: 2
 
                                                 Text {
-                                                    Layout.fillWidth: true
-                                                    text: "  " + (dashWin.sysState ? dashWin.sysState.osLabel : "Debian Stable")
+                                                    text: dashWeatherCard.loading
+                                                        ? "Consultando clima..."
+                                                        : ((dashWin.sysState && dashWin.sysState.weatherError) ? dashWin.sysState.weatherError : "Sin conexión")
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: Theme.fs(13)
                                                     font.weight: Font.DemiBold
-                                                    color: Theme.fg
+                                                    color: Theme.fgMuted
+                                                    Layout.fillWidth: true
                                                     elide: Text.ElideRight
                                                 }
 
                                                 Text {
-                                                    Layout.fillWidth: true
-                                                    text: "  Hyprland · " + (dashWin.sysState && dashWin.sysState.hostName
-                                                        ? (dashWin.sysState.userName + "@" + dashWin.sysState.hostName)
-                                                        : (dashWin.sysState ? dashWin.sysState.userName : "sesión"))
+                                                    text: dashWeatherCard.loading ? "Obteniendo datos locales" : "Clic para reintentar"
                                                     font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(12)
-                                                    color: Theme.fgMuted
+                                                    font.pixelSize: Theme.fs(11)
+                                                    color: Theme.fgSubtle
+                                                    Layout.fillWidth: true
                                                     elide: Text.ElideRight
                                                 }
-
-                                                RowLayout {
-                                                    Layout.fillWidth: true
-                                                    spacing: 8
-
-                                                    Text {
-                                                        text: "󰥔  activo " + (dashWin.sysState ? dashWin.sysState.uptimeText : "0m")
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(12)
-                                                        color: Theme.fgSubtle
-                                                    }
-
-                                                    Rectangle {
-                                                        visible: dashWin.hasBattery
-                                                        height: 20
-                                                        width: batChipTxt.implicitWidth + 12
-                                                        radius: Theme.radiusFull
-                                                        color: dashWin.batteryCharging ? Theme.secondaryContainer : Theme.surfaceContainerHigh
-
-                                                        Text {
-                                                            id: batChipTxt
-                                                            anchors.centerIn: parent
-                                                            text: (dashWin.batteryCharging ? "󰂄 " : "󰁹 ") + dashWin.batteryPct + "%"
-                                                            font.family: Theme.monoFontFamily
-                                                            font.pixelSize: Theme.fs(11)
-                                                            font.weight: Font.Bold
-                                                            color: dashWin.batteryCharging ? Theme.fgOnSecondaryContainer : Theme.fg
-                                                        }
-                                                    }
-                                                }
                                             }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: weatherM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            if (dashWin.sysState)
+                                                dashWin.sysState.refreshWeather(true);
                                         }
                                     }
                                 }
 
-                                // Fila inferior estilo Caelestia: Calendario · Sliders verticales
-                                RowLayout {
+                                // Calendario mensual interactivo (ancho completo de la columna izquierda)
+                                Rectangle {
                                     Layout.fillWidth: true
-                                    spacing: 10
+                                    Layout.preferredHeight: 286
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainer
 
-                                    // Calendario mensual interactivo
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: 306
-                                        radius: Theme.radiusMedium
-                                        color: Theme.surfaceContainer
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            acceptedButtons: Qt.NoButton
-                                            onWheel: wheel => {
-                                                if (wheel.angleDelta.y > 0)
-                                                    dashWin.shiftMonth(-1);
-                                                else if (wheel.angleDelta.y < 0)
-                                                    dashWin.shiftMonth(1);
-                                            }
-                                        }
-
-                                        ColumnLayout {
-                                            anchors.fill: parent
-                                            anchors.margins: 14
-                                            spacing: 10
-
-                                            RowLayout {
-                                                Layout.fillWidth: true
-                                                spacing: 6
-
-                                                Rectangle {
-                                                    width: 28
-                                                    height: 28
-                                                    radius: 14
-                                                    color: cPrevM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                                                    Text {
-                                                        anchors.centerIn: parent
-                                                        text: "‹"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(16)
-                                                        font.weight: Font.Bold
-                                                        color: Theme.fg
-                                                    }
-                                                    MouseArea {
-                                                        id: cPrevM
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: dashWin.shiftMonth(-1)
-                                                    }
-                                                }
-
-                                                Text {
-                                                    Layout.fillWidth: true
-                                                    Layout.minimumWidth: 0
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    text: dashWin.monthNames[dashWin.displayMonth] + " " + dashWin.displayYear
-                                                    elide: Text.ElideRight
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(14)
-                                                    font.weight: Font.Bold
-                                                    color: Theme.fg
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: dashWin.resetToToday()
-                                                    }
-                                                }
-
-                                                Rectangle {
-                                                    visible: !dashWin.isViewingCurrentMonth
-                                                    Layout.preferredHeight: 24
-                                                    Layout.preferredWidth: todayChipTxt.implicitWidth + 16
-                                                    radius: Theme.radiusFull
-                                                    color: todayChipM.containsMouse ? Theme.primary : Theme.primaryContainer
-                                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                                    Text {
-                                                        id: todayChipTxt
-                                                        anchors.centerIn: parent
-                                                        text: "Hoy"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(11)
-                                                        font.weight: Font.Bold
-                                                        color: todayChipM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer
-                                                    }
-
-                                                    MouseArea {
-                                                        id: todayChipM
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: dashWin.resetToToday()
-                                                    }
-                                                }
-
-                                                Rectangle {
-                                                    width: 28
-                                                    height: 28
-                                                    radius: 14
-                                                    color: cNextM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                                                    Text {
-                                                        anchors.centerIn: parent
-                                                        text: "›"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(16)
-                                                        font.weight: Font.Bold
-                                                        color: Theme.fg
-                                                    }
-                                                    MouseArea {
-                                                        id: cNextM
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: dashWin.shiftMonth(1)
-                                                    }
-                                                }
-                                            }
-
-                                            GridLayout {
-                                                Layout.fillWidth: true
-                                                Layout.fillHeight: true
-                                                columns: 7
-                                                columnSpacing: 2
-                                                rowSpacing: 4
-
-                                                Repeater {
-                                                    model: dashWin.weekdayShort
-                                                    Text {
-                                                        required property string modelData
-                                                        Layout.fillWidth: true
-                                                        horizontalAlignment: Text.AlignHCenter
-                                                        text: modelData
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(12)
-                                                        font.weight: Font.Bold
-                                                        color: Theme.fgSubtle
-                                                    }
-                                                }
-
-                                                Repeater {
-                                                    model: dashWin.calendarCells
-                                                    Rectangle {
-                                                        id: calCell
-                                                        required property var modelData
-                                                        Layout.fillWidth: true
-                                                        Layout.preferredHeight: 32
-                                                        radius: 16
-                                                        color: modelData.isToday
-                                                            ? Theme.primary
-                                                            : (calCellM.containsMouse ? Theme.surfaceContainerHighest : "transparent")
-                                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                                        MouseArea {
-                                                            id: calCellM
-                                                            anchors.fill: parent
-                                                            hoverEnabled: true
-                                                            cursorShape: Qt.PointingHandCursor
-                                                            onClicked: dashWin.openSystemCalendar(
-                                                                calCell.modelData.year,
-                                                                calCell.modelData.month,
-                                                                calCell.modelData.day)
-                                                        }
-
-                                                        Text {
-                                                            anchors.centerIn: parent
-                                                            text: String(modelData.day)
-                                                            font.family: Theme.fontFamily
-                                                            font.pixelSize: Theme.fs(13)
-                                                            font.weight: modelData.isToday ? Font.Bold : Font.Medium
-                                                            color: modelData.isToday
-                                                                ? Theme.fgOnPrimary
-                                                                : (modelData.inMonth ? Theme.fg : Theme.fgSubtle)
-                                                            opacity: modelData.inMonth ? 1.0 : 0.42
-                                                        }
-                                                    }
-                                                }
-                                            }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        acceptedButtons: Qt.NoButton
+                                        onWheel: wheel => {
+                                            if (wheel.angleDelta.y > 0)
+                                                dashWin.shiftMonth(-1);
+                                            else if (wheel.angleDelta.y < 0)
+                                                dashWin.shiftMonth(1);
                                         }
                                     }
 
-                                    // Sliders verticales estilo Caelestia (Volumen · Mic · Brillo opcional)
-                                    Rectangle {
-                                        readonly property bool showBr: Boolean(dashWin.sysState && dashWin.sysState.hasBacklight)
-                                        Layout.preferredWidth: showBr ? 154 : 110
-                                        Layout.preferredHeight: 306
-                                        radius: Theme.radiusMedium
-                                        color: Theme.surfaceContainer
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 8
 
-                                        Row {
-                                            anchors.centerIn: parent
-                                            spacing: 12
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 6
 
-                                            // Slider Vertical 1: Volumen
-                                            Column {
-                                                spacing: 8
-
+                                            Rectangle {
+                                                width: 26
+                                                height: 26
+                                                radius: 13
+                                                color: cPrevM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
                                                 Text {
-                                                    width: 34
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    text: dashWin.sinkMuted ? "Mudo" : (dashWin.sinkVolumePct + "%")
-                                                    font.family: Theme.monoFontFamily
-                                                    font.pixelSize: Theme.fs(11)
-                                                    font.weight: Font.DemiBold
-                                                    color: (dashWin.sinkMuted || dashWin.sinkVolumePct > 100)
-                                                        ? Theme.error
-                                                        : ((volSliderM.containsMouse || volSliderM.pressed) ? Theme.fg : Theme.fgSubtle)
+                                                    anchors.centerIn: parent
+                                                    text: "‹"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(16)
+                                                    font.weight: Font.Bold
+                                                    color: Theme.fg
                                                 }
-
-                                                Item {
-                                                    width: 24
-                                                    height: 204
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-
-                                                    Rectangle {
-                                                        anchors.fill: parent
-                                                        radius: 12
-                                                        color: Theme.surfaceContainerHighest
-
-                                                        Rectangle {
-                                                            anchors.left: parent.left
-                                                            anchors.right: parent.right
-                                                            anchors.bottom: parent.bottom
-                                                            height: dashWin.sinkMuted
-                                                                ? 0
-                                                                : Math.max(18, parent.height * Math.min(1.0, dashWin.sinkVolumePct / 100.0))
-                                                            radius: 12
-                                                            color: dashWin.sinkVolumePct > 100 ? Theme.error : Theme.primary
-
-                                                            Behavior on height {
-                                                                NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveDecel }
-                                                            }
-                                                        }
-                                                    }
-
-                                                    MouseArea {
-                                                        id: volSliderM
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        function applyY(my) {
-                                                            if (!dashWin.sinkReady) return;
-                                                            const frac = Math.max(0.0, Math.min(1.0, 1.0 - (my / Math.max(1, height))));
-                                                            dashWin.defaultSink.audio.muted = false;
-                                                            dashWin.defaultSink.audio.volume = frac;
-                                                        }
-                                                        onPressed: mouse => applyY(mouse.y)
-                                                        onPositionChanged: mouse => { if (pressed) applyY(mouse.y); }
-                                                        onWheel: wheel => {
-                                                            if (!dashWin.sinkReady) return;
-                                                            const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                                                            dashWin.defaultSink.audio.muted = false;
-                                                            dashWin.defaultSink.audio.volume = Math.max(0.0, Math.min(1.0, (dashWin.defaultSink.audio.volume || 0) + step));
-                                                        }
-                                                    }
-                                                }
-
-                                                Rectangle {
-                                                    width: 26
-                                                    height: 26
-                                                    radius: 13
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    color: dashWin.sinkMuted ? Theme.errorContainer : Theme.surfaceContainerHigh
-                                                    Text {
-                                                        anchors.centerIn: parent
-                                                        text: dashWin.sinkMuted ? "󰖁" : "󰕾"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(14)
-                                                        color: dashWin.sinkMuted ? Theme.fgOnErrorContainer : Theme.primary
-                                                    }
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: {
-                                                            if (dashWin.sinkReady)
-                                                                dashWin.defaultSink.audio.muted = !dashWin.defaultSink.audio.muted;
-                                                        }
-                                                    }
+                                                MouseArea {
+                                                    id: cPrevM
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: dashWin.shiftMonth(-1)
                                                 }
                                             }
 
-                                            // Slider Vertical 2: Micrófono
-                                            Column {
-                                                spacing: 8
-
-                                                Text {
-                                                    width: 34
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    text: dashWin.sourceMuted ? "Mudo" : (dashWin.sourceVolumePct + "%")
-                                                    font.family: Theme.monoFontFamily
-                                                    font.pixelSize: Theme.fs(11)
-                                                    font.weight: Font.DemiBold
-                                                    color: dashWin.sourceMuted
-                                                        ? Theme.error
-                                                        : ((micSliderM.containsMouse || micSliderM.pressed) ? Theme.fg : Theme.fgSubtle)
-                                                }
-
-                                                Item {
-                                                    width: 24
-                                                    height: 204
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-
-                                                    Rectangle {
-                                                        anchors.fill: parent
-                                                        radius: 12
-                                                        color: Theme.surfaceContainerHighest
-
-                                                        Rectangle {
-                                                            anchors.left: parent.left
-                                                            anchors.right: parent.right
-                                                            anchors.bottom: parent.bottom
-                                                            height: dashWin.sourceMuted
-                                                                ? 0
-                                                                : Math.max(18, parent.height * Math.min(1.0, dashWin.sourceVolumePct / 100.0))
-                                                            radius: 12
-                                                            color: Theme.secondary
-
-                                                            Behavior on height {
-                                                                NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveDecel }
-                                                            }
-                                                        }
-                                                    }
-
-                                                    MouseArea {
-                                                        id: micSliderM
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        function applyY(my) {
-                                                            if (!dashWin.sourceReady) return;
-                                                            const frac = Math.max(0.0, Math.min(1.0, 1.0 - (my / Math.max(1, height))));
-                                                            dashWin.defaultSource.audio.muted = false;
-                                                            dashWin.defaultSource.audio.volume = frac;
-                                                        }
-                                                        onPressed: mouse => applyY(mouse.y)
-                                                        onPositionChanged: mouse => { if (pressed) applyY(mouse.y); }
-                                                        onWheel: wheel => {
-                                                            if (!dashWin.sourceReady) return;
-                                                            const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-                                                            dashWin.defaultSource.audio.muted = false;
-                                                            dashWin.defaultSource.audio.volume = Math.max(0.0, Math.min(1.0, (dashWin.defaultSource.audio.volume || 0) + step));
-                                                        }
-                                                    }
-                                                }
-
-                                                Rectangle {
-                                                    width: 26
-                                                    height: 26
-                                                    radius: 13
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    color: dashWin.sourceMuted ? Theme.errorContainer : Theme.surfaceContainerHigh
-                                                    Text {
-                                                        anchors.centerIn: parent
-                                                        text: dashWin.sourceMuted ? "󰍭" : "󰍬"
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(14)
-                                                        color: dashWin.sourceMuted ? Theme.fgOnErrorContainer : Theme.secondary
-                                                    }
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: {
-                                                            if (dashWin.sourceReady)
-                                                                dashWin.defaultSource.audio.muted = !dashWin.defaultSource.audio.muted;
-                                                        }
-                                                    }
+                                            Text {
+                                                Layout.fillWidth: true
+                                                Layout.minimumWidth: 0
+                                                horizontalAlignment: Text.AlignHCenter
+                                                text: dashWin.monthNames[dashWin.displayMonth] + " " + dashWin.displayYear
+                                                elide: Text.ElideRight
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(14)
+                                                font.weight: Font.Bold
+                                                color: Theme.fg
+                                                MouseArea {
+                                                    anchors.fill: parent
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: dashWin.resetToToday()
                                                 }
                                             }
 
-                                            // Slider Vertical 3: Brillo (solo equipos con backlight)
-                                            Column {
-                                                visible: Boolean(dashWin.sysState && dashWin.sysState.hasBacklight)
-                                                spacing: 8
+                                            Rectangle {
+                                                visible: !dashWin.isViewingCurrentMonth
+                                                Layout.preferredHeight: 22
+                                                Layout.preferredWidth: todayChipTxt.implicitWidth + 14
+                                                radius: Theme.radiusFull
+                                                color: todayChipM.containsMouse ? Theme.primary : Theme.primaryContainer
+                                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
                                                 Text {
-                                                    width: 34
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    text: (dashWin.sysState ? dashWin.sysState.brightnessPercent : 0) + "%"
-                                                    font.family: Theme.monoFontFamily
+                                                    id: todayChipTxt
+                                                    anchors.centerIn: parent
+                                                    text: "Hoy"
+                                                    font.family: Theme.fontFamily
                                                     font.pixelSize: Theme.fs(11)
-                                                    font.weight: Font.DemiBold
-                                                    color: (brSliderM.containsMouse || brSliderM.pressed) ? Theme.fg : Theme.fgSubtle
+                                                    font.weight: Font.Bold
+                                                    color: todayChipM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer
                                                 }
 
-                                                Item {
-                                                    width: 24
-                                                    height: 204
-                                                    anchors.horizontalCenter: parent.horizontalCenter
+                                                MouseArea {
+                                                    id: todayChipM
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: dashWin.resetToToday()
+                                                }
+                                            }
 
-                                                    Rectangle {
-                                                        anchors.fill: parent
-                                                        radius: 12
-                                                        color: Theme.surfaceContainerHighest
+                                            Rectangle {
+                                                width: 26
+                                                height: 26
+                                                radius: 13
+                                                color: cNextM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: "›"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(16)
+                                                    font.weight: Font.Bold
+                                                    color: Theme.fg
+                                                }
+                                                MouseArea {
+                                                    id: cNextM
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    onClicked: dashWin.shiftMonth(1)
+                                                }
+                                            }
+                                        }
 
-                                                        Rectangle {
-                                                            anchors.left: parent.left
-                                                            anchors.right: parent.right
-                                                            anchors.bottom: parent.bottom
-                                                            readonly property int pct: dashWin.sysState ? dashWin.sysState.brightnessPercent : 0
-                                                            height: Math.max(18, parent.height * Math.min(1.0, pct / 100.0))
-                                                            radius: 12
-                                                            color: Theme.tertiary
+                                        GridLayout {
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+                                            columns: 7
+                                            columnSpacing: 2
+                                            rowSpacing: 3
 
-                                                            Behavior on height {
-                                                                NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveDecel }
-                                                            }
-                                                        }
-                                                    }
+                                            Repeater {
+                                                model: dashWin.weekdayShort
+                                                Text {
+                                                    required property string modelData
+                                                    Layout.fillWidth: true
+                                                    horizontalAlignment: Text.AlignHCenter
+                                                    text: modelData
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.Bold
+                                                    color: Theme.fgSubtle
+                                                }
+                                            }
+
+                                            Repeater {
+                                                model: dashWin.calendarCells
+                                                Rectangle {
+                                                    id: calCell
+                                                    required property var modelData
+                                                    Layout.fillWidth: true
+                                                    Layout.preferredHeight: 30
+                                                    radius: 15
+                                                    color: modelData.isToday
+                                                        ? Theme.primary
+                                                        : (calCellM.containsMouse ? Theme.surfaceContainerHighest : "transparent")
+                                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
                                                     MouseArea {
-                                                        id: brSliderM
+                                                        id: calCellM
                                                         anchors.fill: parent
                                                         hoverEnabled: true
                                                         cursorShape: Qt.PointingHandCursor
-                                                        function applyY(my) {
-                                                            const pct = Math.max(5, Math.min(100, Math.round((1.0 - (my / Math.max(1, height))) * 100)));
-                                                            if (dashWin.sysState)
-                                                                dashWin.sysState.brightnessPercent = pct;
-                                                            Quickshell.execDetached(["brightnessctl", "-c", "backlight", "set", pct + "%"]);
-                                                        }
-                                                        onPressed: mouse => {
-                                                            dashWin.draggingBrightness = true;
-                                                            applyY(mouse.y);
-                                                        }
-                                                        onPositionChanged: mouse => { if (pressed) applyY(mouse.y); }
-                                                        onReleased: dashWin.draggingBrightness = false
+                                                        onClicked: dashWin.openSystemCalendar(
+                                                            calCell.modelData.year,
+                                                            calCell.modelData.month,
+                                                            calCell.modelData.day)
                                                     }
-                                                }
 
-                                                Rectangle {
-                                                    width: 26
-                                                    height: 26
-                                                    radius: 13
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    color: Theme.surfaceContainerHigh
                                                     Text {
                                                         anchors.centerIn: parent
-                                                        text: "󰃠"
+                                                        text: String(modelData.day)
                                                         font.family: Theme.fontFamily
-                                                        font.pixelSize: Theme.fs(14)
-                                                        color: Theme.tertiary
+                                                        font.pixelSize: Theme.fs(13)
+                                                        font.weight: modelData.isToday ? Font.Bold : Font.Medium
+                                                        color: modelData.isToday
+                                                            ? Theme.fgOnPrimary
+                                                            : (modelData.inMonth ? Theme.fg : Theme.fgSubtle)
+                                                        opacity: modelData.inMonth ? 1.0 : 0.42
                                                     }
                                                 }
                                             }
@@ -2030,21 +1799,21 @@ PanelWindow {
                                 }
                             }
 
-                            // COLUMNA DERECHA: Quick Toggles 2x3 + Media compacta estilo Caelestia
+                            // COLUMNA DERECHA: Quick Toggles 2x3 + Identidad + Estado en vivo 2x2
                             ColumnLayout {
                                 Layout.preferredWidth: 288
                                 Layout.minimumWidth: 288
                                 Layout.maximumWidth: 288
                                 Layout.fillWidth: false
                                 Layout.fillHeight: true
-                                spacing: 12
+                                spacing: 10
 
                                 // Grilla 2x3 de controles rápidos
                                 GridLayout {
                                     Layout.fillWidth: true
                                     columns: 2
                                     columnSpacing: 8
-                                    rowSpacing: 10
+                                    rowSpacing: 8
 
                                     // Red / VPN
                                     Rectangle {
@@ -2055,7 +1824,7 @@ PanelWindow {
                                             ? (qNetM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
                                             : Theme.fg
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: active
                                             ? (qNetM.containsMouse ? Theme.primary : Theme.primaryContainer)
@@ -2117,7 +1886,7 @@ PanelWindow {
                                             ? (qBtM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
                                             : Theme.fg
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: active
                                             ? (qBtM.containsMouse ? Theme.primary : Theme.primaryContainer)
@@ -2179,7 +1948,7 @@ PanelWindow {
                                             ? (qDndM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
                                             : Theme.fg
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: dashWin.dndEnabled
                                             ? (qDndM.containsMouse ? Theme.error : Theme.errorContainer)
@@ -2235,7 +2004,7 @@ PanelWindow {
                                             ? (qNlM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
                                             : Theme.fg
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: active
                                             ? (qNlM.containsMouse ? Theme.primary : Theme.primaryContainer)
@@ -2294,7 +2063,7 @@ PanelWindow {
                                             ? (qIdleM.containsMouse ? Theme.fgOnSecondary : Theme.fgOnSecondaryContainer)
                                             : Theme.fg
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: dashWin.idleInhibited
                                             ? (qIdleM.containsMouse ? Theme.secondary : Theme.secondaryContainer)
@@ -2351,7 +2120,7 @@ PanelWindow {
                                                 ? (qPpM.containsMouse ? Theme.fgOnSecondary : Theme.fgOnSecondaryContainer)
                                                 : Theme.fg)
                                         Layout.fillWidth: true
-                                        Layout.preferredHeight: 60
+                                        Layout.preferredHeight: 56
                                         radius: Theme.radiusMedium
                                         color: isPerf
                                             ? (qPpM.containsMouse ? Theme.error : Theme.errorContainer)
@@ -2402,160 +2171,369 @@ PanelWindow {
                                     }
                                 }
 
-                                // Tarjeta Media estilo Caelestia (portada circular + pista + controles)
+                                // Tarjeta Identidad (Debian / Hyprland / Uptime / Batería opcional)
                                 Rectangle {
                                     Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    Layout.minimumHeight: 210
+                                    Layout.preferredHeight: 104
                                     radius: Theme.radiusMedium
                                     color: Theme.surfaceContainer
 
-                                    ColumnLayout {
+                                    RowLayout {
                                         anchors.fill: parent
-                                        anchors.margins: 14
+                                        anchors.margins: 12
                                         spacing: 10
 
-                                        ClippingRectangle {
-                                            Layout.alignment: Qt.AlignHCenter
-                                            width: 78
-                                            height: 78
-                                            radius: 39
-                                            antialiasing: true
+                                        Rectangle {
+                                            Layout.preferredWidth: 44
+                                            Layout.preferredHeight: 44
+                                            radius: 22
                                             color: Theme.primaryContainer
-                                            border.width: 2
-                                            border.color: (dashWin.activePlayer && dashWin.activePlayer.isPlaying)
-                                                ? Theme.primary
-                                                : Theme.outlineVariant
-
-                                            Image {
-                                                id: tab0ArtImg
-                                                anchors.fill: parent
-                                                source: dashWin.activePlayer ? (dashWin.activePlayer.trackArtUrl || "") : ""
-                                                fillMode: Image.PreserveAspectCrop
-                                                smooth: true
-                                                visible: status === Image.Ready
-                                            }
 
                                             Text {
                                                 anchors.centerIn: parent
-                                                visible: tab0ArtImg.status !== Image.Ready
-                                                text: "󰎆"
+                                                text: ""
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fs(26)
+                                                font.pixelSize: Theme.fs(22)
                                                 color: Theme.fgOnPrimaryContainer
-                                            }
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: dashWin.tabSelected(2)
                                             }
                                         }
 
                                         ColumnLayout {
                                             Layout.fillWidth: true
-                                            spacing: 1
+                                            spacing: 3
 
                                             Text {
                                                 Layout.fillWidth: true
-                                                horizontalAlignment: Text.AlignHCenter
-                                                text: dashWin.activePlayer
-                                                    ? (dashWin.activePlayer.trackTitle || dashWin.activePlayer.identity || "Multimedia")
-                                                    : "Sin reproducción"
-                                                textFormat: Text.PlainText
+                                                text: dashWin.sysState ? dashWin.sysState.osLabel : "Debian Testing"
                                                 font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fs(13)
-                                                font.weight: Font.Bold
+                                                font.pixelSize: Theme.fs(12)
+                                                font.weight: Font.DemiBold
                                                 color: Theme.fg
                                                 elide: Text.ElideRight
                                             }
 
                                             Text {
                                                 Layout.fillWidth: true
-                                                horizontalAlignment: Text.AlignHCenter
-                                                text: dashWin.activePlayer
-                                                    ? (dashWin.activePlayer.trackArtist || dashWin.activePlayer.identity || "Listo")
-                                                    : ("Salida: " + (dashWin.sinkMuted ? "Mudo" : dashWin.sinkVolumePct + "%"))
-                                                textFormat: Text.PlainText
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fs(12)
-                                                color: Theme.fgSubtle
+                                                text: dashWin.sysState && dashWin.sysState.hostName
+                                                    ? (dashWin.sysState.userName + "@" + dashWin.sysState.hostName)
+                                                    : (dashWin.sysState ? dashWin.sysState.userName : "sesión")
+                                                font.family: Theme.monoFontFamily
+                                                font.pixelSize: Theme.fs(11)
+                                                color: Theme.fgMuted
                                                 elide: Text.ElideRight
                                             }
-                                        }
 
-                                        Row {
-                                            Layout.alignment: Qt.AlignHCenter
-                                            spacing: 10
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
 
-                                            Rectangle {
-                                                width: 30
-                                                height: 30
-                                                radius: 15
-                                                color: dPrevM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
                                                 Text {
-                                                    anchors.centerIn: parent
-                                                    text: "󰒮"
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(15)
-                                                    color: dashWin.activePlayer ? Theme.fg : Theme.fgSubtle
+                                                    text: "󰥔 " + (dashWin.sysState ? dashWin.sysState.uptimeText : "0m")
+                                                    font.family: Theme.monoFontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    color: Theme.fgSubtle
                                                 }
-                                                MouseArea {
-                                                    id: dPrevM
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: if (dashWin.activePlayer && dashWin.activePlayer.canGoPrevious) dashWin.activePlayer.previous()
-                                                }
-                                            }
 
-                                            Rectangle {
-                                                width: 36
-                                                height: 30
-                                                radius: 15
-                                                color: dashWin.activePlayer ? Theme.primary : Theme.surfaceContainerHigh
-                                                Text {
-                                                    anchors.centerIn: parent
-                                                    text: (dashWin.activePlayer && dashWin.activePlayer.isPlaying) ? "󰏤" : "󰐊"
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fs(16)
-                                                    color: dashWin.activePlayer ? Theme.fgOnPrimary : Theme.fgSubtle
-                                                }
-                                                MouseArea {
-                                                    id: dPlayM
-                                                    anchors.fill: parent
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: {
-                                                        if (dashWin.activePlayer && dashWin.activePlayer.canTogglePlaying)
-                                                            dashWin.activePlayer.togglePlaying();
-                                                        else
-                                                            dashWin.tabSelected(2);
+                                                Rectangle {
+                                                    visible: dashWin.hasBattery
+                                                    height: 18
+                                                    width: batChipTxt.implicitWidth + 10
+                                                    radius: Theme.radiusFull
+                                                    color: dashWin.batteryCharging ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+
+                                                    Text {
+                                                        id: batChipTxt
+                                                        anchors.centerIn: parent
+                                                        text: (dashWin.batteryCharging ? "󰂄 " : "󰁹 ") + dashWin.batteryPct + "%"
+                                                        font.family: Theme.monoFontFamily
+                                                        font.pixelSize: Theme.fs(10)
+                                                        font.weight: Font.Bold
+                                                        color: dashWin.batteryCharging ? Theme.fgOnSecondaryContainer : Theme.fg
                                                     }
                                                 }
                                             }
+                                        }
+                                    }
+                                }
 
-                                            Rectangle {
-                                                width: 30
-                                                height: 30
-                                                radius: 15
-                                                color: dNextM.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-                                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                // Estado en vivo 2x2 (indicadores no cubiertos en Quick Toggles / Media)
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+                                    columns: 2
+                                    columnSpacing: 8
+                                    rowSpacing: 8
+
+                                    // 1. Notificaciones
+                                    Rectangle {
+                                        id: dashNotifTile
+                                        readonly property bool hasUnread: dashWin.notifCount > 0 && !dashWin.dndEnabled
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 71
+                                        radius: Theme.radiusMedium
+                                        color: hasUnread
+                                            ? (dashNotifM.containsMouse ? Theme.primaryContainer : Theme.surfaceContainerHigh)
+                                            : (dashNotifM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 3
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
                                                 Text {
-                                                    anchors.centerIn: parent
-                                                    text: "󰒭"
+                                                    text: dashWin.dndEnabled ? "󰂛" : (dashWin.notifCount > 0 ? "󰂚" : "󰂜")
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: Theme.fs(15)
-                                                    color: dashWin.activePlayer ? Theme.fg : Theme.fgSubtle
+                                                    color: dashWin.dndEnabled
+                                                        ? Theme.error
+                                                        : (dashWin.notifCount > 0 ? Theme.primary : Theme.fgSubtle)
                                                 }
-                                                MouseArea {
-                                                    id: dNextM
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: if (dashWin.activePlayer && dashWin.activePlayer.canGoNext) dashWin.activePlayer.next()
+                                                Text {
+                                                    text: "Notificaciones"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.DemiBold
+                                                    color: Theme.fgMuted
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
                                                 }
                                             }
+
+                                            Text {
+                                                text: dashWin.notifCount > 0
+                                                    ? (dashWin.notifCount + (dashWin.notifCount === 1 ? " pendiente" : " pendientes"))
+                                                    : (dashWin.dndEnabled ? "DND activo" : "Al día")
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: dashNotifTile.hasUnread ? Theme.primary : Theme.fg
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: dashNotifM
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: dashWin.notifCenterRequested()
+                                        }
+                                    }
+
+                                    // 2. Servicios críticos / del sistema
+                                    Rectangle {
+                                        id: dashSvcTile
+                                        readonly property var svcList: (dashWin.sysState && Array.isArray(dashWin.sysState.services))
+                                            ? dashWin.sysState.services
+                                            : []
+                                        readonly property int downCount: {
+                                            let c = 0;
+                                            for (let i = 0; i < svcList.length; i++) {
+                                                if (svcList[i] && svcList[i].status === "down")
+                                                    c++;
+                                            }
+                                            return c;
+                                        }
+                                        readonly property int okCount: {
+                                            let c = 0;
+                                            for (let i = 0; i < svcList.length; i++) {
+                                                if (svcList[i] && svcList[i].status === "ok")
+                                                    c++;
+                                            }
+                                            return c;
+                                        }
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 71
+                                        radius: Theme.radiusMedium
+                                        color: downCount > 0
+                                            ? (dashSvcM.containsMouse ? Theme.error : Theme.errorContainer)
+                                            : (dashSvcM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 3
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                Text {
+                                                    text: "󰒍"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(15)
+                                                    color: dashSvcTile.downCount > 0
+                                                        ? (dashSvcM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                        : Theme.secondary
+                                                }
+                                                Text {
+                                                    text: "Servicios"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.DemiBold
+                                                    color: dashSvcTile.downCount > 0
+                                                        ? (dashSvcM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                        : Theme.fgMuted
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                            }
+
+                                            Text {
+                                                text: dashSvcTile.downCount > 0
+                                                    ? (dashSvcTile.downCount + (dashSvcTile.downCount === 1 ? " caído" : " caídos"))
+                                                    : (dashSvcTile.svcList.length > 0 ? (dashSvcTile.okCount + " activos") : "Cargando...")
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: dashSvcTile.downCount > 0
+                                                    ? (dashSvcM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                    : Theme.fg
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: dashSvcM
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: dashWin.tabSelected(4)
+                                        }
+                                    }
+
+                                    // 3. Túneles SSH
+                                    Rectangle {
+                                        id: dashSshTile
+                                        readonly property int count: dashWin.sysState ? dashWin.sysState.sshTunnelCount : 0
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 71
+                                        radius: Theme.radiusMedium
+                                        color: count > 0
+                                            ? (dashSshM.containsMouse ? Theme.tertiaryContainer : Theme.surfaceContainerHigh)
+                                            : (dashSshM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 3
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                Text {
+                                                    text: "󰌘"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(15)
+                                                    color: dashSshTile.count > 0 ? Theme.tertiary : Theme.fgSubtle
+                                                }
+                                                Text {
+                                                    text: "Túneles SSH"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.DemiBold
+                                                    color: Theme.fgMuted
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                            }
+
+                                            Text {
+                                                text: dashSshTile.count > 0
+                                                    ? (dashSshTile.count + (dashSshTile.count === 1 ? " activo" : " activos"))
+                                                    : "Ninguno"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: dashSshTile.count > 0 ? Theme.tertiary : Theme.fg
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: dashSshM
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: dashWin.tabSelected(4)
+                                        }
+                                    }
+
+                                    // 4. Sesión / Grabación o IA
+                                    Rectangle {
+                                        id: dashSessionTile
+                                        readonly property bool isRec: Boolean(dashWin.sysState && dashWin.sysState.recordingActive)
+                                        readonly property bool isAi: !isRec && Boolean(dashWin.sysState && dashWin.sysState.aiActive)
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 71
+                                        radius: Theme.radiusMedium
+                                        color: isRec
+                                            ? (dashSessM.containsMouse ? Theme.error : Theme.errorContainer)
+                                            : (isAi
+                                                ? (dashSessM.containsMouse ? Theme.tertiaryContainer : Theme.surfaceContainerHigh)
+                                                : (dashSessM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer))
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        ColumnLayout {
+                                            anchors.fill: parent
+                                            anchors.margins: 10
+                                            spacing: 3
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 6
+                                                Text {
+                                                    text: dashSessionTile.isRec ? "󰑋" : "󰚩"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(15)
+                                                    color: dashSessionTile.isRec
+                                                        ? (dashSessM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                        : (dashSessionTile.isAi ? Theme.tertiary : Theme.fgSubtle)
+                                                }
+                                                Text {
+                                                    text: dashSessionTile.isRec ? "Grabación" : "IA"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(11)
+                                                    font.weight: Font.DemiBold
+                                                    color: dashSessionTile.isRec
+                                                        ? (dashSessM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                        : Theme.fgMuted
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                            }
+
+                                            Text {
+                                                text: dashSessionTile.isRec
+                                                    ? "En curso"
+                                                    : (dashSessionTile.isAi
+                                                        ? ((dashWin.sysState && dashWin.sysState.aiDetail) ? dashWin.sysState.aiDetail : "Activa")
+                                                        : "Lista")
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: dashSessionTile.isRec
+                                                    ? (dashSessM.containsMouse ? Theme.fgOnError : Theme.fgOnErrorContainer)
+                                                    : (dashSessionTile.isAi ? Theme.tertiary : Theme.fg)
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: dashSessM
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: dashWin.tabSelected(dashSessionTile.isRec ? 2 : 1)
                                         }
                                     }
                                 }
@@ -2853,23 +2831,25 @@ PanelWindow {
                                 }
                             }
 
-                            // Columna derecha: Mezclador PipeWire (Volumen · Micrófono · pavucontrol)
+                            // Columna derecha: Mezclador PipeWire + Brillo (Volumen · Micrófono · Brillo opcional · pavucontrol)
                             ColumnLayout {
+                                id: mediaMixerCol
+                                readonly property bool showBr: Boolean(dashWin.sysState && dashWin.sysState.hasBacklight)
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 316
-                                spacing: 10
+                                spacing: showBr ? 8 : 10
 
                                 // Tarjeta Volumen de salida
                                 Rectangle {
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 102
+                                    Layout.preferredHeight: mediaMixerCol.showBr ? 82 : 102
                                     radius: Theme.radiusMedium
                                     color: Theme.surfaceContainer
 
                                     ColumnLayout {
                                         anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 8
+                                        anchors.margins: mediaMixerCol.showBr ? 10 : 12
+                                        spacing: mediaMixerCol.showBr ? 6 : 8
 
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -2950,6 +2930,12 @@ PanelWindow {
                                                     }
                                                     onPressed: mouse => applyX(mouse.x)
                                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
+                                                    onWheel: wheel => {
+                                                        if (!dashWin.sinkReady) return;
+                                                        const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+                                                        dashWin.defaultSink.audio.muted = false;
+                                                        dashWin.defaultSink.audio.volume = Math.max(0.0, Math.min(1.0, (dashWin.defaultSink.audio.volume || 0) + step));
+                                                    }
                                                 }
                                             }
 
@@ -2969,14 +2955,14 @@ PanelWindow {
                                 // Tarjeta Micrófono
                                 Rectangle {
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 102
+                                    Layout.preferredHeight: mediaMixerCol.showBr ? 82 : 102
                                     radius: Theme.radiusMedium
                                     color: Theme.surfaceContainer
 
                                     ColumnLayout {
                                         anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 8
+                                        anchors.margins: mediaMixerCol.showBr ? 10 : 12
+                                        spacing: mediaMixerCol.showBr ? 6 : 8
 
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -3057,6 +3043,12 @@ PanelWindow {
                                                     }
                                                     onPressed: mouse => applyX(mouse.x)
                                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
+                                                    onWheel: wheel => {
+                                                        if (!dashWin.sourceReady) return;
+                                                        const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
+                                                        dashWin.defaultSource.audio.muted = false;
+                                                        dashWin.defaultSource.audio.volume = Math.max(0.0, Math.min(1.0, (dashWin.defaultSource.audio.volume || 0) + step));
+                                                    }
                                                 }
                                             }
 
@@ -3068,6 +3060,116 @@ PanelWindow {
                                                 font.pixelSize: Theme.fs(13)
                                                 font.weight: Font.Bold
                                                 color: dashWin.sourceMuted ? Theme.error : Theme.fg
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Tarjeta Brillo (solo equipos con backlight)
+                                Rectangle {
+                                    visible: mediaMixerCol.showBr
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 82
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainer
+
+                                    ColumnLayout {
+                                        anchors.fill: parent
+                                        anchors.margins: 10
+                                        spacing: 6
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            Text {
+                                                text: "BRILLO"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(11)
+                                                font.weight: Font.Bold
+                                                font.letterSpacing: 0.6
+                                                color: Theme.fgSubtle
+                                            }
+                                            Item { Layout.fillWidth: true }
+                                            Text {
+                                                text: "Pantalla"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(12)
+                                                color: Theme.fgMuted
+                                            }
+                                        }
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 10
+
+                                            Rectangle {
+                                                Layout.preferredWidth: 34
+                                                Layout.preferredHeight: 34
+                                                radius: 17
+                                                color: Theme.surfaceContainerHigh
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: "󰃠"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(16)
+                                                    color: Theme.tertiary
+                                                }
+                                            }
+
+                                            Item {
+                                                Layout.fillWidth: true
+                                                Layout.preferredHeight: 28
+                                                Rectangle {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    anchors.left: parent.left
+                                                    anchors.right: parent.right
+                                                    height: 14
+                                                    radius: 7
+                                                    color: Theme.surfaceContainerHighest
+                                                    Rectangle {
+                                                        anchors.left: parent.left
+                                                        anchors.top: parent.top
+                                                        anchors.bottom: parent.bottom
+                                                        readonly property int pct: dashWin.sysState ? dashWin.sysState.brightnessPercent : 0
+                                                        width: Math.max(14, parent.width * Math.min(1.0, pct / 100.0))
+                                                        radius: 7
+                                                        color: Theme.tertiary
+                                                        Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveDecel } }
+                                                    }
+                                                }
+                                                MouseArea {
+                                                    id: brSliderHM
+                                                    anchors.fill: parent
+                                                    cursorShape: Qt.PointingHandCursor
+                                                    function applyX(mx) {
+                                                        const pct = Math.max(5, Math.min(100, Math.round((mx / Math.max(1, width)) * 100)));
+                                                        if (dashWin.sysState)
+                                                            dashWin.sysState.brightnessPercent = pct;
+                                                        Quickshell.execDetached(["brightnessctl", "-c", "backlight", "set", pct + "%"]);
+                                                    }
+                                                    onPressed: mouse => {
+                                                        dashWin.draggingBrightness = true;
+                                                        applyX(mouse.x);
+                                                    }
+                                                    onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
+                                                    onReleased: dashWin.draggingBrightness = false
+                                                    onWheel: wheel => {
+                                                        const cur = dashWin.sysState ? dashWin.sysState.brightnessPercent : 50;
+                                                        const pct = Math.max(5, Math.min(100, cur + (wheel.angleDelta.y > 0 ? 5 : -5)));
+                                                        if (dashWin.sysState)
+                                                            dashWin.sysState.brightnessPercent = pct;
+                                                        Quickshell.execDetached(["brightnessctl", "-c", "backlight", "set", pct + "%"]);
+                                                    }
+                                                }
+                                            }
+
+                                            Text {
+                                                Layout.preferredWidth: 48
+                                                horizontalAlignment: Text.AlignRight
+                                                text: (dashWin.sysState ? dashWin.sysState.brightnessPercent : 0) + "%"
+                                                font.family: Theme.monoFontFamily
+                                                font.pixelSize: Theme.fs(13)
+                                                font.weight: Font.Bold
+                                                color: Theme.fg
                                             }
                                         }
                                     }
