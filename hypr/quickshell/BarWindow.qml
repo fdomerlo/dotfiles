@@ -446,14 +446,14 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA IZQUIERDA: Workspaces (centrada junto al resto en notch y barra)
+        // ZONA IZQUIERDA: Workspaces (en notch junto al centro · en barra a la izq.)
         // =====================================================================
         Rectangle {
             id: leftIsland
             z: 5
             visible: barWin.monitorWorkspaces.length > 0
             anchors.verticalCenter: parent.verticalCenter
-            x: barFrame.notchTargetX + barWin.notchInnerPad
+            x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
             height: barWin.pillH
             width: leftCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
@@ -636,7 +636,9 @@ PanelWindow {
             readonly property bool centerIslandActive: barWin.isDashboardHere || barWin.overviewOpen
             visible: true
             anchors.verticalCenter: parent.verticalCenter
-            x: barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0)
+            x: barWin.notchMode
+                ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
+                : Math.round((barFrame.width - width) / 2)
             height: barWin.pillH
             width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
@@ -1317,7 +1319,7 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA DERECHA UNIFICADA (Notch y Barra): Apariencia | Notificaciones | Off
+        // ZONA DERECHA UNIFICADA (en notch junto al centro · en barra a la der.): Apariencia | Notificaciones | Off
         // =====================================================================
         Rectangle {
             id: rightIsland
@@ -1326,7 +1328,9 @@ PanelWindow {
                 || barWin.isNotifCenterHere
                 || barWin.isPowerHere
             anchors.verticalCenter: parent.verticalCenter
-            x: barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width
+            x: barWin.notchMode
+                ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
+                : (barFrame.width - width - 12)
             height: barWin.pillH
             width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
