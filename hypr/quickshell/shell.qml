@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
+import Quickshell.Services.Mpris
 import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
 
@@ -56,7 +57,7 @@ ShellRoot {
     // Estado de popouts acoplados a la barra superior (notch unificado, energía e inhibidor)
     property bool dashboardOpen: false
     property bool dashboardMounted: false
-    property int dashboardTab: 2
+    property int dashboardTab: 3
     property var dashboardScreen: null
     property bool powerOpen: false
     property bool powerMounted: false
@@ -93,6 +94,69 @@ ShellRoot {
     readonly property bool sinkMuted: Boolean(
         Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio && Pipewire.defaultAudioSink.audio.muted
     )
+
+    // Streams de audio de aplicaciones (PipeWire) y reproductor activo (MPRIS)
+    readonly property var audioOutStreams: {
+        const list = Pipewire.nodes ? Pipewire.nodes.values : null;
+        if (!list || list.length === 0)
+            return [];
+        const out = [];
+        for (let i = 0; i < list.length; i++) {
+            const n = list[i];
+            if (!n)
+                continue;
+            if ((n.type & PwNodeType.AudioOutStream) === PwNodeType.AudioOutStream)
+                out.push(n);
+        }
+        return out;
+    }
+
+    readonly property var activeMediaPlayer: {
+        const list = Mpris.players.values;
+        if (!list || list.length === 0)
+            return null;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i] && list[i].isPlaying)
+                return list[i];
+        }
+        return list[0] || null;
+    }
+
+    readonly property bool mediaPlaying: Boolean(activeMediaPlayer && activeMediaPlayer.isPlaying)
+
+    readonly property var activeMediaStreams: {
+        const streams = root.audioOutStreams.filter(n => n && n.ready && n.audio);
+        if (streams.length === 0)
+            return [];
+        const player = root.activeMediaPlayer;
+        if (player && player.isPlaying) {
+            const pMatches = root.streamsForPlayer(player, streams);
+            if (pMatches.length > 0)
+                return pMatches;
+        }
+        const fMatches = root.streamsForFocusedWindow(streams);
+        if (fMatches.length > 0)
+            return fMatches;
+        if (player) {
+            const pMatches = root.streamsForPlayer(player, streams);
+            if (pMatches.length > 0)
+                return pMatches;
+        }
+        if (streams.length === 1)
+            return [streams[0]];
+        return [];
+    }
+
+    readonly property bool activeMediaMuted: {
+        const streams = root.activeMediaStreams;
+        if (!streams || streams.length === 0)
+            return false;
+        for (let i = 0; i < streams.length; i++) {
+            if (!streams[i].audio || !streams[i].audio.muted)
+                return false;
+        }
+        return true;
+    }
     readonly property var batteryDev: UPower.displayDevice
     readonly property bool hasBattery: Boolean(batteryDev && batteryDev.isLaptopBattery && batteryDev.isPresent)
     readonly property int batteryPct: hasBattery ? Math.round((batteryDev.percentage || 0) * 100) : 0
@@ -363,6 +427,108 @@ ShellRoot {
 
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]
+    }
+
+    PwObjectTracker {
+        objects: root.audioOutStreams
+    }
+
+    function normAudioToken(raw) {
+        return String(raw || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function streamMatchesToken(node, token) {
+        if (!node || !token || token.length < 3)
+            return false;
+        const props = node.properties || {};
+        const fields = [
+            props["application.name"],
+            props["application.process.binary"],
+            props["media.name"],
+            props["node.description"],
+            node.name,
+            node.description,
+            node.nickname
+        ];
+        for (let i = 0; i < fields.length; i++) {
+            const f = root.normAudioToken(fields[i]);
+            if (f && (f === token || f.includes(token) || (f.length >= 3 && token.includes(f))))
+                return true;
+        }
+        return false;
+    }
+
+    function streamsForPlayer(player, streams) {
+        if (!player || streams.length === 0)
+            return [];
+        const rawTokens = [
+            player.desktopEntry,
+            player.identity,
+            String(player.dbusName || "")
+                .replace(/^org\.mpris\.MediaPlayer2\./, "")
+                .replace(/\.instance[_0-9]+$/i, "")
+        ];
+        const tokens = [];
+        for (let i = 0; i < rawTokens.length; i++) {
+            const t = root.normAudioToken(rawTokens[i]);
+            if (t && t.length >= 3 && tokens.indexOf(t) === -1)
+                tokens.push(t);
+        }
+        if (tokens.length === 0)
+            return [];
+        const matched = [];
+        for (let i = 0; i < streams.length; i++) {
+            const s = streams[i];
+            for (let j = 0; j < tokens.length; j++) {
+                if (root.streamMatchesToken(s, tokens[j])) {
+                    matched.push(s);
+                    break;
+                }
+            }
+        }
+        return matched;
+    }
+
+    function streamsForFocusedWindow(streams) {
+        if (streams.length === 0)
+            return [];
+        const top = Hyprland.activeToplevel;
+        if (!top || !top.lastIpcObject)
+            return [];
+        const ipc = top.lastIpcObject;
+        const pid = (ipc.pid !== undefined && ipc.pid !== null) ? String(ipc.pid) : "";
+        const classTokens = [
+            root.normAudioToken(ipc.class),
+            root.normAudioToken(ipc.initialClass)
+        ].filter(t => t.length >= 3);
+
+        const matched = [];
+        for (let i = 0; i < streams.length; i++) {
+            const s = streams[i];
+            const props = s.properties || {};
+            if (pid && String(props["application.process.id"] || "") === pid) {
+                matched.push(s);
+                continue;
+            }
+            for (let j = 0; j < classTokens.length; j++) {
+                if (root.streamMatchesToken(s, classTokens[j])) {
+                    matched.push(s);
+                    break;
+                }
+            }
+        }
+        return matched;
+    }
+
+    function toggleActiveMediaMute() {
+        const streams = root.activeMediaStreams;
+        if (!streams || streams.length === 0)
+            return;
+        const nextMuted = !root.activeMediaMuted;
+        for (let i = 0; i < streams.length; i++) {
+            if (streams[i] && streams[i].ready && streams[i].audio)
+                streams[i].audio.muted = nextMuted;
+        }
     }
 
     Timer {
@@ -813,8 +979,10 @@ ShellRoot {
             openDashboard(targetScr, 0);
         else if (target === "ai")
             openDashboard(targetScr, 1);
-        else if (target === "dashboard")
+        else if (target === "media")
             openDashboard(targetScr, 2);
+        else if (target === "dashboard")
+            openDashboard(targetScr, 3);
         else if (target === "system")
             openDashboard(targetScr, 4);
         else if (target === "appearance")
@@ -844,13 +1012,18 @@ ShellRoot {
             } else {
                 toggleDashboard(targetScr, 1);
             }
+        } else if (target === "media") {
+            if (button === Qt.RightButton)
+                toggleActiveMediaMute();
+            else
+                toggleDashboard(targetScr, 2);
         } else if (target === "dashboard") {
             if (button === Qt.RightButton)
-                toggleDashboard(targetScr, 3);
+                toggleDashboard(targetScr, 2);
             else if (button === Qt.MiddleButton)
                 toggleDashboard(targetScr, 4);
             else
-                toggleDashboard(targetScr, 2);
+                toggleDashboard(targetScr, 3);
         } else if (target === "system") {
             toggleDashboard(targetScr, 4);
         } else if (target === "appearance") {
@@ -1311,9 +1484,9 @@ ShellRoot {
         const key = String(tabId).toLowerCase();
         if (key === "dev" || key === "ia")
             return 1;
-        if (key === "dashboard")
-            return 2;
         if (key === "media" || key === "capturar")
+            return 2;
+        if (key === "dashboard")
             return 3;
         if (key === "sistema" || key === "rendimiento")
             return 4;
@@ -1548,11 +1721,11 @@ ShellRoot {
         target: "dashboard"
 
         function toggle(): void {
-            root.toggleDashboard(null, 2);
+            root.toggleDashboard(null, 3);
         }
 
         function open(): void {
-            root.openDashboard(null, 2);
+            root.openDashboard(null, 3);
         }
 
         function openTab(tabIndex: int): void {
@@ -1562,7 +1735,7 @@ ShellRoot {
         // Abre o cambia de pestaña sin cerrar si ya está abierta en esa pestaña.
         function showTab(tabIndex: string): void {
             const idx = parseInt(tabIndex, 10);
-            root.openDashboard(null, isNaN(idx) ? 2 : idx);
+            root.openDashboard(null, isNaN(idx) ? 3 : idx);
         }
 
         function close(): void {
@@ -1574,11 +1747,11 @@ ShellRoot {
         target: "quicksettings"
 
         function toggle(): void {
-            root.toggleDashboard(null, 2);
+            root.toggleDashboard(null, 3);
         }
 
         function open(): void {
-            root.openDashboard(null, 2);
+            root.openDashboard(null, 3);
         }
 
         function close(): void {
@@ -1590,11 +1763,11 @@ ShellRoot {
         target: "calendar"
 
         function toggle(): void {
-            root.toggleDashboard(null, 2);
+            root.toggleDashboard(null, 3);
         }
 
         function open(): void {
-            root.openDashboard(null, 2);
+            root.openDashboard(null, 3);
         }
 
         function close(): void {
@@ -1760,6 +1933,8 @@ ShellRoot {
             popupsScreen: root.popupsScreen
             idleInhibited: root.idleInhibited
             sinkMuted: root.sinkMuted
+            mediaPlaying: root.mediaPlaying
+            mediaMuted: root.activeMediaMuted
             batteryLow: root.batteryLow
             batteryPct: root.batteryPct
 
@@ -1767,6 +1942,7 @@ ShellRoot {
             onOverviewRequested: root.toggleOverview()
             onNotifCenterRequested: root.toggleNotifCenter()
             onDndToggled: root.toggleDnd()
+            onMediaMuteRequested: root.toggleActiveMediaMute()
             onDashboardRequested: (scr, tab) => root.toggleDashboard(scr, tab)
             onAppearanceRequested: scr => root.toggleAppearance(scr)
             onPowerRequested: scr => root.togglePower(scr)

@@ -2,7 +2,7 @@
 # ==============================================================================
 # Abre el Dashboard de Quickshell en una pestaña concreta (0–4) o la pestaña
 # equivalente en el Centro Unificado (Rofi 2.0) si el stack activo es Waybar.
-#   0 Apps · 1 Dev & IA · 2 Dashboard/Todo · 3 Media/Capturar · 4 Sistema
+#   0 Apps · 1 Dev & IA · 2 Media/Capturar · 3 Dashboard/Todo · 4 Sistema
 # ==============================================================================
 set -euo pipefail
 
@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=hypr/scripts/lib-desktop.sh
 source "$SCRIPT_DIR/lib-desktop.sh"
 
-tab="${1:-2}"
+tab="${1:-3}"
 case "$tab" in
     0|1|2|3|4) ;;
     *) tab=1 ;;
@@ -38,7 +38,7 @@ fi
 case "$tab" in
     0) mode="apps" ;;
     1) mode="dev" ;;
-    3) mode="capturar" ;;
+    2) mode="capturar" ;;
     4) mode="sistema" ;;
     *) mode="todo" ;;
 esac

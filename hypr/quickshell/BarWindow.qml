@@ -30,6 +30,8 @@ PanelWindow {
     required property var popupsScreen
     required property bool idleInhibited
     required property bool sinkMuted
+    required property bool mediaPlaying
+    required property bool mediaMuted
     required property bool batteryLow
     required property int batteryPct
 
@@ -37,6 +39,7 @@ PanelWindow {
     signal overviewRequested()
     signal notifCenterRequested()
     signal dndToggled()
+    signal mediaMuteRequested()
     signal dashboardRequested(var scr, int tab)
     signal appearanceRequested(var scr)
     signal powerRequested(var scr)
@@ -71,8 +74,9 @@ PanelWindow {
     readonly property bool isDashboardHere: dashboardOpen && (!dashboardScreen || dashboardScreen === screen)
     readonly property bool isNotchAppsHere: isDashboardHere && dashboardTab === 0
     readonly property bool isNotchAiHere: isDashboardHere && dashboardTab === 1
+    readonly property bool isNotchMediaHere: isDashboardHere && dashboardTab === 2
+    readonly property bool isNotchDashHere: isDashboardHere && dashboardTab === 3
     readonly property bool isNotchSysHere: isDashboardHere && dashboardTab === 4
-    readonly property bool isNotchDashHere: isDashboardHere && (dashboardTab === 2 || dashboardTab === 3)
     readonly property bool showTelemetry: !sysState || sysState.showTelemetry
     readonly property bool aiActive: Boolean(sysState && sysState.aiActive)
     readonly property int cpuTempC: sysState ? sysState.cpuTempC : -1
@@ -109,6 +113,8 @@ PanelWindow {
             return { kind: "menu", target: "apps", wsId: -1 };
         if (itemContainsBarPoint(aiBtn, px, py))
             return { kind: "menu", target: "ai", wsId: -1 };
+        if (itemContainsBarPoint(mediaBtn, px, py))
+            return { kind: "menu", target: "media", wsId: -1 };
         if (itemContainsBarPoint(centerClock, px, py))
             return { kind: "menu", target: "dashboard", wsId: -1 };
         if (itemContainsBarPoint(sysBtn, px, py))
@@ -619,7 +625,7 @@ PanelWindow {
         }
 
         // =====================================================================
-        // ZONA CENTRAL UNIFICADA (Solo Notch): Apps | IA | Reloj · Fecha | Sistema
+        // ZONA CENTRAL UNIFICADA (Solo Notch): Apps | IA | Media | Reloj · Fecha | Sistema
         // =====================================================================
         Rectangle {
             id: centerIsland
@@ -787,6 +793,92 @@ PanelWindow {
                                     barWin.runScript("ai.sh", ["open"]);
                                 else
                                     barWin.dashboardRequested(barWin.screen, 1);
+                            }
+                        }
+                    }
+                }
+
+                // Slot Multimedia (Notch) -> se mueve a rightIsland en modo barra
+                Item {
+                    id: notchMediaSlot
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: mediaBtn.targetWidth
+                    height: mediaBtn.targetHeight
+
+                    // Botón Multimedia (clic izq: pestaña Media · clic der: mutear app activa)
+                    Rectangle {
+                        id: mediaBtn
+                        parent: barWin.notchMode ? notchMediaSlot : barMediaSlot
+                        x: 0
+                        y: 0
+                        readonly property int targetWidth: 34
+                        readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                        width: targetWidth
+                        height: targetHeight
+                        radius: Theme.radiusFull
+                        color: "transparent"
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.surfaceContainerHighest
+                            opacity: (!barWin.anyDockedOpen && !barWin.isNotchMediaHere && !barWin.mediaMuted && !barWin.mediaPlaying && mediaM.containsMouse) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.errorContainer
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.error, 0.45)
+                            opacity: (!barWin.isNotchMediaHere && barWin.mediaMuted) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.secondaryContainer
+                            border.width: 1
+                            border.color: Qt.alpha(Theme.secondary, 0.45)
+                            opacity: (!barWin.isNotchMediaHere && !barWin.mediaMuted && barWin.mediaPlaying) ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: Theme.radiusFull
+                            color: Theme.primary
+                            opacity: barWin.isNotchMediaHere ? 1.0 : 0.0
+                            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: barWin.mediaMuted ? "󰖁" : "󰎆"
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fs(16)
+                            color: barWin.isNotchMediaHere
+                                ? Theme.fgOnPrimary
+                                : (barWin.mediaMuted
+                                    ? Theme.error
+                                    : (barWin.mediaPlaying ? Theme.secondary : Theme.fgMuted))
+                        }
+
+                        MouseArea {
+                            id: mediaM
+                            anchors.fill: parent
+                            anchors.topMargin: -12
+                            anchors.bottomMargin: -12
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.RightButton)
+                                    barWin.mediaMuteRequested();
+                                else
+                                    barWin.dashboardRequested(barWin.screen, 2);
                             }
                         }
                     }
@@ -1000,11 +1092,11 @@ PanelWindow {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton)
-                                    barWin.dashboardRequested(barWin.screen, 3);
+                                    barWin.dashboardRequested(barWin.screen, 2);
                                 else if (mouse.button === Qt.MiddleButton)
                                     barWin.dashboardRequested(barWin.screen, 4);
                                 else
-                                    barWin.dashboardRequested(barWin.screen, 2);
+                                    barWin.dashboardRequested(barWin.screen, 3);
                             }
                         }
                     }
@@ -1225,7 +1317,7 @@ PanelWindow {
         // =====================================================================
         // ZONA DERECHA UNIFICADA:
         // [Notch] Apariencia | Notificaciones | Off
-        // [Barra] Sistema | IA | Apariencia | Notificaciones | Reloj · Fecha | Off
+        // [Barra] Sistema | IA | Media | Apariencia | Notificaciones | Reloj · Fecha | Off
         // =====================================================================
         Rectangle {
             id: rightIsland
@@ -1233,7 +1325,7 @@ PanelWindow {
             readonly property bool rightIslandActive: barWin.isAppearanceHere
                 || barWin.isNotifCenterHere
                 || barWin.isPowerHere
-                || (!barWin.notchMode && (barWin.isNotchAiHere || barWin.isNotchDashHere || barWin.isNotchSysHere))
+                || (!barWin.notchMode && (barWin.isNotchAiHere || barWin.isNotchMediaHere || barWin.isNotchDashHere || barWin.isNotchSysHere))
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
@@ -1291,7 +1383,25 @@ PanelWindow {
                     height: aiBtn.targetHeight
                 }
 
-                // Separador sutil de 1 px (IA | Apariencia en modo barra)
+                // Separador sutil de 1 px (IA | Media en modo barra)
+                Rectangle {
+                    visible: !barWin.notchMode
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                }
+
+                // Slot Multimedia en modo barra
+                Item {
+                    id: barMediaSlot
+                    visible: !barWin.notchMode
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: mediaBtn.targetWidth
+                    height: mediaBtn.targetHeight
+                }
+
+                // Separador sutil de 1 px (Media | Apariencia en modo barra)
                 Rectangle {
                     visible: !barWin.notchMode
                     anchors.verticalCenter: parent.verticalCenter

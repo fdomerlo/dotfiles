@@ -64,8 +64,8 @@ PanelWindow {
     readonly property var tabMeta: [
         { id: "apps", label: "Apps", glyph: "󰀻" },
         { id: "dev", label: "Dev & IA", glyph: "󰚩" },
-        { id: "dashboard", label: "Dashboard", glyph: "󰕮" },
         { id: "media", label: "Media", glyph: "󰎆" },
+        { id: "dashboard", label: "Dashboard", glyph: "󰕮" },
         { id: "system", label: "Sistema", glyph: "󰓅" }
     ]
 
@@ -361,6 +361,19 @@ PanelWindow {
             for (let i = 0; i < devToolsRepeater.count; i++)
                 out.push({ repeater: devToolsRepeater, index: i, id: "dev", data: devToolsActions[i] });
         } else if (activeTab === 2) {
+            for (let i = 0; i < playerPillRepeater.count; i++)
+                out.push({ repeater: playerPillRepeater, index: i, id: "player", data: i });
+            out.push({ item: mPrevM, id: "mediaPrev" });
+            out.push({ item: mPlayM, id: "mediaPlay" });
+            out.push({ item: mNextM, id: "mediaNext" });
+            out.push({ item: outMuteM, id: "outMute" });
+            out.push({ item: outSliderM, id: "outVol", kind: "hslider" });
+            out.push({ item: micMuteM, id: "micMute" });
+            out.push({ item: micSliderHM, id: "micVol", kind: "hslider" });
+            for (let i = 0; i < capRepeater.count; i++)
+                out.push({ repeater: capRepeater, index: i, id: "capture", data: captureActions[i] });
+            out.push({ item: pavuM, id: "pavu" });
+        } else if (activeTab === 3) {
             out.push({ item: qNetTile, id: "net" });
             out.push({ item: qBtTile, id: "bt" });
             out.push({ item: qDndTile, id: "dnd" });
@@ -379,19 +392,6 @@ PanelWindow {
                 out.push({ item: todayChipM, id: "calToday" });
             out.push({ item: cNextM, id: "calNext" });
             out.push({ item: dashWeatherCard, id: "weather" });
-        } else if (activeTab === 3) {
-            for (let i = 0; i < playerPillRepeater.count; i++)
-                out.push({ repeater: playerPillRepeater, index: i, id: "player", data: i });
-            out.push({ item: mPrevM, id: "mediaPrev" });
-            out.push({ item: mPlayM, id: "mediaPlay" });
-            out.push({ item: mNextM, id: "mediaNext" });
-            out.push({ item: outMuteM, id: "outMute" });
-            out.push({ item: outSliderM, id: "outVol", kind: "hslider" });
-            out.push({ item: micMuteM, id: "micMute" });
-            out.push({ item: micSliderHM, id: "micVol", kind: "hslider" });
-            for (let i = 0; i < capRepeater.count; i++)
-                out.push({ repeater: capRepeater, index: i, id: "capture", data: captureActions[i] });
-            out.push({ item: pavuM, id: "pavu" });
         } else if (activeTab === 4) {
             out.push({ item: openBtopM, id: "btop" });
             for (let i = 0; i < trayRepeater.count; i++)
@@ -672,7 +672,7 @@ PanelWindow {
         id: mediaProgressTimer
         interval: 1000
         repeat: true
-        running: dashWin.panelOpen && dashWin.activeTab === 3 && Boolean(dashWin.activePlayer && dashWin.activePlayer.isPlaying)
+        running: dashWin.panelOpen && dashWin.activeTab === 2 && Boolean(dashWin.activePlayer && dashWin.activePlayer.isPlaying)
         onTriggered: dashWin.mediaTick += 1
     }
 
@@ -861,7 +861,7 @@ PanelWindow {
             barH: dashWin.barH
             screen: dashWin.screen
             active: dashWin.panelOpen
-            currentTarget: dashWin.activeTab === 0 ? "apps" : (dashWin.activeTab === 1 ? "ai" : (dashWin.activeTab === 4 ? "system" : "dashboard"))
+            currentTarget: dashWin.activeTab === 0 ? "apps" : (dashWin.activeTab === 1 ? "ai" : (dashWin.activeTab === 2 ? "media" : (dashWin.activeTab === 4 ? "system" : "dashboard")))
             barHitTester: dashWin.barHitTester
             onMenuHovered: (scr, target) => dashWin.barMenuHovered(scr, target)
             onMenuClicked: (scr, target, btn) => dashWin.barMenuClicked(scr, target, btn)
@@ -1237,8 +1237,8 @@ PanelWindow {
                         Layout.preferredHeight: {
                             if (dashWin.activeTab === 0) return 376;
                             if (dashWin.activeTab === 1) return tabDevAi.implicitHeight;
-                            if (dashWin.activeTab === 2) return tabDashboard.implicitHeight;
-                            if (dashWin.activeTab === 3) return tabMedia.implicitHeight;
+                            if (dashWin.activeTab === 2) return tabMedia.implicitHeight;
+                            if (dashWin.activeTab === 3) return tabDashboard.implicitHeight;
                             return tabSystem.implicitHeight;
                         }
                         clip: true
@@ -1271,20 +1271,20 @@ PanelWindow {
                         }
 
                         // -----------------------------------------------------
-                        // TAB 2: DASHBOARD (estilo Caelestia + Quick Controls)
+                        // TAB 3: DASHBOARD (estilo Caelestia + Quick Controls)
                         // -----------------------------------------------------
                         RowLayout {
                             id: tabDashboard
                             anchors.left: parent.left
                             anchors.right: parent.right
                             y: 0
-                            opacity: dashWin.activeTab === 2 ? 1.0 : 0.0
+                            opacity: dashWin.activeTab === 3 ? 1.0 : 0.0
                             visible: opacity > 0.01
-                            enabled: dashWin.activeTab === 2
+                            enabled: dashWin.activeTab === 3
                             spacing: 12
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 2
+                                enabled: dashWin.activeTab === 3
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
@@ -2570,13 +2570,13 @@ PanelWindow {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             y: 0
-                            opacity: dashWin.activeTab === 3 ? 1.0 : 0.0
+                            opacity: dashWin.activeTab === 2 ? 1.0 : 0.0
                             visible: opacity > 0.01
-                            enabled: dashWin.activeTab === 3
+                            enabled: dashWin.activeTab === 2
                             spacing: 10
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 3
+                                enabled: dashWin.activeTab === 2
                                 NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
                             }
 
