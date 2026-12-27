@@ -113,6 +113,12 @@ idempotencia.
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
    servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
+10. **Paridad dual de stacks (`Waybar+Rofi+Fuzzel` y `Quickshell`):** toda
+    actualización, nueva funcionalidad, menú o ajuste a nivel de sistema debe
+    aplicarse en **ambos stacks** (`hypr/scripts/rofi-*.sh` / `waybar` / `fuzzel`
+    y `hypr/quickshell/*.qml`), salvo que sea exclusiva de uno en particular.
+    Cuando sea posible, compartir la lógica de backend en `hypr/scripts/*.sh`
+    como fuente única de verdad.
 
 ## Flujos típicos
 

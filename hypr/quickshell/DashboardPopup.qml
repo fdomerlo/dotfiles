@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
@@ -33,6 +34,7 @@ PanelWindow {
     signal toggleIdleInhibitRequested()
     signal notifCenterRequested()
     signal networkRequested()
+    signal vmsRequested()
     signal powerRequested()
     signal appActivated(var entry)
     signal actionActivated(var actionObj)
@@ -214,10 +216,36 @@ PanelWindow {
         { glyph: "󰊄", title: "OCR texto", shortcut: "Super+Ctrl+O", isRec: false, delayMs: 220, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ocr-region.sh\""] }
     ]
 
+    property var manualEntries: []
+
+    Process {
+        id: dashManualsProc
+        command: [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/manuals.sh", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const ln = lines[i].trim();
+                    if (!ln)
+                        continue;
+                    const tabIdx = ln.indexOf("\t");
+                    const mid = tabIdx >= 0 ? ln.slice(0, tabIdx).trim() : ln;
+                    const mtitle = tabIdx >= 0 ? ln.slice(tabIdx + 1).trim() : mid;
+                    if (mid)
+                        out.push({ id: mid, title: mtitle || mid });
+                }
+                dashWin.manualEntries = out;
+            }
+        }
+    }
+
     readonly property var devToolsActions: [
         { glyph: "󰅩", title: "Editor (Zed)", subtitle: "Super+C", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/editor.sh\""] },
         { glyph: "󰆍", title: "Scratchpad", subtitle: "Super+Shift+S", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/scratchpad.sh\""] },
-        { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'VMs:' \"$HOME/.config/hypr/scripts/vm-menu.sh\""] },
+        { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs · ISO", actionType: "vms" },
+        { glyph: "󰃭", title: "Tareas t3", subtitle: "Super+T", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Tareas t3' \"$HOME/.local/bin/t3-quick-menu\""] },
+        { glyph: "󰓅", title: "Antigravity", subtitle: "Agente agy", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" open-antigravity"] },
         { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=tui-float", "--", "lazydocker"] },
         { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"] },
         { glyph: "󰒍", title: "devctl doctor", subtitle: "Diagnóstico", actionType: "term-hold", delayMs: 0, termTitle: "devctl doctor", termCmd: "devctl doctor" },
@@ -229,7 +257,7 @@ PanelWindow {
         { glyph: "󰅌", title: "Portapapeles", subtitle: "Super+V", actionType: "clipboard" },
         { glyph: "󰈞", title: "Buscar archivos", subtitle: "Super+Ctrl+F", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Archivo:' \"$HOME/.config/hypr/scripts/file-search.sh\""] },
         { glyph: "󰖟", title: "Web Apps / PWAs", subtitle: "Instalar o quitar", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Web Apps' \"$HOME/.config/hypr/scripts/webapp-install.sh\" menu"] },
-        { glyph: "󰍺", title: "Escala monitores", subtitle: "PPI y resolución", actionType: "term-hold", delayMs: 0, termTitle: "Escala de monitores", termCmd: "\"$HOME/.config/hypr/scripts/monitor-scale.sh\" --hyprconf" },
+        { glyph: "󰌾", title: "Lockscreen", subtitle: "Estilo Hyprlock", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Lockscreen' \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" menu"] },
         { glyph: "󰌌", title: "Atajos activos", subtitle: "Super+F1", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Atajos' \"$HOME/.config/hypr/scripts/keybinds.sh\""] },
         { glyph: "󰑐", title: "Recargar Hyprland", subtitle: "Super+Esc", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "if hyprctl reload >/dev/null 2>&1; then notify-send -a Hyprland 'Hyprland' 'Configuración recargada'; else notify-send -u critical -a Hyprland 'Hyprland' 'Error al recargar configuración'; fi"] }
     ]
@@ -716,6 +744,7 @@ PanelWindow {
 
     Component.onCompleted: {
         resetToToday();
+        dashManualsProc.running = true;
         if (panelOpen) {
             globalSearchInput.text = "";
             searchQuery = "";
@@ -3888,6 +3917,73 @@ PanelWindow {
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: dashWin.actionActivated(sysUtilTile.modelData)
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Sección dinámica de guías y manuales (docs/manuales/*.md)
+                            Text {
+                                visible: dashWin.manualEntries.length > 0
+                                text: "AYUDA Y MANUALES"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fs(11)
+                                font.weight: Font.Bold
+                                font.letterSpacing: 0.6
+                                color: Theme.fgSubtle
+                                Layout.topMargin: 4
+                            }
+
+                            GridLayout {
+                                visible: dashWin.manualEntries.length > 0
+                                Layout.fillWidth: true
+                                columns: 2
+                                columnSpacing: 8
+                                rowSpacing: 8
+
+                                Repeater {
+                                    model: dashWin.manualEntries
+
+                                    Rectangle {
+                                        id: manTile
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 40
+                                        radius: Theme.radiusMedium
+                                        color: manM.containsMouse ? Theme.primaryContainer : Theme.surfaceContainer
+                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 10
+                                            anchors.rightMargin: 10
+                                            spacing: 8
+                                            Text {
+                                                text: "󰈙"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(14)
+                                                color: manM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
+                                            }
+                                            Text {
+                                                text: manTile.modelData.title
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(11)
+                                                font.weight: Font.DemiBold
+                                                color: manM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+
+                                        MouseArea {
+                                            id: manM
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                dashWin.closeRequested();
+                                                dashWin.runScript("manuals.sh", ["open", manTile.modelData.id]);
+                                            }
                                         }
                                     }
                                 }

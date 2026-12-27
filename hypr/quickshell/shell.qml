@@ -38,6 +38,11 @@ ShellRoot {
     property bool networkMounted: false
     property var networkScreen: null
 
+    // Estado del popout nativo de Máquinas Virtuales (Quickemu)
+    property bool vmsOpen: false
+    property bool vmsMounted: false
+    property var vmsScreen: null
+
     // Estado del OSD (volumen / micrófono / brillo / bloqueos)
     property bool osdVisible: false
     property bool osdMounted: false
@@ -81,7 +86,7 @@ ShellRoot {
     property bool wsPreviewPillHovered: false
     property bool wsPreviewPopupHovered: false
 
-    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen || networkOpen
+    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen || networkOpen || vmsOpen
     readonly property var activeModalScreen: {
         if (dashboardOpen)
             return dashboardScreen || resolveFocusedScreen();
@@ -95,6 +100,8 @@ ShellRoot {
             return clipboardScreen || resolveFocusedScreen();
         if (networkOpen)
             return networkScreen || resolveFocusedScreen();
+        if (vmsOpen)
+            return vmsScreen || resolveFocusedScreen();
         return null;
     }
 
@@ -248,6 +255,15 @@ ShellRoot {
         }
     }
 
+    onVmsOpenChanged: {
+        if (vmsOpen) {
+            vmsUnmountTimer.stop();
+            vmsMounted = true;
+        } else {
+            vmsUnmountTimer.restart();
+        }
+    }
+
     onOsdVisibleChanged: {
         if (osdVisible) {
             osdUnmountTimer.stop();
@@ -334,6 +350,18 @@ ShellRoot {
             if (!root.networkOpen) {
                 root.networkMounted = false;
                 root.networkScreen = null;
+            }
+        }
+    }
+
+    Timer {
+        id: vmsUnmountTimer
+        interval: 300
+        repeat: false
+        onTriggered: {
+            if (!root.vmsOpen) {
+                root.vmsMounted = false;
+                root.vmsScreen = null;
             }
         }
     }
@@ -1001,6 +1029,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
     }
 
     function handleMenuHover(scr, target) {
@@ -1154,6 +1184,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (dashboardOpen)
@@ -1196,6 +1228,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1230,6 +1264,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1423,6 +1459,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (notifCenterOpen)
             closeNotifCenter();
         if (dashboardOpen)
@@ -1470,6 +1508,8 @@ ShellRoot {
             closeClipboard();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1499,6 +1539,8 @@ ShellRoot {
             closeAppearance();
         if (networkOpen)
             closeNetwork();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1528,6 +1570,8 @@ ShellRoot {
             closeAppearance();
         if (clipboardOpen)
             closeClipboard();
+        if (vmsOpen)
+            closeVms();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1547,6 +1591,37 @@ ShellRoot {
             closeNetwork();
         else
             openNetwork(scr);
+    }
+
+    function openVms(scr) {
+        closeWorkspacePreview();
+        vmsScreen = scr || resolveFocusedScreen();
+        vmsOpen = true;
+        if (appearanceOpen)
+            closeAppearance();
+        if (clipboardOpen)
+            closeClipboard();
+        if (networkOpen)
+            closeNetwork();
+        if (overviewOpen)
+            closeOverview();
+        if (notifCenterOpen)
+            closeNotifCenter();
+        if (dashboardOpen)
+            closeDashboard();
+        if (powerOpen)
+            closePower();
+    }
+
+    function closeVms() {
+        vmsOpen = false;
+    }
+
+    function toggleVms(scr) {
+        if (vmsOpen)
+            closeVms();
+        else
+            openVms(scr);
     }
 
     function notchTabFromId(tabId) {
@@ -1589,6 +1664,10 @@ ShellRoot {
         }
         if (act.actionType === "network") {
             openNetwork(null);
+            return;
+        }
+        if (act.actionType === "vms") {
+            openVms(null);
             return;
         }
         if (act.actionType === "term-hold") {
@@ -1899,6 +1978,22 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "vms"
+
+        function toggle(): void {
+            root.toggleVms(null);
+        }
+
+        function open(): void {
+            root.openVms(null);
+        }
+
+        function close(): void {
+            root.closeVms();
+        }
+    }
+
+    IpcHandler {
         target: "power"
 
         function toggle(): void {
@@ -2013,6 +2108,7 @@ ShellRoot {
             appearanceOpen: root.appearanceOpen
             clipboardOpen: root.clipboardOpen
             networkOpen: root.networkOpen
+            vmsOpen: root.vmsOpen
             powerOpen: root.powerOpen
             notchMode: root.isScreenNotchBar(modelData)
             barStyle: systemState.barStyle
@@ -2022,6 +2118,7 @@ ShellRoot {
             appearanceScreen: root.appearanceScreen
             clipboardScreen: root.clipboardScreen
             networkScreen: root.networkScreen
+            vmsScreen: root.vmsScreen
             powerScreen: root.powerScreen
             popupsScreen: root.popupsScreen
             idleInhibited: root.idleInhibited
@@ -2131,6 +2228,23 @@ ShellRoot {
     }
 
     LazyLoader {
+        active: root.vmsMounted
+
+        VmPopup {
+            screen: root.vmsScreen || root.resolveFocusedScreen()
+            panelOpen: root.vmsOpen
+            sysState: systemState
+            barHeight: root.effectiveBarHeight(root.vmsScreen || root.resolveFocusedScreen())
+            notchMode: root.isScreenNotchBar(root.vmsScreen || root.resolveFocusedScreen())
+            barHitTester: root.hitTestBar
+            onCloseRequested: root.closeVms()
+            onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
+            onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
+            onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
+        }
+    }
+
+    LazyLoader {
         active: root.osdMounted
 
         Variants {
@@ -2210,6 +2324,7 @@ ShellRoot {
             onToggleIdleInhibitRequested: root.idleInhibited = !root.idleInhibited
             onNotifCenterRequested: root.toggleNotifCenter()
             onNetworkRequested: root.openNetwork(root.dashboardScreen)
+            onVmsRequested: root.openVms(root.dashboardScreen)
             onPowerRequested: root.openPower(root.dashboardScreen)
             onAppActivated: entry => root.launchAppEntry(entry)
             onActionActivated: act => root.launchAction(act)

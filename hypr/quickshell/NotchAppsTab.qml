@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 
 Item {
     id: appsRoot
@@ -15,11 +16,36 @@ Item {
 
     property int selectedIndex: 0
     property int desktopVersion: 0
+    property var manualEntries: []
     // Evita que el hover robado por el scroll de la lista pise la selección
     // mientras se navega con el teclado.
     property double lastKeyboardNav: 0
 
     readonly property int resultCount: filteredItems.length
+
+    Process {
+        id: manualsListProc
+        command: [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/manuals.sh", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const ln = lines[i].trim();
+                    if (!ln)
+                        continue;
+                    const tabIdx = ln.indexOf("\t");
+                    const mid = tabIdx >= 0 ? ln.slice(0, tabIdx).trim() : ln;
+                    const mtitle = tabIdx >= 0 ? ln.slice(tabIdx + 1).trim() : mid;
+                    if (mid)
+                        out.push({ id: mid, title: mtitle || mid });
+                }
+                appsRoot.manualEntries = out;
+            }
+        }
+    }
+
+    Component.onCompleted: manualsListProc.running = true
 
     Connections {
         target: DesktopEntries
@@ -79,7 +105,7 @@ Item {
 
     function buildActionCatalog() {
         const themeLabel = activeTheme || "ninguno";
-        return [
+        const items = [
             // Capturar (Media)
             {
                 kind: "action",
@@ -302,15 +328,25 @@ Item {
             },
             {
                 kind: "action",
+                badge: "Apariencia",
+                glyph: "󰌾",
+                title: "Estilo de pantalla de bloqueo",
+                subtitle: "Cambiar diseño de Hyprlock",
+                keywords: "lockscreen bloqueo hyprlock candado soc matrix estilo",
+                actionType: "submenu",
+                delayMs: 90,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Lockscreen' \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" menu"]
+            },
+            {
+                kind: "action",
                 badge: "Sistema",
-                glyph: "󰍺",
-                title: "Escala y PPI de monitores",
-                subtitle: "Calcular y aplicar escala fraccional o entera",
-                keywords: "monitor escala ppi dpi pantalla resolucion",
-                actionType: "term-hold",
+                glyph: "󰾅",
+                title: "Perfil de energía (ciclar)",
+                subtitle: "Alternar Rendimiento / Equilibrado / Ahorro",
+                keywords: "energia perfil power performance balanced ahorro rendimiento cpu",
+                actionType: "exec",
                 delayMs: 0,
-                termTitle: "Escala de monitores",
-                termCmd: "\"$HOME/.config/hypr/scripts/monitor-scale.sh\" --hyprconf"
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/power-profile.sh\" cycle"]
             },
             {
                 kind: "action",
@@ -365,6 +401,17 @@ Item {
             {
                 kind: "action",
                 badge: "Dev & IA",
+                glyph: "󰭹",
+                title: "Preguntar a la IA (TUI mini)",
+                subtitle: "Ventana flotante rápida de OpenCode",
+                keywords: "ia ai preguntar tui mini chat opencode",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" ask-tui"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
                 glyph: "󰆍",
                 title: "Abrir OpenCode",
                 subtitle: "Agente de terminal en ~/Proyectos",
@@ -373,6 +420,64 @@ Item {
                 actionType: "exec",
                 delayMs: 0,
                 cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" open"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰓅",
+                title: "Abrir Antigravity",
+                subtitle: "Agente TUI de Antigravity (agy)",
+                keywords: "antigravity agy agente ia ai terminal",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" open-antigravity"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰐊",
+                title: "Alternar servicio OpenCode",
+                subtitle: "Iniciar o detener el servicio de fondo opcional",
+                keywords: "opencode servicio service daemon start stop iniciar detener",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" service toggle"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰄬",
+                title: "Abrir t3 (tareas y timers)",
+                subtitle: "Gestor de tareas técnicas y seguimiento de tiempo",
+                keywords: "t3 tareas timer tiempo task tracker agenda",
+                shortcut: "Super+Ctrl+T",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.local/bin/t3-quick-menu\" --open"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰝖",
+                title: "Nota rápida en t3 (INBOX)",
+                subtitle: "Capturar tarea o idea rápida en t3",
+                keywords: "t3 nota nueva tarea inbox captura rapida",
+                shortcut: "Super+Alt+N",
+                actionType: "submenu",
+                delayMs: 90,
+                cmd: ["bash", "-c", "\"$HOME/.local/bin/t3-quick-menu\" --note"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰃭",
+                title: "Menú rápido t3 (agenda/timer)",
+                subtitle: "Ver agenda, timers y revisiones",
+                keywords: "t3 menu rapido agenda revision timer",
+                shortcut: "Super+T",
+                actionType: "submenu",
+                delayMs: 90,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Tareas t3' \"$HOME/.local/bin/t3-quick-menu\""]
             },
             {
                 kind: "action",
@@ -391,11 +496,9 @@ Item {
                 badge: "Dev & IA",
                 glyph: "󰍹",
                 title: "Máquinas virtuales (Quickemu)",
-                subtitle: "Iniciar, apagar, snapshots y crear VMs en ~/VMs",
-                keywords: "vm virtual machine quickemu quickget qemu windows kvm",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'VMs:' \"$HOME/.config/hypr/scripts/vm-menu.sh\""]
+                subtitle: "Iniciar, apagar, snapshots, crear desde ISO o importar en ~/VMs",
+                keywords: "vm virtual machine quickemu quickget qemu windows kvm iso importar qcow2",
+                actionType: "vms"
             },
             {
                 kind: "action",
@@ -471,6 +574,18 @@ Item {
                 kind: "action",
                 badge: "Dev & IA",
                 glyph: "󰉋",
+                title: "Archivos gráficos (Nautilus)",
+                subtitle: "Gestor de archivos gráfico",
+                keywords: "nautilus archivos gestor file manager grafico",
+                shortcut: "Super+E",
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["nautilus"]
+            },
+            {
+                kind: "action",
+                badge: "Dev & IA",
+                glyph: "󰉋",
                 title: "Gestor de archivos (yazi)",
                 subtitle: "Explorar, montar USB, comprimir y arrastrar",
                 keywords: "yazi archivos gestor file manager tui nautilus",
@@ -480,6 +595,22 @@ Item {
                 cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"]
             }
         ];
+
+        for (let m = 0; m < appsRoot.manualEntries.length; m++) {
+            const man = appsRoot.manualEntries[m];
+            items.push({
+                kind: "action",
+                badge: "Ayuda",
+                glyph: "󰈙",
+                title: man.title,
+                subtitle: "Guía de ayuda · " + man.id + " (glow)",
+                keywords: "ayuda manual manpage guia documentacion " + man.id + " " + man.title,
+                actionType: "exec",
+                delayMs: 0,
+                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/manuals.sh\" open \"$1\"", "_", man.id]
+            });
+        }
+        return items;
     }
 
     function appPinRank(entry) {
@@ -507,6 +638,7 @@ Item {
 
     readonly property var filteredItems: {
         void(appsRoot.desktopVersion);
+        void(appsRoot.manualEntries);
         void(appsRoot.activeTheme);
         void(appsRoot.recordingActive);
         void(appsRoot.nightlightActive);

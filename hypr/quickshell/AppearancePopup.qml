@@ -513,6 +513,63 @@ PanelWindow {
                         }
                     }
 
+                    // Estilo de pantalla de bloqueo (Hyprlock)
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 46
+                        radius: Theme.radiusMedium
+                        color: lockM.containsMouse ? Theme.primaryContainer : Theme.surfaceContainer
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 10
+
+                            Text {
+                                text: "󰌾"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fs(15)
+                                color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
+
+                                Text {
+                                    text: "Estilo de bloqueo"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(12)
+                                    font.weight: Font.DemiBold
+                                    color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
+                                }
+
+                                Text {
+                                    text: "Elegir diseño de Hyprlock"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(11)
+                                    color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: lockM
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                appWin.closeRequested();
+                                Quickshell.execDetached([
+                                    "bash", "-c",
+                                    "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Lockscreen' \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" menu"
+                                ]);
+                            }
+                        }
+                    }
+
                     // Estilo de barra superior (Barra | Notch | Auto)
                     ColumnLayout {
                         Layout.fillWidth: true

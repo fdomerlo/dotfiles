@@ -15,6 +15,11 @@ set -euo pipefail
 VMS_DIR="${VMS_DIR:-$HOME/VMs}"
 PROMPT_PREFIX="${VM_PROMPT_PREFIX:-VMs}"
 VIRTIO_WIN_URL="https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso"
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+
+# shellcheck source=hypr/scripts/lib-desktop.sh
+[ -r "$SCRIPT_DIR/lib-desktop.sh" ] && source "$SCRIPT_DIR/lib-desktop.sh"
 
 notify() {
     if command -v notify-send >/dev/null 2>&1; then
@@ -1206,6 +1211,399 @@ cli_list() {
     done
 }
 
+cli_json_list() {
+    local available="false"
+    command -v quickemu >/dev/null 2>&1 && available="true"
+
+    local lines=""
+    local -a confs=()
+    while IFS= read -r c; do
+        [ -n "$c" ] && confs+=("$c")
+    done < <(list_vm_confs)
+
+    local c info vmname vmdir disk_img display monitor pid
+    local disk_exists has_log has_launch_log running
+    for c in "${confs[@]}"; do
+        info="$(vm_inspect "$c")"
+        IFS='|' read -r vmname vmdir disk_img display monitor pid <<<"$info"
+        disk_exists="0"
+        [ -e "$disk_img" ] && disk_exists="1"
+        has_log="0"
+        [ -f "$vmdir/$vmname.log" ] && has_log="1"
+        has_launch_log="0"
+        [ -f "$vmdir/$vmname.launch.log" ] && has_launch_log="1"
+        running="0"
+        [ -n "$pid" ] && running="1"
+        lines+="${vmname}"$'\t'"${c}"$'\t'"${vmdir}"$'\t'"${disk_img}"$'\t'"${disk_exists}"$'\t'"${display}"$'\t'"${monitor}"$'\t'"${pid}"$'\t'"${running}"$'\t'"${has_log}"$'\t'"${has_launch_log}"$'\n'
+    done
+
+    python3 -c '
+import json, os, sys
+avail = (sys.argv[1] == "true")
+vms_dir = sys.argv[2]
+raw = sys.argv[3]
+vms = []
+for ln in raw.splitlines():
+    if not ln:
+        continue
+    p = ln.split("\t")
+    if len(p) < 11:
+        continue
+    vms.append({
+        "name": p[0],
+        "conf": p[1],
+        "vmdir": p[2],
+        "diskImg": p[3],
+        "diskExists": p[4] == "1",
+        "display": p[5],
+        "monitor": p[6],
+        "pid": p[7],
+        "running": p[8] == "1",
+        "hasLog": p[9] == "1",
+        "hasLaunchLog": p[10] == "1",
+    })
+print(json.dumps({
+    "available": avail,
+    "vmsDir": vms_dir,
+    "hasVirtioShared": os.path.isfile(os.path.join(vms_dir, "virtio-win.iso")),
+    "vms": vms,
+}, ensure_ascii=False))
+' "$available" "$VMS_DIR" "$lines"
+}
+
+cli_json_snapshots() {
+    local name="${1%.conf}"
+    local conf="$VMS_DIR/$name.conf"
+    [ -f "$conf" ] || { printf '{"error":"No existe %s","snapshots":[]}\n' "$name"; return 0; }
+    local info vmname vmdir disk_img display monitor pid
+    info="$(vm_inspect "$conf")"
+    IFS='|' read -r vmname vmdir disk_img display monitor pid <<<"$info"
+
+    local raw=""
+    if [ -e "$disk_img" ] && command -v qemu-img >/dev/null 2>&1; then
+        raw="$(qemu-img snapshot -l "$disk_img" 2>/dev/null | tail -n +3 || true)"
+    fi
+
+    python3 -c '
+import json, os, re, sys
+vmname, disk_img, raw = sys.argv[1], sys.argv[2], sys.argv[3]
+snaps = []
+for ln in raw.splitlines():
+    ln = ln.strip()
+    if not ln:
+        continue
+    parts = ln.split()
+    if len(parts) < 2:
+        continue
+    tag = parts[1]
+    m = re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", ln)
+    snaps.append({"tag": tag, "date": m.group(0) if m else ""})
+print(json.dumps({
+    "name": vmname,
+    "diskImg": disk_img,
+    "diskExists": os.path.exists(disk_img),
+    "snapshots": snaps,
+}, ensure_ascii=False))
+' "$vmname" "$disk_img" "$raw"
+}
+
+cli_json_isos() {
+    local scope="${1:-vms}"
+    local raw="" f rel sz suggested
+    if [ "$scope" = "--home" ] || [ "$scope" = "home" ]; then
+        local fd_bin
+        fd_bin="$(find_disk_tool || true)"
+        if [ -n "$fd_bin" ]; then
+            while IFS= read -r f; do
+                [ -n "$f" ] || continue
+                sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+                suggested="$(suggest_vm_name_from_iso "$f")"
+                rel="${f/#$HOME\//~/}"
+                raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+            done < <("$fd_bin" --type f --max-depth 5 --exclude '.cache' --exclude '.local/share/Trash' \
+                -e iso . "$HOME" 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+        else
+            while IFS= read -r f; do
+                [ -n "$f" ] || continue
+                sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+                suggested="$(suggest_vm_name_from_iso "$f")"
+                rel="${f/#$HOME\//~/}"
+                raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+            done < <(find "$HOME" -maxdepth 4 -type f -iname '*.iso' \
+                ! -path '*/.cache/*' ! -path '*/.local/share/Trash/*' 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+        fi
+    else
+        while IFS= read -r -d '' f; do
+            [ -n "$f" ] || continue
+            sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+            suggested="$(suggest_vm_name_from_iso "$f")"
+            rel="${f#"$VMS_DIR"/}"
+            raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+        done < <(list_isos_in_vms)
+    fi
+
+    python3 -c '
+import json, sys
+items = []
+for ln in sys.argv[1].splitlines():
+    p = ln.split("\t")
+    if len(p) < 4:
+        continue
+    items.append({"path": p[0], "label": p[1], "size": p[2], "suggested": p[3]})
+print(json.dumps({"items": items}, ensure_ascii=False))
+' "$raw"
+}
+
+cli_json_disks() {
+    local scope="${1:-vms}"
+    local raw="" f rel sz parent_dir stem suggested
+    suggest_disk_name() {
+        parent_dir="$(dirname "$1")"
+        stem="$(basename "$1")"
+        stem="${stem%.*}"
+        if [[ "$parent_dir" == "$VMS_DIR"/* ]] && [ "$parent_dir" != "$VMS_DIR" ]; then
+            suggested="$(basename "$parent_dir")"
+        else
+            suggested="$stem"
+        fi
+        printf '%s\n' "${suggested// /-}"
+    }
+
+    if [ "$scope" = "--home" ] || [ "$scope" = "home" ]; then
+        local fd_bin
+        fd_bin="$(find_disk_tool || true)"
+        if [ -n "$fd_bin" ]; then
+            while IFS= read -r f; do
+                [ -n "$f" ] || continue
+                sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+                suggested="$(suggest_disk_name "$f")"
+                rel="${f/#$HOME\//~/}"
+                raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+            done < <("$fd_bin" --type f --max-depth 5 --exclude '.cache' --exclude '.local/share/Trash' \
+                -e qcow2 -e img . "$HOME" 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+        else
+            while IFS= read -r f; do
+                [ -n "$f" ] || continue
+                sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+                suggested="$(suggest_disk_name "$f")"
+                rel="${f/#$HOME\//~/}"
+                raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+            done < <(find "$HOME" -maxdepth 4 -type f \( -iname '*.qcow2' -o -iname '*.img' \) \
+                ! -path '*/.cache/*' ! -path '*/.local/share/Trash/*' 2>/dev/null | LC_ALL=C sort | head -n 40 || true)
+        fi
+    else
+        while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            sz="$(du -h "$f" 2>/dev/null | awk '{print $1}' || true)"
+            suggested="$(suggest_disk_name "$f")"
+            rel="${f#"$VMS_DIR"/}"
+            raw+="${f}"$'\t'"${rel}"$'\t'"${sz}"$'\t'"${suggested}"$'\n'
+        done < <(list_unconfigured_vm_disks)
+    fi
+
+    python3 -c '
+import json, sys
+items = []
+for ln in sys.argv[1].splitlines():
+    p = ln.split("\t")
+    if len(p) < 4:
+        continue
+    items.append({"path": p[0], "label": p[1], "size": p[2], "suggested": p[3]})
+print(json.dumps({"items": items}, ensure_ascii=False))
+' "$raw"
+}
+
+cli_create_from_iso() {
+    # Args: <iso> <name> <os_preset> <disk_size> <ram_size> <boot_mode> <virtio_action> <iso_action>
+    local src_iso raw_name os_preset disk_size ram_size boot_mode virtio_action iso_action
+    src_iso="$(expand_tilde "${1:-}")"
+    raw_name="${2:-}"
+    os_preset="${3:-linux}"
+    disk_size="${4:-32G}"
+    ram_size="${5:-}"
+    boot_mode="${6:-efi}"
+    virtio_action="${7:-none}"
+    iso_action="${8:-keep}"
+
+    [ -f "$src_iso" ] || die "No existe el archivo ISO: $src_iso"
+    local vmname="${raw_name%.conf}"
+    vmname="${vmname// /-}"
+    [[ "$vmname" =~ ^[A-Za-z0-9._-]+$ ]] || die "Nombre inválido: '$vmname'"
+    disk_size="${disk_size^^}"
+    disk_size="${disk_size//[[:space:]]/}"
+    [[ "$disk_size" =~ ^[0-9]+[GMK]$ ]] || die "Tamaño de disco inválido: '$disk_size'"
+    if [ -n "$ram_size" ] && [ "${ram_size,,}" != "auto" ]; then
+        ram_size="${ram_size^^}"
+        ram_size="${ram_size//[[:space:]]/}"
+        [[ "$ram_size" =~ ^[0-9]+[GM]$ ]] || die "RAM inválida: '$ram_size'"
+    else
+        ram_size=""
+    fi
+
+    local guest_os="linux" tpm_mode="off" win_ver="w10"
+    case "$os_preset" in
+        win10)     guest_os="windows"; win_ver="w10" ;;
+        win11)     guest_os="windows"; tpm_mode="on"; win_ver="w11" ;;
+        win-ide)   guest_os="windows-server"; win_ver="w10" ;;
+        *)         guest_os="linux" ;;
+    esac
+
+    local target_dir="$VMS_DIR/$vmname"
+    local target_conf="$VMS_DIR/$vmname.conf"
+    local final_disk="$target_dir/disk.qcow2"
+    local fixed_iso=""
+    case "$virtio_action" in
+        shared)   [ -f "$VMS_DIR/virtio-win.iso" ] && fixed_iso="$VMS_DIR/virtio-win.iso" ;;
+        existing) [ -f "$target_dir/virtio-win.iso" ] && fixed_iso="$target_dir/virtio-win.iso" ;;
+        download) fixed_iso="$target_dir/virtio-win.iso" ;;
+        *)        fixed_iso="" ;;
+    esac
+
+    local src_real target_dir_real dest_iso final_iso="$src_iso"
+    src_real="$(readlink -f "$src_iso" 2>/dev/null || printf '%s' "$src_iso")"
+    target_dir_real="$(readlink -f "$target_dir" 2>/dev/null || printf '%s' "$target_dir")"
+    dest_iso="$target_dir/$(basename "$src_iso")"
+    if [ "$(dirname "$src_real")" = "$target_dir_real" ]; then
+        iso_action="keep"
+        final_iso="$src_iso"
+    elif [ "$iso_action" = "move" ] || [ "$iso_action" = "copy" ]; then
+        [ ! -e "$dest_iso" ] || die "Ya existe $dest_iso"
+        final_iso="$dest_iso"
+    fi
+
+    if [ "$iso_action" = "copy" ] || [ "$virtio_action" = "download" ]; then
+        command -v kitty >/dev/null 2>&1 || die "No se encontró kitty para mostrar progreso."
+        setsid kitty --title "Crear VM · $vmname" -- bash -c '
+            set -uo pipefail
+            src_iso="$1" final_iso="$2" iso_action="$3" target_dir="$4"
+            virtio_action="$5" virtio_url="$6" fixed_iso="$7"
+            conf="$8" self="$9" gos="${10}" bmode="${11}"
+            disk_img="${12}" tmode="${13}" dsize="${14}" ram="${15}"
+            vname="${16}" win_ver="${17}"
+            finish() {
+                local rc=$?
+                if [ "$rc" -ne 0 ]; then
+                    printf "\n\033[1;31m✘ Error (código %s). No se modificó %s.\033[0m\n" "$rc" "$conf"
+                    command -v notify-send >/dev/null 2>&1 && \
+                        notify-send -u critical -a "VMs · Quickemu" "Error creando VM: $vname" "Revisá la terminal." 2>/dev/null || true
+                fi
+                printf "\nPresioná cualquier tecla para cerrar..."
+                read -rn1 -s _
+                exit "$rc"
+            }
+            trap finish EXIT
+            set -e
+            mkdir -p "$target_dir"
+            if [ "$iso_action" = "copy" ]; then
+                printf "==> Copiando ISO a %s...\n" "$final_iso"
+                cp --reflink=auto -v "$src_iso" "$final_iso"
+            elif [ "$iso_action" = "move" ]; then
+                printf "==> Moviendo ISO a %s...\n" "$final_iso"
+                mv -v "$src_iso" "$final_iso"
+            fi
+            if [ "$virtio_action" = "download" ]; then
+                printf "\n==> Descargando virtio-win.iso...\n"
+                tmp_virtio="${fixed_iso}.part"
+                if command -v curl >/dev/null 2>&1; then
+                    curl -fL --progress-bar -o "$tmp_virtio" "$virtio_url"
+                elif command -v wget >/dev/null 2>&1; then
+                    wget -O "$tmp_virtio" "$virtio_url"
+                else
+                    printf "ERROR: No se encontró curl ni wget.\n" >&2
+                    exit 1
+                fi
+                mv -f "$tmp_virtio" "$fixed_iso"
+            fi
+            "$self" __write-conf "$conf" "$gos" "$bmode" "$disk_img" "$tmode" "$dsize" "$ram" "$final_iso" "$fixed_iso"
+            command -v notify-send >/dev/null 2>&1 && \
+                notify-send -a "VMs · Quickemu" "VM creada: $vname" "$conf ($dsize · $bmode)" 2>/dev/null || true
+            printf "\n\033[1;32m✔ VM creada: %s\033[0m\n" "$conf"
+        ' _ "$src_iso" "$final_iso" "$iso_action" "$target_dir" \
+            "$virtio_action" "$VIRTIO_WIN_URL" "$fixed_iso" \
+            "$target_conf" "$SCRIPT_PATH" "$guest_os" "$boot_mode" \
+            "$final_disk" "$tpm_mode" "$disk_size" "$ram_size" \
+            "$vmname" "$win_ver" >/dev/null 2>&1 </dev/null &
+        notify "Creando VM ($vmname)" "Preparando ISO/drivers en terminal..."
+        printf 'OK_TERM\n'
+        return 0
+    fi
+
+    if [ "$iso_action" = "move" ]; then
+        mkdir -p "$target_dir"
+        mv "$src_iso" "$final_iso"
+    fi
+    write_quickemu_conf "$target_conf" "$guest_os" "$boot_mode" "$final_disk" "$tpm_mode" \
+        "$disk_size" "$ram_size" "$final_iso" "$fixed_iso"
+    notify "VM creada: $vmname" "$final_disk ($guest_os · $boot_mode · $disk_size)"
+    printf 'OK\n'
+}
+
+cli_import_disk() {
+    # Args: <disk> <name> <os_preset> <boot_mode> <loc_action>
+    local src_disk raw_name os_preset boot_mode loc_action
+    src_disk="$(expand_tilde "${1:-}")"
+    raw_name="${2:-}"
+    os_preset="${3:-linux}"
+    boot_mode="${4:-efi}"
+    loc_action="${5:-keep}"
+
+    [ -f "$src_disk" ] || die "No existe el archivo de disco: $src_disk"
+    local vmname="${raw_name%.conf}"
+    vmname="${vmname// /-}"
+    [[ "$vmname" =~ ^[A-Za-z0-9._-]+$ ]] || die "Nombre inválido: '$vmname'"
+
+    local guest_os="linux" tpm_mode="off"
+    case "$os_preset" in
+        win10)   guest_os="windows" ;;
+        win11)   guest_os="windows"; tpm_mode="on" ;;
+        win-ide) guest_os="windows-server" ;;
+        *)       guest_os="linux" ;;
+    esac
+
+    local target_dir="$VMS_DIR/$vmname"
+    local target_conf="$VMS_DIR/$vmname.conf"
+    local final_disk="$src_disk"
+    local src_real target_dir_real dest_disk
+    src_real="$(readlink -f "$src_disk" 2>/dev/null || printf '%s' "$src_disk")"
+    target_dir_real="$(readlink -f "$target_dir" 2>/dev/null || printf '%s' "$target_dir")"
+    dest_disk="$target_dir/$(basename "$src_disk")"
+
+    if [ "$(dirname "$src_real")" != "$target_dir_real" ]; then
+        case "$loc_action" in
+            move)
+                mkdir -p "$target_dir"
+                [ ! -e "$dest_disk" ] || die "Ya existe $dest_disk"
+                mv "$src_disk" "$dest_disk"
+                final_disk="$dest_disk"
+                ;;
+            copy)
+                mkdir -p "$target_dir"
+                [ ! -e "$dest_disk" ] || die "Ya existe $dest_disk"
+                command -v kitty >/dev/null 2>&1 || die "No se encontró kitty para mostrar progreso."
+                setsid kitty --title "Importar · $vmname" -- bash -c '
+                    set -euo pipefail
+                    src="$1" dest="$2" conf="$3" self="$4" gos="$5" bmode="$6" tmode="$7" vname="$8"
+                    printf "Copiando imagen a %s...\n" "$dest"
+                    cp --reflink=auto -v "$src" "$dest"
+                    "$self" __write-conf "$conf" "$gos" "$bmode" "$dest" "$tmode"
+                    command -v notify-send >/dev/null 2>&1 && \
+                        notify-send -a "VMs · Quickemu" "VM importada: $vname" "$dest" 2>/dev/null || true
+                    printf "\n✔ Listo. Presioná cualquier tecla para cerrar..."
+                    read -rn1 -s _
+                ' _ "$src_disk" "$dest_disk" "$target_conf" "$SCRIPT_PATH" \
+                    "$guest_os" "$boot_mode" "$tpm_mode" "$vmname" >/dev/null 2>&1 </dev/null &
+                notify "Importando disco ($vmname)" "Copiando imagen en terminal..."
+                printf 'OK_TERM\n'
+                return 0
+                ;;
+        esac
+    fi
+
+    write_quickemu_conf "$target_conf" "$guest_os" "$boot_mode" "$final_disk" "$tpm_mode"
+    notify "VM importada: $vmname" "$final_disk ($guest_os · $boot_mode)"
+    printf 'OK\n'
+}
+
 case "${1:-menu}" in
     __launch)
         shift
@@ -1216,10 +1614,101 @@ case "${1:-menu}" in
         write_quickemu_conf "$@"
         ;;
     menu|"")
+        if [ "${VM_FORCE_FUZZEL:-0}" != "1" ] && declare -F desktop_active_stack >/dev/null 2>&1 \
+            && [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
+            if qs ipc call vms toggle >/dev/null 2>&1; then
+                exit 0
+            fi
+        fi
         menu_main
         ;;
     list|status)
         cli_list
+        ;;
+    json-list)
+        cli_json_list
+        ;;
+    json-snapshots)
+        [ -n "${2:-}" ] || die "Uso: $0 json-snapshots <nombre-vm>"
+        cli_json_snapshots "$2"
+        ;;
+    json-isos)
+        cli_json_isos "${2:-vms}"
+        ;;
+    json-disks)
+        cli_json_disks "${2:-vms}"
+        ;;
+    create-from-iso)
+        shift
+        cli_create_from_iso "$@"
+        ;;
+    import-disk)
+        shift
+        cli_import_disk "$@"
+        ;;
+    quickget)
+        require_quickemu
+        open_quickget_shell
+        ;;
+    open-dir)
+        mkdir -p "$VMS_DIR"
+        setsid xdg-open "$VMS_DIR" >/dev/null 2>&1 </dev/null &
+        ;;
+    check)
+        open_term_hold "Verificación Quickemu/KVM" \
+            "bash \"${DOTFILES_DIR:-$HOME/.dotfiles}/scripts/virt.sh\" --check"
+        ;;
+    snapshots-create)
+        require_quickemu
+        [ -n "${2:-}" ] && [ -n "${3:-}" ] || die "Uso: $0 snapshots-create <nombre-vm> <tag>"
+        conf="$VMS_DIR/${2%.conf}.conf"
+        [ -f "$conf" ] || die "No existe $conf"
+        tag="${3// /_}"
+        open_term_hold "Snapshot · ${2%.conf}" \
+            "quickemu --vm $(printf '%q' "$conf") --snapshot create $(printf '%q' "$tag")"
+        ;;
+    snapshots-apply)
+        require_quickemu
+        [ -n "${2:-}" ] && [ -n "${3:-}" ] || die "Uso: $0 snapshots-apply <nombre-vm> <tag>"
+        conf="$VMS_DIR/${2%.conf}.conf"
+        [ -f "$conf" ] || die "No existe $conf"
+        open_term_hold "Restaurar snapshot · ${2%.conf}" \
+            "quickemu --vm $(printf '%q' "$conf") --snapshot apply $(printf '%q' "$3")"
+        ;;
+    snapshots-info)
+        require_quickemu
+        [ -n "${2:-}" ] || die "Uso: $0 snapshots-info <nombre-vm>"
+        conf="$VMS_DIR/${2%.conf}.conf"
+        [ -f "$conf" ] || die "No existe $conf"
+        open_term_hold "Snapshots · ${2%.conf}" \
+            "quickemu --vm $(printf '%q' "$conf") --snapshot info"
+        ;;
+    log)
+        [ -n "${2:-}" ] || die "Uso: $0 log <nombre-vm>"
+        conf="$VMS_DIR/${2%.conf}.conf"
+        [ -f "$conf" ] || die "No existe $conf"
+        info="$(vm_inspect "$conf")"
+        IFS='|' read -r vmname vmdir disk_img display monitor pid <<<"$info"
+        if [ -n "$pid" ] && [ -f "$vmdir/$vmname.log" ]; then
+            setsid kitty --title "Log · $vmname" -- tail -n 80 -f "$vmdir/$vmname.log" >/dev/null 2>&1 </dev/null &
+        else
+            log_cmd=""
+            if [ -f "$vmdir/$vmname.launch.log" ]; then
+                log_cmd+="printf '=== Launch log ===\n'; cat $(printf '%q' "$vmdir/$vmname.launch.log"); printf '\n'"
+            fi
+            if [ -f "$vmdir/$vmname.log" ]; then
+                [ -n "$log_cmd" ] && log_cmd+="; "
+                log_cmd+="printf '=== QEMU log ===\n'; cat $(printf '%q' "$vmdir/$vmname.log")"
+            fi
+            [ -n "$log_cmd" ] || die "No hay logs para $vmname"
+            open_term_hold "Log · $vmname" "$log_cmd"
+        fi
+        ;;
+    edit)
+        [ -n "${2:-}" ] || die "Uso: $0 edit <nombre-vm>"
+        conf="$VMS_DIR/${2%.conf}.conf"
+        [ -f "$conf" ] || die "No existe $conf"
+        setsid kitty --title "Config · ${2%.conf}.conf" -- "${EDITOR:-nvim}" "$conf" >/dev/null 2>&1 </dev/null &
         ;;
     start)
         require_quickemu
@@ -1244,7 +1733,7 @@ case "${1:-menu}" in
         kill_vm "$conf"
         ;;
     *)
-        printf 'Uso: %s [menu|list|status|start <vm>|stop <vm>|kill <vm>]\n' "$0" >&2
+        printf 'Uso: %s [menu|list|status|json-list|json-snapshots|json-isos|json-disks|start|stop|kill|create-from-iso|import-disk]\n' "$0" >&2
         exit 2
         ;;
 esac
