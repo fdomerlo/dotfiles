@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Tarjetas flotantes de telemetría FUI (GTK4 + Cairo + gtk4-layer-shell) y motor
-de alertas por histéresis para el stack Waybar + Rofi + Fuzzel + SwayNC (init-hud).
+de alertas por histéresis para el stack Waybar + Rofi + Fuzzel + SwayNC (init-dark).
 
 Aislado por completo del entorno de escritorio:
   - Consume hypr/scripts/telemetry-collector.py vía stdout NDJSON
@@ -5031,7 +5031,7 @@ def acquire_single_instance(skip_lock: bool) -> Any:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Widgets de escritorio GTK4 FUI para Waybar / init-hud")
+    parser = argparse.ArgumentParser(description="Widgets de escritorio GTK4 FUI para Waybar / init-dark")
     parser.add_argument("--preview", action="store_true", help="Abre una ventana normal para vista previa sin layer-shell")
     parser.add_argument("--edit-layout", action="store_true", help="Abre el editor visual interactivo de tarjetas Bento")
     parser.add_argument("--alerts-only", action="store_true", help="Ejecuta solo caché /dev/shm + alertas SwayNC")

@@ -114,10 +114,10 @@ sync_yazi_theme() {
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
     elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
-    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-init-hud-light.toml" ]; then
-        src="$REPO_DIR/shell/yazi/theme-init-hud-light.toml"
-    elif [ -f "$REPO_DIR/shell/yazi/theme-init-hud.toml" ]; then
-        src="$REPO_DIR/shell/yazi/theme-init-hud.toml"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-init-light.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-init-light.toml"
+    elif [ -f "$REPO_DIR/shell/yazi/theme-init-dark.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-init-dark.toml"
     fi
     [ -f "$src" ] || return 0
     ln -sfn "$src" "$yazi_cfg/theme.toml"
@@ -127,13 +127,13 @@ sync_micro_theme() {
     local theme="$1" mode="$2" fam
     fam="$(family_for_theme "$theme")"
     local micro_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/micro"
-    local src="$REPO_DIR/shell/micro/colorschemes/init-hud.micro"
+    local src="$REPO_DIR/shell/micro/colorschemes/init-dark.micro"
     if [ -f "$REPO_DIR/shell/micro/colorschemes/${theme}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${theme}.micro"
     elif [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${fam}.micro"
-    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/init-hud-light.micro" ]; then
-        src="$REPO_DIR/shell/micro/colorschemes/init-hud-light.micro"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/init-light.micro" ]; then
+        src="$REPO_DIR/shell/micro/colorschemes/init-light.micro"
     fi
     [ -f "$src" ] || return 0
     mkdir -p "$micro_cfg/colorschemes"
@@ -340,10 +340,8 @@ apply_polarity() {
     if [ -z "$candidate" ]; then
         if [ "$stack" = "quickshell" ] && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
             candidate="qs-${target_polarity}"
-        elif [ "$target_polarity" = "dark" ] && [ -d "$THEMES_DIR/init-hud" ]; then
-            candidate="init-hud"
-        elif [ -d "$THEMES_DIR/init-hud-${target_polarity}" ]; then
-            candidate="init-hud-${target_polarity}"
+        elif [ -d "$THEMES_DIR/init-${target_polarity}" ]; then
+            candidate="init-${target_polarity}"
         elif command -v qs >/dev/null 2>&1 && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
             candidate="qs-${target_polarity}"
         else

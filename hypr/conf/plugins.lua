@@ -82,9 +82,9 @@ local function active_theme_family()
         end
     end
     if not f then
-        return "init-hud", "dark", "waybar"
+        return "init", "dark", "waybar"
     end
-    local fam, pol, ui_stack = "init-hud", "dark", "waybar"
+    local fam, pol, ui_stack = "init", "dark", "waybar"
     for line in f:lines() do
         local k, v = line:match("^([A-Z0-9_]+)=(.+)$")
         if k == "FAMILY" then

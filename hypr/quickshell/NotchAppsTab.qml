@@ -172,7 +172,7 @@ Item {
                 glyph: "󰏘",
                 title: "Panel de Apariencia (actual: " + themeLabel + ")",
                 subtitle: "Cambiar tema (Quickshell qs-* o Waybar), barra y wallpaper",
-                keywords: "apariencia tema theme qs-dark qs-light qs-init-hud waybar barra estilo",
+                keywords: "apariencia tema theme qs-dark qs-light waybar barra estilo",
                 shortcut: "Super+Shift+T",
                 actionType: "appearance"
             },
@@ -182,21 +182,10 @@ Item {
                 glyph: "󰔎",
                 title: "Elegir tema (lista completa)",
                 subtitle: "Selector rápido entre todos los temas Waybar y Quickshell (qs-*)",
-                keywords: "tema theme cyber-teal qs-dark qs-light qs-init-hud init-hud hud fui apariencia estilo",
+                keywords: "tema theme cyber-teal qs-dark qs-light init-dark init-light hud fui apariencia estilo",
                 actionType: "submenu",
                 delayMs: 90,
                 cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Temas' \"$HOME/.config/hypr/scripts/theme-switch.sh\" menu"]
-            },
-            {
-                kind: "action",
-                badge: "Apariencia",
-                glyph: "󰍹",
-                title: "Activar INIT // HUD (Quickshell)",
-                subtitle: "Interfaz táctica FUI con retículas, gauges radiales y apps unificadas",
-                keywords: "qs-init-hud init-hud hud fui cyber tactical echo tema theme apariencia",
-                actionType: "exec",
-                delayMs: 0,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/theme-switch.sh\" qs-init-hud"]
             },
             {
                 kind: "action",

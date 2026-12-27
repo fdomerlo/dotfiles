@@ -1,6 +1,6 @@
 -- Tema de Neovim sincronizado con la estética INIT/HUD de Hyprland.
--- Resuelve hypr/themes/active y aplica la paleta init-hud (oscuro) o
--- init-hud-light (claro) sobre tokyonight, que provee todos los grupos base.
+-- Resuelve hypr/themes/active y aplica la paleta init-dark (oscuro) o
+-- init-light (claro) sobre tokyonight, que provee todos los grupos base.
 -- Al recuperar el foco, vuelve a comprobar el tema para acompañar los cambios
 -- hechos con Super+Shift+T sin reiniciar Neovim.
 
@@ -8,7 +8,7 @@
 -- symlinks al repo, así que se resuelve la ruta real desde theme-switch.sh.
 local uv = vim.uv or vim.loop
 
--- Paletas destiladas de hypr/themes/init-hud*/kitty/kitty.conf y de los
+-- Paletas destiladas de hypr/themes/init-*/kitty/kitty.conf y de los
 -- flavors de Yazi: 90% frío (turquesa/cian), 7% ámbar, 3% carmesí.
 local dark = {
   bg = "#071017",

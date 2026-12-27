@@ -133,9 +133,6 @@ PanelWindow {
             } else if (event.key === Qt.Key_L) {
                 appWin.runTheme("qs-light");
                 event.accepted = true;
-            } else if (event.key === Qt.Key_H) {
-                appWin.runTheme("qs-init-hud");
-                event.accepted = true;
             } else if (event.key === Qt.Key_T) {
                 appWin.runTheme("toggle");
                 event.accepted = true;
@@ -382,16 +379,15 @@ PanelWindow {
                         }
                     }
 
-                    // Selector rápido Quickshell (qs-dark / qs-light / qs-init-hud)
+                    // Selector rápido Quickshell (qs-dark / qs-light)
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",     mode: "dark",     glyph: "󰖔", label: "Oscuro" },
-                                { id: "qs-light",    mode: "light",    glyph: "󰖨", label: "Claro" },
-                                { id: "qs-init-hud", mode: "init-hud", glyph: "󰍹", label: "HUD" }
+                                { id: "qs-dark",  mode: "dark",  glyph: "󰖔", label: "Oscuro" },
+                                { id: "qs-light", mode: "light", glyph: "󰖨", label: "Claro" }
                             ]
 
                             delegate: Rectangle {

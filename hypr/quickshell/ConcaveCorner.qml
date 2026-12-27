@@ -3,7 +3,7 @@ import QtQuick.Shapes
 
 // Esquina de unión vectorial con la barra superior:
 // - En modos dark / light: curva cóncava invertida estilo Caelestia.
-// - En modo init-hud (FUI ECHO): bisel técnico recto a 45° con hairline cian.
+// - En modo HUD (FUI ECHO): bisel técnico recto a 45° con hairline cian.
 //
 // `position` indica los dos bordes sólidos del triángulo de unión:
 //   - "top-right": borde superior + derecho (va a la IZQUIERDA de un popout superior)

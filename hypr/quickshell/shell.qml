@@ -607,7 +607,7 @@ ShellRoot {
         onTriggered: root.notifNowMs = Date.now()
     }
 
-    // Lee el modo activo (QS_THEME o dark / light / init-hud) al iniciar el shell residente.
+    // Lee el modo activo (QS_THEME o dark / light) al iniciar el shell residente.
     Process {
         id: themeInitProbe
         command: [
@@ -619,7 +619,7 @@ ShellRoot {
             "[ -n \"$td\" ] && [ -d \"$td\" ] || td=\"$HOME/.config/hypr/themes\"; " +
             "q=''; if [ -r \"$td/$t/theme.env\" ]; then " +
             "q=$(sed -n \"s/^[[:space:]]*QS_THEME=[[:space:]]*//p\" \"$td/$t/theme.env\" 2>/dev/null | head -n1 | tr -d \"\\\"' \\t\\r\"); fi; " +
-            "case \"${q:-$t}\" in init-hud|qs-init-hud) m=init-hud ;; *light*) m=light ;; *) m=dark ;; esac; " +
+            "case \"${q:-$t}\" in *light*) m=light ;; *) m=dark ;; esac; " +
             "printf '%s|%s\\n' \"$m\" \"$t\""
         ]
         running: true

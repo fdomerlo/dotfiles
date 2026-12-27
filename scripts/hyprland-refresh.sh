@@ -46,9 +46,9 @@ echo "================================================================="
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    if [ -d "$THEMES_DIR/init-hud" ]; then
-        ln -sfn init-hud "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró init-hud por defecto."
+    if [ -d "$THEMES_DIR/init-dark" ]; then
+        ln -sfn init-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró init-dark por defecto."
     fi
 fi
 

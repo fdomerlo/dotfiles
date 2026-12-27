@@ -298,7 +298,7 @@ PanelWindow {
                         }
                     }
 
-                    // Barra segmentada FUI ECHO de 20 ticks de precisión (init-hud)
+                    // Barra segmentada FUI ECHO de 20 ticks de precisión (HUD)
                     Row {
                         visible: Theme.isHud
                         anchors.fill: parent

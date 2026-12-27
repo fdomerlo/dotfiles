@@ -6,19 +6,16 @@ Singleton {
     id: theme
 
     // Tema activo (cambia en caliente por IPC sin reiniciar Quickshell):
-    //   "dark"     -> Cyber-Teal Material 3 oscuro
-    //   "light"    -> Cyber-Teal Material 3 claro
-    //   "init-hud" -> INIT // HUD (FUI ECHO / Territory Studio · Tactical HUD)
+    //   "dark"  -> Cyber-Teal Material 3 oscuro
+    //   "light" -> Cyber-Teal Material 3 claro
     property string themeName: "dark"
-    readonly property bool isHud: themeName === "init-hud"
+    readonly property bool isHud: false
     readonly property bool isDark: themeName !== "light"
     readonly property string modeName: themeName
 
     function setMode(mode) {
         const key = String(mode || "").trim().toLowerCase();
-        if (key === "qs-init-hud" || key === "init-hud" || key === "hud" || key === "fui" || key === "init-cyber") {
-            themeName = "init-hud";
-        } else if (key === "qs-light" || key === "light" || key === "light-stone" || key === "stone" || key === "cyber-teal-light" || key === "mr-robot-light") {
+        if (key === "qs-light" || key === "light" || key === "light-stone" || key === "stone" || key === "cyber-teal-light" || key === "mr-robot-light") {
             themeName = "light";
         } else {
             themeName = "dark";
@@ -26,12 +23,7 @@ Singleton {
     }
 
     function toggleMode() {
-        if (themeName === "dark")
-            themeName = "light";
-        else if (themeName === "light")
-            themeName = "init-hud";
-        else
-            themeName = "dark";
+        themeName = (themeName === "dark") ? "light" : "dark";
     }
 
     // =========================================================================

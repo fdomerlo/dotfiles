@@ -131,7 +131,7 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/mc/ini $(HOME)/.config/mc/ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/nord.ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/cyber-teal-light.ini
-	ln -sf $(ROOT_DIR)/shell/mc/skins/init-hud.ini $(HOME)/.local/share/mc/skins/init-hud.ini
+	ln -sf $(ROOT_DIR)/shell/mc/skins/init-dark.ini $(HOME)/.local/share/mc/skins/init-dark.ini
 	@ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/active.ini
 	@if [ -L $(ROOT_DIR)/hypr/themes/active ] && [ -x $(ROOT_DIR)/hypr/scripts/theme-switch.sh ]; then \
 		bash $(ROOT_DIR)/hypr/scripts/theme-switch.sh sync-apps >/dev/null 2>&1 || true; \

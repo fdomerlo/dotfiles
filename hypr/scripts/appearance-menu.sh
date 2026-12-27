@@ -121,7 +121,7 @@ while IFS='|' read -r t stack _ label _; do
     fi
     if [ "$t" = "$current_theme" ]; then
         case "$current_theme" in
-            init-hud|init-hud-light|qs-init-hud)
+            init-dark|init-light)
                 add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
                 ;;
             *)
@@ -134,7 +134,7 @@ while IFS='|' read -r t stack _ label _; do
 done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
 case "$current_theme" in
-    init-hud|init-hud-light|qs-init-hud)
+    init-dark|init-light)
         header_tag="◈ INIT // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]  ::  GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
         theme_override="window { width: 640px; height: 640px; }

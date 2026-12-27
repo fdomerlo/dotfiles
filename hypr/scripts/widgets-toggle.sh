@@ -31,7 +31,7 @@ if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
             command -v notify-send >/dev/null 2>&1 && \
                 notify-send -a Sistema -t 4500 \
                     "Editor Bento no disponible en Quickshell" \
-                    "La edición visual de tarjetas aplica a temas GTK4/Waybar (init-hud)." || true
+                    "La edición visual de tarjetas aplica a temas GTK4/Waybar (init-dark)." || true
             exit 0
             ;;
     esac

@@ -457,7 +457,7 @@ PanelWindow {
             height: barWin.pillH
             width: leftCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
-            color: Theme.isHud ? "transparent" : Theme.surfaceContainer
+            color: (!barWin.notchMode || Theme.isHud) ? "transparent" : Theme.surfaceContainer
             border.width: 0
             border.color: Qt.alpha(Theme.primary, 0.35)
 
@@ -642,12 +642,12 @@ PanelWindow {
             height: barWin.pillH
             width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
-            color: Theme.isHud
+            color: (!barWin.notchMode || Theme.isHud)
                 ? "transparent"
                 : (centerIslandActive
                     ? Theme.surfaceContainerHigh
                     : Theme.surfaceContainer)
-            border.width: (!Theme.isHud && centerIslandActive) ? 1 : 0
+            border.width: (barWin.notchMode && !Theme.isHud && centerIslandActive) ? 1 : 0
             border.color: Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
@@ -1334,10 +1334,10 @@ PanelWindow {
             height: barWin.pillH
             width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
             radius: barWin.islandRadius
-            color: Theme.isHud
+            color: (!barWin.notchMode || Theme.isHud)
                 ? "transparent"
                 : (rightIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-            border.width: (!Theme.isHud && rightIslandActive) ? 1 : 0
+            border.width: (barWin.notchMode && !Theme.isHud && rightIslandActive) ? 1 : 0
             border.color: barWin.isPowerHere
                 ? Qt.alpha(Theme.error, 0.45)
                 : Qt.alpha(Theme.primary, 0.35)

@@ -14,8 +14,8 @@ asumir un hardware concreto.
 
 - **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack
   dual seleccionable por tema (`hypr/themes/*/theme.env`):
-  - **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (`init-hud`, `init-hud-light`, con `hyprbars` y widgets laterales GTK4).
-  - **Quickshell 0.3.2** (`qs-dark`, `qs-light`, `qs-init-hud`; requiere `quickshell`, `qt6-wayland` y `qml6-module-qtquick-shapes`, sin `hyprbars` ni widgets laterales; escala vía `Theme.fontScale` / `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`).
+  - **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (`init-dark`, `init-light`, con `hyprbars` y widgets laterales GTK4).
+  - **Quickshell 0.3.2** (`qs-dark`, `qs-light`; requiere `quickshell`, `qt6-wayland` y `qml6-module-qtquick-shapes`, sin `hyprbars` ni widgets laterales; escala vía `Theme.fontScale` / `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`).
   **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.

@@ -56,9 +56,8 @@ qs_mode_for_theme() {
         return 0
     fi
     case "$theme" in
-        *init-hud*) printf 'init-hud\n' ;;
-        *light*)    printf 'light\n' ;;
-        *)          printf 'dark\n' ;;
+        *light*) printf 'light\n' ;;
+        *)       printf 'dark\n' ;;
     esac
 }
 

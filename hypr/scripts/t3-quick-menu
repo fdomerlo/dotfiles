@@ -134,7 +134,7 @@ capture_note() {
     current_theme="$(desktop_active_theme)"
     project_pango="$(escape_pango "$project")"
     case "$current_theme" in
-        init-hud|init-hud-light)
+        init-dark|init-light)
             header_tag="◈ INIT // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
             mesg_text="<span size='small'>DESTINO: <b>${project_pango}</b>  //  PREFIJO OPCIONAL: <b>PROYECTO: texto</b></span>"
             theme_override="window { width: 660px; height: 225px; }
@@ -217,7 +217,7 @@ pick_task_code() {
 
     current_theme="$(desktop_active_theme)"
     case "$current_theme" in
-        init-hud|init-hud-light)
+        init-dark|init-light)
             header_tag="◈ INIT // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
             mesg_text="<span size='small'>ACCIÓN: <b>${action_hint^^}</b>  //  ELEGÍ UNA TAREA PENDIENTE</span>"
             theme_override="window { width: 700px; height: 560px; }
@@ -350,7 +350,7 @@ else
 fi
 
 case "$current_theme" in
-    init-hud|init-hud-light)
+    init-dark|init-light)
         header_tag="◈ INIT // T3_TASKS  ::  ${state_tag}  ::  PENDIENTES [ ${pending_count} ]"
         mesg_text="$hud_mesg"
         theme_override="window { width: 680px; height: 520px; }
