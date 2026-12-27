@@ -18,6 +18,7 @@ PanelWindow {
     required property int dashboardTab
     required property bool appearanceOpen
     required property bool clipboardOpen
+    property bool networkOpen: false
     required property bool powerOpen
     required property bool notchMode
     property string barStyle: "bar"
@@ -26,6 +27,7 @@ PanelWindow {
     required property var notifCenterScreen
     required property var appearanceScreen
     required property var clipboardScreen
+    property var networkScreen: null
     required property var powerScreen
     required property var popupsScreen
     required property bool idleInhibited
@@ -99,9 +101,10 @@ PanelWindow {
     readonly property bool isNotifCenterHere: notifCenterOpen && (!notifCenterScreen || notifCenterScreen === screen)
     readonly property bool isAppearanceHere: appearanceOpen && (!appearanceScreen || appearanceScreen === screen)
     readonly property bool isClipboardHere: clipboardOpen && (!clipboardScreen || clipboardScreen === screen)
+    readonly property bool isNetworkHere: networkOpen && (!networkScreen || networkScreen === screen)
     readonly property bool isPowerHere: powerOpen && (!powerScreen || powerScreen === screen)
     readonly property bool hasPopupsHere: popupsVisible && (!popupsScreen || popupsScreen === screen)
-    readonly property bool anyDockedOpen: isDashboardHere || isNotifCenterHere || isAppearanceHere || isClipboardHere || isPowerHere
+    readonly property bool anyDockedOpen: isDashboardHere || isNotifCenterHere || isAppearanceHere || isClipboardHere || isNetworkHere || isPowerHere
     readonly property var hyprMonitor: Hyprland.monitorFor(screen)
 
     function itemContainsBarPoint(item, px, py) {

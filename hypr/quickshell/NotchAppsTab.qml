@@ -243,9 +243,7 @@ Item {
                 title: "Red y VPN (NetworkManager)",
                 subtitle: "Wi-Fi, conexiones y túneles VPN",
                 keywords: "red wifi network vpn nmcli internet",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Red:' \"$HOME/.config/hypr/scripts/network-menu.sh\""]
+                actionType: "network"
             },
             {
                 kind: "action",

@@ -32,6 +32,7 @@ PanelWindow {
     signal toggleDndRequested()
     signal toggleIdleInhibitRequested()
     signal notifCenterRequested()
+    signal networkRequested()
     signal powerRequested()
     signal appActivated(var entry)
     signal actionActivated(var actionObj)
@@ -558,8 +559,7 @@ PanelWindow {
         const fd = list[focusIndex];
         switch (fd.id) {
         case "net":
-            closeRequested();
-            runScript("toggle-menu.sh", ["Red:", Quickshell.env("HOME") + "/.config/hypr/scripts/network-menu.sh"]);
+            networkRequested();
             break;
         case "bt":
             closeRequested();
@@ -1872,8 +1872,7 @@ PanelWindow {
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: {
-                                                dashWin.closeRequested();
-                                                dashWin.runScript("toggle-menu.sh", ["Red:", Quickshell.env("HOME") + "/.config/hypr/scripts/network-menu.sh"]);
+                                                dashWin.networkRequested();
                                             }
                                         }
                                     }

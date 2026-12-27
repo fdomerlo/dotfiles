@@ -4,6 +4,7 @@ OverviewWindow 1.0 OverviewWindow.qml
 NotchAppsTab 1.0 NotchAppsTab.qml
 AppearancePopup 1.0 AppearancePopup.qml
 ClipboardPopup 1.0 ClipboardPopup.qml
+NetworkPopup 1.0 NetworkPopup.qml
 OsdWindow 1.0 OsdWindow.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationPopups 1.0 NotificationPopups.qml

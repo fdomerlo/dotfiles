@@ -33,6 +33,11 @@ ShellRoot {
     property bool clipboardMounted: false
     property var clipboardScreen: null
 
+    // Estado del popout nativo de Red y VPN
+    property bool networkOpen: false
+    property bool networkMounted: false
+    property var networkScreen: null
+
     // Estado del OSD (volumen / micrófono / brillo / bloqueos)
     property bool osdVisible: false
     property bool osdMounted: false
@@ -76,7 +81,7 @@ ShellRoot {
     property bool wsPreviewPillHovered: false
     property bool wsPreviewPopupHovered: false
 
-    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen
+    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen || networkOpen
     readonly property var activeModalScreen: {
         if (dashboardOpen)
             return dashboardScreen || resolveFocusedScreen();
@@ -88,6 +93,8 @@ ShellRoot {
             return powerScreen || resolveFocusedScreen();
         if (clipboardOpen)
             return clipboardScreen || resolveFocusedScreen();
+        if (networkOpen)
+            return networkScreen || resolveFocusedScreen();
         return null;
     }
 
@@ -232,6 +239,15 @@ ShellRoot {
         }
     }
 
+    onNetworkOpenChanged: {
+        if (networkOpen) {
+            networkUnmountTimer.stop();
+            networkMounted = true;
+        } else {
+            networkUnmountTimer.restart();
+        }
+    }
+
     onOsdVisibleChanged: {
         if (osdVisible) {
             osdUnmountTimer.stop();
@@ -306,6 +322,18 @@ ShellRoot {
             if (!root.clipboardOpen) {
                 root.clipboardMounted = false;
                 root.clipboardScreen = null;
+            }
+        }
+    }
+
+    Timer {
+        id: networkUnmountTimer
+        interval: 300
+        repeat: false
+        onTriggered: {
+            if (!root.networkOpen) {
+                root.networkMounted = false;
+                root.networkScreen = null;
             }
         }
     }
@@ -971,6 +999,8 @@ ShellRoot {
             closePower();
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
     }
 
     function handleMenuHover(scr, target) {
@@ -1122,6 +1152,8 @@ ShellRoot {
             closeAppearance();
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
         if (overviewOpen)
             closeOverview();
         if (dashboardOpen)
@@ -1162,6 +1194,8 @@ ShellRoot {
             closeAppearance();
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1194,6 +1228,8 @@ ShellRoot {
             closeAppearance();
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1385,6 +1421,8 @@ ShellRoot {
             closeAppearance();
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
         if (notifCenterOpen)
             closeNotifCenter();
         if (dashboardOpen)
@@ -1430,6 +1468,8 @@ ShellRoot {
         appearanceOpen = true;
         if (clipboardOpen)
             closeClipboard();
+        if (networkOpen)
+            closeNetwork();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1457,6 +1497,8 @@ ShellRoot {
         clipboardOpen = true;
         if (appearanceOpen)
             closeAppearance();
+        if (networkOpen)
+            closeNetwork();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1476,6 +1518,35 @@ ShellRoot {
             closeClipboard();
         else
             openClipboard(scr);
+    }
+
+    function openNetwork(scr) {
+        closeWorkspacePreview();
+        networkScreen = scr || resolveFocusedScreen();
+        networkOpen = true;
+        if (appearanceOpen)
+            closeAppearance();
+        if (clipboardOpen)
+            closeClipboard();
+        if (overviewOpen)
+            closeOverview();
+        if (notifCenterOpen)
+            closeNotifCenter();
+        if (dashboardOpen)
+            closeDashboard();
+        if (powerOpen)
+            closePower();
+    }
+
+    function closeNetwork() {
+        networkOpen = false;
+    }
+
+    function toggleNetwork(scr) {
+        if (networkOpen)
+            closeNetwork();
+        else
+            openNetwork(scr);
     }
 
     function notchTabFromId(tabId) {
@@ -1514,6 +1585,10 @@ ShellRoot {
         }
         if (act.actionType === "appearance") {
             openAppearance(null);
+            return;
+        }
+        if (act.actionType === "network") {
+            openNetwork(null);
             return;
         }
         if (act.actionType === "term-hold") {
@@ -1808,6 +1883,22 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "network"
+
+        function toggle(): void {
+            root.toggleNetwork(null);
+        }
+
+        function open(): void {
+            root.openNetwork(null);
+        }
+
+        function close(): void {
+            root.closeNetwork();
+        }
+    }
+
+    IpcHandler {
         target: "power"
 
         function toggle(): void {
@@ -1921,6 +2012,7 @@ ShellRoot {
             dashboardTab: root.dashboardTab
             appearanceOpen: root.appearanceOpen
             clipboardOpen: root.clipboardOpen
+            networkOpen: root.networkOpen
             powerOpen: root.powerOpen
             notchMode: root.isScreenNotchBar(modelData)
             barStyle: systemState.barStyle
@@ -1929,6 +2021,7 @@ ShellRoot {
             notifCenterScreen: root.notifCenterScreen
             appearanceScreen: root.appearanceScreen
             clipboardScreen: root.clipboardScreen
+            networkScreen: root.networkScreen
             powerScreen: root.powerScreen
             popupsScreen: root.popupsScreen
             idleInhibited: root.idleInhibited
@@ -2021,6 +2114,23 @@ ShellRoot {
     }
 
     LazyLoader {
+        active: root.networkMounted
+
+        NetworkPopup {
+            screen: root.networkScreen || root.resolveFocusedScreen()
+            panelOpen: root.networkOpen
+            sysState: systemState
+            barHeight: root.effectiveBarHeight(root.networkScreen || root.resolveFocusedScreen())
+            notchMode: root.isScreenNotchBar(root.networkScreen || root.resolveFocusedScreen())
+            barHitTester: root.hitTestBar
+            onCloseRequested: root.closeNetwork()
+            onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
+            onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
+            onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
+        }
+    }
+
+    LazyLoader {
         active: root.osdMounted
 
         Variants {
@@ -2099,6 +2209,7 @@ ShellRoot {
             onToggleDndRequested: root.toggleDnd()
             onToggleIdleInhibitRequested: root.idleInhibited = !root.idleInhibited
             onNotifCenterRequested: root.toggleNotifCenter()
+            onNetworkRequested: root.openNetwork(root.dashboardScreen)
             onPowerRequested: root.openPower(root.dashboardScreen)
             onAppActivated: entry => root.launchAppEntry(entry)
             onActionActivated: act => root.launchAction(act)
