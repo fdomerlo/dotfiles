@@ -25,7 +25,7 @@ fi
 if [ "$save" = "1" ]; then
     TITLE="Guardar archivo — Yazi"
 elif [ "$directory" = "1" ]; then
-    TITLE="Seleccionar carpeta — Yazi"
+    TITLE="Seleccionar carpeta — Yazi (Enter elegir · q cancelar)"
 else
     TITLE="Abrir archivo — Yazi"
 fi
@@ -35,7 +35,15 @@ quote_string() {
     printf "'%s'" "${input//\'/\'\\\'\'}"
 }
 
-termcmd="${TERMCMD:-/usr/bin/kitty --class=yazi-filechooser --title $(quote_string "$TITLE")}"
+if [ -n "${TERMCMD:-}" ]; then
+    termcmd="$TERMCMD"
+    case "$termcmd" in
+        *--title*|*" -T "*) ;;
+        *) termcmd="$termcmd --title $(quote_string "$TITLE")" ;;
+    esac
+else
+    termcmd="/usr/bin/kitty --class=yazi-filechooser --title $(quote_string "$TITLE")"
+fi
 tmpfile=""
 
 cleanup() {
@@ -45,9 +53,13 @@ cleanup() {
     if [ "$save" = "1" ] && [ -n "$out" ] && [ ! -s "$out" ]; then
         /usr/bin/rm -f "$path" || :
     fi
+    if [ -n "$out" ] && [ ! -e "$out" ]; then
+        : >"$out" || :
+    fi
 }
 
-trap cleanup EXIT HUP INT QUIT ABRT TERM
+trap cleanup EXIT
+trap 'exit 0' HUP INT QUIT ABRT TERM
 
 if [ "$save" = "1" ]; then
     tmpfile="$(/usr/bin/mktemp)"
@@ -60,14 +72,17 @@ Para confirmar el guardado:
 ' >"$path"
     set -- --chooser-file="$(quote_string "$tmpfile")" "$(quote_string "$path")"
 elif [ "$directory" = "1" ]; then
-    set -- --cwd-file="$(quote_string "$out")" "$(quote_string "$path")"
+    # Usar --chooser-file permite confirmar carpetas con <Enter> (en vez de
+    # disparar el opener folder/* de yazi.toml) y cancelar con q.
+    tmpfile="$(/usr/bin/mktemp)"
+    set -- --chooser-file="$(quote_string "$tmpfile")" "$(quote_string "$path")"
 elif [ "$multiple" = "1" ]; then
     set -- --chooser-file="$(quote_string "$out")" "$(quote_string "$path")"
 else
     set -- --chooser-file="$(quote_string "$out")" "$(quote_string "$path")"
 fi
 
-eval "$termcmd -- $cmd $*"
+eval "$termcmd -- $(quote_string "$cmd") $*" || :
 
 if [ "$save" = "1" ] && [ -n "$tmpfile" ] && [ -s "$tmpfile" ]; then
     selected_file="$(/usr/bin/head -n 1 "$tmpfile")"
@@ -75,4 +90,25 @@ if [ "$save" = "1" ] && [ -n "$tmpfile" ] && [ -s "$tmpfile" ]; then
         /usr/bin/printf '%s\n' "$selected_file" >"$out"
         path="$selected_file"
     fi
+elif [ "$directory" = "1" ] && [ -n "$tmpfile" ] && [ -s "$tmpfile" ] && [ -n "$out" ]; then
+    : >"$out"
+    seen=""
+    while IFS= read -r entry || [ -n "$entry" ]; do
+        [ -n "$entry" ] || continue
+        if [ -d "$entry" ]; then
+            dir="$entry"
+        elif [ -e "$entry" ]; then
+            dir="$(/usr/bin/dirname -- "$entry")"
+        else
+            continue
+        fi
+        case $'\n'"$seen"$'\n' in
+            *$'\n'"$dir"$'\n'*) continue ;;
+        esac
+        seen="${seen}${seen:+$'\n'}${dir}"
+        /usr/bin/printf '%s\n' "$dir" >>"$out"
+        if [ "$multiple" != "1" ]; then
+            break
+        fi
+    done <"$tmpfile"
 fi
