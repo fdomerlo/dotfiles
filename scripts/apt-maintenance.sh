@@ -103,6 +103,12 @@ if [ -f "$SOURCES_D/google-chrome.sources" ] && [ -f "$SOURCES_D/google-chrome.l
     ok "Google Chrome deduplicado."
 fi
 
+if [ -f "$SOURCES_D/antigravity-app.sources" ] && [ -f "$SOURCES_D/antigravity-app.list" ]; then
+    echo "  Deduplicando Antigravity: eliminando antigravity-app.list (se conserva antigravity-app.sources DEB822)..."
+    rm -f "$SOURCES_D/antigravity-app.list"
+    ok "Antigravity deduplicado."
+fi
+
 # Legacy: deduplicar Brave si el host aún lo conserva instalado manualmente
 if [ -f "$SOURCES_D/brave-browser-release.sources" ] && [ -f "$SOURCES_D/brave-browser-release.list" ]; then
     echo "  Deduplicando Brave (legacy): eliminando brave-browser-release.list (se conserva .sources DEB822)..."

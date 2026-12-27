@@ -5,7 +5,7 @@
 #   - `make install`  -> converge todo desde cero (re-ejecutable).
 #   - `make update`   -> higiene APT (apt-maintenance.sh) + fast-forward:
 #     APT only-upgrade (desde manifiestos en packages/) + self-updates user-space.
-# No toca: claves SSH, `gh auth`, `/opt/Antigravity` (requiere tarball manual),
+# No toca: claves SSH, `gh auth`,
 #   shell por defecto (chsh), linger, ni registros de Podman.
 set -euo pipefail
 
@@ -92,6 +92,9 @@ if command -v apt-get &>/dev/null; then
             continue
         fi
         if { [ "$pkg" = "firefox" ] || [ "$pkg" = "firefox-l10n-es-ar" ]; } && [ ! -f /etc/apt/sources.list.d/mozilla.list ] && [ ! -f /etc/apt/sources.list.d/mozilla.sources ]; then
+            continue
+        fi
+        if [ "$pkg" = "antigravity-app" ] && [ ! -f /etc/apt/sources.list.d/antigravity-app.list ] && [ ! -f /etc/apt/sources.list.d/antigravity-app.sources ]; then
             continue
         fi
         if dpkg -s "$pkg" &>/dev/null; then
@@ -463,7 +466,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 4. IA: OpenCode CLI + Antigravity CLI (+ convergencia /opt sin re-extraer)
+# 4. IA: OpenCode CLI + Antigravity CLI (antigravity-app se actualiza vía APT)
 # ------------------------------------------------------------------------------
 install_opencode() {
     curl -fsSL https://opencode.ai/v2/install | bash
@@ -481,8 +484,7 @@ else
     warn "opencode no instalado (ejecuta 'make devai')."
 fi
 
-step "Convergencia Antigravity (/opt + CLI)..."
-bash "$SCRIPT_DIR/setup_agy.sh" || warn "setup_agy.sh falló."
+step "Actualizando Antigravity CLI..."
 if command -v agy &>/dev/null || [ -f "$HOME/.local/bin/agy" ]; then
     run_with_zshrc_guard install_antigravity_cli || warn "no se pudo actualizar Antigravity CLI."
     [ -f "$HOME/.local/bin/agy" ] && ln -sf "$HOME/.local/bin/agy" "$HOME/.local/bin/antigravity-cli"
@@ -549,6 +551,6 @@ fi
 echo
 echo "================================================================="
 echo "✔ Update completado (idempotente). Valida con: make verify"
-echo "  Nota: no se tocó SSH/gh auth, /opt (sin tarball nuevo), ni chsh."
+echo "  Nota: no se tocó SSH/gh auth ni chsh."
 echo "  Si cambiaste configs/scripts de Hyprland en el repo: git pull && make refresh"
 echo "================================================================="

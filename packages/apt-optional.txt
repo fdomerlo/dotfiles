@@ -17,11 +17,12 @@ libfuse2t64
 libfuse2
 pipewire
 
-# Repositorios externos / paquetes .deb de terceros (scripts/tooling.sh)
+# Repositorios externos / paquetes .deb de terceros (scripts/tooling.sh, scripts/setup_agy.sh)
 firefox
 firefox-l10n-es-ar
 code
 google-chrome-stable
+antigravity-app
 
 # Virtualización opcional sin daemon (scripts/virt.sh -> make virt)
 quickemu

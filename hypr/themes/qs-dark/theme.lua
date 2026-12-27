@@ -11,7 +11,7 @@ hl.config({
     },
 
     decoration = {
-        active_opacity     = 0.93,
+        active_opacity     = 0.97,
         inactive_opacity   = 0.85,
         fullscreen_opacity = 1.0,
 
@@ -45,7 +45,7 @@ hl.window_rule({
 hl.window_rule({
     name    = "dark-browser-opacity",
     match   = { class = "^(firefox|org\\.mozilla\\.firefox|firefox-esr|google-chrome|chromium|brave-browser)$" },
-    opacity = "0.95 override 0.88 override 1.0 override",
+    opacity = "0.98 override 0.88 override 1.0 override",
 })
 
 -- Multimedia, juegos y apps sensibles al color: siempre 100 % opacas

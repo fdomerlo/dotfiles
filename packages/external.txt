@@ -18,5 +18,5 @@ zed|tooling|~/.local/bin/zed|https://zed.dev/install.sh|auto
 nvim|tooling|~/.local/bin/nvim|https://github.com/neovim/neovim/releases/latest|auto
 opencode|devai|~/.opencode/bin/opencode|https://opencode.ai/v2/install|auto
 agy|devai|~/.local/bin/agy|https://antigravity.google/cli/install.sh|auto
-antigravity|devai|/opt/Antigravity|Downloads/Antigravity-*.tar.gz|manual
+antigravity-app|devai|apt:antigravity-app|https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/|apt
 nerd-fonts-symbols|hyprland|~/.local/share/fonts/SymbolsNerdFont-Regular.ttf|https://github.com/ryanoasis/nerd-fonts/releases/latest|install-once

@@ -97,9 +97,12 @@ idempotencia.
    portables entre estaciones y suman mantenimiento.
 4. **Paquetes APT siempre en `packages/*.txt`**, nunca hardcodeados en un script
    (salvo casos dinámicos ya existentes, como Chrome o Neovim).
+
+
+
 5. **Instaladores remotos** (OpenCode, Antigravity, Zed, etc.) se ejecutan con
    `run_with_zshrc_guard` para que no ensucien `shell/zshrc`.
-6. **No tocar** claves SSH, `gh auth`, `/opt/Antigravity*`, `chsh`, linger ni
+6. **No tocar** claves SSH, `gh auth`, `chsh`, linger ni
    registros de Podman desde `update.sh`.
 7. **Secretos fuera del repo:** `~/.config/opencode/service.json`,
    `~/.config/opencode/auth.json`, `~/.pi/agent/auth.json`, credenciales de

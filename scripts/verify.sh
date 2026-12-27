@@ -366,7 +366,7 @@ check_skills_dir "Antigravity" "$HOME/.gemini/config/skills"
 if command -v agy &>/dev/null || [ -x "$HOME/.local/bin/agy" ] || [ -d "$HOME/.gemini/antigravity-cli" ]; then
     check_skills_dir "Antigravity CLI" "$HOME/.gemini/antigravity-cli/skills"
 fi
-if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+if dpkg -s antigravity-app &>/dev/null || [ -d "$HOME/.gemini/antigravity" ]; then
     check_skills_dir "Antigravity IDE" "$HOME/.gemini/antigravity/skills"
 fi
 
@@ -437,7 +437,7 @@ PY
 if [ -d "$HOME/.gemini/config" ] || command -v agy &>/dev/null || [ -x "$HOME/.local/bin/agy" ]; then
     check_t3_mcp "Antigravity CLI" "$HOME/.gemini/config/mcp_config.json" "antigravity"
 fi
-if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+if dpkg -s antigravity-app &>/dev/null || [ -d "$HOME/.gemini/antigravity" ]; then
     check_t3_mcp "Antigravity IDE" "$HOME/.gemini/antigravity/mcp_config.json" "antigravity"
 fi
 if command -v zed &>/dev/null || [ -x "$HOME/.local/bin/zed" ] || [ -d "${XDG_CONFIG_HOME:-$HOME/.config}/zed" ]; then
@@ -505,6 +505,10 @@ if [ -f "$SOURCES_D/vscode.list" ] && [ -f "$SOURCES_D/vscode.sources" ]; then
 fi
 if [ -f "$SOURCES_D/google-chrome.list" ] && [ -f "$SOURCES_D/google-chrome.sources" ]; then
     echo -e "\n  -> Google Chrome duplicado (google-chrome.list + google-chrome.sources)"
+    apt_ok=1
+fi
+if [ -f "$SOURCES_D/antigravity-app.list" ] && [ -f "$SOURCES_D/antigravity-app.sources" ]; then
+    echo -e "\n  -> Antigravity duplicado (antigravity-app.list + antigravity-app.sources)"
     apt_ok=1
 fi
 for pkg in docker-ce docker-ce-cli containerd.io docker.io; do

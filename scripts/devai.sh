@@ -64,13 +64,13 @@ if [ -f "$HOME/.local/bin/agy" ]; then
     ln -sf "$HOME/.local/bin/agy" "$HOME/.local/bin/antigravity-cli"
 fi
 
-# Fallback: si no existe el Core/IDE (/usr/local/bin/antigravity), enlazar 'antigravity' al CLI
+# 3. Antigravity Desktop (APT oficial; componente opcional)
+bash "$SCRIPT_DIR/setup_agy.sh"
+
+# Fallback: si no existe el Core/IDE en PATH, enlazar 'antigravity' al CLI
 if ! command -v antigravity &>/dev/null && [ ! -f "/usr/local/bin/antigravity" ] && [ -f "$HOME/.local/bin/agy" ]; then
     ln -sf "$HOME/.local/bin/agy" "$HOME/.local/bin/antigravity"
 fi
-
-# 3. Antigravity Desktop (componente opcional)
-bash "$SCRIPT_DIR/setup_agy.sh"
 
 # 4. Configuración versionada de OpenCode
 OPENCODE_CFG_SRC="$REPO_DIR/ai/opencode/opencode.json"
@@ -116,7 +116,7 @@ if command -v agy &>/dev/null || [ -x "$HOME/.local/bin/agy" ] || [ -d "$HOME/.g
     SKILL_TARGET_DIRS+=("$HOME/.gemini/antigravity-cli/skills")
 fi
 
-if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+if dpkg -s antigravity-app &>/dev/null || [ -d "$HOME/.gemini/antigravity" ]; then
     SKILL_TARGET_DIRS+=("$HOME/.gemini/antigravity/skills")
 fi
 
@@ -248,7 +248,7 @@ if [ -d "$HOME/.gemini/config" ] || command -v agy &>/dev/null || [ -x "$HOME/.l
     upsert_t3_mcp_json "$HOME/.gemini/config/mcp_config.json" "antigravity"
 fi
 
-if [ -d "/opt/Antigravity-x64" ] || [ -d "$HOME/.gemini/antigravity" ]; then
+if dpkg -s antigravity-app &>/dev/null || [ -d "$HOME/.gemini/antigravity" ]; then
     upsert_t3_mcp_json "$HOME/.gemini/antigravity/mcp_config.json" "antigravity"
 fi
 
