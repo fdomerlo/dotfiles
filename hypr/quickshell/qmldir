@@ -7,6 +7,7 @@ ClipboardPopup 1.0 ClipboardPopup.qml
 NetworkPopup 1.0 NetworkPopup.qml
 VmPopup 1.0 VmPopup.qml
 T3Popup 1.0 T3Popup.qml
+UtilityPopup 1.0 UtilityPopup.qml
 OsdWindow 1.0 OsdWindow.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationPopups 1.0 NotificationPopups.qml
