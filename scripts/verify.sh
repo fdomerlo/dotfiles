@@ -68,7 +68,7 @@ fi
 
 echo -n "Manifiestos de paquetes (packages/)... "
 manifest_fail=0
-for m in apt-base.txt apt-optional.txt apt-hyprland-core.txt apt-hyprland.txt flatpak.txt external.txt; do
+for m in apt-base.txt apt-firmware.txt apt-optional.txt apt-hyprland-core.txt apt-hyprland.txt flatpak.txt external.txt; do
     mpath="$REPO_DIR/packages/$m"
     _tmp_items=()
     if ! read_manifest "$mpath" _tmp_items 2>/dev/null || [ "${#_tmp_items[@]}" -eq 0 ]; then

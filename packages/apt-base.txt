@@ -57,6 +57,7 @@ remmina-plugin-rdp
 remmina-plugin-vnc
 remmina-plugin-secret
 tshark
+network-manager
 network-manager-openvpn
 network-manager-openvpn-gnome
 
@@ -66,7 +67,6 @@ fonts-noto-core
 
 # Ecosistema Flatpak y FUSE base (libfuse2t64/libfuse2 se detecta dinámicamente)
 flatpak
-gnome-software-plugin-flatpak
 xdg-desktop-portal-gnome
 libglib2.0-bin
 fuse3

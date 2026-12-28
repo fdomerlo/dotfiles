@@ -24,6 +24,20 @@ code
 google-chrome-stable
 antigravity-app
 
+# Display manager liviano por defecto (scripts/hyprland.sh si no hay otro DM)
+greetd
+tuigreet
+libpam-gnome-keyring
+
+# Fallback gráfico GNOME bajo demanda (scripts/gnome-fallback.sh -> make gnome-fallback)
+gnome-core
+gnome-software-plugin-flatpak
+
+# Suite creativa bajo demanda (también disponible vía Flathub)
+blender
+gimp
+inkscape
+
 # Virtualización opcional sin daemon (scripts/virt.sh -> make virt)
 quickemu
 qemu-system-x86
