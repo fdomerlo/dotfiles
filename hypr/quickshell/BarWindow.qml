@@ -390,8 +390,30 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     height: barWin.notchMode ? (parent.height + barWin.notchCornerR) : parent.height
                     radius: barWin.notchMode ? barWin.notchCornerR : 0
-                    color: Theme.surface
+                    color: barWin.hudFullBar ? Theme.surfaceGlass : Theme.surface
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+                }
+
+                // Micro-retícula y ticks de regla FUI ECHO (solo en barra completa HUD)
+                HudGrid {
+                    anchors.fill: parent
+                    active: barWin.hudFullBar
+                    cellSize: 16
+                    showScanTicks: true
+                    tickSpacing: 28
+                    tickHeight: 3
+                }
+
+                // Escuadras exteriores finas en los extremos de la barra HUD
+                HudBrackets {
+                    anchors.fill: parent
+                    active: barWin.hudFullBar
+                    bracketColor: Theme.primary
+                    bracketOpacity: 0.44
+                    bracketSize: 7
+                    showTopCorners: false
+                    showBottomCorners: true
+                    inset: 1
                 }
             }
 
@@ -493,8 +515,30 @@ PanelWindow {
             anchors.bottom: parent.bottom
             height: 1
             color: Theme.isHud ? Theme.primary : Theme.outlineVariant
-            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : (Theme.isHud ? 0.16 : 0.45)
+            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : (Theme.isHud ? 0.24 : 0.45)
 
+            Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        }
+
+        // Segmentos ámbar de calibración en los extremos inferiores (HUD)
+        Rectangle {
+            visible: barWin.hudFullBar
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            width: 24
+            height: 2
+            color: Theme.hudAmber
+            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere) ? 0.0 : 0.65
+            Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+        }
+        Rectangle {
+            visible: barWin.hudFullBar
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            width: 24
+            height: 2
+            color: Theme.hudAmber
+            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere) ? 0.0 : 0.65
             Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         }
 
@@ -780,7 +824,7 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.surfaceContainerHighest
+                            color: Theme.isHud ? Theme.hudAmberWash : Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchAppsHere && !barWin.overviewOpen && launcherM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
@@ -788,9 +832,20 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.primary
+                            color: Theme.isHud ? Theme.hudCyanWash : Theme.primary
                             opacity: (barWin.isNotchAppsHere || barWin.overviewOpen) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            visible: Theme.isHud && (barWin.isNotchAppsHere || barWin.overviewOpen || launcherM.containsMouse)
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 4
+                            height: 2
+                            color: Theme.hudAmber
                         }
 
                         Text {
@@ -798,7 +853,9 @@ PanelWindow {
                             text: "󰀻"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
-                            color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
+                            color: (barWin.isNotchAppsHere || barWin.overviewOpen)
+                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
+                                : (Theme.isHud && launcherM.containsMouse ? Theme.hudAmber : Theme.primary)
                         }
 
                         MouseArea {
@@ -842,7 +899,7 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.surfaceContainerHighest
+                            color: Theme.isHud ? Theme.hudAmberWash : Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchAiHere && !barWin.aiActive && aiM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
@@ -860,9 +917,20 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.primary
+                            color: Theme.isHud ? Theme.hudCyanWash : Theme.primary
                             opacity: barWin.isNotchAiHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            visible: Theme.isHud && (barWin.isNotchAiHere || barWin.aiActive || aiM.containsMouse)
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 4
+                            height: 2
+                            color: barWin.aiActive ? Theme.hudEmerald : Theme.hudAmber
                         }
 
                         Text {
@@ -871,8 +939,8 @@ PanelWindow {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
                             color: barWin.isNotchAiHere
-                                ? Theme.fgOnPrimary
-                                : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
+                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
+                                : (barWin.aiActive ? Theme.tertiary : (Theme.isHud && aiM.containsMouse ? Theme.hudAmber : Theme.fgMuted))
                         }
 
                         MouseArea {
@@ -918,7 +986,7 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.surfaceContainerHighest
+                            color: Theme.isHud ? Theme.hudAmberWash : Theme.surfaceContainerHighest
                             opacity: (!barWin.anyDockedOpen && !barWin.isNotchMediaHere && !barWin.mediaMuted && !barWin.mediaPlaying && mediaM.containsMouse) ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                         }
@@ -946,9 +1014,20 @@ PanelWindow {
                         Rectangle {
                             anchors.fill: parent
                             radius: barWin.btnRadius
-                            color: Theme.primary
+                            color: Theme.isHud ? Theme.hudCyanWash : Theme.primary
                             opacity: barWin.isNotchMediaHere ? 1.0 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        }
+
+                        Rectangle {
+                            visible: Theme.isHud && (barWin.isNotchMediaHere || barWin.mediaPlaying || barWin.mediaMuted || mediaM.containsMouse)
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 4
+                            height: 2
+                            color: barWin.mediaMuted ? Theme.error : (barWin.mediaPlaying ? Theme.hudEmerald : Theme.hudAmber)
                         }
 
                         Text {
@@ -957,10 +1036,10 @@ PanelWindow {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
                             color: barWin.isNotchMediaHere
-                                ? Theme.fgOnPrimary
+                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
                                 : (barWin.mediaMuted
                                     ? Theme.error
-                                    : (barWin.mediaPlaying ? Theme.secondary : Theme.fgMuted))
+                                    : (barWin.mediaPlaying ? Theme.secondary : (Theme.isHud && mediaM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
                         }
 
                         MouseArea {
@@ -1070,6 +1149,7 @@ PanelWindow {
                             Text {
                                 text: barWin.formattedTime
                                 font.family: Theme.fontFamily
+                                font.features: ({ "tnum": 1 })
                                 font.pixelSize: Theme.fs(15)
                                 font.weight: Font.Bold
                                 color: barWin.isNotchDashHere ? Theme.fgOnPrimary : Theme.fg
@@ -1459,27 +1539,60 @@ PanelWindow {
                     width: t3Row.implicitWidth + 18
                     radius: barWin.btnRadius
                     color: barWin.isT3Here
-                        ? Theme.primary
+                        ? Theme.hudCyanWash
                         : (barWin.t3Overdue
-                            ? Qt.alpha(Theme.error, t3M.containsMouse ? 0.30 : 0.18)
+                            ? Qt.alpha(Theme.error, t3M.containsMouse ? 0.28 : 0.16)
                             : (barWin.t3Active
-                                ? Qt.alpha(Theme.secondary, t3M.containsMouse ? 0.24 : 0.14)
-                                : (t3M.containsMouse ? Theme.surfaceContainerHighest : "transparent")))
+                                ? Qt.alpha(Theme.secondary, t3M.containsMouse ? 0.22 : 0.12)
+                                : (t3M.containsMouse ? Theme.hudAmberWash : "transparent")))
                     border.width: (!barWin.isT3Here && barWin.t3Overdue) ? 1 : 0
                     border.color: Qt.alpha(Theme.error, 0.55)
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
+                    // Barra inferior de estado FUI ECHO (verde en marcha · carmesí vencido · ámbar foco)
+                    Rectangle {
+                        visible: barWin.isT3Here || barWin.t3Active || barWin.t3Overdue || t3M.containsMouse
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 3
+                        anchors.rightMargin: 3
+                        height: 2
+                        color: barWin.t3Overdue
+                            ? Theme.error
+                            : (barWin.t3Active ? Theme.hudEmerald : Theme.hudAmber)
+                    }
+
                     Row {
                         id: t3Row
                         anchors.centerIn: parent
-                        spacing: 4
+                        spacing: 5
+
+                        // LED cuadrado pulsante solo cuando el timer t3 está vencido
+                        Rectangle {
+                            id: t3Led
+                            visible: barWin.t3Active || barWin.t3Overdue
+                            width: 4
+                            height: 4
+                            radius: 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: barWin.t3Overdue ? Theme.error : Theme.hudEmerald
+
+                            SequentialAnimation on opacity {
+                                running: barWin.hudFullBar && barWin.t3Overdue
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.25; duration: 650; easing.type: Easing.InOutSine }
+                                NumberAnimation { to: 1.0; duration: 650; easing.type: Easing.InOutSine }
+                            }
+                        }
 
                         Text {
                             text: "T3::"
                             font.family: Theme.monoFontFamily
                             font.pixelSize: Theme.fs(11)
                             font.weight: Font.DemiBold
-                            color: barWin.isT3Here ? Theme.fgOnPrimary : Theme.fgSubtle
+                            font.letterSpacing: 0.6
+                            color: barWin.isT3Here ? Theme.hudAmber : Theme.fgSubtle
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -1494,15 +1607,16 @@ PanelWindow {
                                 return String(barWin.t3Pending).padStart(2, "0");
                             }
                             font.family: Theme.monoFontFamily
+                            font.features: ({ "tnum": 1 })
                             font.pixelSize: Theme.fs(11)
                             font.weight: (barWin.t3Active || barWin.t3Overdue) ? Font.Bold : Font.Medium
                             color: barWin.isT3Here
-                                ? Theme.fgOnPrimary
+                                ? Theme.primary
                                 : (!barWin.t3Available
                                     ? Theme.fgSubtle
                                     : (barWin.t3Overdue
                                         ? Theme.error
-                                        : (barWin.t3Active ? Theme.secondary : Theme.fg)))
+                                        : (barWin.t3Active ? Theme.secondary : (t3M.containsMouse ? Theme.hudAmber : Theme.fg))))
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -1580,7 +1694,7 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: barWin.btnRadius
-                        color: Theme.surfaceContainerHighest
+                        color: Theme.isHud ? Theme.hudAmberWash : Theme.surfaceContainerHighest
                         opacity: (!barWin.anyDockedOpen && !barWin.isAppearanceHere && themeM.containsMouse) ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     }
@@ -1588,9 +1702,20 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: barWin.btnRadius
-                        color: Theme.primary
+                        color: Theme.isHud ? Theme.hudCyanWash : Theme.primary
                         opacity: barWin.isAppearanceHere ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+
+                    Rectangle {
+                        visible: Theme.isHud && (barWin.isAppearanceHere || themeM.containsMouse)
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 4
+                        anchors.rightMargin: 4
+                        height: 2
+                        color: Theme.hudAmber
                     }
 
                     Text {
@@ -1599,8 +1724,8 @@ PanelWindow {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fs(16)
                         color: barWin.isAppearanceHere
-                            ? Theme.fgOnPrimary
-                            : Theme.primary
+                            ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
+                            : (Theme.isHud && themeM.containsMouse ? Theme.hudAmber : Theme.primary)
                     }
 
                     MouseArea {
@@ -1640,7 +1765,7 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: barWin.btnRadius
-                        color: Theme.surfaceContainerHighest
+                        color: Theme.isHud ? Theme.hudAmberWash : Theme.surfaceContainerHighest
                         opacity: (!barWin.anyDockedOpen && !barWin.isNotifCenterHere && !barWin.dndEnabled && notifM.containsMouse) ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     }
@@ -1656,9 +1781,20 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: barWin.btnRadius
-                        color: Theme.primary
+                        color: Theme.isHud ? Theme.hudCyanWash : Theme.primary
                         opacity: barWin.isNotifCenterHere ? 1.0 : 0.0
                         Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    }
+
+                    Rectangle {
+                        visible: Theme.isHud && (barWin.isNotifCenterHere || barWin.dndEnabled || notifM.containsMouse)
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 4
+                        anchors.rightMargin: 4
+                        height: 2
+                        color: barWin.dndEnabled ? Theme.error : Theme.hudAmber
                     }
 
                     Row {
@@ -1673,20 +1809,21 @@ PanelWindow {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
                             color: barWin.isNotifCenterHere
-                                ? Theme.fgOnPrimary
+                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
                                 : (barWin.dndEnabled
                                     ? Theme.fgOnErrorContainer
-                                    : (barWin.notifCount > 0 ? Theme.primary : Theme.fgMuted))
+                                    : (barWin.notifCount > 0 ? Theme.primary : (Theme.isHud && notifM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
                         Text {
                             visible: barWin.notifCount > 0 && !barWin.dndEnabled
                             text: String(barWin.notifCount)
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fs(13)
+                            font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                            font.features: ({ "tnum": 1 })
+                            font.pixelSize: Theme.fs(Theme.isHud ? 12 : 13)
                             font.weight: Font.Bold
-                            color: barWin.isNotifCenterHere ? Theme.fgOnPrimary : Theme.fg
+                            color: barWin.isNotifCenterHere ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary) : Theme.fg
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }
@@ -1733,7 +1870,7 @@ PanelWindow {
                     color: Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
-                // Botón Power / Cierre de sesión (tinte rojo + texto Off en modo barra; compacto en modo notch)
+                // Botón Power / Cierre de sesión (sobrio en reposo en HUD; tinte rojo en otros temas)
                 Rectangle {
                     id: pwrBtn
                     anchors.verticalCenter: parent.verticalCenter
@@ -1743,12 +1880,23 @@ PanelWindow {
                     color: barWin.isPowerHere
                         ? Theme.error
                         : (pwrM.containsMouse
-                            ? Qt.alpha(Theme.error, Theme.isDark ? 0.34 : 0.24)
-                            : Qt.alpha(Theme.error, Theme.isDark ? 0.16 : 0.12))
-                    border.width: (barWin.isPowerHere || Theme.isHud) ? 0 : 1
-                    border.color: Qt.alpha(Theme.error, pwrM.containsMouse ? 0.55 : 0.28)
+                            ? Qt.alpha(Theme.error, Theme.isHud ? 0.24 : (Theme.isDark ? 0.34 : 0.24))
+                            : (Theme.isHud ? "transparent" : Qt.alpha(Theme.error, Theme.isDark ? 0.16 : 0.12)))
+                    border.width: barWin.isPowerHere ? 0 : (Theme.isHud ? (pwrM.containsMouse ? 1 : 0) : 1)
+                    border.color: Qt.alpha(Theme.error, pwrM.containsMouse ? 0.65 : 0.28)
 
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                    Rectangle {
+                        visible: Theme.isHud && (barWin.isPowerHere || pwrM.containsMouse)
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 3
+                        anchors.rightMargin: 3
+                        height: 2
+                        color: Theme.error
+                    }
 
                     Row {
                         id: pwrRow
@@ -1759,7 +1907,9 @@ PanelWindow {
                             text: "󰐥"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(barWin.notchMode ? 15 : 14)
-                            color: barWin.isPowerHere ? Theme.fgOnError : Theme.error
+                            color: barWin.isPowerHere
+                                ? Theme.fgOnError
+                                : (Theme.isHud && !pwrM.containsMouse ? Theme.fgMuted : Theme.error)
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -1769,7 +1919,10 @@ PanelWindow {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(12)
                             font.weight: Font.DemiBold
-                            color: barWin.isPowerHere ? Theme.fgOnError : Theme.error
+                            font.letterSpacing: Theme.isHud ? 0.6 : 0.0
+                            color: barWin.isPowerHere
+                                ? Theme.fgOnError
+                                : (Theme.isHud && !pwrM.containsMouse ? Theme.fg : Theme.error)
                             anchors.verticalCenter: parent.verticalCenter
                         }
                     }

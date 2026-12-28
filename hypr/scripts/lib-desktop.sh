@@ -14,17 +14,17 @@ desktop_active_theme() {
     local resolved
     if [ -L "$_LIB_ACTIVE_LINK" ] || [ -d "$_LIB_ACTIVE_LINK" ]; then
         resolved="$(basename "$(readlink "$_LIB_ACTIVE_LINK" 2>/dev/null || printf '%s' "$_LIB_ACTIVE_LINK")")"
-        if [ -n "$resolved" ] && [ -d "$_LIB_THEMES_DIR/$resolved" ]; then
+        if [ -n "$resolved" ] && [ -r "$_LIB_THEMES_DIR/$resolved/theme.env" ] && [ -r "$_LIB_THEMES_DIR/$resolved/theme.lua" ]; then
             printf '%s\n' "$resolved"
             return 0
         fi
     fi
-    if [ -d "$_LIB_THEMES_DIR/hud" ]; then
+    if [ -r "$_LIB_THEMES_DIR/hud/theme.env" ]; then
         printf 'hud\n'
-    elif [ -d "$_LIB_THEMES_DIR/qs-dark" ]; then
+    elif [ -r "$_LIB_THEMES_DIR/qs-dark/theme.env" ]; then
         printf 'qs-dark\n'
     else
-        find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -printf '%f\n' 2>/dev/null | sort | head -n1
+        find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -exec test -r '{}/theme.env' \; -printf '%f\n' 2>/dev/null | sort | head -n1
     fi
 }
 

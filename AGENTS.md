@@ -18,7 +18,7 @@ asumir un hardware concreto.
   `hypr/quickshell/Theme.qml` y `hypr/themes/*/theme.env`:
   - **Cyber-Teal M3** (`qs-dark`, `qs-light`).
   - **HUD** (`hud`, barra completa).
-  - **Retro LCD** (`retro-dark` Olive Phosphor, `retro-light` Sage LCD).
+  - **Retro** (`retro`, LCD claro).
   La escala tipográfica se ajusta vía `Theme.fontScale` /
   `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`.
   **Fuzzel** permanece como utilidad `dmenu` ligera para scripts CLI puntuales.

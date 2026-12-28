@@ -190,15 +190,24 @@ hl.layer_rule({
 
 -- Stack Quickshell
 hl.layer_rule({
-    name      = "quickshell-bar",
-    match     = { namespace = "^(quickshell-bar)$" },
-    animation = "slide top",
+    name         = "quickshell-bar",
+    match        = { namespace = "^(quickshell-bar)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "slide top",
 })
 
 hl.layer_rule({
     name    = "quickshell-popouts-no-anim",
-    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard)$" },
+    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard|quickshell-network|quickshell-vms|quickshell-t3|quickshell-utility)$" },
     no_anim = true,
+})
+
+hl.layer_rule({
+    name         = "quickshell-popouts-blur",
+    match        = { namespace = "^(quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard|quickshell-network|quickshell-vms|quickshell-t3|quickshell-utility|quickshell-desktop-widgets)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
 })
 
 hl.layer_rule({

@@ -5,37 +5,37 @@
 
 hl.config({
     general = {
-        gaps_in     = 4,
-        gaps_out    = { top = 0, right = 8, bottom = 10, left = 8 },
+        gaps_in     = 1,
+        gaps_out    = { top = 0, right = 2, bottom = 2, left = 2 },
         border_size = 1,
         col = {
-            -- Filo cristal INIT ultra-sutil en foco; casi inexistente en reposo.
-            active_border   = { colors = { "rgba(2de2e655)", "rgba(ff9e2c30)" }, angle = 45 },
-            inactive_border = "rgba(1b425422)",
+            -- Filo táctico FUI legible en foco; tenue en reposo para look de retícula acoplada.
+            active_border   = { colors = { "rgba(2de2e680)", "rgba(1687944d)", "rgba(ff9e2c55)" }, angle = 45 },
+            inactive_border = "rgba(1b425438)",
         },
     },
 
     decoration = {
-        rounding         = 2,
+        rounding         = 0,
         active_opacity   = 1.0,
         inactive_opacity = 0.96,
 
         shadow = {
             enabled        = true,
-            range          = 12,
+            range          = 10,
             render_power   = 3,
-            offset         = { 0, 3 },
+            offset         = { 0, 2 },
             color          = "rgba(071017cc)",
             color_inactive = "rgba(07101766)",
         },
 
         blur = {
             enabled           = true,
-            size              = 6,
+            size              = 5,
             passes            = 2,
-            noise             = 0.012,
-            contrast          = 1.08,
-            brightness        = 0.92,
+            noise             = 0.015,
+            contrast          = 1.06,
+            brightness        = 0.88,
             vibrancy          = 0.18,
             vibrancy_darkness = 0.16,
         },

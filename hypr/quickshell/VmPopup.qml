@@ -505,7 +505,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-right"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -516,7 +516,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-left"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -537,9 +537,27 @@ PanelWindow {
                     radius: vmWin.notchMode ? Theme.radiusLarge : 0
                     bottomLeftRadius: vmSurface.cornerR
                     bottomRightRadius: vmSurface.cornerR
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     border.width: vmWin.notchMode ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
+                }
+
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 20
+                    showCrosshairs: true
+                }
+
+                HudBrackets {
+                    anchors.fill: parent
+                    showTopCorners: vmWin.notchMode
+                    bracketColor: Theme.primary
+                    accentCornerColor: Theme.hudAmber
+                    accentTopLeft: vmWin.notchMode
+                    bracketOpacity: 0.48
+                    bracketSize: 9
+                    showEdgeTicks: true
+                    tagText: "SYS // VMS"
                 }
 
                 Shape {
@@ -640,7 +658,7 @@ PanelWindow {
 
                             Rectangle {
                                 visible: vmWin.currentView === "list"
-                                radius: Theme.radiusPill
+                                radius: Theme.radiusFull
                                 color: vmWin.runningCount > 0 ? Theme.primaryContainer : Theme.surfaceContainerHigh
                                 Layout.preferredHeight: 22
                                 Layout.preferredWidth: badgeLbl.implicitWidth + 16

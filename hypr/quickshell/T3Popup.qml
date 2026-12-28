@@ -442,12 +442,29 @@ PanelWindow {
             opacity: t3Win.revealed ? 1.0 : 0.0
             clip: true
             radius: Theme.radiusLarge
-            color: Theme.surface
+            color: Theme.surfacePopout
             border.width: Theme.popoutBorderWidth
             border.color: Theme.popoutBorder
 
             Behavior on height { NumberAnimation { duration: t3Win.revealed ? Theme.animPop : Theme.animClose; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: t3Win.revealed ? Theme.animFast : Theme.animClose; easing.type: Easing.OutCubic } }
+
+            HudGrid {
+                anchors.fill: parent
+                cellSize: 20
+                showCrosshairs: true
+            }
+
+            HudBrackets {
+                anchors.fill: parent
+                bracketColor: t3Win.overdue ? Theme.error : Theme.primary
+                accentCornerColor: Theme.hudAmber
+                accentTopLeft: true
+                bracketOpacity: 0.52
+                bracketSize: 9
+                showEdgeTicks: true
+                tagText: "SYS // T3"
+            }
 
             MouseArea {
                 anchors.fill: parent
@@ -462,7 +479,25 @@ PanelWindow {
                 spacing: 12
 
                 // Cabecera
+                HudSectionHeader {
+                    visible: Theme.isHud
+                    prefix: "T3 //"
+                    title: t3Win.viewMode === "note"
+                        ? "NOTA RAPIDA"
+                        : (t3Win.viewMode === "pick"
+                            ? (t3Win.pickAction === "done" ? "COMPLETAR" : "INICIAR TIMER")
+                            : "TAREAS")
+                    statusText: t3Win.timerActive
+                        ? (t3Win.overdue ? "OVD" : "RUN")
+                        : (String(t3Win.pendingCount).padStart(2, "0") + " PEND")
+                    statusColor: t3Win.timerActive
+                        ? (t3Win.overdue ? Theme.error : Theme.hudEmerald)
+                        : Theme.primary
+                    accentColor: t3Win.overdue ? Theme.error : Theme.primary
+                }
+
                 RowLayout {
+                    visible: !Theme.isHud
                     Layout.fillWidth: true
                     spacing: 10
 

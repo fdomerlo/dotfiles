@@ -310,7 +310,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-right"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -321,7 +321,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-left"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -343,10 +343,16 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     height: pwrWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     border.width: pwrWin.notchMode ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+                }
+
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 20
+                    lineColor: Qt.alpha(Theme.error, 0.045)
                 }
 
                 Shape {
@@ -396,8 +402,11 @@ PanelWindow {
                     anchors.fill: parent
                     showTopCorners: pwrWin.notchMode
                     bracketColor: Theme.error
-                    bracketOpacity: 0.48
+                    accentCornerColor: Theme.hudAmber
+                    accentTopLeft: pwrWin.notchMode
+                    bracketOpacity: 0.54
                     bracketSize: 9
+                    showEdgeTicks: true
                     tagText: "SYS // PWR"
                 }
 

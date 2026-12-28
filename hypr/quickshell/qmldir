@@ -20,6 +20,8 @@ ModalBackdrop 1.0 ModalBackdrop.qml
 BarWindow 1.0 BarWindow.qml
 WorkspacePreviewPopup 1.0 WorkspacePreviewPopup.qml
 HudBrackets 1.0 HudBrackets.qml
+HudGrid 1.0 HudGrid.qml
+HudSectionHeader 1.0 HudSectionHeader.qml
 HudWaveGraph 1.0 HudWaveGraph.qml
 TelemetryDonut 1.0 TelemetryDonut.qml
 MirrorSparkline 1.0 MirrorSparkline.qml

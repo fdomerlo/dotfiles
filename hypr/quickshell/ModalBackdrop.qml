@@ -34,7 +34,7 @@ PanelWindow {
         anchors.fill: parent
         anchors.topMargin: backdropWin.notchMode ? 0 : backdropWin.barHeight
         color: Theme.dimAround
-        opacity: backdropWin.active ? 1.0 : 0.0
+        opacity: (backdropWin.active && !Theme.isHud) ? 1.0 : 0.0
         visible: opacity > 0.001
 
         Behavior on opacity {

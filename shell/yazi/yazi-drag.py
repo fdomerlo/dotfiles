@@ -4,7 +4,7 @@ yazi-drag.py - Ventana flotante Drag & Drop nativa (GTK4 / Wayland) sin compilar
 
 Provee tanto `Gdk.FileList` (apps GTK/Wayland nativas y portal) como
 `text/uri-list` (Firefox, Chrome, Electron, Discord, Slack, Zed, etc.).
-Se adapta automáticamente al tema activo del escritorio (hud, qs-dark, qs-light, retro-dark, retro-light).
+Se adapta automáticamente al tema activo del escritorio (hud, qs-dark, qs-light, retro).
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def theme_css(theme: str) -> bytes:
         fg = "#d8f3f8"
         muted = "#5c8291"
         radius = "2px"
-    elif theme in ("light", "cyber-teal-light") or theme.endswith("-light"):
+    elif theme in ("light", "cyber-teal-light", "retro") or theme.endswith("-light"):
         bg = "rgba(244, 246, 248, 0.96)"
         panel = "rgba(232, 237, 242, 0.95)"
         border = "rgba(57, 102, 99, 0.35)"

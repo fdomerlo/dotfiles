@@ -981,7 +981,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-right"
                 size: dashWin.cornerSize
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -992,7 +992,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-left"
                 size: dashWin.cornerSize
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -1014,10 +1014,16 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     height: dashWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     border.width: dashWin.notchMode ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+                }
+
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 20
+                    showCrosshairs: true
                 }
 
                 Shape {
@@ -1067,8 +1073,11 @@ PanelWindow {
                     anchors.fill: parent
                     showTopCorners: dashWin.notchMode
                     bracketColor: Theme.primary
-                    bracketOpacity: 0.45
+                    accentCornerColor: Theme.hudAmber
+                    accentTopLeft: dashWin.notchMode
+                    bracketOpacity: 0.48
                     bracketSize: 10
+                    showEdgeTicks: true
                     tagText: "SYS // CORE"
                 }
 

@@ -9,6 +9,8 @@ Item {
 
     property bool active: Theme.isHud
     property color bracketColor: Theme.primary
+    property color accentCornerColor: bracketColor
+    property bool accentTopLeft: false
     property real bracketOpacity: 0.52
     property int bracketSize: 9
     property real strokeWidth: 1.0
@@ -17,7 +19,10 @@ Item {
     property bool showBottomCorners: true
     property bool showPerimeter: false
     property real perimeterOpacity: 0.14
+    property bool showEdgeTicks: false
     property string tagText: ""
+    property color tagColor: Qt.alpha(bracketColor, 0.56)
+    property string tagPosition: "top-right" // "top-right" | "bottom-right"
 
     visible: active && width > bracketSize * 2 && height > bracketSize * 2
     z: 20
@@ -50,7 +55,9 @@ Item {
         // Esquina superior izquierda ┌
         ShapePath {
             strokeWidth: root.showTopCorners ? root.strokeWidth : 0
-            strokeColor: root.showTopCorners ? frameShape.c : "transparent"
+            strokeColor: root.showTopCorners
+                ? Qt.alpha(root.accentTopLeft ? root.accentCornerColor : root.bracketColor, root.bracketOpacity)
+                : "transparent"
             fillColor: "transparent"
             capStyle: ShapePath.SquareCap
             startX: frameShape.b
@@ -94,18 +101,35 @@ Item {
             PathLine { x: frameShape.w - frameShape.b; y: frameShape.h - frameShape.b }
             PathLine { x: frameShape.w - frameShape.b; y: frameShape.h - frameShape.s }
         }
+
+        // Muescas de calibración opcionales centradas en los bordes laterales e inferior
+        ShapePath {
+            strokeWidth: root.showEdgeTicks ? 1 : 0
+            strokeColor: root.showEdgeTicks ? Qt.alpha(root.bracketColor, root.bracketOpacity * 0.72) : "transparent"
+            fillColor: "transparent"
+            capStyle: ShapePath.SquareCap
+            startX: frameShape.b
+            startY: Math.round(frameShape.h / 2)
+            PathLine { x: frameShape.b + 4; y: Math.round(frameShape.h / 2) }
+            PathMove { x: frameShape.w - frameShape.b; y: Math.round(frameShape.h / 2) }
+            PathLine { x: frameShape.w - frameShape.b - 4; y: Math.round(frameShape.h / 2) }
+            PathMove { x: Math.round(frameShape.w / 2); y: frameShape.h - frameShape.b }
+            PathLine { x: Math.round(frameShape.w / 2); y: frameShape.h - frameShape.b - 4 }
+        }
     }
 
     Text {
         visible: root.tagText.length > 0
-        anchors.top: parent.top
+        anchors.top: root.tagPosition === "top-right" ? parent.top : undefined
+        anchors.bottom: root.tagPosition === "bottom-right" ? parent.bottom : undefined
         anchors.right: parent.right
-        anchors.topMargin: root.inset + 3
+        anchors.topMargin: root.tagPosition === "top-right" ? (root.inset + 3) : 0
+        anchors.bottomMargin: root.tagPosition === "bottom-right" ? (root.inset + 3) : 0
         anchors.rightMargin: root.inset + root.bracketSize + 4
         text: root.tagText
         font.family: Theme.monoFontFamily
         font.pixelSize: Theme.fs(9)
         font.letterSpacing: 1.0
-        color: Qt.alpha(root.bracketColor, 0.48)
+        color: root.tagColor
     }
 }

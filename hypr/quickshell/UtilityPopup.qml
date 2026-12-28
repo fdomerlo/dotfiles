@@ -408,12 +408,28 @@ PanelWindow {
             opacity: utilWin.revealed ? 1.0 : 0.0
             clip: true
             radius: Theme.radiusLarge
-            color: Theme.surface
+            color: Theme.surfacePopout
             border.width: Theme.popoutBorderWidth
             border.color: Theme.popoutBorder
 
             Behavior on height { NumberAnimation { duration: utilWin.revealed ? Theme.animPop : Theme.animClose; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: utilWin.revealed ? Theme.animFast : Theme.animClose; easing.type: Easing.OutCubic } }
+
+            HudGrid {
+                anchors.fill: parent
+                cellSize: 20
+            }
+
+            HudBrackets {
+                anchors.fill: parent
+                bracketColor: Theme.primary
+                accentCornerColor: Theme.hudAmber
+                accentTopLeft: true
+                bracketOpacity: 0.48
+                bracketSize: 9
+                showEdgeTicks: true
+                tagText: "SYS // UTIL"
+            }
 
             MouseArea { anchors.fill: parent }
 

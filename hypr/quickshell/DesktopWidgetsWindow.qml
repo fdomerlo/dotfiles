@@ -21,8 +21,8 @@ PanelWindow {
     readonly property bool ready: Boolean(sysState && sysState.telemetryReady)
     readonly property bool hasGpu: Boolean(sysState && sysState.gpuAvailable)
 
-    readonly property color cardBg: Qt.alpha(Theme.surfaceContainer, Theme.isHud ? 0.90 : (Theme.isDark ? 0.88 : 0.94))
-    readonly property color cardBorder: Theme.isHud ? Qt.alpha(Theme.primary, 0.28) : Qt.alpha(Theme.outlineVariant, 0.55)
+    readonly property color cardBg: Theme.isHud ? Theme.surfaceGlass : Qt.alpha(Theme.surfaceContainer, Theme.isDark ? 0.88 : 0.94)
+    readonly property color cardBorder: Theme.isHud ? Theme.hudRim : Qt.alpha(Theme.outlineVariant, 0.55)
 
     readonly property int memPct: (sysState && sysState.memTotalGiB > 0)
         ? Math.round((sysState.memUsedGiB * 100) / sysState.memTotalGiB)
@@ -99,10 +99,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.primary, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.primary
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 
@@ -222,10 +228,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.secondary, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.secondary
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 
@@ -356,10 +368,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.primary, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.primary
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 
@@ -458,10 +476,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.hudAmber, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.hudAmber
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 
@@ -558,10 +582,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.tertiary, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.tertiary
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 
@@ -626,10 +656,16 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Theme.animNormal } }
 
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 16
+                    lineColor: Qt.alpha(Theme.primary, 0.03)
+                }
+
                 HudBrackets {
                     anchors.fill: parent
                     bracketColor: Theme.primary
-                    bracketOpacity: 0.36
+                    bracketOpacity: 0.42
                     bracketSize: 7
                 }
 

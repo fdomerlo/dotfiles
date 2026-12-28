@@ -490,10 +490,27 @@ PanelWindow {
                     visible: win.isFocusedMonitor
                     Layout.preferredWidth: Math.min(540, win.width * 0.48)
                     Layout.preferredHeight: 44
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     radius: Theme.radiusLarge
-                    border.width: 2
-                    border.color: Theme.activeBorder
+                    border.width: Theme.isHud ? 1 : 2
+                    border.color: Theme.isHud ? Theme.hudRim : Theme.activeBorder
+                    clip: true
+
+                    Rectangle {
+                        visible: Theme.isHud
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 2
+                        color: Theme.hudAmber
+                    }
+
+                    HudBrackets {
+                        anchors.fill: parent
+                        bracketColor: Theme.hudAmber
+                        bracketOpacity: 0.62
+                        bracketSize: 7
+                    }
 
                     MouseArea {
                         anchors.fill: parent
@@ -546,7 +563,9 @@ PanelWindow {
                             Text {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
-                                text: "Buscar ventana... (flechas · Enter · Tab · Esc)"
+                                text: Theme.isHud
+                                    ? "QUERY // APPS · WINDOWS · WORKSPACES..."
+                                    : "Buscar ventana... (flechas · Enter · Tab · Esc)"
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fs(12)
@@ -640,10 +659,17 @@ PanelWindow {
                     visible: !win.isFocusedMonitor
                     Layout.preferredHeight: 36
                     Layout.preferredWidth: monLabel.implicitWidth + 28
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     radius: Theme.radiusLarge
                     border.width: 1
-                    border.color: Theme.outlineVariant
+                    border.color: Theme.isHud ? Theme.hudRim : Theme.outlineVariant
+
+                    HudBrackets {
+                        anchors.fill: parent
+                        bracketColor: Theme.primary
+                        bracketOpacity: 0.45
+                        bracketSize: 6
+                    }
 
                     Text {
                         id: monLabel

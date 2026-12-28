@@ -218,7 +218,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-right"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -229,7 +229,7 @@ PanelWindow {
             ConcaveCorner {
                 position: "top-left"
                 size: Theme.concaveRadius
-                color: Theme.surface
+                color: Theme.surfacePopout
                 borderWidth: Theme.popoutBorderWidth
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
@@ -251,10 +251,16 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     height: appWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
-                    color: Theme.surface
+                    color: Theme.surfacePopout
                     border.width: appWin.notchMode ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
+                }
+
+                HudGrid {
+                    anchors.fill: parent
+                    cellSize: 20
+                    showCrosshairs: true
                 }
 
                 Shape {
@@ -304,8 +310,11 @@ PanelWindow {
                     anchors.fill: parent
                     showTopCorners: appWin.notchMode
                     bracketColor: Theme.primary
-                    bracketOpacity: 0.45
+                    accentCornerColor: Theme.hudAmber
+                    accentTopLeft: appWin.notchMode
+                    bracketOpacity: 0.48
                     bracketSize: 9
+                    showEdgeTicks: true
                     tagText: "CFG // UI"
                 }
 
@@ -331,7 +340,15 @@ PanelWindow {
                     }
 
                     // Cabecera
+                    HudSectionHeader {
+                        visible: Theme.isHud
+                        prefix: "SYS //"
+                        title: "APARIENCIA"
+                        statusText: "HUD"
+                    }
+
                     RowLayout {
+                        visible: !Theme.isHud
                         Layout.fillWidth: true
                         spacing: 8
 
@@ -360,7 +377,7 @@ PanelWindow {
                             Text {
                                 id: modePillTxt
                                 anchors.centerIn: parent
-                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHud ? "HUD" : (Theme.isDark ? "Oscuro" : "Claro")))
+                                text: Theme.isRetro ? "RETRO" : (Theme.isHud ? "HUD" : (Theme.isDark ? "Oscuro" : "Claro"))
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
@@ -377,11 +394,10 @@ PanelWindow {
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Cyber Osc.", span: 1 },
-                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Cyber Cla.", span: 1 },
-                                { id: "hud",         mode: "hud",         glyph: "◈", label: "HUD",        span: 2 },
-                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive CRT",  span: 1 },
-                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage LCD",   span: 1 }
+                                { id: "qs-dark",  mode: "dark",  glyph: "󰖔", label: "Cyber Osc.", span: 1 },
+                                { id: "qs-light", mode: "light", glyph: "󰖨", label: "Cyber Cla.", span: 1 },
+                                { id: "hud",      mode: "hud",   glyph: "◈", label: "HUD",        span: 1 },
+                                { id: "retro",    mode: "retro", glyph: "󰌽", label: "Retro",      span: 1 }
                             ]
 
                             delegate: Rectangle {

@@ -214,7 +214,7 @@ current_theme() {
     [ -L "$ACTIVE_LINK" ] || return 1
     local resolved
     resolved="$(basename "$(readlink "$ACTIVE_LINK")")"
-    [ -n "$resolved" ] && [ -d "$THEMES_DIR/$resolved" ] || return 1
+    [ -n "$resolved" ] && [ -r "$THEMES_DIR/$resolved/theme.env" ] && [ -r "$THEMES_DIR/$resolved/theme.lua" ] || return 1
     printf '%s\n' "$resolved"
 }
 
