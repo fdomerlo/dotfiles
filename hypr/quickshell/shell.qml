@@ -753,7 +753,7 @@ ShellRoot {
             "[ -n \"$td\" ] && [ -d \"$td\" ] || td=\"$HOME/.config/hypr/themes\"; " +
             "q=''; if [ -r \"$td/$t/theme.env\" ]; then " +
             "q=$(sed -n \"s/^[[:space:]]*QS_THEME=[[:space:]]*//p\" \"$td/$t/theme.env\" 2>/dev/null | head -n1 | tr -d \"\\\"' \\t\\r\"); fi; " +
-            "case \"${q:-$t}\" in retro-light|sage*) m=retro-light ;; retro-dark|olive*) m=retro-dark ;; *light*) m=light ;; *) m=dark ;; esac; " +
+            "case \"${q:-$t}\" in init-light|hud-light*) m=init-light ;; init-dark|hud-dark*|init|hud) m=init-dark ;; retro-light|sage*) m=retro-light ;; retro-dark|olive*) m=retro-dark ;; *light*) m=light ;; *) m=dark ;; esac; " +
             "printf '%s|%s\\n' \"$m\" \"$t\""
         ]
         running: true

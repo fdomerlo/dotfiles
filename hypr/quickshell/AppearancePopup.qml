@@ -398,7 +398,7 @@ PanelWindow {
                             Text {
                                 id: modePillTxt
                                 anchors.centerIn: parent
-                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHud ? "INIT // HUD" : (Theme.isDark ? "Oscuro" : "Claro")))
+                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHudLight ? "INIT // LIGHT" : (Theme.isHudDark ? "INIT // DARK" : (Theme.isDark ? "Oscuro" : "Claro"))))
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
@@ -406,7 +406,7 @@ PanelWindow {
                         }
                     }
 
-                    // Selector rápido Quickshell (Cyber + Retro LCD)
+                    // Selector rápido Quickshell (Cyber + INIT // HUD + Retro LCD)
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 2
@@ -415,10 +415,12 @@ PanelWindow {
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Oscuro" },
-                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Claro" },
-                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive" },
-                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage" }
+                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Cyber Osc." },
+                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Cyber Cla." },
+                                { id: "init-dark",   mode: "init-dark",   glyph: "◈", label: "INIT Osc." },
+                                { id: "init-light",  mode: "init-light",  glyph: "◇", label: "INIT Cla." },
+                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive CRT" },
+                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage LCD" }
                             ]
 
                             delegate: Rectangle {

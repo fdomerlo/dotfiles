@@ -12,10 +12,16 @@ sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack
-  dual seleccionable por tema (`hypr/themes/*/theme.env`):
-  - **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (`init-dark`, `init-light`, con `hyprbars` y widgets laterales GTK4).
-  - **Quickshell 0.3.2** (`qs-dark`, `qs-light`; requiere `quickshell`, `qt6-wayland` y `qml6-module-qtquick-shapes`, sin `hyprbars` ni widgets laterales; escala vía `Theme.fontScale` / `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`).
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre
+  **Quickshell 0.3.2** como stack de escritorio (`quickshell`, `qt6-wayland` y
+  `qml6-module-qtquick-shapes`, sin `hyprbars`), con 3 familias de temas en
+  `hypr/quickshell/Theme.qml` y `hypr/themes/*/theme.env`:
+  - **Cyber-Teal M3** (`qs-dark`, `qs-light`).
+  - **INIT // HUD** (`init-dark`, `init-light`).
+  - **Retro LCD** (`retro-dark` Olive Phosphor, `retro-light` Sage LCD).
+  La escala tipográfica se ajusta vía `Theme.fontScale` /
+  `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`.
+  **Fuzzel** permanece como utilidad `dmenu` ligera para scripts CLI puntuales.
   **GNOME estándar** queda como fallback en GDM, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
@@ -61,7 +67,7 @@ idempotencia.
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
 │   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (Testing main; incluye quickshell, qt6-wayland y qml6-module-qtquick-shapes)
-│   ├── apt-hyprland.txt      # Utilidades del escritorio (waybar, rofi, fuzzel, swaync, swayosd, kitty)
+│   ├── apt-hyprland.txt      # Utilidades del escritorio (fuzzel, kitty, herramientas Wayland)
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
@@ -79,8 +85,8 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
-│                             # rofi/, waybar/, kitty/, fuzzel/,
-│                             # swaync/, swayosd/, themes/
+│                             # kitty/, fuzzel/, lockscreens/, themes/
+│                             # (artefactos Waybar/Rofi/SwayNC/SwayOSD pendientes de poda)
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
@@ -97,9 +103,6 @@ idempotencia.
    portables entre estaciones y suman mantenimiento.
 4. **Paquetes APT siempre en `packages/*.txt`**, nunca hardcodeados en un script
    (salvo casos dinámicos ya existentes, como Chrome o Neovim).
-
-
-
 5. **Instaladores remotos** (OpenCode, Antigravity, Zed, etc.) se ejecutan con
    `run_with_zshrc_guard` para que no ensucien `shell/zshrc`.
 6. **No tocar** claves SSH, `gh auth`, `chsh`, linger ni
@@ -108,17 +111,18 @@ idempotencia.
    `~/.config/opencode/auth.json`, `~/.pi/agent/auth.json`, credenciales de
    `~/.gemini/`, `.env*`.
 8. **Configs locales por máquina** van fuera de Git (`hypr/conf/local.lua`,
-   `hypr/conf/webapps.lua`, `waybar/local.jsonc`,
+   `hypr/conf/webapps.lua`, `~/.config/quickshell/local.json`,
    `~/.config/git/local.gitconfig`).
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
    servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
-10. **Paridad dual de stacks (`Waybar+Rofi+Fuzzel` y `Quickshell`):** toda
-    actualización, nueva funcionalidad, menú o ajuste a nivel de sistema debe
-    aplicarse en **ambos stacks** (`hypr/scripts/rofi-*.sh` / `waybar` / `fuzzel`
-    y `hypr/quickshell/*.qml`), salvo que sea exclusiva de uno en particular.
-    Cuando sea posible, compartir la lógica de backend en `hypr/scripts/*.sh`
-    como fuente única de verdad.
+10. **Quickshell como stack único del escritorio:** toda nueva interfaz, menú,
+    widget, notificación, OSD o tema se desarrolla en `hypr/quickshell/`
+    consumiendo los tokens de `Theme.qml` (y sincronizando `kitty`, `fuzzel`,
+    `hyprlock`, `editorial.colors.conf` y TUIs vía `hypr/scripts/theme-switch.sh`).
+    No introducir nuevas dependencias ni cambios de paridad en el stack legado
+    (`waybar`, `rofi`, `swaync`, `swayosd`, `hyprbars`, `desktop-widgets-gtk.py`).
+    La lógica de sistema compartida sigue viviendo en `hypr/scripts/*.sh`.
 
 ## Flujos típicos
 
@@ -135,14 +139,15 @@ idempotencia.
   `make hyprland` o `make refresh`.
 - Lógica compartida: `scripts/lib/` o `shell/devctl`.
 
-### Cambiar un atajo o el menú
+### Cambiar un atajo, panel o tema
 - Atajos: `hypr/conf/keybinds.lua` (usar `mod = "SUPER"` y API `hl.bind` / `hl.dsp.*`).
-- Wrappers del escritorio (`hypr/scripts/lib-desktop.sh` y `ui-stack-sync.sh`):
-  `launcher-toggle.sh`, `dashboard-toggle.sh`, `overview-toggle.sh`,
-  `appearance-toggle.sh`, `notifications-toggle.sh`, `clipboard.sh`, `powermenu.sh`, `osd.sh`.
-- Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
-  `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
-- Después: `make refresh` (re-enlaza y recarga Hyprland y el stack UI activo: Waybar o Quickshell).
+- Shell y popups (Quickshell): `hypr/quickshell/*.qml` (`shell.qml`, `Theme.qml`,
+  `BarWindow.qml`, `DashboardPopup.qml`, `AppearancePopup.qml`,
+  `NotificationCenter.qml`, `OsdWindow.qml`, `DesktopWidgetsWindow.qml`, etc.).
+- Wrappers de control (`hypr/scripts/`): `launcher-toggle.sh`, `dashboard-toggle.sh`,
+  `overview-toggle.sh`, `appearance-toggle.sh`, `notifications-toggle.sh`,
+  `clipboard.sh`, `powermenu.sh`, `osd.sh`, `theme-switch.sh`.
+- Después: `make refresh` (re-enlaza y recarga Hyprland y Quickshell).
 
 ### Agregar una guía de ayuda
 - Crear `docs/manuales/<tema>.md` (minúsculas, sin prefijo `MANUAL-`).

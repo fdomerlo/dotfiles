@@ -114,7 +114,9 @@ Rectangle {
     implicitHeight: contentCol.implicitHeight + 22
     radius: Theme.radiusMedium
     color: (Theme.isHud && isCritical)
-        ? ((cardMouse.containsMouse || keyboardSelected) ? "#3a0c18" : "#2a0912")
+        ? ((cardMouse.containsMouse || keyboardSelected)
+            ? Qt.tint(Theme.errorContainer, Qt.alpha(Theme.error, 0.16))
+            : Theme.errorContainer)
         : ((cardMouse.containsMouse || keyboardSelected) ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
     border.width: (Theme.isHud && isCritical) ? 1 : (keyboardSelected ? 1 : 0)
     border.color: isCritical ? Theme.error : (Theme.isHud ? Theme.hudAmber : Theme.primary)
