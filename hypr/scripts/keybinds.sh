@@ -53,6 +53,10 @@ keyname() {
         mouse:274)          printf 'Click Medio' ;;
         mouse_down)         printf 'Rueda ↓' ;;
         mouse_up)           printf 'Rueda ↑' ;;
+        Caps_Lock)          printf 'Bloq Mayús' ;;
+        Num_Lock)           printf 'Bloq Num' ;;
+        "switch:on:Lid Switch")  printf 'Cerrar tapa' ;;
+        "switch:off:Lid Switch") printf 'Abrir tapa' ;;
         XF86AudioRaiseVolume) printf 'Volumen +' ;;
         XF86AudioLowerVolume) printf 'Volumen -' ;;
         XF86AudioMute)      printf 'Mute' ;;
@@ -83,13 +87,165 @@ format_binds() {
     hyprctl binds -j 2>/dev/null | jq -r '
         .[]
         | select(.key != "")
-        | [ (.modmask | tostring), .key, (.dispatcher // ""), (.arg // "") ]
+        | [ (.modmask | tostring), .key, (.dispatcher // ""), (.arg // ""), (.description // "") ]
         | @tsv
     '
 }
 
+describe_dir() {
+    case "$1" in
+        l|left)  printf 'izquierda' ;;
+        r|right) printf 'derecha' ;;
+        u|up)    printf 'arriba' ;;
+        d|down)  printf 'abajo' ;;
+        *)       printf '%s' "$1" ;;
+    esac
+}
+
+describe_action() {
+    local combo="$1" dispatcher="$2" arg="$3" desc="$4"
+    local d="${dispatcher,,}" a="$arg"
+
+    # Si Hyprland ya provee una descripción explícita, respetarla.
+    if [ -n "$desc" ]; then
+        printf '%s' "$desc"
+        return 0
+    fi
+
+    # 1. Scripts y comandos conocidos (cuando dispatcher es exec/execr/etc. o el arg contiene la ruta)
+    case "$a" in
+        *"launcher-toggle.sh dev"*)     printf 'Lanzador · pestaña Dev & IA'; return 0 ;;
+        *"launcher-toggle.sh"*)         printf 'Lanzador de aplicaciones'; return 0 ;;
+        *"dashboard-toggle.sh"*)        printf 'Dashboard / Centro Unificado'; return 0 ;;
+        *"overview-toggle.sh"*)         printf 'Overview de ventanas y workspaces'; return 0 ;;
+        *"appearance-toggle.sh"*)       printf 'Apariencia (tema, barra, wallpaper)'; return 0 ;;
+        *"notifications-toggle.sh dnd"*) printf 'Alternar No Molestar (DND)'; return 0 ;;
+        *"notifications-toggle.sh"*)    printf 'Centro de notificaciones'; return 0 ;;
+        *"nightlight-toggle.sh"*)       printf 'Alternar luz nocturna (4000K)'; return 0 ;;
+        *"wallpaper.sh --next"*)        printf 'Siguiente wallpaper'; return 0 ;;
+        *"wallpaper.sh"*)               printf 'Cambiar wallpaper'; return 0 ;;
+        *"file-search.sh"*)             printf 'Buscar archivos en HOME'; return 0 ;;
+        *"color-picker.sh"*)            printf 'Selector de color (Hex)'; return 0 ;;
+        *"ocr-region.sh"*)              printf 'OCR de región (copiar texto)'; return 0 ;;
+        *"t3-quick-menu --open"*)       printf 't3 · Abrir TUI de tareas y timers'; return 0 ;;
+        *"t3-quick-menu --note"*)       printf 't3 · Nota rápida en INBOX'; return 0 ;;
+        *"t3-quick-menu"*)              printf 't3 · Menú rápido (agenda/timer)'; return 0 ;;
+        *"ai.sh open-antigravity"*)     printf 'IA · Abrir Antigravity'; return 0 ;;
+        *"ai.sh open"*)                 printf 'IA · Abrir OpenCode'; return 0 ;;
+        *"ai.sh explain"*)              printf 'IA · Explicar texto o portapapeles'; return 0 ;;
+        *"ai.sh"*)                      printf 'IA · Asistente OpenCode'; return 0 ;;
+        *"keybinds.sh"*)                printf 'Cheatsheet de atajos activos'; return 0 ;;
+        *"powermenu.sh"*)               printf 'Menú de energía y sesión'; return 0 ;;
+        *"clipboard.sh"*)               printf 'Historial del portapapeles'; return 0 ;;
+        *"scratchpad.sh"*)              printf 'Terminal flotante (Scratchpad)'; return 0 ;;
+        *"screenshot-region.sh --raw"*) printf 'Captura de región al portapapeles'; return 0 ;;
+        *"screenshot-region.sh"*)       printf 'Captura de región (Swappy)'; return 0 ;;
+        *"screenshot-full.sh"*)         printf 'Captura de pantalla completa'; return 0 ;;
+        *"screen-record.sh --region"*)  printf 'Grabar región de pantalla'; return 0 ;;
+        *"screen-record.sh"*)           printf 'Grabar pantalla (iniciar/detener)'; return 0 ;;
+        *"workspace-cycle.sh next --move"*) printf 'Mover ventana al siguiente workspace'; return 0 ;;
+        *"workspace-cycle.sh prev --move"*) printf 'Mover ventana al workspace anterior'; return 0 ;;
+        *"workspace-cycle.sh next"*)    printf 'Ir al siguiente workspace'; return 0 ;;
+        *"workspace-cycle.sh prev"*)    printf 'Ir al workspace anterior'; return 0 ;;
+        *"osd.sh volume raise"*)        printf 'Subir volumen'; return 0 ;;
+        *"osd.sh volume lower"*)        printf 'Bajar volumen'; return 0 ;;
+        *"osd.sh volume mute"*)         printf 'Silenciar audio'; return 0 ;;
+        *"osd.sh mic mute"*)            printf 'Silenciar micrófono'; return 0 ;;
+        *"osd.sh brightness raise"*)    printf 'Subir brillo'; return 0 ;;
+        *"osd.sh brightness lower"*)    printf 'Bajar brillo'; return 0 ;;
+        *"osd.sh lock caps"*)           printf 'Indicador OSD de Bloq Mayús'; return 0 ;;
+        *"osd.sh lock num"*)            printf 'Indicador OSD de Bloq Num'; return 0 ;;
+        *"browser.sh"*)                 printf 'Navegador web'; return 0 ;;
+        *"quick-editor.sh"*)            printf 'Editor rápido de notas (micro)'; return 0 ;;
+        *"editor.sh"*)                  printf 'Editor principal (Zed)'; return 0 ;;
+        *"tmux new-session"*)           printf 'Terminal Kitty con tmux'; return 0 ;;
+        *"--class=yazi"*)               printf 'Gestor de archivos (yazi)'; return 0 ;;
+        nautilus)                       printf 'Archivos gráficos (Nautilus)'; return 0 ;;
+        kitty)                          printf 'Terminal (Kitty)'; return 0 ;;
+        gnome-calculator)               printf 'Calculadora'; return 0 ;;
+        *"hyprlock --grace 0"*)         printf 'Bloquear pantalla de inmediato'; return 0 ;;
+        *"hyprlock"*)                   printf 'Bloquear pantalla (Hyprlock)'; return 0 ;;
+        *"hyprctl kill"*)               printf 'Forzar cierre de ventana (kill)'; return 0 ;;
+        *"playerctl play-pause"*)       printf 'Multimedia · Reproducir / Pausar'; return 0 ;;
+        *"playerctl next"*)             printf 'Multimedia · Pista siguiente'; return 0 ;;
+        *"playerctl previous"*)         printf 'Multimedia · Pista anterior'; return 0 ;;
+        *"playerctl stop"*)             printf 'Multimedia · Detener'; return 0 ;;
+        *"special:magic"*)              printf 'Enviar ventana al Scratchpad'; return 0 ;;
+    esac
+
+    # 2. Dispatchers nativos de Hyprland
+    case "$d" in
+        killactive)            printf 'Cerrar ventana activa'; return 0 ;;
+        exit)                  printf 'Cerrar sesión de Hyprland'; return 0 ;;
+        forcerendererreload|reloadconfig) printf 'Recargar configuración de Hyprland'; return 0 ;;
+        togglefloating)        printf 'Alternar ventana flotante'; return 0 ;;
+        movewindow)
+            case "$a" in
+                "") printf 'Arrastrar ventana con el mouse'; return 0 ;;
+                *)  printf 'Mover ventana (%s)' "$(describe_dir "$a")"; return 0 ;;
+            esac ;;
+        resizewindow)          printf 'Redimensionar ventana con el mouse'; return 0 ;;
+        resizeactive)          printf 'Redimensionar ventana (%s)' "$a"; return 0 ;;
+        movefocus)             printf 'Enfocar ventana (%s)' "$(describe_dir "$a")"; return 0 ;;
+        cyclenext)
+            if [[ "$a" == *"prev"* ]]; then
+                printf 'Cambiar a ventana anterior'
+            else
+                printf 'Cambiar a siguiente ventana'
+            fi
+            return 0 ;;
+        focuscurrentorlast)    printf 'Alternar con la ventana anterior'; return 0 ;;
+        togglegroup)           printf 'Agrupar / desagrupar ventana (tabs)'; return 0 ;;
+        changegroupactive)
+            if [[ "$a" == "b" || "$a" == "prev" ]]; then
+                printf 'Pestaña anterior del grupo'
+            else
+                printf 'Siguiente pestaña del grupo'
+            fi
+            return 0 ;;
+        moveintogroup)         printf 'Meter ventana en grupo (%s)' "$(describe_dir "$a")"; return 0 ;;
+        moveoutofgroup)        printf 'Sacar ventana del grupo'; return 0 ;;
+        fullscreen)
+            if [[ "$a" == "1" ]]; then
+                printf 'Maximizar ventana'
+            else
+                printf 'Pantalla completa'
+            fi
+            return 0 ;;
+        fullscreenstate)       printf 'Pantalla completa / maximizar'; return 0 ;;
+        workspace)             printf 'Ir al workspace %s' "$a"; return 0 ;;
+        movetoworkspacesilent) printf 'Mover ventana al workspace %s (sin seguir)' "$a"; return 0 ;;
+        movetoworkspace)       printf 'Mover ventana al workspace %s' "$a"; return 0 ;;
+        dpms)
+            if [[ "$a" == *"on"* || "$a" == *"enable"* ]]; then
+                printf 'Encender pantalla (DPMS)'
+            else
+                printf 'Apagar pantalla (DPMS)'
+            fi
+            return 0 ;;
+    esac
+
+    # 3. Callbacks Lua sin descripción (p. ej. toggle_float_centered en keybinds.lua)
+    case "$combo" in
+        "Super+S"|"Super+Shift+Espacio") printf 'Alternar ventana flotante centrada'; return 0 ;;
+    esac
+
+    # 4. Fallback legible para atajos locales / webapps
+    if [ -n "$a" ]; then
+        local base
+        base="$(printf '%s' "$a" | sed -E 's|^.*/([^/[:space:]]+).*|\1|')"
+        if [[ "$a" == */* && -n "$base" ]]; then
+            printf '%s' "$base"
+        else
+            printf '%s' "$a"
+        fi
+    else
+        printf '%s' "$dispatcher"
+    fi
+}
+
 generate_tsv() {
-    while IFS=$'\t' read -r modmask key dispatcher arg; do
+    while IFS=$'\t' read -r modmask key dispatcher arg desc; do
         [ -n "$key" ] || continue
         combo="$(mods "$modmask")"
         # Un toque de Super se muestra como "Super", sin repetir la tecla física.
@@ -103,8 +259,7 @@ generate_tsv() {
                 combo="$name"
             fi
         fi
-        action="$dispatcher"
-        [ -n "$arg" ] && action="$action $arg"
+        action="$(describe_action "$combo" "$dispatcher" "$arg" "$desc")"
         printf '%s\t%s\n' "$combo" "$action"
     done < <(format_binds) | sort -u -f
 }
