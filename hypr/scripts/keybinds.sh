@@ -79,6 +79,7 @@ keyname() {
         KP_Up)              printf 'Numpad 8' ;;
         KP_Prior)           printf 'Numpad 9' ;;
         KP_Insert)          printf 'Numpad 0' ;;
+        [a-z])              printf '%s' "${1^^}" ;;
         *)                  printf '%s' "$1" ;;
     esac
 }
@@ -225,13 +226,140 @@ describe_action() {
             return 0 ;;
     esac
 
-    # 3. Callbacks Lua sin descripción (p. ej. toggle_float_centered en keybinds.lua)
+    # 3. Mapa completo de atajos definidos en hypr/conf/keybinds.lua.
+    #    En Hyprland 0.57 (hyprland.lua), hl.bind registra callbacks Lua cuyo
+    #    `arg` en `hyprctl binds -j` es un ID numérico (p. ej. 160).
     case "$combo" in
+        # Aplicaciones principales y lanzadores
+        "Super+Enter")              printf 'Terminal (Kitty)'; return 0 ;;
+        "Super+Shift+Enter")        printf 'Terminal Kitty con tmux'; return 0 ;;
+        "Super")                    printf 'Lanzador de aplicaciones'; return 0 ;;
+        "Super+D"|"Super+Espacio")  printf 'Lanzador de aplicaciones'; return 0 ;;
+        "Super+I")                  printf 'Dashboard / Centro Unificado'; return 0 ;;
+        "Super+A")                  printf 'Overview de ventanas y workspaces'; return 0 ;;
+        "Super+Shift+F")            printf 'Archivos gráficos (Nautilus)'; return 0 ;;
+        "Super+Y")                  printf 'Gestor de archivos (yazi)'; return 0 ;;
+        "Super+B"|"Super+Shift+B")  printf 'Navegador web'; return 0 ;;
+        "Super+C")                  printf 'Editor principal (Zed)'; return 0 ;;
+        "Super+E")                  printf 'Editor rápido de notas (micro)'; return 0 ;;
+        "Super+W")                  printf 'Siguiente wallpaper'; return 0 ;;
+
+        # Búsqueda y acciones rápidas
+        "Super+Shift+C")            printf 'Calculadora (GNOME Calculator)'; return 0 ;;
+        "Super+Ctrl+F")             printf 'Buscar archivos en HOME'; return 0 ;;
+        "Super+Shift+P")            printf 'Selector de color (Hex)'; return 0 ;;
+        "Super+Ctrl+O")             printf 'OCR de región (copiar texto)'; return 0 ;;
+        "Super+T")                  printf 't3 · Menú rápido (agenda/timer)'; return 0 ;;
+        "Super+Ctrl+T")             printf 't3 · Abrir TUI de tareas y timers'; return 0 ;;
+        "Super+Alt+N")              printf 't3 · Nota rápida en INBOX'; return 0 ;;
+
+        # IA integrada
+        "Super+Shift+A")            printf 'IA · Pestaña Dev & IA'; return 0 ;;
+        "Super+Shift+I")            printf 'IA · Abrir OpenCode'; return 0 ;;
+        "Super+Ctrl+I")             printf 'IA · Explicar texto o portapapeles'; return 0 ;;
+
+        # Apariencia y descubrimiento
+        "Super+Shift+T"|"Super+Alt+T") printf 'Apariencia (tema, barra, wallpaper)'; return 0 ;;
+        "Super+F1")                 printf 'Cheatsheet de atajos activos'; return 0 ;;
+
+        # Gestión de ventanas y sesión
+        "Super+Q")                  printf 'Cerrar ventana activa'; return 0 ;;
+        "Super+Ctrl+Q")             printf 'Forzar cierre de ventana (kill)'; return 0 ;;
+        "Super+F")                  printf 'Pantalla completa'; return 0 ;;
+        "Super+M")                  printf 'Maximizar ventana'; return 0 ;;
         "Super+S"|"Super+Shift+Espacio") printf 'Alternar ventana flotante centrada'; return 0 ;;
+        "Super+L")                  printf 'Bloquear pantalla (Hyprlock)'; return 0 ;;
+        "Super+X")                  printf 'Menú de energía y sesión'; return 0 ;;
+        "Super+Esc")                printf 'Recargar configuración de Hyprland'; return 0 ;;
+        "Super+Shift+Q"|"Super+Shift+E") printf 'Cerrar sesión de Hyprland'; return 0 ;;
+        "Super+V"|"Super+Shift+V")  printf 'Historial del portapapeles'; return 0 ;;
+
+        # Cambio de ventanas y Scratchpad
+        "Alt+Tab")                  printf 'Cambiar a siguiente ventana'; return 0 ;;
+        "Alt+Shift+Tab")            printf 'Cambiar a ventana anterior'; return 0 ;;
+        "Super+Ctrl+Tab")           printf 'Alternar con la ventana anterior'; return 0 ;;
+        "Super+Shift+S")            printf 'Terminal flotante (Scratchpad)'; return 0 ;;
+        "Super+Ctrl+S")             printf 'Enviar ventana al Scratchpad'; return 0 ;;
+
+        # Grupos de ventanas (tabs)
+        "Super+G")                  printf 'Agrupar / desagrupar ventana (tabs)'; return 0 ;;
+        "Super+Alt+Tab")            printf 'Siguiente pestaña del grupo'; return 0 ;;
+        "Super+Alt+Shift+Tab")      printf 'Pestaña anterior del grupo'; return 0 ;;
+        "Super+Ctrl+G")             printf 'Meter ventana en grupo (izquierda)'; return 0 ;;
+        "Super+Shift+G")            printf 'Sacar ventana del grupo'; return 0 ;;
+
+        # Notificaciones y luz nocturna
+        "Super+N")                  printf 'Centro de notificaciones'; return 0 ;;
+        "Super+Shift+N")            printf 'Alternar No Molestar (DND)'; return 0 ;;
+        "Super+Ctrl+N")             printf 'Alternar luz nocturna (4000K)'; return 0 ;;
+
+        # Capturas y grabación
+        "Print")                    printf 'Captura de región (Swappy)'; return 0 ;;
+        "Ctrl+Print")               printf 'Captura de región al portapapeles'; return 0 ;;
+        "Shift+Print")              printf 'Captura de pantalla completa'; return 0 ;;
+        "Super+Shift+R")            printf 'Grabar pantalla (iniciar/detener)'; return 0 ;;
+
+        # Workspaces (fila numérica y numpad)
+        "Super+"[1-9])              printf 'Ir al workspace %s' "${combo#Super+}"; return 0 ;;
+        "Super+0")                  printf 'Ir al workspace 10'; return 0 ;;
+        "Super+Numpad "[1-9])       printf 'Ir al workspace %s' "${combo#Super+Numpad }"; return 0 ;;
+        "Super+Numpad 0")           printf 'Ir al workspace 10'; return 0 ;;
+        "Super+Shift+"[1-9])        printf 'Mover ventana al workspace %s' "${combo#Super+Shift+}"; return 0 ;;
+        "Super+Shift+0")            printf 'Mover ventana al workspace 10'; return 0 ;;
+        "Super+Shift+Numpad "[1-9]) printf 'Mover ventana al workspace %s' "${combo#Super+Shift+Numpad }"; return 0 ;;
+        "Super+Shift+Numpad 0")     printf 'Mover ventana al workspace 10'; return 0 ;;
+
+        # Ciclo de workspaces
+        "Super+Tab"|"Super+Av.Pág") printf 'Ir al siguiente workspace'; return 0 ;;
+        "Super+Shift+Tab"|"Super+Re.Pág") printf 'Ir al workspace anterior'; return 0 ;;
+        "Super+Shift+Av.Pág")       printf 'Mover ventana al siguiente workspace'; return 0 ;;
+        "Super+Shift+Re.Pág")       printf 'Mover ventana al workspace anterior'; return 0 ;;
+
+        # Foco de ventanas (flechas y vim-keys)
+        "Super+←"|"Super+H")        printf 'Enfocar ventana (izquierda)'; return 0 ;;
+        "Super+→")                  printf 'Enfocar ventana (derecha)'; return 0 ;;
+        "Super+↑"|"Super+K")        printf 'Enfocar ventana (arriba)'; return 0 ;;
+        "Super+↓"|"Super+J")        printf 'Enfocar ventana (abajo)'; return 0 ;;
+
+        # Mover ventanas
+        "Super+Shift+←")            printf 'Mover ventana (izquierda)'; return 0 ;;
+        "Super+Shift+→")            printf 'Mover ventana (derecha)'; return 0 ;;
+        "Super+Shift+↑")            printf 'Mover ventana (arriba)'; return 0 ;;
+        "Super+Shift+↓")            printf 'Mover ventana (abajo)'; return 0 ;;
+
+        # Redimensionar ventanas
+        "Super+Ctrl+←")             printf 'Redimensionar ventana (-40 px ancho)'; return 0 ;;
+        "Super+Ctrl+→")             printf 'Redimensionar ventana (+40 px ancho)'; return 0 ;;
+        "Super+Ctrl+↑")             printf 'Redimensionar ventana (-40 px alto)'; return 0 ;;
+        "Super+Ctrl+↓")             printf 'Redimensionar ventana (+40 px alto)'; return 0 ;;
+
+        # Mouse
+        "Super+Click Izq.")         printf 'Arrastrar ventana con el mouse'; return 0 ;;
+        "Super+Click Der.")         printf 'Redimensionar ventana con el mouse'; return 0 ;;
+
+        # Audio, brillo, multimedia e indicadores
+        "Volumen +")                printf 'Subir volumen'; return 0 ;;
+        "Volumen -")                printf 'Bajar volumen'; return 0 ;;
+        "Mute")                     printf 'Silenciar audio'; return 0 ;;
+        "Mic mute")                 printf 'Silenciar micrófono'; return 0 ;;
+        "Brillo +")                 printf 'Subir brillo'; return 0 ;;
+        "Brillo -")                 printf 'Bajar brillo'; return 0 ;;
+        "Play/Pausa")               printf 'Multimedia · Reproducir / Pausar'; return 0 ;;
+        "Siguiente")                printf 'Multimedia · Pista siguiente'; return 0 ;;
+        "Anterior")                 printf 'Multimedia · Pista anterior'; return 0 ;;
+        "Stop")                     printf 'Multimedia · Detener'; return 0 ;;
+        "Bloq Mayús")               printf 'Indicador OSD de Bloq Mayús'; return 0 ;;
+        "Bloq Num")                 printf 'Indicador OSD de Bloq Num'; return 0 ;;
+
+        # Tapa de notebook
+        "Cerrar tapa")              printf 'Bloquear pantalla al cerrar tapa'; return 0 ;;
+        "Abrir tapa")               printf 'Encender pantalla al abrir tapa'; return 0 ;;
     esac
 
-    # 4. Fallback legible para atajos locales / webapps
-    if [ -n "$a" ]; then
+    # 4. Fallback legible para atajos locales / webapps (evita exponer IDs numéricos Lua)
+    if [[ "$a" =~ ^[0-9]+$ ]]; then
+        printf 'Acción personalizada'
+    elif [ -n "$a" ]; then
         local base
         base="$(printf '%s' "$a" | sed -E 's|^.*/([^/[:space:]]+).*|\1|')"
         if [[ "$a" == */* && -n "$base" ]]; then
