@@ -11,15 +11,13 @@ PanelWindow {
 
     required property bool panelOpen
     property int barHeight: 40
-    property bool notchMode: false
-    property string barStyle: "bar"
+    property bool notchMode: true
     property string activeThemeName: ""
     property var barHitTester: null
     property bool desktopWidgetsVisible: true
 
     signal closeRequested()
     signal desktopWidgetsToggled()
-    signal barStyleSelected(string style)
     signal barMenuHovered(var scr, string target)
     signal barMenuClicked(var scr, string target, int button)
     signal barWorkspaceClicked(int wsId)
@@ -627,98 +625,6 @@ PanelWindow {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: appWin.setLockscreenPreset(modelData.id)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Estilo de barra superior (Barra | Notch | Auto)
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Text {
-                                text: "󰕮"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(13)
-                                color: Theme.primary
-                            }
-
-                            Text {
-                                text: "BARRA SUPERIOR"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(11)
-                                font.weight: Font.Bold
-                                font.letterSpacing: 0.6
-                                color: Theme.fgSubtle
-                                Layout.fillWidth: true
-                            }
-
-                            Rectangle {
-                                Layout.preferredHeight: 22
-                                Layout.preferredWidth: barStylePillTxt.implicitWidth + 14
-                                radius: Theme.radiusFull
-                                color: Theme.surfaceContainer
-
-                                Text {
-                                    id: barStylePillTxt
-                                    anchors.centerIn: parent
-                                    text: (appWin.barStyle === "notch" || appWin.barStyle === "islands")
-                                        ? "Notch"
-                                        : (appWin.barStyle === "auto" ? "Auto" : "Barra")
-                                    font.family: Theme.monoFontFamily
-                                    font.pixelSize: Theme.fs(11)
-                                    color: Theme.fgSubtle
-                                }
-                            }
-                        }
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Repeater {
-                                model: [
-                                    { id: "bar", label: "Barra" },
-                                    { id: "notch", label: "Notch" },
-                                    { id: "auto", label: "Auto" }
-                                ]
-
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    readonly property bool selected: appWin.barStyle === modelData.id
-                                        || (modelData.id === "notch" && appWin.barStyle === "islands")
-
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 36
-                                    radius: Theme.radiusSmall
-                                    color: selected
-                                        ? Theme.primaryContainer
-                                        : (bsM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                                    border.width: selected ? 1 : 0
-                                    border.color: Qt.alpha(Theme.primary, 0.55)
-                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.label
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fs(12)
-                                        font.weight: selected ? Font.Bold : Font.Medium
-                                        color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
-                                    }
-
-                                    MouseArea {
-                                        id: bsM
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: appWin.barStyleSelected(modelData.id)
                                     }
                                 }
                             }

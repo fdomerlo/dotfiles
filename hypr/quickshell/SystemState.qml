@@ -125,7 +125,7 @@ Item {
     property int barHeight: 42
     property bool showTelemetry: true
     property bool showMedia: true
-    property string barStyle: "bar" // "bar" | "notch" | "auto"
+    property string barStyle: "notch" // Quickshell (qs-*) usa exclusivamente Notch
     property string aiBackend: "opencode" // "opencode" | "agy"
     property string aiAgyModel: "hydrogen"
     property bool showDesktopWidgets: false
@@ -188,10 +188,7 @@ Item {
                 sys.showTelemetry = cfg.showTelemetry;
             if (typeof cfg.showMedia === "boolean")
                 sys.showMedia = cfg.showMedia;
-            if (cfg.barStyle === "notch" || cfg.barStyle === "islands")
-                sys.barStyle = "notch";
-            else if (cfg.barStyle === "bar" || cfg.barStyle === "auto")
-                sys.barStyle = cfg.barStyle;
+            sys.barStyle = "notch";
             if (cfg.aiBackend === "opencode" || cfg.aiBackend === "agy")
                 sys.aiBackend = cfg.aiBackend;
             if (typeof cfg.aiAgyModel === "string" && cfg.aiAgyModel.trim().length > 0)
@@ -221,7 +218,7 @@ Item {
         const home = Quickshell.env("HOME") || "";
         if (!home)
             return;
-        Quickshell.execDetached([home + "/.config/hypr/scripts/smart-gaps-sync.sh", String(mode || "bar")]);
+        Quickshell.execDetached([home + "/.config/hypr/scripts/smart-gaps-sync.sh", String(mode || "notch")]);
     }
 
     function updateLocalConfigKey(key, value) {
@@ -243,16 +240,11 @@ Item {
         updateLocalConfigKey("fontScale", clamped);
     }
 
-    function setBarStyle(mode) {
-        const key = String(mode || "").trim().toLowerCase();
-        let norm = "bar";
-        if (key === "notch" || key === "islands")
-            norm = "notch";
-        else if (key === "auto")
-            norm = "auto";
-        sys.barStyle = norm;
-        updateLocalConfigKey("barStyle", norm);
-        syncSmartGaps(norm);
+    function setBarStyle(_mode) {
+        // Quickshell (qs-*) opera únicamente en modo Notch.
+        sys.barStyle = "notch";
+        updateLocalConfigKey("barStyle", "notch");
+        syncSmartGaps("notch");
     }
 
     function setAiBackend(backend) {

@@ -22,7 +22,6 @@ PanelWindow {
     property bool vmsOpen: false
     required property bool powerOpen
     required property bool notchMode
-    property string barStyle: "bar"
     required property bool popupsVisible
     required property var dashboardScreen
     required property var notifCenterScreen

@@ -1445,15 +1445,8 @@ ShellRoot {
         return tiledCount === 1 || hasMaximized;
     }
 
-    function isScreenNotchBar(scr) {
-        const style = systemState ? systemState.barStyle : "bar";
-        if (style !== "notch" && style !== "islands" && style !== "auto")
-            return false;
-        if (scr && scr.width > 0 && scr.width < 1150)
-            return false;
-        if (style === "notch" || style === "islands")
-            return true;
-        return !isScreenSmartGaps(scr);
+    function isScreenNotchBar(_scr) {
+        return true;
     }
 
     function effectiveBarHeight(scr) {
@@ -2335,7 +2328,6 @@ ShellRoot {
             vmsOpen: root.vmsOpen
             powerOpen: root.powerOpen
             notchMode: root.isScreenNotchBar(modelData)
-            barStyle: systemState.barStyle
             popupsVisible: root.popupsMounted
             dashboardScreen: root.dashboardScreen
             notifCenterScreen: root.notifCenterScreen
@@ -2405,12 +2397,10 @@ ShellRoot {
             panelOpen: root.appearanceOpen
             barHeight: root.effectiveBarHeight(root.appearanceScreen || root.resolveFocusedScreen())
             notchMode: root.isScreenNotchBar(root.appearanceScreen || root.resolveFocusedScreen())
-            barStyle: systemState.barStyle
             activeThemeName: root.activeThemeName
             barHitTester: root.hitTestBar
             desktopWidgetsVisible: systemState.showDesktopWidgets
             onDesktopWidgetsToggled: systemState.toggleDesktopWidgets()
-            onBarStyleSelected: mode => systemState.setBarStyle(mode)
             onCloseRequested: root.closeAppearance()
             onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
             onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
