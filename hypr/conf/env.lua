@@ -6,7 +6,9 @@ local home = os.getenv("HOME") or ""
 local cur_path = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
 
 hl.env("GOPATH", home .. "/.go")
-hl.env("PATH", home .. "/.local/bin:" .. home .. "/.go/bin:" .. home .. "/.opencode/bin:" .. home .. "/.local/share/fnm:" .. cur_path)
+hl.env("RUSTUP_HOME", home .. "/.rustup")
+hl.env("CARGO_HOME", home .. "/.cargo")
+hl.env("PATH", home .. "/.local/bin:" .. home .. "/.go/bin:" .. home .. "/.cargo/bin:" .. home .. "/.opencode/bin:" .. home .. "/.local/share/fnm:" .. cur_path)
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland:GNOME")
 hl.env("XDG_DATA_DIRS", home .. "/.local/share:" .. home .. "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Classic")

@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:$HOME/.cargo/bin:/usr/local/bin:$PATH"
 
 # shellcheck source=scripts/lib/packages.sh
 source "$REPO_DIR/scripts/lib/packages.sh"
@@ -316,7 +316,7 @@ fi
 
 # 8. Herramientas CLI críticas
 echo "Disponibilidad de herramientas clave:"
-for cmd in git gh go uv fnm code zed nvim opencode antigravity agy podman yazi mc lazydocker t3; do
+for cmd in git gh go uv fnm rustup cargo code zed nvim opencode antigravity agy podman yazi mc lazydocker t3; do
     echo -n "  -> $cmd: "
     if command -v "$cmd" &>/dev/null || [ -f "$HOME/.local/bin/$cmd" ]; then
         check_status 0 "Presente"

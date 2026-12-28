@@ -15,10 +15,10 @@ source "$REPO_DIR/scripts/lib/downloads.sh"
 # shellcheck source=scripts/lib/yazi.sh
 source "$REPO_DIR/scripts/lib/yazi.sh"
 
-export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/share/fnm:$HOME/.cargo/bin:$PATH"
 
 echo "================================================================="
-echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, yazi, mc, lazydocker)..."
+echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, rustup, yazi, mc, lazydocker)..."
 echo "================================================================="
 
 if ! command -v gh &> /dev/null; then
@@ -137,6 +137,16 @@ else
         [ -x "$HOME/.local/share/go/bin/gofmt" ] && ln -sf "$HOME/.local/share/go/bin/gofmt" "$HOME/.local/bin/gofmt"
     fi
     echo "✔ go ya está instalado"
+fi
+
+if ! command -v rustup &> /dev/null && [ ! -x "$HOME/.cargo/bin/rustup" ]; then
+    echo "Instalando rustup (Rust toolchain manager)..."
+    export RUSTUP_HOME="$HOME/.rustup"
+    export CARGO_HOME="$HOME/.cargo"
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+    echo "✔ rustup instalado correctamente en ~/.cargo/bin"
+else
+    echo "✔ rustup ya está instalado"
 fi
 
 # t3: CLI/TUI task tracker & time tracker (compilado con CGO_ENABLED=0 si Go está disponible,

@@ -22,7 +22,7 @@ help:
 	@echo "  make power           - Configura política de energía (solo suspensión), deshabilita hibernación y limpia residuos"
 	@echo "  make podman          - Configura Podman en modo Rootless con backend pasta (systemd --user)"
 	@echo "  make shell           - Configura Zsh, Oh My Zsh y enlaza dotfiles (.zshrc, .gitconfig, devctl, btop, yazi, nvim, zathura, lazydocker)"
-	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, go, yazi, lazydocker y sincroniza SSH de GitHub"
+	@echo "  make devtools        - Instala gh, uv, fnm, sdkman, go, rustup, yazi, lazydocker y sincroniza SSH de GitHub"
 	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Tshark, DBeaver, Bruno, Obsidian)"
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
@@ -51,7 +51,7 @@ base-install: host power-auto podman shell devtools tooling devai desktop clean
 	@echo -e "💡 Tip: Para sumar Hyprland luego: make hyprland | Para respaldos: make timeshift"
 
 # Instalación completa con Hyprland + Timeshift
-full-install: host power-auto podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
+full-install: host memory power-auto podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
 	@echo -e "\n✅ Instalación completa finalizada (Hyprland + Timeshift + GNOME fallback). Elige Hyprland en GDM."
 
 # Actualización idempotente (wrapper compatible de devctl update)
@@ -165,7 +165,7 @@ shell:
 
 # 4. Herramientas de Desarrollo y GitHub
 devtools:
-	@echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, yazi)..."
+	@echo "==> Instalando DevManagers (gh, uv, fnm, sdkman, go, rustup, yazi)..."
 	bash scripts/devtools.sh
 	bash scripts/setup_gh.sh
 	bash scripts/setup_git.sh

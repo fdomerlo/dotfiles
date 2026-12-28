@@ -11,6 +11,7 @@ ShellRoot {
     id: root
 
     property bool overviewOpen: false
+    property bool overviewMounted: false
     property string searchQuery: ""
     property int selectedWorkspaceId: -1
     property bool tabNavigated: false
@@ -253,6 +254,15 @@ ShellRoot {
         }
     }
 
+    onOverviewOpenChanged: {
+        if (overviewOpen) {
+            overviewUnmountTimer.stop();
+            overviewMounted = true;
+        } else {
+            overviewUnmountTimer.restart();
+        }
+    }
+
     onClipboardOpenChanged: {
         if (clipboardOpen) {
             clipboardUnmountTimer.stop();
@@ -385,6 +395,16 @@ ShellRoot {
                 root.networkMounted = false;
                 root.networkScreen = null;
             }
+        }
+    }
+
+    Timer {
+        id: overviewUnmountTimer
+        interval: 220
+        repeat: false
+        onTriggered: {
+            if (!root.overviewOpen)
+                root.overviewMounted = false;
         }
     }
 
@@ -1912,6 +1932,65 @@ ShellRoot {
         Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(wsId) + " })");
     }
 
+    function moveWindowToWorkspace(toplevel, wsId) {
+        if (!toplevel || !wsId || wsId <= 0)
+            return;
+        const raw = String(toplevel.address || "");
+        if (!raw)
+            return;
+        const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
+        Hyprland.dispatch("hl.dsp.window.move({ workspace = " + Number(wsId) + ", window = 'address:" + addr + "' })");
+        hyprLayoutTimer.restart();
+    }
+
+    function handleOverviewWindowAction(action, toplevel) {
+        if (!toplevel)
+            return;
+        const raw = String(toplevel.address || "");
+        if (!raw)
+            return;
+        const addr = raw.startsWith("0x") ? raw : ("0x" + raw);
+        const sel = "'address:" + addr + "'";
+        if (action === "close") {
+            Hyprland.dispatch("hl.dsp.window.close({ window = " + sel + " })");
+            hyprLayoutTimer.restart();
+        } else if (action === "float") {
+            Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle', window = " + sel + " })");
+            hyprLayoutTimer.restart();
+        } else if (action === "maximize") {
+            Hyprland.dispatch("hl.dsp.window.fullscreen({ mode = 'maximized', action = 'toggle', window = " + sel + " })");
+            hyprLayoutTimer.restart();
+        } else if (action === "bring") {
+            const curWs = (Hyprland.focusedMonitor && Hyprland.focusedMonitor.activeWorkspace)
+                ? Hyprland.focusedMonitor.activeWorkspace.id
+                : -1;
+            if (curWs > 0) {
+                Hyprland.dispatch("hl.dsp.window.move({ workspace = " + Number(curWs) + ", window = " + sel + " })");
+                hyprLayoutTimer.restart();
+            }
+        } else if (action === "nextMonitor") {
+            const mons = Hyprland.monitors ? Hyprland.monitors.values : [];
+            if (!mons || mons.length < 2)
+                return;
+            const curMonName = (toplevel.workspace && toplevel.workspace.monitor)
+                ? toplevel.workspace.monitor.name
+                : "";
+            let idx = -1;
+            for (let i = 0; i < mons.length; i++) {
+                if (mons[i] && mons[i].name === curMonName) {
+                    idx = i;
+                    break;
+                }
+            }
+            const nextMon = mons[(idx + 1 + mons.length) % mons.length];
+            const destWs = (nextMon && nextMon.activeWorkspace) ? nextMon.activeWorkspace.id : -1;
+            if (destWs > 0) {
+                Hyprland.dispatch("hl.dsp.window.move({ workspace = " + Number(destWs) + ", window = " + sel + " })");
+                hyprLayoutTimer.restart();
+            }
+        }
+    }
+
     IpcHandler {
         target: "theme"
 
@@ -2363,7 +2442,7 @@ ShellRoot {
 
     // Ventanas modales y overlays bajo demanda: se instancian al abrir y se desmontan tras la animación de cierre.
     LazyLoader {
-        active: root.overviewOpen
+        active: root.overviewMounted
 
         Variants {
             model: Quickshell.screens
@@ -2376,6 +2455,7 @@ ShellRoot {
                 selectedWorkspaceId: root.selectedWorkspaceId
                 tabNavigated: root.tabNavigated
                 barHeight: root.effectiveBarHeight(modelData)
+                notchMode: root.isScreenNotchBar(modelData)
                 isFocusedOverviewScreen: (modelData === root.overviewFocusedScreen)
                 onSearchUpdated: text => {
                     root.searchQuery = text;
@@ -2385,6 +2465,8 @@ ShellRoot {
                 onCycleWorkspaceRequested: delta => root.cycleWorkspace(delta)
                 onWindowSelected: toplevel => root.focusWindow(toplevel)
                 onWorkspaceSelected: wsId => root.switchWorkspace(wsId)
+                onWindowActionRequested: (action, toplevel) => root.handleOverviewWindowAction(action, toplevel)
+                onMoveWindowToWorkspaceRequested: (toplevel, wsId) => root.moveWindowToWorkspace(toplevel, wsId)
             }
         }
     }

@@ -9,7 +9,7 @@
 #   shell por defecto (chsh), linger, ni registros de Podman.
 set -euo pipefail
 
-export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$HOME/.local/share/fnm:$HOME/.cargo/bin:/usr/local/bin:$PATH"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -121,7 +121,7 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 2. Managers user-space: gh, uv, fnm, sdkman, go, yazi, lazydocker
+# 2. Managers user-space: gh, uv, fnm, sdkman, go, rustup, yazi, lazydocker
 # ------------------------------------------------------------------------------
 step "Actualizando GitHub CLI (gh user-space)..."
 if [ -x "$HOME/.local/bin/gh" ]; then
@@ -234,6 +234,15 @@ elif command -v go &>/dev/null; then
     ok "Go gestionado fuera de ~/.local/share/go."
 else
     warn "go no instalado (ejecuta 'make devtools')."
+fi
+
+step "Actualizando rustup (Rust)..."
+if command -v rustup &>/dev/null || [ -x "$HOME/.cargo/bin/rustup" ]; then
+    RUSTUP_BIN="$(command -v rustup || echo "$HOME/.cargo/bin/rustup")"
+    "$RUSTUP_BIN" self update || warn "no se pudo auto-actualizar rustup."
+    ok "rustup: $("$RUSTUP_BIN" --version 2>/dev/null | head -n1 || echo presente) (toolchains no se tocan; usá 'rustup update')."
+else
+    warn "rustup no instalado (ejecuta 'make devtools')."
 fi
 
 step "Actualizando Yazi (Terminal File Manager)..."

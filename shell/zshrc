@@ -67,10 +67,13 @@ typeset -U path PATH
 export FNM_DIR="$HOME/.local/share/fnm"
 export SDKMAN_DIR="$HOME/.sdkman"
 export GOPATH="$HOME/.go"
+export RUSTUP_HOME="$HOME/.rustup"
+export CARGO_HOME="$HOME/.cargo"
 
 path=(
   "$HOME/.local/bin"
   "$HOME/.go/bin"
+  "$CARGO_HOME/bin"
   "$HOME/Aplicaciones"
   "$HOME/.opencode/bin"
   "$FNM_DIR"

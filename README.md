@@ -63,7 +63,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con stack dual **Waybar + Rofi 2.0 + SwayNC + SwayOSD** (`init-dark`, `init-light`) y **Quickshell 0.3.2** (`qt6-wayland` + `qml6-module-qtquick-shapes`; `qs-dark`, `qs-light`), además de `fuzzel`, `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, fuentes Debian y cursor `Bibata-Modern-Classic` |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl`, `t3` (tareas y time-tracking) |
-| **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`) |
+| **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`), Rust ([rustup](https://rustup.rs)) |
 | **Navegadores, Editores & IA** | Firefox (Mozilla APT, predeterminado), Google Chrome (soporte PWA), VS Code, Zed, Neovim (`lazy.nvim`), OpenCode CLI con asistente integrado en Hyprland (`Super+Shift+A` / `Super+Shift+I`), Antigravity IDE/CLI, DBeaver, Bruno, Remmina, Tshark, Obsidian, LibreOffice |
 
 ---
@@ -99,7 +99,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `make power` | Configura energía en solo suspensión a RAM, deshabilita hibernación, ajusta el `/swapfile` colchón y limpia residuos previos |
 | `make podman` | Configura Podman rootless con `crun` + `pasta` (systemd de usuario) |
 | `make shell` | Configura Zsh + Oh My Zsh y enlaza los dotfiles de `shell/` (incluye `devctl`) |
-| `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `go`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
+| `make devtools` | Instala `gh`, `uv`, `fnm`, `sdkman`, `go`, `rustup`, `yazi`, `lazydocker` (con SHA256) y sincroniza SSH de GitHub |
 | `make tooling` | Instala navegadores, editores y suite sysadmin/productividad (incluye Flatpaks) |
 | `make devai` | Instala OpenCode, Antigravity y las skills globales de la estación |
 | `make virt` | (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon ni autostart |

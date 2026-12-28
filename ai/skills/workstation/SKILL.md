@@ -1,6 +1,6 @@
 ---
 name: Workstation Debian
-description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go, Hyprland 0.57 Lua/Wayland + Waybar/Rofi 2.0 y Quickshell 0.3.2). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
+description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go/rustup, Hyprland 0.57 Lua/Wayland + Waybar/Rofi 2.0 y Quickshell 0.3.2). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
 ---
 
 # Workstation Debian Testing
@@ -24,6 +24,7 @@ estación, no una máquina genérica ni un hardware fijo.
   - Node.js: **`fnm`** (`fnm use`, versiones por proyecto).
   - JVM: **`sdkman`** (`sdk use`).
   - Go: binario oficial en user-space (`~/.local/share/go`, `~/.local/bin/go`, `GOPATH=~/.go`, `~/.go/bin`, `GOTOOLCHAIN`).
+  - Rust: **`rustup`** (`~/.rustup`, `~/.cargo/bin`, `cargo`, `rustc`).
 - **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
@@ -50,7 +51,7 @@ estación, no una máquina genérica ni un hardware fijo.
   - Cuidar mapeo de UIDs y permisos en bind mounts rootless.
 
 ### 2. Runtimes y dependencias de proyectos
-- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`, Go user-space)
+- Preferir entornos aislados por proyecto (`uv`, `fnm`, `sdkman`, Go user-space, `rustup`)
   antes que instalar librerías globales con `pip`, `npm -g` o paquetes
   `python3-*` del sistema.
 - En Debian, no romper el Python del sistema ni sugerir `--break-system-packages`.

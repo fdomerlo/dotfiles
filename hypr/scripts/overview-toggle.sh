@@ -721,4 +721,3 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 PY
-chmod +x hypr/scripts/overview-toggle.sh
