@@ -114,10 +114,8 @@ sync_yazi_theme() {
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
     elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
-    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-init-light.toml" ]; then
-        src="$REPO_DIR/shell/yazi/theme-init-light.toml"
-    elif [ -f "$REPO_DIR/shell/yazi/theme-init-dark.toml" ]; then
-        src="$REPO_DIR/shell/yazi/theme-init-dark.toml"
+    elif [ -f "$REPO_DIR/shell/yazi/theme-hud.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-hud.toml"
     fi
     [ -f "$src" ] || return 0
     ln -sfn "$src" "$yazi_cfg/theme.toml"
@@ -127,13 +125,11 @@ sync_micro_theme() {
     local theme="$1" mode="$2" fam
     fam="$(family_for_theme "$theme")"
     local micro_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/micro"
-    local src="$REPO_DIR/shell/micro/colorschemes/init-dark.micro"
+    local src="$REPO_DIR/shell/micro/colorschemes/hud.micro"
     if [ -f "$REPO_DIR/shell/micro/colorschemes/${theme}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${theme}.micro"
     elif [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${fam}.micro"
-    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/init-light.micro" ]; then
-        src="$REPO_DIR/shell/micro/colorschemes/init-light.micro"
     fi
     [ -f "$src" ] || return 0
     mkdir -p "$micro_cfg/colorschemes"

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
@@ -20,6 +21,7 @@ PanelWindow {
     required property bool clipboardOpen
     property bool networkOpen: false
     property bool vmsOpen: false
+    property bool t3Open: false
     required property bool powerOpen
     required property bool notchMode
     required property bool popupsVisible
@@ -29,6 +31,7 @@ PanelWindow {
     required property var clipboardScreen
     property var networkScreen: null
     property var vmsScreen: null
+    property var t3Screen: null
     required property var powerScreen
     required property var popupsScreen
     required property bool idleInhibited
@@ -45,6 +48,7 @@ PanelWindow {
     signal mediaMuteRequested()
     signal dashboardRequested(var scr, int tab)
     signal appearanceRequested(var scr)
+    signal t3Requested(var scr)
     signal powerRequested(var scr)
     signal idleInhibitToggled()
     signal workspacePreviewEntered(var scr, int wsId, real anchorX)
@@ -72,7 +76,16 @@ PanelWindow {
     readonly property color notchBorderColor: (anyDockedOpen || (!notchMode && hasPopupsHere))
         ? Theme.popoutBorder
         : Qt.alpha(Theme.outline, Theme.isDark ? 0.32 : 0.38)
+    readonly property bool hudFullBar: Theme.isHud && !notchMode
     property bool animReady: false
+
+    // Estado del indicador t3 (solo se consulta cuando la barra completa HUD está activa)
+    property bool t3Available: false
+    property bool t3Active: false
+    property bool t3Overdue: false
+    property string t3Code: ""
+    property string t3Elapsed: ""
+    property int t3Pending: 0
 
     Timer {
         interval: 60
@@ -80,6 +93,59 @@ PanelWindow {
         running: true
         onTriggered: barWin.animReady = true
     }
+
+    Process {
+        id: t3StatusProbe
+        command: [
+            "sh", "-c",
+            "command -v t3 >/dev/null 2>&1 || { printf '{\"available\":false}\\n'; exit 0; }; " +
+            "t3 status --json --warn-after 50m 2>/dev/null || printf '{\"available\":false}\\n'"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const raw = String(text || "").trim();
+                if (!raw) {
+                    barWin.t3Available = false;
+                    barWin.t3Active = false;
+                    barWin.t3Overdue = false;
+                    return;
+                }
+                try {
+                    const data = JSON.parse(raw);
+                    if (data.available === false) {
+                        barWin.t3Available = false;
+                        barWin.t3Active = false;
+                        barWin.t3Overdue = false;
+                        return;
+                    }
+                    barWin.t3Available = true;
+                    barWin.t3Active = Boolean(data.active);
+                    barWin.t3Overdue = Boolean(data.overdue);
+                    barWin.t3Code = String(data.task_code || "");
+                    const ef = String(data.elapsed_formatted || "");
+                    barWin.t3Elapsed = ef.length >= 5 ? ef.slice(0, 5) : ef;
+                    barWin.t3Pending = Number(data.pending_count || 0);
+                } catch (e) {
+                    barWin.t3Available = false;
+                    barWin.t3Active = false;
+                    barWin.t3Overdue = false;
+                }
+            }
+        }
+    }
+
+    Timer {
+        id: t3PollTimer
+        interval: 3000
+        repeat: true
+        triggeredOnStart: true
+        running: barWin.hudFullBar
+        onTriggered: {
+            if (!t3StatusProbe.running)
+                t3StatusProbe.running = true;
+        }
+    }
+
     readonly property bool isDashboardHere: dashboardOpen && (!dashboardScreen || dashboardScreen === screen)
     readonly property bool isNotchAppsHere: isDashboardHere && dashboardTab === 0
     readonly property bool isNotchAiHere: isDashboardHere && dashboardTab === 1
@@ -104,9 +170,10 @@ PanelWindow {
     readonly property bool isClipboardHere: clipboardOpen && (!clipboardScreen || clipboardScreen === screen)
     readonly property bool isNetworkHere: networkOpen && (!networkScreen || networkScreen === screen)
     readonly property bool isVmsHere: vmsOpen && (!vmsScreen || vmsScreen === screen)
+    readonly property bool isT3Here: t3Open && (!t3Screen || t3Screen === screen)
     readonly property bool isPowerHere: powerOpen && (!powerScreen || powerScreen === screen)
     readonly property bool hasPopupsHere: popupsVisible && (!popupsScreen || popupsScreen === screen)
-    readonly property bool anyDockedOpen: isDashboardHere || isNotifCenterHere || isAppearanceHere || isClipboardHere || isNetworkHere || isVmsHere || isPowerHere
+    readonly property bool anyDockedOpen: isDashboardHere || isNotifCenterHere || isAppearanceHere || isClipboardHere || isNetworkHere || isVmsHere || isT3Here || isPowerHere
     readonly property var hyprMonitor: Hyprland.monitorFor(screen)
 
     function itemContainsBarPoint(item, px, py) {
@@ -122,6 +189,8 @@ PanelWindow {
             return { kind: "none", target: "", wsId: -1 };
         if (itemContainsBarPoint(appsBtn, px, py))
             return { kind: "menu", target: "apps", wsId: -1 };
+        if (itemContainsBarPoint(t3Btn, px, py))
+            return { kind: "menu", target: "t3", wsId: -1 };
         if (itemContainsBarPoint(aiBtn, px, py))
             return { kind: "menu", target: "ai", wsId: -1 };
         if (itemContainsBarPoint(mediaBtn, px, py))
@@ -264,6 +333,9 @@ PanelWindow {
                 // Evita el bug de ParentChange en Qt 6.11 al salir de barMode:
                 // el parent se actualiza de forma declarativa en cada botón y
                 // aquí solo forzamos el recálculo inmediato de los tres Row.
+                Qt.callLater(barFrame.syncSlotLayout);
+            }
+            function onHudFullBarChanged() {
                 Qt.callLater(barFrame.syncSlotLayout);
             }
         }
@@ -456,7 +528,7 @@ PanelWindow {
         Rectangle {
             id: leftIsland
             z: 5
-            visible: barWin.monitorWorkspaces.length > 0
+            visible: barWin.hudFullBar || barWin.monitorWorkspaces.length > 0
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
             height: barWin.pillH
@@ -481,22 +553,22 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Slot reservado (Apps permanece centrado en centerIsland en ambos modos)
+                // Slot Lanzador (activo en barra completa HUD; en notch permanece en centerIsland)
                 Item {
                     id: barAppsSlot
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: appsBtn.targetWidth
                     height: appsBtn.targetHeight
                 }
 
-                // Separador oculto (Apps permanece en centerIsland)
+                // Separador sutil entre Lanzador y Workspaces (HUD)
                 Rectangle {
-                    visible: false
+                    visible: barWin.hudFullBar && barWin.monitorWorkspaces.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Qt.alpha(Theme.primary, 0.22)
                 }
 
                 Item {
@@ -629,17 +701,33 @@ PanelWindow {
                         }
                     }
                 }
+                // Separador y slot Multimedia (activo en barra completa HUD; en notch va en centerIsland)
+                Rectangle {
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.primary, 0.22)
+                }
+
+                Item {
+                    id: barMediaSlot
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: mediaBtn.targetWidth
+                    height: mediaBtn.targetHeight
+                }
             }
         }
 
         // =====================================================================
-        // ZONA CENTRAL UNIFICADA (Notch y Barra): Apps | IA | Media | Reloj · Fecha | Sistema
+        // ZONA CENTRAL UNIFICADA (Notch/Barra qs-* · vacía en barra completa HUD)
         // =====================================================================
         Rectangle {
             id: centerIsland
             z: 5
             readonly property bool centerIslandActive: barWin.isDashboardHere || barWin.overviewOpen
-            visible: true
+            visible: !barWin.hudFullBar
             anchors.verticalCenter: parent.verticalCenter
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
@@ -679,7 +767,7 @@ PanelWindow {
 
                     Rectangle {
                         id: appsBtn
-                        parent: notchAppsSlot
+                        parent: barWin.hudFullBar ? barAppsSlot : notchAppsSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
@@ -741,7 +829,7 @@ PanelWindow {
                     // Botón Dev & IA (clic izq: pestaña IA · clic der: pregunta rápida · clic medio: OpenCode)
                     Rectangle {
                         id: aiBtn
-                        parent: notchAiSlot
+                        parent: barWin.hudFullBar ? barAiSlot : notchAiSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
@@ -817,7 +905,7 @@ PanelWindow {
                     // Botón Multimedia (clic izq: pestaña Media · clic der: mutear app activa)
                     Rectangle {
                         id: mediaBtn
-                        parent: notchMediaSlot
+                        parent: barWin.hudFullBar ? barMediaSlot : notchMediaSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: 34
@@ -911,7 +999,7 @@ PanelWindow {
                     // Reloj / Dashboard / Media / Sistema
                     Rectangle {
                         id: centerClock
-                        parent: notchClockSlot
+                        parent: barWin.hudFullBar ? barClockSlot : notchClockSlot
                         x: 0
                         y: 0
                         readonly property int targetWidth: clockRow.implicitWidth + 26
@@ -1131,7 +1219,7 @@ PanelWindow {
                     // Botón Sistema / Telemetría (temperatura CPU + RAM usada)
                     Rectangle {
                         id: sysBtn
-                        parent: notchSysSlot
+                        parent: barWin.hudFullBar ? barSysSlot : notchSysSlot
                         x: 0
                         y: 0
                         visible: barWin.showTelemetry
@@ -1362,53 +1450,122 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Slots reservados (permanecen centrados en centerIsland en ambos modos)
-                Item {
-                    id: barSysSlot
-                    visible: false
+                // Indicador t3 (solo en barra completa HUD; clic izq: T3Popup · der: TUI · medio: stop)
+                Rectangle {
+                    id: t3Btn
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
-                    width: sysBtn.targetWidth
-                    height: sysBtn.targetHeight
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: t3Row.implicitWidth + 18
+                    radius: barWin.btnRadius
+                    color: barWin.isT3Here
+                        ? Theme.primary
+                        : (barWin.t3Overdue
+                            ? Qt.alpha(Theme.error, t3M.containsMouse ? 0.30 : 0.18)
+                            : (barWin.t3Active
+                                ? Qt.alpha(Theme.secondary, t3M.containsMouse ? 0.24 : 0.14)
+                                : (t3M.containsMouse ? Theme.surfaceContainerHighest : "transparent")))
+                    border.width: (!barWin.isT3Here && barWin.t3Overdue) ? 1 : 0
+                    border.color: Qt.alpha(Theme.error, 0.55)
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                    Row {
+                        id: t3Row
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Text {
+                            text: "T3::"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: Font.DemiBold
+                            color: barWin.isT3Here ? Theme.fgOnPrimary : Theme.fgSubtle
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Text {
+                            text: {
+                                if (!barWin.t3Available)
+                                    return "N/D";
+                                if (barWin.t3Active) {
+                                    const code = barWin.t3Code ? (barWin.t3Code + " ") : "";
+                                    return code + (barWin.t3Elapsed || "RUN");
+                                }
+                                return String(barWin.t3Pending).padStart(2, "0");
+                            }
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: (barWin.t3Active || barWin.t3Overdue) ? Font.Bold : Font.Medium
+                            color: barWin.isT3Here
+                                ? Theme.fgOnPrimary
+                                : (!barWin.t3Available
+                                    ? Theme.fgSubtle
+                                    : (barWin.t3Overdue
+                                        ? Theme.error
+                                        : (barWin.t3Active ? Theme.secondary : Theme.fg)))
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    MouseArea {
+                        id: t3M
+                        anchors.fill: parent
+                        anchors.topMargin: -12
+                        anchors.bottomMargin: -12
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                Quickshell.execDetached(["kitty", "--class=t3", "--title=◈ t3", "--", "t3"]);
+                            } else if (mouse.button === Qt.MiddleButton) {
+                                Quickshell.execDetached(["sh", "-c", "t3 stop >/dev/null 2>&1 || true; rm -f /tmp/t3-overdue-\"$(id -u)\".lock"]);
+                            } else {
+                                barWin.t3Requested(barWin.screen);
+                            }
+                        }
+                    }
                 }
 
                 Rectangle {
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Qt.alpha(Theme.primary, 0.22)
                 }
 
+                // Slots IA y Sistema (activos en barra completa HUD; en notch van en centerIsland)
                 Item {
                     id: barAiSlot
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: aiBtn.targetWidth
                     height: aiBtn.targetHeight
                 }
 
                 Rectangle {
-                    visible: false
+                    visible: barWin.hudFullBar && barWin.showTelemetry
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Qt.alpha(Theme.primary, 0.22)
                 }
 
                 Item {
-                    id: barMediaSlot
-                    visible: false
+                    id: barSysSlot
+                    visible: barWin.hudFullBar && barWin.showTelemetry
                     anchors.verticalCenter: parent.verticalCenter
-                    width: mediaBtn.targetWidth
-                    height: mediaBtn.targetHeight
+                    width: sysBtn.targetWidth
+                    height: sysBtn.targetHeight
                 }
 
                 Rectangle {
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Qt.alpha(Theme.primary, 0.22)
                 }
 
                 // Popout de Apariencia (clic izq) / Toggle inmediato Claro-Oscuro (clic der)
@@ -1551,19 +1708,18 @@ PanelWindow {
                     }
                 }
 
-                // Separador oculto (el reloj permanece centrado en centerIsland)
+                // Separador y slot Reloj / Fecha (activos en barra completa HUD)
                 Rectangle {
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Qt.alpha(Theme.primary, 0.22)
                 }
 
-                // Slot reservado (el reloj permanece centrado en centerIsland)
                 Item {
                     id: barClockSlot
-                    visible: false
+                    visible: barWin.hudFullBar
                     anchors.verticalCenter: parent.verticalCenter
                     width: centerClock.targetWidth
                     height: centerClock.targetHeight

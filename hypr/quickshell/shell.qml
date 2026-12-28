@@ -753,7 +753,7 @@ ShellRoot {
             "[ -n \"$td\" ] && [ -d \"$td\" ] || td=\"$HOME/.config/hypr/themes\"; " +
             "q=''; if [ -r \"$td/$t/theme.env\" ]; then " +
             "q=$(sed -n \"s/^[[:space:]]*QS_THEME=[[:space:]]*//p\" \"$td/$t/theme.env\" 2>/dev/null | head -n1 | tr -d \"\\\"' \\t\\r\"); fi; " +
-            "case \"${q:-$t}\" in init-light|hud-light*) m=init-light ;; init-dark|hud-dark*|init|hud) m=init-dark ;; retro-light|sage*) m=retro-light ;; retro-dark|olive*) m=retro-dark ;; *light*) m=light ;; *) m=dark ;; esac; " +
+            "case \"${q:-$t}\" in hud|init-dark|hud-dark*|init) m=hud ;; retro-light|sage*) m=retro-light ;; retro-dark|olive*) m=retro-dark ;; *light*) m=light ;; *) m=dark ;; esac; " +
             "printf '%s|%s\\n' \"$m\" \"$t\""
         ]
         running: true
@@ -1131,6 +1131,8 @@ ShellRoot {
             openAppearance(targetScr);
         else if (target === "notifications")
             openNotifCenter(targetScr);
+        else if (target === "t3")
+            openT3(targetScr, "menu");
         else if (target === "power")
             openPower(targetScr);
     }
@@ -1143,6 +1145,15 @@ ShellRoot {
                 openOverview();
             } else {
                 toggleDashboard(targetScr, 0);
+            }
+        } else if (target === "t3") {
+            if (button === Qt.RightButton) {
+                closeAllMenus();
+                Quickshell.execDetached(["kitty", "--class=t3", "--title=◈ t3", "--", "t3"]);
+            } else if (button === Qt.MiddleButton) {
+                Quickshell.execDetached(["sh", "-c", "t3 stop >/dev/null 2>&1 || true; rm -f /tmp/t3-overdue-\"$(id -u)\".lock"]);
+            } else {
+                toggleT3(targetScr, "menu");
             }
         } else if (target === "ai") {
             if (button === Qt.RightButton) {
@@ -1466,7 +1477,7 @@ ShellRoot {
     }
 
     function isScreenNotchBar(_scr) {
-        return true;
+        return !Theme.isHud;
     }
 
     function effectiveBarHeight(scr) {
@@ -2405,6 +2416,7 @@ ShellRoot {
             clipboardOpen: root.clipboardOpen
             networkOpen: root.networkOpen
             vmsOpen: root.vmsOpen
+            t3Open: root.t3Open
             powerOpen: root.powerOpen
             notchMode: root.isScreenNotchBar(modelData)
             popupsVisible: root.popupsMounted
@@ -2414,6 +2426,7 @@ ShellRoot {
             clipboardScreen: root.clipboardScreen
             networkScreen: root.networkScreen
             vmsScreen: root.vmsScreen
+            t3Screen: root.t3Screen
             powerScreen: root.powerScreen
             popupsScreen: root.popupsScreen
             idleInhibited: root.idleInhibited
@@ -2430,6 +2443,7 @@ ShellRoot {
             onMediaMuteRequested: root.toggleActiveMediaMute()
             onDashboardRequested: (scr, tab) => root.toggleDashboard(scr, tab)
             onAppearanceRequested: scr => root.toggleAppearance(scr)
+            onT3Requested: scr => root.toggleT3(scr, "menu")
             onPowerRequested: scr => root.togglePower(scr)
             onIdleInhibitToggled: root.idleInhibited = !root.idleInhibited
             onWorkspacePreviewEntered: (scr, wsId, anchorX) => root.handleWorkspacePreviewEntered(scr, wsId, anchorX)

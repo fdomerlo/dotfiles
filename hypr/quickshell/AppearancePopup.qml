@@ -23,7 +23,6 @@ PanelWindow {
     signal barWorkspaceClicked(int wsId)
 
     property bool revealed: false
-    property var allThemes: []
     property string activeLockscreen: "theme"
 
     function runTheme(mode) {
@@ -47,11 +46,6 @@ PanelWindow {
         Quickshell.execDetached([home + "/.config/hypr/scripts/wallpaper.sh", "--next"]);
     }
 
-    function refreshThemeList() {
-        if (!themeListProbe.running)
-            themeListProbe.running = true;
-    }
-
     Process {
         id: lockscreenProbe
         command: [
@@ -63,36 +57,6 @@ PanelWindow {
                 const val = String(text || "").trim();
                 if (val)
                     appWin.activeLockscreen = val;
-            }
-        }
-    }
-
-    Process {
-        id: themeListProbe
-        command: [
-            (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/theme-switch.sh",
-            "list-meta"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = String(text || "").trim().split("\n");
-                const items = [];
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line)
-                        continue;
-                    const parts = line.split("|");
-                    if (parts.length < 4)
-                        continue;
-                    items.push({
-                        id: parts[0],
-                        stack: parts[1] || "waybar",
-                        polarity: parts[2] || "dark",
-                        label: parts[3] || parts[0],
-                        qsTheme: parts[4] || ""
-                    });
-                }
-                appWin.allThemes = items;
             }
         }
     }
@@ -110,7 +74,6 @@ PanelWindow {
     Component.onCompleted: {
         appScope.forceActiveFocus();
         if (panelOpen) {
-            refreshThemeList();
             refreshLockscreen();
             revealTimer.restart();
         }
@@ -119,7 +82,6 @@ PanelWindow {
     onPanelOpenChanged: {
         if (panelOpen) {
             appScope.forceActiveFocus();
-            refreshThemeList();
             refreshLockscreen();
             revealTimer.restart();
         } else {
@@ -398,7 +360,7 @@ PanelWindow {
                             Text {
                                 id: modePillTxt
                                 anchors.centerIn: parent
-                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHudLight ? "INIT // LIGHT" : (Theme.isHudDark ? "INIT // DARK" : (Theme.isDark ? "Oscuro" : "Claro"))))
+                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHud ? "HUD" : (Theme.isDark ? "Oscuro" : "Claro")))
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
@@ -406,7 +368,7 @@ PanelWindow {
                         }
                     }
 
-                    // Selector rápido Quickshell (Cyber + INIT // HUD + Retro LCD)
+                    // Selector rápido de temas Quickshell
                     GridLayout {
                         Layout.fillWidth: true
                         columns: 2
@@ -415,18 +377,18 @@ PanelWindow {
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Cyber Osc." },
-                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Cyber Cla." },
-                                { id: "init-dark",   mode: "init-dark",   glyph: "◈", label: "INIT Osc." },
-                                { id: "init-light",  mode: "init-light",  glyph: "◇", label: "INIT Cla." },
-                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive CRT" },
-                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage LCD" }
+                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Cyber Osc.", span: 1 },
+                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Cyber Cla.", span: 1 },
+                                { id: "hud",         mode: "hud",         glyph: "◈", label: "HUD",        span: 2 },
+                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive CRT",  span: 1 },
+                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage LCD",   span: 1 }
                             ]
 
                             delegate: Rectangle {
                                 required property var modelData
                                 readonly property bool selected: Theme.themeName === modelData.mode
 
+                                Layout.columnSpan: modelData.span || 1
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 40
                                 radius: Theme.radiusMedium
@@ -635,134 +597,6 @@ PanelWindow {
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: appWin.setLockscreenPreset(modelData.id)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Selector cross-stack de todos los temas (Quickshell qs-* y Waybar)
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        visible: appWin.allThemes.length > 0
-                        spacing: 6
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            Text {
-                                text: "󰔎"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(13)
-                                color: Theme.primary
-                            }
-
-                            Text {
-                                text: "TODOS LOS TEMAS (QS · WAYBAR)"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(11)
-                                font.weight: Font.Bold
-                                font.letterSpacing: 0.6
-                                color: Theme.fgSubtle
-                                Layout.fillWidth: true
-                            }
-
-                            Text {
-                                text: appWin.allThemes.length + " disponibles"
-                                font.family: Theme.monoFontFamily
-                                font.pixelSize: Theme.fs(10)
-                                color: Theme.fgSubtle
-                            }
-                        }
-
-                        ListView {
-                            id: themeCatalogList
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: Math.min(144, appWin.allThemes.length * 36)
-                            clip: true
-                            spacing: 4
-                            boundsBehavior: Flickable.StopAtBounds
-                            model: appWin.allThemes
-
-                            delegate: Rectangle {
-                                required property var modelData
-                                readonly property bool isActive: modelData.id === appWin.activeThemeName
-                                    || (appWin.activeThemeName === Theme.modeName && ("qs-" + Theme.modeName) === modelData.id)
-                                readonly property bool isQs: modelData.stack === "quickshell"
-
-                                width: themeCatalogList.width
-                                height: 32
-                                radius: Theme.radiusSmall
-                                color: isActive
-                                    ? Theme.primaryContainer
-                                    : (itemM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                                border.width: isActive ? 1 : 0
-                                border.color: Qt.alpha(Theme.primary, 0.55)
-                                Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 8
-                                    spacing: 8
-
-                                    Text {
-                                        text: modelData.polarity === "light" ? "󰖨" : "󰖔"
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fs(12)
-                                        color: isActive ? Theme.fgOnPrimaryContainer : Theme.primary
-                                    }
-
-                                    Text {
-                                        text: modelData.id
-                                        font.family: Theme.monoFontFamily
-                                        font.pixelSize: Theme.fs(11)
-                                        font.weight: isActive ? Font.Bold : Font.Medium
-                                        color: isActive ? Theme.fgOnPrimaryContainer : Theme.fg
-                                    }
-
-                                    Text {
-                                        text: modelData.label
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fs(11)
-                                        color: isActive ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
-                                        opacity: isActive ? 0.85 : 1.0
-                                        elide: Text.ElideRight
-                                        Layout.fillWidth: true
-                                    }
-
-                                    Rectangle {
-                                        Layout.preferredHeight: 18
-                                        Layout.preferredWidth: stackTagTxt.implicitWidth + 10
-                                        radius: Theme.radiusFull
-                                        color: isActive
-                                            ? Theme.surface
-                                            : (isQs ? Theme.secondaryContainer : Theme.surfaceContainerHigh)
-
-                                        Text {
-                                            id: stackTagTxt
-                                            anchors.centerIn: parent
-                                            text: isQs ? "QS" : "Waybar"
-                                            font.family: Theme.monoFontFamily
-                                            font.pixelSize: Theme.fs(10)
-                                            font.weight: Font.Medium
-                                            color: isActive
-                                                ? Theme.primary
-                                                : (isQs ? Theme.fgOnSecondaryContainer : Theme.fgSubtle)
-                                        }
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: itemM
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (!isQs)
-                                            appWin.closeRequested();
-                                        appWin.runTheme(modelData.id);
                                     }
                                 }
                             }

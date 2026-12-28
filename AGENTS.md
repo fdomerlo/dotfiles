@@ -17,7 +17,7 @@ asumir un hardware concreto.
   `qml6-module-qtquick-shapes`, sin `hyprbars`), con 3 familias de temas en
   `hypr/quickshell/Theme.qml` y `hypr/themes/*/theme.env`:
   - **Cyber-Teal M3** (`qs-dark`, `qs-light`).
-  - **INIT // HUD** (`init-dark`, `init-light`).
+  - **HUD** (`hud`, barra completa).
   - **Retro LCD** (`retro-dark` Olive Phosphor, `retro-light` Sage LCD).
   La escala tipográfica se ajusta vía `Theme.fontScale` /
   `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`.

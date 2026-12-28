@@ -37,7 +37,7 @@ Mantenimiento y diagnóstico:
   devctl memory                     Estado de zRAM, swap y sysctls (sin root)
 
 Escritorio e IA:
-  devctl theme [tema|toggle|menu]   Consulta o cambia tema (init-dark, init-light, qs-dark, qs-light)
+  devctl theme [tema|toggle|menu]   Consulta o cambia tema (qs-dark, qs-light, hud, retro-dark, retro-light)
   devctl webapp <subcomando>        Gestiona Web Apps/PWAs (install, list, remove, menu)
   devctl ai [subcomando...]         Asistente IA OpenCode (ask-tui, open, diff, service...)
   devctl yazi                       Estado de Yazi (versión, plugins, previews, MIME y portal)

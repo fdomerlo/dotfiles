@@ -19,8 +19,8 @@ desktop_active_theme() {
             return 0
         fi
     fi
-    if [ -d "$_LIB_THEMES_DIR/init-dark" ]; then
-        printf 'init-dark\n'
+    if [ -d "$_LIB_THEMES_DIR/hud" ]; then
+        printf 'hud\n'
     elif [ -d "$_LIB_THEMES_DIR/qs-dark" ]; then
         printf 'qs-dark\n'
     else

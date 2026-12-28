@@ -1,8 +1,7 @@
 # Yazi - selección automática de flavor según el modo del terminal.
 #
-# Las paletas disponibles viven en flavors/init-{dark,light}.yazi/ y Yazi elige
-# una u otra según detecte fondo oscuro o claro (OSC 11 del terminal).
+# La paleta HUD vive en flavors/hud.yazi/ (theme-switch.sh enlaza el tema activo).
 
 [flavor]
-dark  = "init-dark"
-light = "init-light"
+dark  = "hud"
+light = "hud"
