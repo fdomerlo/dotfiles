@@ -331,11 +331,9 @@ Item {
                 badge: "Apariencia",
                 glyph: "󰌾",
                 title: "Estilo de pantalla de bloqueo",
-                subtitle: "Cambiar diseño de Hyprlock",
-                keywords: "lockscreen bloqueo hyprlock candado soc matrix estilo",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Lockscreen' \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" menu"]
+                subtitle: "Elegir preset de Hyprlock (Tema, Editorial o Login Panel)",
+                keywords: "lockscreen bloqueo hyprlock candado soc matrix editorial estilo",
+                actionType: "appearance"
             },
             {
                 kind: "action",

@@ -172,6 +172,19 @@ sync_gtk_css() {
     fi
 }
 
+sync_editorial_colors() {
+    local theme="$1"
+    local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    local dst="$config_home/hypr/editorial.colors.conf"
+    local src="$THEMES_DIR/$theme/editorial.colors.conf"
+    if [ ! -f "$src" ]; then
+        src="$HYPR_DIR/lockscreens/editorial.colors.conf"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$config_home/hypr"
+    ln -sfn "$src" "$dst"
+}
+
 sync_all_apps() {
     local theme="$1"
     local mode
@@ -182,6 +195,7 @@ sync_all_apps() {
     sync_yazi_theme "$theme" "$mode"
     sync_micro_theme "$theme" "$mode"
     sync_gtk_css "$theme"
+    sync_editorial_colors "$theme"
 }
 
 list_themes() {

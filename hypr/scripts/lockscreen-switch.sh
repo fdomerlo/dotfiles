@@ -9,9 +9,10 @@
 # Uso:
 #   lockscreen-switch.sh              # muestra el preset activo
 #   lockscreen-switch.sh current      # ídem
+#   lockscreen-switch.sh current-id   # solo el id (theme, editorial, login-panel)
 #   lockscreen-switch.sh list         # lista los presets disponibles
 #   lockscreen-switch.sh menu         # selector interactivo con fuzzel
-#   lockscreen-switch.sh <preset>     # aplica un preset (login-panel, editorial)
+#   lockscreen-switch.sh <preset>     # aplica un preset (theme, editorial, login-panel)
 # ==============================================================================
 set -euo pipefail
 
@@ -36,15 +37,26 @@ notify() {
 
 preset_label() {
     case "$1" in
+        theme)        printf 'Tema activo (SOC Console en qs-* / Init-HUD en init-*)' ;;
+        editorial)    printf 'Editorial (composición tipográfica adaptada al tema)' ;;
         login-panel)  printf 'Login Panel (terminal HUD central con telemetría, bajo consumo)' ;;
-        editorial)    printf 'Editorial (composición luminosa y tipográfica)' ;;
-        theme)        printf 'Tema activo (hypr/hyprlock.conf)' ;;
         *)            printf '%s' "$1" ;;
     esac
 }
 
 list_presets() {
-    printf 'login-panel\neditorial\n'
+    printf 'theme\neditorial\nlogin-panel\n'
+}
+
+sync_editorial_colors() {
+    local dst="$CONFIG_HOME/hypr/editorial.colors.conf"
+    local src="$HYPR_DIR/themes/active/editorial.colors.conf"
+    if [ ! -f "$src" ]; then
+        src="$PRESETS_DIR/editorial.colors.conf"
+    fi
+    [ -f "$src" ] || return 0
+    mkdir -p "$(dirname "$dst")"
+    ln -sfn "$src" "$dst"
 }
 
 current_preset() {
@@ -75,6 +87,7 @@ apply_preset() {
     if [ -e "$TARGET_LINK" ] && [ ! -L "$TARGET_LINK" ]; then
         mv "$TARGET_LINK" "$TARGET_LINK.bak.$(date +%Y%m%d%H%M%S)"
     fi
+    sync_editorial_colors
     ln -sfn "$src" "$TARGET_LINK"
 
     notify "Pantalla de bloqueo" "Estilo aplicado: $(preset_label "$name")"
@@ -114,6 +127,13 @@ case "${1:-current}" in
     ""|current)
         cur="$(current_preset)"
         printf '%s (%s)\n' "$cur" "$(preset_label "$cur")"
+        ;;
+    current-id)
+        current_preset
+        printf '\n'
+        ;;
+    sync-colors)
+        sync_editorial_colors
         ;;
     list)
         list_presets

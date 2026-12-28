@@ -26,10 +26,22 @@ PanelWindow {
 
     property bool revealed: false
     property var allThemes: []
+    property string activeLockscreen: "theme"
 
     function runTheme(mode) {
         const home = Quickshell.env("HOME") || "";
         Quickshell.execDetached([home + "/.config/hypr/scripts/theme-switch.sh", mode]);
+    }
+
+    function setLockscreenPreset(presetId) {
+        const home = Quickshell.env("HOME") || "";
+        activeLockscreen = presetId;
+        Quickshell.execDetached([home + "/.config/hypr/scripts/lockscreen-switch.sh", "set", presetId]);
+    }
+
+    function refreshLockscreen() {
+        if (!lockscreenProbe.running)
+            lockscreenProbe.running = true;
     }
 
     function nextWallpaper() {
@@ -40,6 +52,21 @@ PanelWindow {
     function refreshThemeList() {
         if (!themeListProbe.running)
             themeListProbe.running = true;
+    }
+
+    Process {
+        id: lockscreenProbe
+        command: [
+            (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/lockscreen-switch.sh",
+            "current-id"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const val = String(text || "").trim();
+                if (val)
+                    appWin.activeLockscreen = val;
+            }
+        }
     }
 
     Process {
@@ -86,6 +113,7 @@ PanelWindow {
         appScope.forceActiveFocus();
         if (panelOpen) {
             refreshThemeList();
+            refreshLockscreen();
             revealTimer.restart();
         }
     }
@@ -94,6 +122,7 @@ PanelWindow {
         if (panelOpen) {
             appScope.forceActiveFocus();
             refreshThemeList();
+            refreshLockscreen();
             revealTimer.restart();
         } else {
             revealTimer.stop();
@@ -513,59 +542,93 @@ PanelWindow {
                         }
                     }
 
-                    // Estilo de pantalla de bloqueo (Hyprlock)
-                    Rectangle {
+                    // Estilo de pantalla de bloqueo (Hyprlock · nativo Quickshell)
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 46
-                        radius: Theme.radiusMedium
-                        color: lockM.containsMouse ? Theme.primaryContainer : Theme.surfaceContainer
-                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        spacing: 8
 
                         RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 10
+                            Layout.fillWidth: true
+                            spacing: 6
 
                             Text {
                                 text: "󰌾"
                                 font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(15)
-                                color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
+                                font.pixelSize: Theme.fs(13)
+                                color: Theme.primary
                             }
 
-                            ColumnLayout {
+                            Text {
+                                text: "LOCKSCREEN"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fs(11)
+                                font.weight: Font.Bold
+                                font.letterSpacing: 0.6
+                                color: Theme.fgSubtle
                                 Layout.fillWidth: true
-                                spacing: 0
+                            }
+
+                            Rectangle {
+                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: lockPillTxt.implicitWidth + 14
+                                radius: Theme.radiusFull
+                                color: Theme.surfaceContainer
 
                                 Text {
-                                    text: "Estilo de bloqueo"
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fs(12)
-                                    font.weight: Font.DemiBold
-                                    color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
-                                }
-
-                                Text {
-                                    text: "Elegir diseño de Hyprlock"
-                                    font.family: Theme.fontFamily
+                                    id: lockPillTxt
+                                    anchors.centerIn: parent
+                                    text: appWin.activeLockscreen === "editorial"
+                                        ? "Editorial"
+                                        : (appWin.activeLockscreen === "login-panel" ? "Login Panel" : "Tema")
+                                    font.family: Theme.monoFontFamily
                                     font.pixelSize: Theme.fs(11)
-                                    color: lockM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
+                                    color: Theme.fgSubtle
                                 }
                             }
                         }
 
-                        MouseArea {
-                            id: lockM
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                appWin.closeRequested();
-                                Quickshell.execDetached([
-                                    "bash", "-c",
-                                    "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Lockscreen' \"$HOME/.config/hypr/scripts/lockscreen-switch.sh\" menu"
-                                ]);
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Repeater {
+                                model: [
+                                    { id: "theme", label: "Tema" },
+                                    { id: "editorial", label: "Editorial" },
+                                    { id: "login-panel", label: "Login Panel" }
+                                ]
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property bool selected: appWin.activeLockscreen === modelData.id
+
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 36
+                                    radius: Theme.radiusSmall
+                                    color: selected
+                                        ? Theme.primaryContainer
+                                        : (lkOptM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
+                                    border.width: selected ? 1 : 0
+                                    border.color: Qt.alpha(Theme.primary, 0.55)
+                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.label
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(12)
+                                        font.weight: selected ? Font.Bold : Font.Medium
+                                        color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
+                                    }
+
+                                    MouseArea {
+                                        id: lkOptM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: appWin.setLockscreenPreset(modelData.id)
+                                    }
+                                }
                             }
                         }
                     }
