@@ -93,6 +93,7 @@ list_dev() {
     emit_row "lazydocker"    "󰡨" "Contenedores (lazydocker)"                ""              "lazydocker podman docker contenedores tui"
     emit_row "nautilus"      "󰉋" "Archivos gráficos (Nautilus)"            "Super+E"       "nautilus archivos gestor file manager grafico"
     emit_row "yazi"          "󰉋" "Gestor de archivos (yazi)"                "Super+Y"       "yazi archivos gestor file manager tui"
+    emit_row "manuals-menu"  "󰈙" "Ayuda & Manuales"                         ""              "ayuda manuales manpage guia documentacion glow"
 }
 
 list_capturar() {
@@ -250,6 +251,7 @@ run_action() {
         lazydocker)    detach "$SCRIPTS/tui-float.sh" lazydocker ;;
         nautilus)      detach nautilus ;;
         yazi)          detach kitty --class=yazi --title=Yazi -- yazi ;;
+        manuals-menu)  detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Menú · Ayuda' "$SCRIPTS/manuals.sh" menu ;;
 
         # Capturar
         shot-region)   detach_delayed 0.22 "$SCRIPTS/screenshot-region.sh" ;;

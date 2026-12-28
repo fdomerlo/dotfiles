@@ -218,6 +218,7 @@ menu_dev() {
         "󰡨  Contenedores (lazydocker)"
         "$(row "󰉋  Archivos gráficos (Nautilus)" "Super+E")"
         "$(row "󰉋  Gestor de archivos (yazi)" "Super+Y")"
+        "󰈙  Ayuda & Manuales"
         "󰁍  Volver"
     )
 
@@ -244,6 +245,7 @@ menu_dev() {
         "󰡨 "*) launch_bg "$SCRIPT_DIR/tui-float.sh" lazydocker ;;
         "󰉋  Archivos gráficos"*) launch_bg nautilus ;;
         "󰉋 "*) launch_bg kitty --class=yazi --title=Yazi -e yazi ;;
+        "󰈙 "*) "$SCRIPT_DIR/manuals.sh" menu ;;
         "󰁍 "*) return 0 ;;
     esac
     exit 0

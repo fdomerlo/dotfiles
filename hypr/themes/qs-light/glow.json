@@ -1,0 +1,222 @@
+{
+  "document": {
+    "block_prefix": "\n",
+    "block_suffix": "\n",
+    "color": "#171f26",
+    "margin": 2
+  },
+  "block_quote": {
+    "indent": 1,
+    "indent_token": "│ ",
+    "color": "#3c4a56"
+  },
+  "paragraph": {},
+  "list": {
+    "level_indent": 2
+  },
+  "heading": {
+    "block_suffix": "\n",
+    "color": "#005768",
+    "bold": true
+  },
+  "h1": {
+    "prefix": " ",
+    "suffix": " ",
+    "color": "#ffffff",
+    "background_color": "#006c7f",
+    "bold": true
+  },
+  "h2": {
+    "prefix": "## ",
+    "color": "#005768",
+    "bold": true
+  },
+  "h3": {
+    "prefix": "### ",
+    "color": "#0a5c43",
+    "bold": true
+  },
+  "h4": {
+    "prefix": "#### ",
+    "color": "#44338c",
+    "bold": true
+  },
+  "h5": {
+    "prefix": "##### ",
+    "color": "#005768",
+    "bold": true
+  },
+  "h6": {
+    "prefix": "###### ",
+    "color": "#3c4a56",
+    "bold": true
+  },
+  "text": {},
+  "strikethrough": {
+    "crossed_out": true,
+    "color": "#4d5d6a"
+  },
+  "emph": {
+    "italic": true,
+    "color": "#171f26"
+  },
+  "strong": {
+    "bold": true,
+    "color": "#0b1116"
+  },
+  "hr": {
+    "color": "#8c9aa7",
+    "format": "\n────────────────────────────────────────\n"
+  },
+  "item": {
+    "block_prefix": "• "
+  },
+  "enumeration": {
+    "block_prefix": ". ",
+    "color": "#005768"
+  },
+  "task": {
+    "ticked": "[✓] ",
+    "unticked": "[ ] "
+  },
+  "link": {
+    "color": "#005768",
+    "underline": true
+  },
+  "link_text": {
+    "color": "#0a5c43",
+    "bold": true
+  },
+  "image": {
+    "color": "#44338c",
+    "underline": true
+  },
+  "image_text": {
+    "color": "#3c4a56",
+    "format": "Image: {{.text}} →"
+  },
+  "code": {
+    "prefix": " ",
+    "suffix": " ",
+    "color": "#00333d",
+    "background_color": "#dfe5eb"
+  },
+  "code_block": {
+    "color": "#171f26",
+    "margin": 2,
+    "chroma": {
+      "text": {
+        "color": "#171f26"
+      },
+      "error": {
+        "color": "#ffffff",
+        "background_color": "#991b36"
+      },
+      "comment": {
+        "color": "#4d5d6a"
+      },
+      "comment_preproc": {
+        "color": "#704300"
+      },
+      "keyword": {
+        "color": "#44338c",
+        "bold": true
+      },
+      "keyword_reserved": {
+        "color": "#44338c",
+        "bold": true
+      },
+      "keyword_namespace": {
+        "color": "#991b36"
+      },
+      "keyword_type": {
+        "color": "#005768"
+      },
+      "operator": {
+        "color": "#991b36"
+      },
+      "punctuation": {
+        "color": "#3c4a56"
+      },
+      "name": {
+        "color": "#171f26"
+      },
+      "name_builtin": {
+        "color": "#005768"
+      },
+      "name_tag": {
+        "color": "#0a5c43"
+      },
+      "name_attribute": {
+        "color": "#005768"
+      },
+      "name_class": {
+        "color": "#005768",
+        "bold": true
+      },
+      "name_constant": {
+        "color": "#704300"
+      },
+      "name_decorator": {
+        "color": "#44338c"
+      },
+      "name_exception": {
+        "color": "#991b36"
+      },
+      "name_function": {
+        "color": "#005768"
+      },
+      "name_other": {
+        "color": "#171f26"
+      },
+      "literal": {
+        "color": "#0a5c43"
+      },
+      "literal_number": {
+        "color": "#704300"
+      },
+      "literal_date": {
+        "color": "#0a5c43"
+      },
+      "literal_string": {
+        "color": "#0a5c43"
+      },
+      "literal_string_escape": {
+        "color": "#991b36"
+      },
+      "generic_deleted": {
+        "color": "#991b36"
+      },
+      "generic_emph": {
+        "italic": true
+      },
+      "generic_inserted": {
+        "color": "#0a5c43"
+      },
+      "generic_strong": {
+        "bold": true
+      },
+      "generic_subheading": {
+        "color": "#3c4a56"
+      },
+      "background": {
+        "background_color": "#e9edf1"
+      }
+    }
+  },
+  "table": {
+    "center_separator": "┼",
+    "column_separator": "│",
+    "row_separator": "─"
+  },
+  "definition_list": {},
+  "definition_term": {
+    "color": "#005768",
+    "bold": true
+  },
+  "definition_description": {
+    "block_prefix": "\n🠶 "
+  },
+  "html_block": {},
+  "html_span": {}
+}

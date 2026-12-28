@@ -74,13 +74,26 @@ open_manual() {
     file="$(readlink -f "$file")"
     id="$(manual_id "$file")"
 
+    local polarity="dark" glow_style="dark" bat_theme="Nord"
+    if [ -r "$SCRIPT_DIR/lib-desktop.sh" ]; then
+        # shellcheck source=hypr/scripts/lib-desktop.sh
+        source "$SCRIPT_DIR/lib-desktop.sh"
+        polarity="$(desktop_theme_polarity 2>/dev/null || printf 'dark')"
+    fi
+    if [ -r "$SCRIPT_DIR/../themes/active/glow.json" ]; then
+        glow_style="$(readlink -f "$SCRIPT_DIR/../themes/active/glow.json")"
+    elif [ "$polarity" = "light" ]; then
+        glow_style="light"
+    fi
+    [ "$polarity" = "light" ] && bat_theme="GitHub"
+
     local -a viewer
     if command -v glow >/dev/null 2>&1; then
-        viewer=(glow -p "$file")
+        viewer=(glow -s "$glow_style" -p "$file")
     elif command -v less >/dev/null 2>&1; then
         viewer=(less -R "$file")
     elif command -v batcat >/dev/null 2>&1; then
-        viewer=(batcat --paging=always --style=plain "$file")
+        viewer=(batcat --theme="$bat_theme" --paging=always --style=plain "$file")
     else
         die "No se encontró glow, less ni batcat para abrir el manual."
     fi

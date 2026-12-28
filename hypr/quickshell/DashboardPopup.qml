@@ -54,6 +54,8 @@ PanelWindow {
     // Navegación por teclado del contenido (pestañas 1–4)
     property int focusIndex: -1
     property bool helpOpen: false
+    property bool manualsOpen: false
+    property int manualsFocusIndex: 0
     property Item focusRingItem: null
     property real focusRingX: 0
     property real focusRingY: 0
@@ -236,6 +238,10 @@ PanelWindow {
                         out.push({ id: mid, title: mtitle || mid });
                 }
                 dashWin.manualEntries = out;
+                if (out.length === 0)
+                    dashWin.manualsFocusIndex = 0;
+                else if (dashWin.manualsFocusIndex >= out.length)
+                    dashWin.manualsFocusIndex = out.length - 1;
             }
         }
     }
@@ -250,7 +256,15 @@ PanelWindow {
         { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"] },
         { glyph: "󰒍", title: "devctl doctor", subtitle: "Diagnóstico", actionType: "term-hold", delayMs: 0, termTitle: "devctl doctor", termCmd: "devctl doctor" },
         { glyph: "󰚰", title: "devctl update", subtitle: "Actualizar", actionType: "term-hold", delayMs: 0, termTitle: "devctl update", termCmd: "devctl update" },
-        { glyph: "󰃢", title: "devctl clean --deep", subtitle: "Limpieza", actionType: "term-hold", delayMs: 0, termTitle: "devctl clean --deep", termCmd: "devctl clean --deep" }
+        { glyph: "󰃢", title: "devctl clean --deep", subtitle: "Limpieza", actionType: "term-hold", delayMs: 0, termTitle: "devctl clean --deep", termCmd: "devctl clean --deep" },
+        {
+            glyph: "󰈙",
+            title: "Ayuda & Manuales",
+            subtitle: dashWin.manualEntries.length > 0
+                ? (dashWin.manualEntries.length + (dashWin.manualEntries.length === 1 ? " guía · glow" : " guías · glow"))
+                : "Guías · glow",
+            actionType: "manuals"
+        }
     ]
 
     readonly property var systemUtilActions: [
@@ -306,6 +320,23 @@ PanelWindow {
             Quickshell.execDetached(["sh", "-c", "sleep 0.30 && exec \"$1\" \"$2\"", "_", script, cmd]);
         else
             Quickshell.execDetached([script, cmd]);
+    }
+
+    function openManualsMenu() {
+        helpOpen = false;
+        manualsFocusIndex = 0;
+        manualsOpen = true;
+        if (!dashManualsProc.running)
+            dashManualsProc.running = true;
+        dashScope.forceActiveFocus();
+    }
+
+    function openManualEntry(entry) {
+        if (!entry || !entry.id)
+            return;
+        manualsOpen = false;
+        closeRequested();
+        runScript("manuals.sh", ["open", entry.id]);
     }
 
     function cyclePowerProfile() {
@@ -677,6 +708,11 @@ PanelWindow {
             runAiAction(fd.data.cmd, fd.data.delay);
             break;
         case "dev":
+            if (fd.data && fd.data.actionType === "manuals")
+                openManualsMenu();
+            else
+                actionActivated(fd.data);
+            break;
         case "sysUtil":
             actionActivated(fd.data);
             break;
@@ -763,6 +799,7 @@ PanelWindow {
             tabApps.resetSelection();
             focusIndex = -1;
             helpOpen = false;
+            manualsOpen = false;
             updateFocusRing();
             applyCurrentFocus();
             focusTimer.restart();
@@ -772,6 +809,7 @@ PanelWindow {
             focusTimer.stop();
             focusIndex = -1;
             helpOpen = false;
+            manualsOpen = false;
             focusRingItem = null;
             revealed = false;
         }
@@ -780,6 +818,7 @@ PanelWindow {
     onActiveTabChanged: {
         focusIndex = -1;
         helpOpen = false;
+        manualsOpen = false;
         updateFocusRing();
         if (panelOpen)
             focusTimer.restart();
@@ -811,6 +850,10 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: {
+            if (dashWin.manualsOpen) {
+                dashWin.manualsOpen = false;
+                return;
+            }
             if (dashWin.helpOpen) {
                 dashWin.helpOpen = false;
                 return;
@@ -821,11 +864,32 @@ PanelWindow {
             const tabCount = dashWin.tabMeta.length;
 
             if (event.key === Qt.Key_F1) {
+                dashWin.manualsOpen = false;
                 dashWin.helpOpen = !dashWin.helpOpen;
                 event.accepted = true;
                 return;
             }
             if (dashWin.helpOpen) {
+                event.accepted = true;
+                return;
+            }
+            if (dashWin.manualsOpen) {
+                const count = dashWin.manualEntries.length;
+                if (event.key === Qt.Key_Down || event.key === Qt.Key_J) {
+                    if (count > 0)
+                        dashWin.manualsFocusIndex = (dashWin.manualsFocusIndex + 1) % count;
+                } else if (event.key === Qt.Key_Up || event.key === Qt.Key_K) {
+                    if (count > 0)
+                        dashWin.manualsFocusIndex = (dashWin.manualsFocusIndex - 1 + count) % count;
+                } else if (event.key === Qt.Key_Home) {
+                    dashWin.manualsFocusIndex = 0;
+                } else if (event.key === Qt.Key_End) {
+                    if (count > 0)
+                        dashWin.manualsFocusIndex = count - 1;
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                    if (count > 0 && dashWin.manualsFocusIndex >= 0 && dashWin.manualsFocusIndex < count)
+                        dashWin.openManualEntry(dashWin.manualEntries[dashWin.manualsFocusIndex]);
+                }
                 event.accepted = true;
                 return;
             }
@@ -1107,7 +1171,7 @@ PanelWindow {
                             interval: 80
                             repeat: false
                             onTriggered: {
-                                if (dashWin.panelOpen && !dashWin.helpOpen
+                                if (dashWin.panelOpen && !dashWin.helpOpen && !dashWin.manualsOpen
                                         && tabStrip.pendingHoverTab >= 0
                                         && tabStrip.pendingHoverTab !== dashWin.activeTab) {
                                     dashWin.tabSelected(tabStrip.pendingHoverTab);
@@ -1227,7 +1291,7 @@ PanelWindow {
                                             tabStrip.entryY = tabMouse.mouseY;
                                         }
                                         onPositionChanged: mouse => {
-                                            if (!dashWin.panelOpen || dashWin.helpOpen)
+                                            if (!dashWin.panelOpen || dashWin.helpOpen || dashWin.manualsOpen)
                                                 return;
                                             if (tabStrip.entryTab === tabBtn.index && tabStrip.entryX >= 0) {
                                                 if (Math.abs(mouse.x - tabStrip.entryX) + Math.abs(mouse.y - tabStrip.entryY) < 0.5)
@@ -3921,73 +3985,6 @@ PanelWindow {
                                     }
                                 }
                             }
-
-                            // Sección dinámica de guías y manuales (docs/manuales/*.md)
-                            Text {
-                                visible: dashWin.manualEntries.length > 0
-                                text: "AYUDA Y MANUALES"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fs(11)
-                                font.weight: Font.Bold
-                                font.letterSpacing: 0.6
-                                color: Theme.fgSubtle
-                                Layout.topMargin: 4
-                            }
-
-                            GridLayout {
-                                visible: dashWin.manualEntries.length > 0
-                                Layout.fillWidth: true
-                                columns: 2
-                                columnSpacing: 8
-                                rowSpacing: 8
-
-                                Repeater {
-                                    model: dashWin.manualEntries
-
-                                    Rectangle {
-                                        id: manTile
-                                        required property var modelData
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: 40
-                                        radius: Theme.radiusMedium
-                                        color: manM.containsMouse ? Theme.primaryContainer : Theme.surfaceContainer
-                                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 10
-                                            anchors.rightMargin: 10
-                                            spacing: 8
-                                            Text {
-                                                text: "󰈙"
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fs(14)
-                                                color: manM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.primary
-                                            }
-                                            Text {
-                                                text: manTile.modelData.title
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: Theme.fs(11)
-                                                font.weight: Font.DemiBold
-                                                color: manM.containsMouse ? Theme.fgOnPrimaryContainer : Theme.fg
-                                                elide: Text.ElideRight
-                                                Layout.fillWidth: true
-                                            }
-                                        }
-
-                                        MouseArea {
-                                            id: manM
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                dashWin.closeRequested();
-                                                dashWin.runScript("manuals.sh", ["open", manTile.modelData.id]);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
                         }
 
                         // -----------------------------------------------------
@@ -4314,7 +4311,12 @@ PanelWindow {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: dashWin.actionActivated(devTile.modelData)
+                                            onClicked: {
+                                                if (devTile.modelData.actionType === "manuals")
+                                                    dashWin.openManualsMenu();
+                                                else
+                                                    dashWin.actionActivated(devTile.modelData);
+                                            }
                                         }
                                     }
                                 }
@@ -4534,7 +4536,7 @@ PanelWindow {
                 // Anillo de foco para navegación por teclado (pestañas 1–4)
                 Rectangle {
                     id: focusRing
-                    visible: dashWin.focusRingItem !== null && dashWin.activeTab !== 0 && !dashWin.helpOpen
+                    visible: dashWin.focusRingItem !== null && dashWin.activeTab !== 0 && !dashWin.helpOpen && !dashWin.manualsOpen
                     x: dashWin.focusRingX
                     y: dashWin.focusRingY
                     width: dashWin.focusRingW
@@ -4556,6 +4558,229 @@ PanelWindow {
                         color: "transparent"
                         border.width: 1
                         border.color: Qt.alpha(Theme.primary, 0.35)
+                    }
+                }
+
+                // Submenú modal de Ayuda & Manuales (docs/manuales/*.md)
+                Rectangle {
+                    id: manualsOverlay
+                    visible: dashWin.manualsOpen
+                    anchors.fill: parent
+                    z: 300
+                    color: Qt.alpha(Theme.surfaceSolid, 0.94)
+                    radius: Theme.radiusLarge
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: dashWin.manualsOpen = false
+                    }
+
+                    Rectangle {
+                        id: manualsCard
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width - 48, 520)
+                        readonly property int idealListHeight: dashWin.manualEntries.length > 0
+                            ? (dashWin.manualEntries.length * 46 + (dashWin.manualEntries.length - 1) * 6)
+                            : 52
+                        height: Math.min(parent.height - 32, Math.max(170, idealListHeight + 114))
+                        radius: Theme.radiusLarge
+                        color: Theme.surfaceContainer
+                        border.width: 1
+                        border.color: Theme.outlineVariant
+
+                        MouseArea {
+                            anchors.fill: parent
+                        }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 18
+                            spacing: 12
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+
+                                Text {
+                                    text: "󰈙"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(18)
+                                    color: Theme.primary
+                                }
+
+                                Text {
+                                    text: "Ayuda & Manuales"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(16)
+                                    font.weight: Font.Bold
+                                    color: Theme.fg
+                                    Layout.fillWidth: true
+                                }
+
+                                Rectangle {
+                                    height: 22
+                                    width: manCountTxt.implicitWidth + 14
+                                    radius: Theme.radiusFull
+                                    color: Theme.surfaceContainerHigh
+
+                                    Text {
+                                        id: manCountTxt
+                                        anchors.centerIn: parent
+                                        text: dashWin.manualEntries.length + (dashWin.manualEntries.length === 1 ? " guía" : " guías")
+                                        font.family: Theme.monoFontFamily
+                                        font.pixelSize: Theme.fs(11)
+                                        font.weight: Font.Medium
+                                        color: Theme.fgSubtle
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 26
+                                    height: 26
+                                    radius: 13
+                                    color: manCloseM.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "󰅖"
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(13)
+                                        color: manCloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                                    }
+
+                                    MouseArea {
+                                        id: manCloseM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: dashWin.manualsOpen = false
+                                    }
+                                }
+                            }
+
+                            Flickable {
+                                id: manualsFlick
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                clip: true
+                                contentWidth: width
+                                contentHeight: manualsCol.implicitHeight
+                                boundsBehavior: Flickable.StopAtBounds
+
+                                Connections {
+                                    target: dashWin
+                                    function onManualsFocusIndexChanged() {
+                                        if (!dashWin.manualsOpen)
+                                            return;
+                                        const itemY = dashWin.manualsFocusIndex * 52;
+                                        const itemBottom = itemY + 46;
+                                        if (itemY < manualsFlick.contentY)
+                                            manualsFlick.contentY = itemY;
+                                        else if (itemBottom > manualsFlick.contentY + manualsFlick.height)
+                                            manualsFlick.contentY = itemBottom - manualsFlick.height;
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    id: manualsCol
+                                    width: manualsFlick.width
+                                    spacing: 6
+
+                                    Text {
+                                        visible: dashWin.manualEntries.length === 0
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 48
+                                        text: "No hay guías disponibles en docs/manuales/."
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(12)
+                                        color: Theme.fgSubtle
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+
+                                    Repeater {
+                                        model: dashWin.manualEntries
+
+                                        Rectangle {
+                                            id: manModalRow
+                                            required property var modelData
+                                            required property int index
+                                            readonly property bool isSelected: manRowM.containsMouse || dashWin.manualsFocusIndex === index
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 46
+                                            radius: Theme.radiusMedium
+                                            color: isSelected ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                                            RowLayout {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: 12
+                                                anchors.rightMargin: 12
+                                                spacing: 10
+
+                                                Text {
+                                                    text: "󰈙"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(15)
+                                                    color: manModalRow.isSelected ? Theme.fgOnPrimaryContainer : Theme.primary
+                                                }
+
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 1
+
+                                                    Text {
+                                                        text: manModalRow.modelData.title
+                                                        font.family: Theme.fontFamily
+                                                        font.pixelSize: Theme.fs(13)
+                                                        font.weight: Font.DemiBold
+                                                        color: manModalRow.isSelected ? Theme.fgOnPrimaryContainer : Theme.fg
+                                                        elide: Text.ElideRight
+                                                        Layout.fillWidth: true
+                                                    }
+
+                                                    Text {
+                                                        text: manModalRow.modelData.id + " · glow"
+                                                        font.family: Theme.monoFontFamily
+                                                        font.pixelSize: Theme.fs(11)
+                                                        color: manModalRow.isSelected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
+                                                        opacity: manModalRow.isSelected ? 0.85 : 1.0
+                                                        elide: Text.ElideRight
+                                                        Layout.fillWidth: true
+                                                    }
+                                                }
+
+                                                Text {
+                                                    text: "󰁔"
+                                                    font.family: Theme.fontFamily
+                                                    font.pixelSize: Theme.fs(13)
+                                                    color: manModalRow.isSelected ? Theme.fgOnPrimaryContainer : Theme.fgSubtle
+                                                }
+                                            }
+
+                                            MouseArea {
+                                                id: manRowM
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onEntered: dashWin.manualsFocusIndex = manModalRow.index
+                                                onClicked: dashWin.openManualEntry(manModalRow.modelData)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "↑↓: elegir · Enter: abrir con glow · Esc: volver"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fs(11)
+                                color: Theme.fgSubtle
+                                opacity: 0.8
+                                elide: Text.ElideRight
+                            }
+                        }
                     }
                 }
 
