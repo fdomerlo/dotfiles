@@ -515,6 +515,21 @@ case "${1:-}" in
     list)
         cmd_list
         ;;
+    list-tsv)
+        list_webapps_tsv
+        ;;
+    open)
+        shift
+        slug="${1:-}"
+        [ -n "$slug" ] || die "Uso: $0 open <slug>"
+        [ -f "$APP_DIR/webapp-${slug}.desktop" ] || die "Web App no encontrada: $slug"
+        if command -v gio >/dev/null 2>&1; then
+            setsid gio launch "$APP_DIR/webapp-${slug}.desktop" >/dev/null 2>&1 </dev/null &
+        else
+            cmd="$(sed -n 's/^Exec=//p' "$APP_DIR/webapp-${slug}.desktop" | head -n1)"
+            setsid bash -c "exec $cmd" >/dev/null 2>&1 </dev/null &
+        fi
+        ;;
     remove|rm)
         shift
         cmd_remove "$@"

@@ -325,6 +325,10 @@ case "$mode" in
         exit 0
         ;;
     note)
+        if [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1 \
+            && qs ipc call t3 note >/dev/null 2>&1; then
+            exit 0
+        fi
         close_existing_menus "Nota t3"
         capture_note
         exit 0
@@ -338,6 +342,11 @@ case "$mode" in
         exit 0
         ;;
 esac
+
+if [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1 \
+    && qs ipc call t3 toggle >/dev/null 2>&1; then
+    exit 0
+fi
 
 if use_fuzzel; then
     require_cmd fuzzel

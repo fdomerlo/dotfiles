@@ -2,14 +2,26 @@
 # ==============================================================================
 # Cheatsheet de atajos: lee los binds activos de Hyprland y los muestra en fuzzel.
 #
+# Uso:
+#   keybinds.sh          # cheatsheet interactivo en fuzzel
+#   keybinds.sh --tsv    # salida tecla<TAB>acción para Quickshell
+#
 # El texto "Atajos" se pasa como --prompt para que toggle-menu.sh pueda
 # reconocer el menú y cerrarlo con la misma tecla.
 # ==============================================================================
 set -euo pipefail
 
-for bin in hyprctl jq fuzzel; do
+OUTPUT_MODE="menu"
+if [ "${1:-}" = "--tsv" ]; then
+    OUTPUT_MODE="tsv"
+fi
+
+for bin in hyprctl jq; do
     command -v "$bin" >/dev/null 2>&1 || exit 1
 done
+if [ "$OUTPUT_MODE" = "menu" ]; then
+    command -v fuzzel >/dev/null 2>&1 || exit 1
+fi
 
 mods() {
     local mask="$1" out=()
@@ -76,7 +88,7 @@ format_binds() {
     '
 }
 
-generate_table() {
+generate_tsv() {
     while IFS=$'\t' read -r modmask key dispatcher arg; do
         [ -n "$key" ] || continue
         combo="$(mods "$modmask")"
@@ -94,7 +106,11 @@ generate_table() {
         action="$dispatcher"
         [ -n "$arg" ] && action="$action $arg"
         printf '%s\t%s\n' "$combo" "$action"
-    done < <(format_binds) | sort -u -f | column -t -s $'\t' -o '   '
+    done < <(format_binds) | sort -u -f
 }
 
-generate_table | fuzzel --dmenu --prompt 'Atajos: ' --width 90 --lines 22
+if [ "$OUTPUT_MODE" = "tsv" ]; then
+    generate_tsv
+else
+    generate_tsv | column -t -s $'\t' -o '   ' | fuzzel --dmenu --prompt 'Atajos: ' --width 90 --lines 22
+fi

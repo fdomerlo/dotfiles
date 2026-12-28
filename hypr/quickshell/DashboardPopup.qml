@@ -56,6 +56,22 @@ PanelWindow {
     property bool helpOpen: false
     property bool manualsOpen: false
     property int manualsFocusIndex: 0
+    property bool keybindsOpen: false
+    property var keybindEntries: []
+    property string keybindsFilter: ""
+    property bool fileSearchOpen: false
+    property var fileEntries: []
+    property string fileSearchFilter: ""
+    property int fileSearchIndex: 0
+    property bool fileSearchLoading: false
+    property bool webappsOpen: false
+    property string webappsTab: "open" // "open" | "install" | "remove"
+    property var webappEntries: []
+    property string webappInstallMode: "tile"
+    property bool webappInstallIsolated: false
+    property string webappStatusMsg: ""
+    property bool webappStatusErr: false
+    readonly property bool anyOverlayOpen: helpOpen || manualsOpen || keybindsOpen || fileSearchOpen || webappsOpen
     property Item focusRingItem: null
     property real focusRingX: 0
     property real focusRingY: 0
@@ -246,11 +262,133 @@ PanelWindow {
         }
     }
 
+    Process {
+        id: dashKeybindsProc
+        command: [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/keybinds.sh", "--tsv"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const ln = lines[i].trim();
+                    if (!ln)
+                        continue;
+                    const t = ln.indexOf("\t");
+                    const combo = t >= 0 ? ln.slice(0, t).trim() : ln;
+                    const action = t >= 0 ? ln.slice(t + 1).trim() : "";
+                    if (combo)
+                        out.push({ combo: combo, action: action });
+                }
+                dashWin.keybindEntries = out;
+            }
+        }
+    }
+
+    Process {
+        id: dashFilesProc
+        command: [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/file-search.sh", "--list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const ln = lines[i].trim();
+                    if (ln)
+                        out.push(ln);
+                }
+                dashWin.fileEntries = out;
+                dashWin.fileSearchLoading = false;
+                dashWin.fileSearchIndex = 0;
+            }
+        }
+        onExited: dashWin.fileSearchLoading = false
+    }
+
+    Process {
+        id: dashWebappsProc
+        command: [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/webapp-install.sh", "list-tsv"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = String(this.text || "").split("\n");
+                const out = [];
+                for (let i = 0; i < lines.length; i++) {
+                    const ln = lines[i].trim();
+                    if (!ln)
+                        continue;
+                    const p = ln.split("\t");
+                    if (p.length >= 2 && p[0]) {
+                        out.push({
+                            slug: p[0],
+                            name: p[1] || p[0],
+                            mode: p[2] || "tile",
+                            browser: p[3] || "",
+                            url: p[4] || ""
+                        });
+                    }
+                }
+                dashWin.webappEntries = out;
+            }
+        }
+    }
+
+    Process {
+        id: dashWebappActionProc
+        property string kind: ""
+        stdout: StdioCollector { id: waOut }
+        stderr: StdioCollector { id: waErr }
+        onExited: (exitCode) => {
+            const msg = String(waOut.text || waErr.text || "").trim();
+            if (exitCode !== 0) {
+                dashWin.webappStatusErr = true;
+                dashWin.webappStatusMsg = msg || "Error al ejecutar webapp-install.sh";
+                return;
+            }
+            dashWin.webappStatusErr = false;
+            dashWin.webappStatusMsg = kind === "install" ? "Web App instalada correctamente." : "Web App eliminada.";
+            if (kind === "install") {
+                waNameInput.text = "";
+                waUrlInput.text = "";
+            }
+            if (!dashWebappsProc.running)
+                dashWebappsProc.running = true;
+        }
+    }
+
+    readonly property var filteredKeybinds: {
+        const q = keybindsFilter.trim().toLowerCase();
+        if (!q)
+            return keybindEntries;
+        const out = [];
+        for (let i = 0; i < keybindEntries.length; i++) {
+            const kb = keybindEntries[i];
+            if ((kb.combo + " " + kb.action).toLowerCase().indexOf(q) !== -1)
+                out.push(kb);
+        }
+        return out;
+    }
+
+    readonly property var filteredFiles: {
+        const q = fileSearchFilter.trim().toLowerCase();
+        const home = (Quickshell.env("HOME") || "");
+        const out = [];
+        const maxItems = 250;
+        for (let i = 0; i < fileEntries.length; i++) {
+            const p = fileEntries[i];
+            const disp = (home && p.startsWith(home + "/")) ? ("~/" + p.slice(home.length + 1)) : p;
+            if (!q || disp.toLowerCase().indexOf(q) !== -1 || p.toLowerCase().indexOf(q) !== -1) {
+                out.push({ path: p, display: disp });
+                if (out.length >= maxItems)
+                    break;
+            }
+        }
+        return out;
+    }
+
     readonly property var devToolsActions: [
         { glyph: "󰅩", title: "Editor (Zed)", subtitle: "Super+C", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/editor.sh\""] },
         { glyph: "󰆍", title: "Scratchpad", subtitle: "Super+Shift+S", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/scratchpad.sh\""] },
         { glyph: "󰍹", title: "VMs (Quickemu)", subtitle: "~/VMs · ISO", actionType: "vms" },
-        { glyph: "󰃭", title: "Tareas t3", subtitle: "Super+T", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Tareas t3' \"$HOME/.local/bin/t3-quick-menu\""] },
+        { glyph: "󰃭", title: "Tareas t3", subtitle: "Super+T", actionType: "t3" },
         { glyph: "󰓅", title: "Antigravity", subtitle: "Agente agy", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" open-antigravity"] },
         { glyph: "󰡨", title: "lazydocker", subtitle: "Contenedores", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=tui-float", "--", "lazydocker"] },
         { glyph: "󰉋", title: "yazi", subtitle: "Super+Y", actionType: "exec", delayMs: 0, cmd: ["kitty", "--class=yazi", "--title=Yazi", "-e", "yazi"] },
@@ -269,10 +407,10 @@ PanelWindow {
 
     readonly property var systemUtilActions: [
         { glyph: "󰅌", title: "Portapapeles", subtitle: "Super+V", actionType: "clipboard" },
-        { glyph: "󰈞", title: "Buscar archivos", subtitle: "Super+Ctrl+F", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Archivo:' \"$HOME/.config/hypr/scripts/file-search.sh\""] },
-        { glyph: "󰖟", title: "Web Apps / PWAs", subtitle: "Instalar o quitar", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Web Apps' \"$HOME/.config/hypr/scripts/webapp-install.sh\" menu"] },
+        { glyph: "󰈞", title: "Buscar archivos", subtitle: "Super+Ctrl+F", actionType: "files" },
+        { glyph: "󰖟", title: "Web Apps / PWAs", subtitle: "Instalar o quitar", actionType: "webapps" },
         { glyph: "󰌾", title: "Lockscreen", subtitle: "Estilo Hyprlock", actionType: "appearance" },
-        { glyph: "󰌌", title: "Atajos activos", subtitle: "Super+F1", actionType: "submenu", delayMs: 90, cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Atajos' \"$HOME/.config/hypr/scripts/keybinds.sh\""] },
+        { glyph: "󰌌", title: "Atajos activos", subtitle: "Super+F1", actionType: "keybinds" },
         { glyph: "󰑐", title: "Recargar Hyprland", subtitle: "Super+Esc", actionType: "exec", delayMs: 0, cmd: ["bash", "-c", "if hyprctl reload >/dev/null 2>&1; then notify-send -a Hyprland 'Hyprland' 'Configuración recargada'; else notify-send -u critical -a Hyprland 'Hyprland' 'Error al recargar configuración'; fi"] }
     ]
 
@@ -322,8 +460,16 @@ PanelWindow {
             Quickshell.execDetached([script, cmd]);
     }
 
-    function openManualsMenu() {
+    function closeAllOverlays() {
         helpOpen = false;
+        manualsOpen = false;
+        keybindsOpen = false;
+        fileSearchOpen = false;
+        webappsOpen = false;
+    }
+
+    function openManualsMenu() {
+        closeAllOverlays();
         manualsFocusIndex = 0;
         manualsOpen = true;
         if (!dashManualsProc.running)
@@ -337,6 +483,70 @@ PanelWindow {
         manualsOpen = false;
         closeRequested();
         runScript("manuals.sh", ["open", entry.id]);
+    }
+
+    function openKeybindsMenu() {
+        closeAllOverlays();
+        keybindsFilter = "";
+        kbSearchInput.text = "";
+        keybindsOpen = true;
+        if (!dashKeybindsProc.running)
+            dashKeybindsProc.running = true;
+        kbSearchInput.forceActiveFocus();
+    }
+
+    function openFileSearchMenu() {
+        closeAllOverlays();
+        fileSearchFilter = "";
+        fileSearchInput.text = "";
+        fileSearchIndex = 0;
+        fileSearchOpen = true;
+        if (!dashFilesProc.running) {
+            fileSearchLoading = true;
+            dashFilesProc.running = true;
+        }
+        fileSearchInput.forceActiveFocus();
+    }
+
+    function openFileEntry(entry) {
+        if (!entry || !entry.path)
+            return;
+        fileSearchOpen = false;
+        closeRequested();
+        Quickshell.execDetached(["xdg-open", entry.path]);
+    }
+
+    function openWebappsMenu() {
+        closeAllOverlays();
+        webappStatusMsg = "";
+        webappStatusErr = false;
+        webappsTab = "open";
+        webappsOpen = true;
+        if (!dashWebappsProc.running)
+            dashWebappsProc.running = true;
+        dashScope.forceActiveFocus();
+    }
+
+    function handleDashAction(act) {
+        if (!act)
+            return;
+        if (act.actionType === "manuals") {
+            openManualsMenu();
+            return;
+        }
+        if (act.actionType === "keybinds") {
+            openKeybindsMenu();
+            return;
+        }
+        if (act.actionType === "files") {
+            openFileSearchMenu();
+            return;
+        }
+        if (act.actionType === "webapps") {
+            openWebappsMenu();
+            return;
+        }
+        actionActivated(act);
     }
 
     function cyclePowerProfile() {
@@ -708,13 +918,8 @@ PanelWindow {
             runAiAction(fd.data.cmd, fd.data.delay);
             break;
         case "dev":
-            if (fd.data && fd.data.actionType === "manuals")
-                openManualsMenu();
-            else
-                actionActivated(fd.data);
-            break;
         case "sysUtil":
-            actionActivated(fd.data);
+            handleDashAction(fd.data);
             break;
         case "btop":
             closeRequested();
@@ -798,8 +1003,7 @@ PanelWindow {
             searchQuery = "";
             tabApps.resetSelection();
             focusIndex = -1;
-            helpOpen = false;
-            manualsOpen = false;
+            closeAllOverlays();
             updateFocusRing();
             applyCurrentFocus();
             focusTimer.restart();
@@ -808,8 +1012,7 @@ PanelWindow {
             revealTimer.stop();
             focusTimer.stop();
             focusIndex = -1;
-            helpOpen = false;
-            manualsOpen = false;
+            closeAllOverlays();
             focusRingItem = null;
             revealed = false;
         }
@@ -817,8 +1020,7 @@ PanelWindow {
 
     onActiveTabChanged: {
         focusIndex = -1;
-        helpOpen = false;
-        manualsOpen = false;
+        closeAllOverlays();
         updateFocusRing();
         if (panelOpen)
             focusTimer.restart();
@@ -850,12 +1052,9 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: {
-            if (dashWin.manualsOpen) {
-                dashWin.manualsOpen = false;
-                return;
-            }
-            if (dashWin.helpOpen) {
-                dashWin.helpOpen = false;
+            if (dashWin.anyOverlayOpen) {
+                dashWin.closeAllOverlays();
+                dashWin.applyCurrentFocus();
                 return;
             }
             dashWin.closeRequested();
@@ -864,12 +1063,15 @@ PanelWindow {
             const tabCount = dashWin.tabMeta.length;
 
             if (event.key === Qt.Key_F1) {
-                dashWin.manualsOpen = false;
-                dashWin.helpOpen = !dashWin.helpOpen;
+                const nextHelp = !dashWin.helpOpen;
+                dashWin.closeAllOverlays();
+                dashWin.helpOpen = nextHelp;
                 event.accepted = true;
                 return;
             }
-            if (dashWin.helpOpen) {
+            if (dashWin.helpOpen || dashWin.keybindsOpen || dashWin.fileSearchOpen || dashWin.webappsOpen) {
+                if (dashWin.keybindsOpen || dashWin.fileSearchOpen || dashWin.webappsOpen)
+                    return;
                 event.accepted = true;
                 return;
             }
@@ -1171,7 +1373,7 @@ PanelWindow {
                             interval: 80
                             repeat: false
                             onTriggered: {
-                                if (dashWin.panelOpen && !dashWin.helpOpen && !dashWin.manualsOpen
+                                if (dashWin.panelOpen && !dashWin.anyOverlayOpen
                                         && tabStrip.pendingHoverTab >= 0
                                         && tabStrip.pendingHoverTab !== dashWin.activeTab) {
                                     dashWin.tabSelected(tabStrip.pendingHoverTab);
@@ -1291,7 +1493,7 @@ PanelWindow {
                                             tabStrip.entryY = tabMouse.mouseY;
                                         }
                                         onPositionChanged: mouse => {
-                                            if (!dashWin.panelOpen || dashWin.helpOpen || dashWin.manualsOpen)
+                                            if (!dashWin.panelOpen || dashWin.anyOverlayOpen)
                                                 return;
                                             if (tabStrip.entryTab === tabBtn.index && tabStrip.entryX >= 0) {
                                                 if (Math.abs(mouse.x - tabStrip.entryX) + Math.abs(mouse.y - tabStrip.entryY) < 0.5)
@@ -1366,7 +1568,7 @@ PanelWindow {
                             nightlightActive: Boolean(dashWin.sysState && dashWin.sysState.nightlightActive)
 
                             onAppActivated: entry => dashWin.appActivated(entry)
-                            onActionActivated: act => dashWin.actionActivated(act)
+                            onActionActivated: act => dashWin.handleDashAction(act)
 
                             Behavior on opacity {
                                 enabled: dashWin.activeTab === 0
@@ -3980,7 +4182,7 @@ PanelWindow {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: dashWin.actionActivated(sysUtilTile.modelData)
+                                            onClicked: dashWin.handleDashAction(sysUtilTile.modelData)
                                         }
                                     }
                                 }
@@ -4536,7 +4738,7 @@ PanelWindow {
                 // Anillo de foco para navegación por teclado (pestañas 1–4)
                 Rectangle {
                     id: focusRing
-                    visible: dashWin.focusRingItem !== null && dashWin.activeTab !== 0 && !dashWin.helpOpen && !dashWin.manualsOpen
+                    visible: dashWin.focusRingItem !== null && dashWin.activeTab !== 0 && !dashWin.anyOverlayOpen
                     x: dashWin.focusRingX
                     y: dashWin.focusRingY
                     width: dashWin.focusRingW
@@ -4558,6 +4760,707 @@ PanelWindow {
                         color: "transparent"
                         border.width: 1
                         border.color: Qt.alpha(Theme.primary, 0.35)
+                    }
+                }
+
+                // Submenú modal de Atajos activos (keybinds.sh --tsv)
+                Rectangle {
+                    id: keybindsOverlay
+                    visible: dashWin.keybindsOpen
+                    anchors.fill: parent
+                    z: 300
+                    color: Qt.alpha(Theme.surfaceSolid, 0.95)
+                    radius: Theme.radiusLarge
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: { dashWin.keybindsOpen = false; dashWin.applyCurrentFocus(); }
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width - 40, 680)
+                        height: Math.min(parent.height - 28, 460)
+                        radius: Theme.radiusLarge
+                        color: Theme.surfaceContainer
+                        border.width: 1
+                        border.color: Theme.outlineVariant
+
+                        MouseArea { anchors.fill: parent }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            spacing: 10
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+
+                                Text {
+                                    text: "󰌌"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(17)
+                                    color: Theme.primary
+                                }
+                                Text {
+                                    text: "Atajos activos"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(15)
+                                    font.weight: Font.Bold
+                                    color: Theme.fg
+                                    Layout.fillWidth: true
+                                }
+                                Rectangle {
+                                    height: 22
+                                    width: kbCountTxt.implicitWidth + 14
+                                    radius: Theme.radiusFull
+                                    color: Theme.surfaceContainerHigh
+                                    Text {
+                                        id: kbCountTxt
+                                        anchors.centerIn: parent
+                                        text: dashWin.filteredKeybinds.length + " atajos"
+                                        font.family: Theme.monoFontFamily
+                                        font.pixelSize: Theme.fs(11)
+                                        color: Theme.fgSubtle
+                                    }
+                                }
+                                Rectangle {
+                                    width: 26; height: 26; radius: 13
+                                    color: kbCloseM.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "󰅖"
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(13)
+                                        color: kbCloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                                    }
+                                    MouseArea {
+                                        id: kbCloseM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: { dashWin.keybindsOpen = false; dashWin.applyCurrentFocus(); }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 38
+                                radius: Theme.radiusMedium
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: kbSearchInput.activeFocus ? Theme.primary : Theme.outlineVariant
+
+                                TextInput {
+                                    id: kbSearchInput
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(13)
+                                    color: Theme.fg
+                                    clip: true
+                                    onTextChanged: dashWin.keybindsFilter = text
+                                    Keys.onEscapePressed: { dashWin.keybindsOpen = false; dashWin.applyCurrentFocus(); }
+                                    Text {
+                                        anchors.fill: parent
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: "Filtrar por tecla o acción..."
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(12)
+                                        color: Theme.fgSubtle
+                                        visible: !kbSearchInput.text
+                                    }
+                                }
+                            }
+
+                            ListView {
+                                id: kbList
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                clip: true
+                                spacing: 4
+                                boundsBehavior: Flickable.StopAtBounds
+                                model: dashWin.filteredKeybinds
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: kbList.width
+                                    height: 34
+                                    radius: Theme.radiusSmall
+                                    color: Theme.surfaceContainerHigh
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        spacing: 12
+
+                                        Text {
+                                            text: modelData.combo
+                                            font.family: Theme.monoFontFamily
+                                            font.pixelSize: Theme.fs(11)
+                                            font.weight: Font.Bold
+                                            color: Theme.primary
+                                            Layout.preferredWidth: 190
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            text: modelData.action
+                                            font.family: Theme.monoFontFamily
+                                            font.pixelSize: Theme.fs(11)
+                                            color: Theme.fg
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Submenú modal de Buscar archivos (file-search.sh --list)
+                Rectangle {
+                    id: fileSearchOverlay
+                    visible: dashWin.fileSearchOpen
+                    anchors.fill: parent
+                    z: 300
+                    color: Qt.alpha(Theme.surfaceSolid, 0.95)
+                    radius: Theme.radiusLarge
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: { dashWin.fileSearchOpen = false; dashWin.applyCurrentFocus(); }
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width - 40, 680)
+                        height: Math.min(parent.height - 28, 460)
+                        radius: Theme.radiusLarge
+                        color: Theme.surfaceContainer
+                        border.width: 1
+                        border.color: Theme.outlineVariant
+
+                        MouseArea { anchors.fill: parent }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            spacing: 10
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+
+                                Text {
+                                    text: "󰈞"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(17)
+                                    color: Theme.primary
+                                }
+                                Text {
+                                    text: "Buscar archivos"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(15)
+                                    font.weight: Font.Bold
+                                    color: Theme.fg
+                                    Layout.fillWidth: true
+                                }
+                                Rectangle {
+                                    height: 22
+                                    width: fsCountTxt.implicitWidth + 14
+                                    radius: Theme.radiusFull
+                                    color: Theme.surfaceContainerHigh
+                                    Text {
+                                        id: fsCountTxt
+                                        anchors.centerIn: parent
+                                        text: dashWin.fileSearchLoading
+                                            ? "Indexando…"
+                                            : (dashWin.filteredFiles.length + (dashWin.filteredFiles.length >= 250 ? "+" : ""))
+                                        font.family: Theme.monoFontFamily
+                                        font.pixelSize: Theme.fs(11)
+                                        color: Theme.fgSubtle
+                                    }
+                                }
+                                Rectangle {
+                                    width: 26; height: 26; radius: 13
+                                    color: fsCloseM.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "󰅖"
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(13)
+                                        color: fsCloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                                    }
+                                    MouseArea {
+                                        id: fsCloseM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: { dashWin.fileSearchOpen = false; dashWin.applyCurrentFocus(); }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 38
+                                radius: Theme.radiusMedium
+                                color: Theme.surfaceContainerHigh
+                                border.width: 1
+                                border.color: fileSearchInput.activeFocus ? Theme.primary : Theme.outlineVariant
+
+                                TextInput {
+                                    id: fileSearchInput
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    verticalAlignment: TextInput.AlignVCenter
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(13)
+                                    color: Theme.fg
+                                    clip: true
+                                    onTextChanged: {
+                                        dashWin.fileSearchFilter = text;
+                                        dashWin.fileSearchIndex = 0;
+                                    }
+                                    Keys.onEscapePressed: { dashWin.fileSearchOpen = false; dashWin.applyCurrentFocus(); }
+                                    Keys.onDownPressed: {
+                                        if (dashWin.filteredFiles.length > 0) {
+                                            dashWin.fileSearchIndex = (dashWin.fileSearchIndex + 1) % dashWin.filteredFiles.length;
+                                            fsList.positionViewAtIndex(dashWin.fileSearchIndex, ListView.Contain);
+                                        }
+                                    }
+                                    Keys.onUpPressed: {
+                                        if (dashWin.filteredFiles.length > 0) {
+                                            dashWin.fileSearchIndex = (dashWin.fileSearchIndex - 1 + dashWin.filteredFiles.length) % dashWin.filteredFiles.length;
+                                            fsList.positionViewAtIndex(dashWin.fileSearchIndex, ListView.Contain);
+                                        }
+                                    }
+                                    Keys.onReturnPressed: {
+                                        if (dashWin.filteredFiles.length > 0)
+                                            dashWin.openFileEntry(dashWin.filteredFiles[dashWin.fileSearchIndex]);
+                                    }
+                                    Keys.onEnterPressed: {
+                                        if (dashWin.filteredFiles.length > 0)
+                                            dashWin.openFileEntry(dashWin.filteredFiles[dashWin.fileSearchIndex]);
+                                    }
+                                    Text {
+                                        anchors.fill: parent
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: "Buscar archivo en $HOME..."
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(12)
+                                        color: Theme.fgSubtle
+                                        visible: !fileSearchInput.text
+                                    }
+                                }
+                            }
+
+                            ListView {
+                                id: fsList
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                clip: true
+                                spacing: 4
+                                boundsBehavior: Flickable.StopAtBounds
+                                model: dashWin.filteredFiles
+
+                                delegate: Rectangle {
+                                    id: fsRow
+                                    required property var modelData
+                                    required property int index
+                                    readonly property bool selected: fsRowM.containsMouse || dashWin.fileSearchIndex === index
+                                    width: fsList.width
+                                    height: 34
+                                    radius: Theme.radiusSmall
+                                    color: selected ? Theme.primaryContainer : Theme.surfaceContainerHigh
+
+                                    Text {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: fsRow.modelData.display
+                                        font.family: Theme.monoFontFamily
+                                        font.pixelSize: Theme.fs(11)
+                                        color: fsRow.selected ? Theme.fgOnPrimaryContainer : Theme.fg
+                                        elide: Text.ElideMiddle
+                                    }
+
+                                    MouseArea {
+                                        id: fsRowM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onEntered: dashWin.fileSearchIndex = fsRow.index
+                                        onClicked: dashWin.openFileEntry(fsRow.modelData)
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "↑↓: mover · Enter: abrir con xdg-open · Esc: volver"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fs(11)
+                                color: Theme.fgSubtle
+                            }
+                        }
+                    }
+                }
+
+                // Submenú modal de Web Apps / PWAs (webapp-install.sh)
+                Rectangle {
+                    id: webappsOverlay
+                    visible: dashWin.webappsOpen
+                    anchors.fill: parent
+                    z: 300
+                    color: Qt.alpha(Theme.surfaceSolid, 0.95)
+                    radius: Theme.radiusLarge
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: { dashWin.webappsOpen = false; dashWin.applyCurrentFocus(); }
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.min(parent.width - 40, 580)
+                        height: Math.min(parent.height - 28, 430)
+                        radius: Theme.radiusLarge
+                        color: Theme.surfaceContainer
+                        border.width: 1
+                        border.color: Theme.outlineVariant
+
+                        MouseArea { anchors.fill: parent }
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            spacing: 10
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 10
+
+                                Text {
+                                    text: "󰖟"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(17)
+                                    color: Theme.primary
+                                }
+                                Text {
+                                    text: "Web Apps / PWAs"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(15)
+                                    font.weight: Font.Bold
+                                    color: Theme.fg
+                                    Layout.fillWidth: true
+                                }
+                                Rectangle {
+                                    width: 26; height: 26; radius: 13
+                                    color: waCloseM.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "󰅖"
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(13)
+                                        color: waCloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                                    }
+                                    MouseArea {
+                                        id: waCloseM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: { dashWin.webappsOpen = false; dashWin.applyCurrentFocus(); }
+                                    }
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+
+                                Repeater {
+                                    model: [
+                                        { id: "open", label: "Abrir" },
+                                        { id: "install", label: "Instalar" },
+                                        { id: "remove", label: "Eliminar" }
+                                    ]
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        readonly property bool sel: dashWin.webappsTab === modelData.id
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 32
+                                        radius: Theme.radiusSmall
+                                        color: sel ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.label
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: Theme.fs(12)
+                                            font.weight: sel ? Font.Bold : Font.Medium
+                                            color: sel ? Theme.fgOnPrimaryContainer : Theme.fg
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                dashWin.webappsTab = modelData.id;
+                                                dashWin.webappStatusMsg = "";
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                visible: dashWin.webappStatusMsg.length > 0
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: waMsgTxt.implicitHeight + 10
+                                radius: Theme.radiusSmall
+                                color: dashWin.webappStatusErr ? Theme.errorContainer : Theme.secondaryContainer
+                                Text {
+                                    id: waMsgTxt
+                                    anchors.fill: parent
+                                    anchors.margins: 5
+                                    text: dashWin.webappStatusMsg
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fs(11)
+                                    color: dashWin.webappStatusErr ? Theme.fgOnErrorContainer : Theme.fgOnSecondaryContainer
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+
+                            // Abrir / Eliminar
+                            ListView {
+                                id: waList
+                                visible: dashWin.webappsTab !== "install"
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                clip: true
+                                spacing: 6
+                                boundsBehavior: Flickable.StopAtBounds
+                                model: dashWin.webappEntries
+
+                                delegate: Rectangle {
+                                    id: waRow
+                                    required property var modelData
+                                    width: waList.width
+                                    height: 46
+                                    radius: Theme.radiusMedium
+                                    color: waRowM.containsMouse
+                                        ? (dashWin.webappsTab === "remove" ? Theme.errorContainer : Theme.primaryContainer)
+                                        : Theme.surfaceContainerHigh
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12
+                                        anchors.rightMargin: 12
+                                        spacing: 10
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 1
+                                            Text {
+                                                text: waRow.modelData.name + "  [" + waRow.modelData.mode + "]"
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: Theme.fs(12)
+                                                font.weight: Font.DemiBold
+                                                color: waRowM.containsMouse
+                                                    ? (dashWin.webappsTab === "remove" ? Theme.fgOnErrorContainer : Theme.fgOnPrimaryContainer)
+                                                    : Theme.fg
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                            Text {
+                                                text: waRow.modelData.url || waRow.modelData.slug
+                                                font.family: Theme.monoFontFamily
+                                                font.pixelSize: Theme.fs(10)
+                                                color: waRowM.containsMouse
+                                                    ? (dashWin.webappsTab === "remove" ? Theme.fgOnErrorContainer : Theme.fgOnPrimaryContainer)
+                                                    : Theme.fgSubtle
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+                                        Text {
+                                            text: dashWin.webappsTab === "remove" ? "󰆴" : "󰏌"
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: Theme.fs(14)
+                                            color: dashWin.webappsTab === "remove" ? Theme.error : Theme.primary
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: waRowM
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            const script = (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/webapp-install.sh";
+                                            if (dashWin.webappsTab === "open") {
+                                                dashWin.webappsOpen = false;
+                                                dashWin.closeRequested();
+                                                Quickshell.execDetached([script, "open", waRow.modelData.slug]);
+                                            } else {
+                                                dashWebappActionProc.kind = "remove";
+                                                dashWebappActionProc.command = [script, "remove", waRow.modelData.slug];
+                                                dashWebappActionProc.running = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Instalar
+                            ColumnLayout {
+                                visible: dashWin.webappsTab === "install"
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: 8
+
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainerHigh
+                                    border.width: 1
+                                    border.color: waNameInput.activeFocus ? Theme.primary : Theme.outlineVariant
+                                    TextInput {
+                                        id: waNameInput
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12; anchors.rightMargin: 12
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        font.family: Theme.fontFamily; font.pixelSize: Theme.fs(12)
+                                        color: Theme.fg; clip: true
+                                        Text {
+                                            anchors.fill: parent; verticalAlignment: Text.AlignVCenter
+                                            text: "Nombre (ej. WhatsApp)"
+                                            font.family: Theme.fontFamily; font.pixelSize: Theme.fs(12)
+                                            color: Theme.fgSubtle; visible: !waNameInput.text
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    radius: Theme.radiusMedium
+                                    color: Theme.surfaceContainerHigh
+                                    border.width: 1
+                                    border.color: waUrlInput.activeFocus ? Theme.primary : Theme.outlineVariant
+                                    TextInput {
+                                        id: waUrlInput
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12; anchors.rightMargin: 12
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        font.family: Theme.monoFontFamily; font.pixelSize: Theme.fs(12)
+                                        color: Theme.fg; clip: true
+                                        Text {
+                                            anchors.fill: parent; verticalAlignment: Text.AlignVCenter
+                                            text: "URL (ej. https://web.whatsapp.com)"
+                                            font.family: Theme.monoFontFamily; font.pixelSize: Theme.fs(12)
+                                            color: Theme.fgSubtle; visible: !waUrlInput.text
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    Repeater {
+                                        model: ["tile", "float", "scratchpad"]
+                                        delegate: Rectangle {
+                                            required property string modelData
+                                            readonly property bool sel: dashWin.webappInstallMode === modelData
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 32
+                                            radius: Theme.radiusSmall
+                                            color: sel ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: modelData
+                                                font.family: Theme.monoFontFamily; font.pixelSize: Theme.fs(11)
+                                                color: sel ? Theme.fgOnPrimaryContainer : Theme.fg
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                onClicked: dashWin.webappInstallMode = modelData
+                                            }
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    Repeater {
+                                        model: [
+                                            { val: false, label: "Perfil compartido" },
+                                            { val: true, label: "Perfil aislado" }
+                                        ]
+                                        delegate: Rectangle {
+                                            required property var modelData
+                                            readonly property bool sel: dashWin.webappInstallIsolated === modelData.val
+                                            Layout.fillWidth: true
+                                            Layout.preferredHeight: 32
+                                            radius: Theme.radiusSmall
+                                            color: sel ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: modelData.label
+                                                font.family: Theme.fontFamily; font.pixelSize: Theme.fs(11)
+                                                color: sel ? Theme.fgOnSecondaryContainer : Theme.fg
+                                            }
+                                            MouseArea {
+                                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                onClicked: dashWin.webappInstallIsolated = modelData.val
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Item { Layout.fillHeight: true }
+
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 38
+                                    radius: Theme.radiusMedium
+                                    color: waSubM.containsMouse ? Theme.primary : Theme.primaryContainer
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: "Instalar Web App"
+                                        font.family: Theme.fontFamily; font.pixelSize: Theme.fs(12); font.weight: Font.Bold
+                                        color: waSubM.containsMouse ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer
+                                    }
+                                    MouseArea {
+                                        id: waSubM
+                                        anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            const name = String(waNameInput.text || "").trim();
+                                            const url = String(waUrlInput.text || "").trim();
+                                            if (!name || !url) {
+                                                dashWin.webappStatusErr = true;
+                                                dashWin.webappStatusMsg = "Completá nombre y URL.";
+                                                return;
+                                            }
+                                            const args = [(Quickshell.env("HOME") || "") + "/.config/hypr/scripts/webapp-install.sh", "install", name, url, "--mode", dashWin.webappInstallMode];
+                                            if (dashWin.webappInstallIsolated)
+                                                args.push("--isolated");
+                                            dashWebappActionProc.kind = "install";
+                                            dashWebappActionProc.command = args;
+                                            dashWebappActionProc.running = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

@@ -43,6 +43,12 @@ ShellRoot {
     property bool vmsMounted: false
     property var vmsScreen: null
 
+    // Estado del popout nativo de tareas t3
+    property bool t3Open: false
+    property bool t3Mounted: false
+    property string t3InitialView: "menu"
+    property var t3Screen: null
+
     // Estado del OSD (volumen / micrófono / brillo / bloqueos)
     property bool osdVisible: false
     property bool osdMounted: false
@@ -86,7 +92,7 @@ ShellRoot {
     property bool wsPreviewPillHovered: false
     property bool wsPreviewPopupHovered: false
 
-    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen || networkOpen || vmsOpen
+    readonly property bool anyModalOpen: dashboardOpen || appearanceOpen || notifCenterOpen || powerOpen || clipboardOpen || networkOpen || vmsOpen || t3Open
     readonly property var activeModalScreen: {
         if (dashboardOpen)
             return dashboardScreen || resolveFocusedScreen();
@@ -102,6 +108,8 @@ ShellRoot {
             return networkScreen || resolveFocusedScreen();
         if (vmsOpen)
             return vmsScreen || resolveFocusedScreen();
+        if (t3Open)
+            return t3Screen || resolveFocusedScreen();
         return null;
     }
 
@@ -264,6 +272,15 @@ ShellRoot {
         }
     }
 
+    onT3OpenChanged: {
+        if (t3Open) {
+            t3UnmountTimer.stop();
+            t3Mounted = true;
+        } else {
+            t3UnmountTimer.restart();
+        }
+    }
+
     onOsdVisibleChanged: {
         if (osdVisible) {
             osdUnmountTimer.stop();
@@ -362,6 +379,18 @@ ShellRoot {
             if (!root.vmsOpen) {
                 root.vmsMounted = false;
                 root.vmsScreen = null;
+            }
+        }
+    }
+
+    Timer {
+        id: t3UnmountTimer
+        interval: 300
+        repeat: false
+        onTriggered: {
+            if (!root.t3Open) {
+                root.t3Mounted = false;
+                root.t3Screen = null;
             }
         }
     }
@@ -1031,6 +1060,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
     }
 
     function handleMenuHover(scr, target) {
@@ -1186,6 +1217,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (dashboardOpen)
@@ -1230,6 +1263,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1266,6 +1301,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1461,6 +1498,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (notifCenterOpen)
             closeNotifCenter();
         if (dashboardOpen)
@@ -1510,6 +1549,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1541,6 +1582,8 @@ ShellRoot {
             closeNetwork();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1572,6 +1615,8 @@ ShellRoot {
             closeClipboard();
         if (vmsOpen)
             closeVms();
+        if (t3Open)
+            closeT3();
         if (overviewOpen)
             closeOverview();
         if (notifCenterOpen)
@@ -1624,6 +1669,41 @@ ShellRoot {
             openVms(scr);
     }
 
+    function openT3(scr, initialView) {
+        closeWorkspacePreview();
+        t3InitialView = initialView === "note" ? "note" : "menu";
+        t3Screen = scr || resolveFocusedScreen();
+        t3Open = true;
+        if (appearanceOpen)
+            closeAppearance();
+        if (clipboardOpen)
+            closeClipboard();
+        if (networkOpen)
+            closeNetwork();
+        if (vmsOpen)
+            closeVms();
+        if (overviewOpen)
+            closeOverview();
+        if (notifCenterOpen)
+            closeNotifCenter();
+        if (dashboardOpen)
+            closeDashboard();
+        if (powerOpen)
+            closePower();
+    }
+
+    function closeT3() {
+        t3Open = false;
+    }
+
+    function toggleT3(scr, initialView) {
+        const view = initialView === "note" ? "note" : "menu";
+        if (t3Open && t3InitialView === view)
+            closeT3();
+        else
+            openT3(scr, view);
+    }
+
     function notchTabFromId(tabId) {
         if (!tabId)
             return 0;
@@ -1668,6 +1748,18 @@ ShellRoot {
         }
         if (act.actionType === "vms") {
             openVms(null);
+            return;
+        }
+        if (act.actionType === "t3") {
+            openT3(null, "menu");
+            return;
+        }
+        if (act.actionType === "t3-note") {
+            openT3(null, "note");
+            return;
+        }
+        if (act.actionType === "ai") {
+            openDashboard(null, 1);
             return;
         }
         if (act.actionType === "term-hold") {
@@ -1994,6 +2086,26 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "t3"
+
+        function toggle(): void {
+            root.toggleT3(null, "menu");
+        }
+
+        function open(): void {
+            root.openT3(null, "menu");
+        }
+
+        function note(): void {
+            root.toggleT3(null, "note");
+        }
+
+        function close(): void {
+            root.closeT3();
+        }
+    }
+
+    IpcHandler {
         target: "power"
 
         function toggle(): void {
@@ -2238,6 +2350,23 @@ ShellRoot {
             notchMode: root.isScreenNotchBar(root.vmsScreen || root.resolveFocusedScreen())
             barHitTester: root.hitTestBar
             onCloseRequested: root.closeVms()
+            onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
+            onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
+            onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
+        }
+    }
+
+    LazyLoader {
+        active: root.t3Mounted
+
+        T3Popup {
+            screen: root.t3Screen || root.resolveFocusedScreen()
+            panelOpen: root.t3Open
+            initialView: root.t3InitialView
+            barHeight: root.effectiveBarHeight(root.t3Screen || root.resolveFocusedScreen())
+            notchMode: root.isScreenNotchBar(root.t3Screen || root.resolveFocusedScreen())
+            barHitTester: root.hitTestBar
+            onCloseRequested: root.closeT3()
             onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
             onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
             onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)

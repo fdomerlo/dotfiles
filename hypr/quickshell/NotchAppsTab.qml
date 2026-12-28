@@ -205,17 +205,6 @@ Item {
             {
                 kind: "action",
                 badge: "Apariencia",
-                glyph: "󰔎",
-                title: "Elegir tema (lista completa)",
-                subtitle: "Selector rápido entre todos los temas Waybar y Quickshell (qs-*)",
-                keywords: "tema theme cyber-teal qs-dark qs-light init-dark init-light hud fui apariencia estilo",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Temas' \"$HOME/.config/hypr/scripts/theme-switch.sh\" menu"]
-            },
-            {
-                kind: "action",
-                badge: "Apariencia",
                 glyph: "󰸉",
                 title: "Alternar modo Oscuro ↔ Claro",
                 subtitle: "Cambiar entre variante oscura y clara en la familia activa",
@@ -308,12 +297,10 @@ Item {
                 badge: "Sistema",
                 glyph: "󰈞",
                 title: "Buscar archivos",
-                subtitle: "Búsqueda rápida en HOME con fd + fuzzel",
+                subtitle: "Búsqueda rápida en HOME (fd)",
                 keywords: "buscar archivos ficheros fd search",
                 shortcut: "Super+Ctrl+F",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Archivo:' \"$HOME/.config/hypr/scripts/file-search.sh\""]
+                actionType: "files"
             },
             {
                 kind: "action",
@@ -322,9 +309,7 @@ Item {
                 title: "Web Apps / PWAs (instalar, abrir, quitar)",
                 subtitle: "Gestionar aplicaciones web aisladas con Chrome",
                 keywords: "webapp pwa chrome instalar abrir quitar web",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Web Apps' \"$HOME/.config/hypr/scripts/webapp-install.sh\" menu"]
+                actionType: "webapps"
             },
             {
                 kind: "action",
@@ -354,9 +339,7 @@ Item {
                 subtitle: "Listar combinaciones de teclas activas en Hyprland",
                 keywords: "atajos keybinds teclas ayuda shortcuts",
                 shortcut: "Super+F1",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Atajos' \"$HOME/.config/hypr/scripts/keybinds.sh\""]
+                actionType: "keybinds"
             },
             {
                 kind: "action",
@@ -389,12 +372,10 @@ Item {
                 badge: "Dev & IA",
                 glyph: "󰚩",
                 title: "Asistente IA (acciones rápidas)",
-                subtitle: "Preguntar, explicar portapapeles, resumir, traducir o revisar cambios",
+                subtitle: "Abrir pestaña Dev & IA con OpenCode",
                 keywords: "ia ai opencode asistente explicar resumir traducir portapapeles commit",
                 shortcut: "Super+Shift+A",
-                actionType: "exec",
-                delayMs: 0,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/ai.sh\" menu"]
+                actionType: "ai"
             },
             {
                 kind: "action",
@@ -461,9 +442,7 @@ Item {
                 subtitle: "Capturar tarea o idea rápida en t3",
                 keywords: "t3 nota nueva tarea inbox captura rapida",
                 shortcut: "Super+Alt+N",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.local/bin/t3-quick-menu\" --note"]
+                actionType: "t3-note"
             },
             {
                 kind: "action",
@@ -473,9 +452,7 @@ Item {
                 subtitle: "Ver agenda, timers y revisiones",
                 keywords: "t3 menu rapido agenda revision timer",
                 shortcut: "Super+T",
-                actionType: "submenu",
-                delayMs: 90,
-                cmd: ["bash", "-c", "\"$HOME/.config/hypr/scripts/toggle-menu.sh\" 'Tareas t3' \"$HOME/.local/bin/t3-quick-menu\""]
+                actionType: "t3"
             },
             {
                 kind: "action",
