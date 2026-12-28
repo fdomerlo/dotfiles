@@ -36,7 +36,7 @@ Item {
 
     // Variante curva (dark / light)
     Shape {
-        visible: !Theme.isHud
+        visible: !Theme.isHud && corner.size > 0
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         antialiasing: true
@@ -81,7 +81,7 @@ Item {
 
     // Variante biselada 45° (INIT // HUD · FUI ECHO)
     Shape {
-        visible: Theme.isHud
+        visible: Theme.isHud && corner.size > 0
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         antialiasing: true

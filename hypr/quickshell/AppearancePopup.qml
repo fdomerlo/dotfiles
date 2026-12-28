@@ -398,7 +398,7 @@ PanelWindow {
                             Text {
                                 id: modePillTxt
                                 anchors.centerIn: parent
-                                text: Theme.isHud ? "INIT // HUD" : (Theme.isDark ? "Oscuro" : "Claro")
+                                text: Theme.isRetroLight ? "SAGE LCD" : (Theme.isRetroDark ? "OLIVE CRT" : (Theme.isHud ? "INIT // HUD" : (Theme.isDark ? "Oscuro" : "Claro")))
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fs(11)
                                 color: Theme.fgSubtle
@@ -406,15 +406,19 @@ PanelWindow {
                         }
                     }
 
-                    // Selector rápido Quickshell (qs-dark / qs-light)
-                    RowLayout {
+                    // Selector rápido Quickshell (Cyber + Retro LCD)
+                    GridLayout {
                         Layout.fillWidth: true
-                        spacing: 6
+                        columns: 2
+                        columnSpacing: 6
+                        rowSpacing: 6
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",  mode: "dark",  glyph: "󰖔", label: "Oscuro" },
-                                { id: "qs-light", mode: "light", glyph: "󰖨", label: "Claro" }
+                                { id: "qs-dark",     mode: "dark",        glyph: "󰖔", label: "Oscuro" },
+                                { id: "qs-light",    mode: "light",       glyph: "󰖨", label: "Claro" },
+                                { id: "retro-dark",  mode: "retro-dark",  glyph: "󰆍", label: "Olive" },
+                                { id: "retro-light", mode: "retro-light", glyph: "󰌽", label: "Sage" }
                             ]
 
                             delegate: Rectangle {
@@ -422,13 +426,15 @@ PanelWindow {
                                 readonly property bool selected: Theme.themeName === modelData.mode
 
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 44
+                                Layout.preferredHeight: 40
                                 radius: Theme.radiusMedium
                                 color: selected
-                                    ? Theme.primaryContainer
+                                    ? (Theme.isRetro ? Theme.primary : Theme.primaryContainer)
                                     : (tBtnM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                                border.width: selected ? 1 : 0
-                                border.color: Qt.alpha(Theme.isHud && selected ? Theme.hudAmber : Theme.primary, 0.65)
+                                border.width: (selected || Theme.isRetro) ? 1 : 0
+                                border.color: selected
+                                    ? (Theme.isRetro ? Theme.primary : Qt.alpha(Theme.isHud ? Theme.hudAmber : Theme.primary, 0.65))
+                                    : Theme.outlineVariant
                                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
                                 Rectangle {
@@ -446,7 +452,9 @@ PanelWindow {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fs(12)
                                     font.weight: selected ? Font.Bold : Font.Medium
-                                    color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
+                                    color: selected
+                                        ? (Theme.isRetro ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
+                                        : Theme.fg
                                 }
 
                                 MouseArea {
