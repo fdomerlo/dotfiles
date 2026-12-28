@@ -75,11 +75,28 @@ EOF
 
 # Cierra fuzzel u otro menú de rofi previo para evitar solapamientos de foco.
 # Si ya estaba abierto este mismo menú (identificado por self_marker), lo cierra y sale.
+# En temas Quickshell (qs-*) no existe rofi/theme.rasi (symlink roto);
+# usar fuzzel, que sí dispone de paleta qs-dark/qs-light.
+use_fuzzel() {
+    [ ! -r "$ROFI_THEME" ] && command -v fuzzel >/dev/null 2>&1
+}
+
+strip_pango() {
+    sed -E 's/<[^>]*>//g; s/&lt;/</g; s/&gt;/>/g; s/&amp;/\&/g'
+}
+
 close_existing_menus() {
     local self_marker="${1:-}"
     local pids pid was_self=0
 
-    pkill -x fuzzel 2>/dev/null || true
+    if pids="$(pgrep -x fuzzel 2>/dev/null)"; then
+        for pid in $pids; do
+            if [ -n "$self_marker" ] && tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "$self_marker"; then
+                was_self=1
+            fi
+            kill "$pid" 2>/dev/null || true
+        done
+    fi
     if pids="$(pgrep -x rofi 2>/dev/null)"; then
         for pid in $pids; do
             if [ -n "$self_marker" ] && tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "$self_marker"; then
@@ -87,7 +104,9 @@ close_existing_menus() {
             fi
             kill "$pid" 2>/dev/null || true
         done
-        [ "$was_self" -eq 1 ] && exit 0
+    fi
+    if [ "$was_self" -eq 1 ]; then
+        exit 0
     fi
 }
 
@@ -106,17 +125,22 @@ run_rofi_guarded() {
 }
 
 open_tui() {
+    local polarity colorfgbg="15;0"
     require_cmd kitty
-    setsid -f bash -c '
+    polarity="$(desktop_theme_polarity 2>/dev/null || printf 'dark')"
+    [ "$polarity" = "light" ] && colorfgbg="0;15"
+    setsid -f env COLORFGBG="$colorfgbg" bash -c '
         kitty --class=t3 --title="◈ t3" -- t3
         pkill -RTMIN+8 waybar 2>/dev/null || true
     ' >/dev/null 2>&1 </dev/null
 }
 
 open_view() {
-    local title="$1" cmd="$2"
+    local title="$1" cmd="$2" polarity colorfgbg="15;0"
     require_cmd kitty
-    setsid -f kitty --class=t3 --title="$title" -- bash -c \
+    polarity="$(desktop_theme_polarity 2>/dev/null || printf 'dark')"
+    [ "$polarity" = "light" ] && colorfgbg="0;15"
+    setsid -f env COLORFGBG="$colorfgbg" kitty --class=t3 --title="$title" -- bash -c \
         "$cmd; echo; read -rn1 -s -p 'Presioná cualquier tecla para cerrar...'" \
         >/dev/null 2>&1 </dev/null
 }
@@ -129,33 +153,41 @@ capture_note() {
     local project="$note_project"
     local input title key current_theme project_pango header_tag mesg_text theme_override
 
-    require_cmd rofi
+    if use_fuzzel; then
+        input="$(fuzzel --dmenu \
+            --prompt-only="Nota t3 ($project): " \
+            --placeholder="Título o PROYECTO: texto..." \
+            --width 58 \
+            2>/dev/null || true)"
+    else
+        require_cmd rofi
 
-    current_theme="$(desktop_active_theme)"
-    project_pango="$(escape_pango "$project")"
-    case "$current_theme" in
-        init-dark|init-light)
-            header_tag="◈ INIT // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
-            mesg_text="<span size='small'>DESTINO: <b>${project_pango}</b>  //  PREFIJO OPCIONAL: <b>PROYECTO: texto</b></span>"
-            theme_override="window { width: 660px; height: 225px; }
+        current_theme="$(desktop_active_theme)"
+        project_pango="$(escape_pango "$project")"
+        case "$current_theme" in
+            init-dark|init-light)
+                header_tag="◈ INIT // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
+                mesg_text="<span size='small'>DESTINO: <b>${project_pango}</b>  //  PREFIJO OPCIONAL: <b>PROYECTO: texto</b></span>"
+                theme_override="window { width: 660px; height: 225px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"textbox-hints\" ]; }
 textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"NOTA // TÍTULO O 'PROYECTO: TÍTULO'...\"; }
 textbox-hints { content: \"◈ [ ENTER ] CREAR NOTA   //   [ ESC ] CANCELAR\"; }"
-            ;;
-        *)
-            mesg_text="<b>Nueva nota en ${project_pango}</b> · Podés anteponer <i>PROYECTO: texto</i>"
-            theme_override="window { width: 620px; height: 210px; } mainbox { children: [ \"inputbar\", \"message\", \"textbox-hints\" ]; } entry { placeholder: \"Escribir nueva tarea...\"; } textbox-hints { content: \"Enter crear   ·   Esc cancelar\"; }"
-            ;;
-    esac
+                ;;
+            *)
+                mesg_text="<b>Nueva nota en ${project_pango}</b> · Podés anteponer <i>PROYECTO: texto</i>"
+                theme_override="window { width: 620px; height: 210px; } mainbox { children: [ \"inputbar\", \"message\", \"textbox-hints\" ]; } entry { placeholder: \"Escribir nueva tarea...\"; } textbox-hints { content: \"Enter crear   ·   Esc cancelar\"; }"
+                ;;
+        esac
 
-    input="$(run_rofi_guarded \
-        -dmenu \
-        -p "Nota t3 ($project)" \
-        -mesg "$mesg_text" \
-        -theme "$ROFI_THEME" \
-        -theme-str "$theme_override" \
-        </dev/null || true)"
+        input="$(run_rofi_guarded \
+            -dmenu \
+            -p "Nota t3 ($project)" \
+            -mesg "$mesg_text" \
+            -theme "$ROFI_THEME" \
+            -theme-str "$theme_override" \
+            </dev/null || true)"
+    fi
 
     # Recorta espacios al inicio y al final.
     input="${input#"${input%%[![:space:]]*}"}"
@@ -215,39 +247,49 @@ pick_task_code() {
     [ "$lines_n" -gt 10 ] && lines_n=10
     [ "$lines_n" -lt 4 ] && lines_n=4
 
-    current_theme="$(desktop_active_theme)"
-    case "$current_theme" in
-        init-dark|init-light)
-            header_tag="◈ INIT // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
-            mesg_text="<span size='small'>ACCIÓN: <b>${action_hint^^}</b>  //  ELEGÍ UNA TAREA PENDIENTE</span>"
-            theme_override="window { width: 700px; height: 560px; }
+    if use_fuzzel; then
+        idx="$(printf '%s\n' "${labels[@]}" | strip_pango | fuzzel --dmenu \
+            --index \
+            --prompt "${prompt_label}: " \
+            --placeholder "Filtrar tarea..." \
+            --width 68 \
+            --lines "$lines_n" \
+            2>/dev/null || true)"
+    else
+        current_theme="$(desktop_active_theme)"
+        case "$current_theme" in
+            init-dark|init-light)
+                header_tag="◈ INIT // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
+                mesg_text="<span size='small'>ACCIÓN: <b>${action_hint^^}</b>  //  ELEGÍ UNA TAREA PENDIENTE</span>"
+                theme_override="window { width: 700px; height: 560px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
 textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"FILTER // CÓDIGO O TÍTULO...\"; }
 listview { lines: ${lines_n}; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] ${action_hint^^}   //   [ ESC ] ABORT\"; }"
-            ;;
-        *)
-            mesg_text="<b>${prompt_label}</b> · ${count} tarea(s) pendiente(s)"
-            theme_override="window { width: 660px; height: 580px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tarea...\"; } listview { lines: ${lines_n}; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter confirmar   ·   Esc cancelar\"; }"
-            ;;
-    esac
+                ;;
+            *)
+                mesg_text="<b>${prompt_label}</b> · ${count} tarea(s) pendiente(s)"
+                theme_override="window { width: 660px; height: 580px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tarea...\"; } listview { lines: ${lines_n}; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter confirmar   ·   Esc cancelar\"; }"
+                ;;
+        esac
 
-    idx="$(run_rofi_guarded \
-        -dmenu \
-        -i \
-        -markup-rows \
-        -format i \
-        -p "$prompt_label" \
-        -mesg "$mesg_text" \
-        -hover-select \
-        -me-select-entry "" \
-        -me-accept-entry "MousePrimary" \
-        -kb-row-up "Up,Control+p" \
-        -kb-row-down "Down,Control+n" \
-        -theme "$ROFI_THEME" \
-        -theme-str "$theme_override" \
-        < <(printf '%s\n' "${labels[@]}") || true)"
+        idx="$(run_rofi_guarded \
+            -dmenu \
+            -i \
+            -markup-rows \
+            -format i \
+            -p "$prompt_label" \
+            -mesg "$mesg_text" \
+            -hover-select \
+            -me-select-entry "" \
+            -me-accept-entry "MousePrimary" \
+            -kb-row-up "Up,Control+p" \
+            -kb-row-down "Down,Control+n" \
+            -theme "$ROFI_THEME" \
+            -theme-str "$theme_override" \
+            < <(printf '%s\n' "${labels[@]}") || true)"
+    fi
 
     [ -n "$idx" ] || return 0
     printf '%s\n' "${codes[$idx]:-}"
@@ -297,7 +339,11 @@ case "$mode" in
         ;;
 esac
 
-require_cmd rofi
+if use_fuzzel; then
+    require_cmd fuzzel
+else
+    require_cmd rofi
+fi
 require_cmd jq
 
 close_existing_menus "Tareas t3"
@@ -366,21 +412,36 @@ textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] EXEC   //   [
         ;;
 esac
 
-idx="$(run_rofi_guarded \
-    -dmenu \
-    -i \
-    -markup-rows \
-    -format i \
-    -p "Tareas t3" \
-    -mesg "$mesg_text" \
-    -hover-select \
-    -me-select-entry "" \
-    -me-accept-entry "MousePrimary" \
-    -kb-row-up "Up,Control+p" \
-    -kb-row-down "Down,Control+n" \
-    -theme "$ROFI_THEME" \
-    -theme-str "$theme_override" \
-    < <(printf '%s\n' "${ROW_LABELS[@]}") || true)"
+if use_fuzzel; then
+    if [ "$active" = "true" ] && [ -n "$active_code" ]; then
+        f_prompt="Tareas t3 (${active_code} · ${active_elapsed}): "
+    else
+        f_prompt="Tareas t3 (${pending_count} pend.): "
+    fi
+    idx="$(printf '%s\n' "${ROW_LABELS[@]}" | strip_pango | fuzzel --dmenu \
+        --index \
+        --prompt "$f_prompt" \
+        --placeholder "Filtrar acciones t3..." \
+        --width 60 \
+        --lines "${#ROW_LABELS[@]}" \
+        2>/dev/null || true)"
+else
+    idx="$(run_rofi_guarded \
+        -dmenu \
+        -i \
+        -markup-rows \
+        -format i \
+        -p "Tareas t3" \
+        -mesg "$mesg_text" \
+        -hover-select \
+        -me-select-entry "" \
+        -me-accept-entry "MousePrimary" \
+        -kb-row-up "Up,Control+p" \
+        -kb-row-down "Down,Control+n" \
+        -theme "$ROFI_THEME" \
+        -theme-str "$theme_override" \
+        < <(printf '%s\n' "${ROW_LABELS[@]}") || true)"
+fi
 
 [ -n "$idx" ] || exit 0
 action="${ROW_ACTIONS[$idx]:-}"

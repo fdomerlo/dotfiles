@@ -45,9 +45,11 @@ _dotfiles_sync_cli_theme() {
   _DOTFILES_CLI_THEME="$mode"
   if [[ "$mode" == "light" ]]; then
     export BAT_THEME="GitHub"
+    export COLORFGBG="0;15"
     export FZF_DEFAULT_OPTS="--color=light,fg:#0b1116,bg:-1,hl:#005768,fg+:#ffffff,bg+:#005768,hl+:#ffe082,info:#4d5c68,prompt:#005768,pointer:#a31d39,marker:#0a5c43,spinner:#493894,header:#4d5c68,border:#5b6c7a"
   else
     export BAT_THEME="Nord"
+    export COLORFGBG="15;0"
     export FZF_DEFAULT_OPTS="--color=dark,fg:#e8f1f3,bg:-1,hl:#22d3ee,fg+:#ffffff,bg+:#0c3c47,hl+:#74e0ef,info:#8fa3ad,prompt:#22d3ee,pointer:#f38ba8,marker:#7dd3c8,spinner:#b4befe,header:#8fa3ad,border:#536772"
   fi
 }
