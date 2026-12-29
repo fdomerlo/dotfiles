@@ -22,7 +22,7 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 
 ### 1. Instalar sobre un netinstall mínimo de Debian Testing (flujo recomendado, sin `preseed.cfg`)
 
-**Cómo instalar Debian Testing idealmente con la ISO oficial `debian-testing-amd64-netinst.iso`:**
+**Cómo instalar Debian Testing idealmente con la ISO oficial [`debian-testing-amd64-netinst.iso`](https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso):**
 - **Particionado:** GPT + EFI (`1 GiB`, `fat32`) + `/` (`ext4`). **Opcional:** sin partición swap en disco (el repo crea `zRAM` + `/swapfile` de `2–4 GiB`). Si el instalador crea una partición swap, `host/power.sh` la **reutiliza** con `pri=10` detrás de `zRAM` (`pri=100`) y no crea `/swapfile`.
 - **Cuentas:** dejá la contraseña de `root` **vacía** para que el instalador instale `sudo` y agregue tu usuario automáticamente.
 - **Software (`tasksel`):** solo **utilidades estándar del sistema** (sin escritorio). Si querés GNOME como recuperación desde el inicio, podés marcar *GNOME* (o instalarlo luego con `make gnome-fallback`).
