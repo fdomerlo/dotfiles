@@ -1133,6 +1133,8 @@ ShellRoot {
             openNotifCenter(targetScr);
         else if (target === "t3")
             openT3(targetScr, "menu");
+        else if (target === "network")
+            openNetwork(targetScr);
         else if (target === "power")
             openPower(targetScr);
     }
@@ -1155,6 +1157,8 @@ ShellRoot {
             } else {
                 toggleT3(targetScr, "menu");
             }
+        } else if (target === "network") {
+            toggleNetwork(targetScr);
         } else if (target === "ai") {
             if (button === Qt.RightButton) {
                 closeAllMenus();
@@ -2443,6 +2447,7 @@ ShellRoot {
             onMediaMuteRequested: root.toggleActiveMediaMute()
             onDashboardRequested: (scr, tab) => root.toggleDashboard(scr, tab)
             onAppearanceRequested: scr => root.toggleAppearance(scr)
+            onNetworkRequested: scr => root.toggleNetwork(scr)
             onT3Requested: scr => root.toggleT3(scr, "menu")
             onPowerRequested: scr => root.togglePower(scr)
             onIdleInhibitToggled: root.idleInhibited = !root.idleInhibited

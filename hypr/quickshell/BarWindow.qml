@@ -48,6 +48,7 @@ PanelWindow {
     signal mediaMuteRequested()
     signal dashboardRequested(var scr, int tab)
     signal appearanceRequested(var scr)
+    signal networkRequested(var scr)
     signal t3Requested(var scr)
     signal powerRequested(var scr)
     signal idleInhibitToggled()
@@ -194,6 +195,8 @@ PanelWindow {
             return { kind: "menu", target: "apps", wsId: -1 };
         if (itemContainsBarPoint(t3Btn, px, py))
             return { kind: "menu", target: "t3", wsId: -1 };
+        if (itemContainsBarPoint(hudNetBtn, px, py))
+            return { kind: "menu", target: "network", wsId: -1 };
         if (itemContainsBarPoint(aiBtn, px, py))
             return { kind: "menu", target: "ai", wsId: -1 };
         if (itemContainsBarPoint(mediaBtn, px, py))
@@ -640,24 +643,6 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
-                // Slot Lanzador (activo en barra completa HUD; en notch permanece en centerIsland)
-                Item {
-                    id: barAppsSlot
-                    visible: barWin.hudFullBar
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: appsBtn.targetWidth
-                    height: appsBtn.targetHeight
-                }
-
-                // Separador sutil entre Lanzador y Workspaces (HUD)
-                Rectangle {
-                    visible: barWin.hudFullBar && barWin.monitorWorkspaces.length > 0
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.primary, 0.22)
-                }
-
                 Item {
                     id: wsContainer
                     visible: barWin.monitorWorkspaces.length > 0
@@ -795,13 +780,29 @@ PanelWindow {
                         }
                     }
                 }
-                // Separador y slot Multimedia (activo en barra completa HUD; en notch va en centerIsland)
+                // Slots ordenados según pestañas del Menú Maestro (HUD): 0 Apps · 1 IA · 2 Media
                 Rectangle {
-                    visible: barWin.hudFullBar
+                    visible: barWin.hudFullBar && barWin.monitorWorkspaces.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
                     color: Qt.alpha(Theme.primary, 0.22)
+                }
+
+                Item {
+                    id: barAppsSlot
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: appsBtn.targetWidth
+                    height: appsBtn.targetHeight
+                }
+
+                Item {
+                    id: barAiSlot
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: aiBtn.targetWidth
+                    height: aiBtn.targetHeight
                 }
 
                 Item {
@@ -810,6 +811,48 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: mediaBtn.targetWidth
                     height: mediaBtn.targetHeight
+                }
+            }
+        }
+
+        // Título de ventana activa en el espacio central libre (solo HUD)
+        Item {
+            id: hudWindowTitleBox
+            readonly property string rawTitle: (Hyprland.activeToplevel && Hyprland.activeToplevel.title)
+                ? String(Hyprland.activeToplevel.title).trim()
+                : ""
+            readonly property real availW: Math.max(0, rightIsland.x - (leftIsland.x + leftIsland.width) - 28)
+            visible: barWin.hudFullBar && rawTitle.length > 0 && availW >= 140
+            x: leftIsland.x + leftIsland.width + 14
+            width: availW
+            height: barWin.pillH
+            y: Math.round((barFrame.height - height) / 2)
+            z: 4
+            clip: true
+
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                width: parent.width
+                spacing: 6
+
+                Text {
+                    text: "::"
+                    font.family: Theme.monoFontFamily
+                    font.pixelSize: Theme.fs(11)
+                    color: Qt.alpha(Theme.primary, 0.55)
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    width: Math.max(0, parent.width - 20)
+                    text: hudWindowTitleBox.rawTitle.toUpperCase()
+                    font.family: Theme.monoFontFamily
+                    font.pixelSize: Theme.fs(11)
+                    font.letterSpacing: 0.5
+                    color: Theme.fgSubtle
+                    elide: Text.ElideRight
+                    anchors.verticalCenter: parent.verticalCenter
                 }
             }
         }
@@ -1689,6 +1732,177 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 5
 
+                // Slots ordenados según pestañas del Menú Maestro (HUD): 3 Dashboard · 4 Sistema
+                Item {
+                    id: barClockSlot
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: centerClock.targetWidth
+                    height: centerClock.targetHeight
+                }
+
+                Rectangle {
+                    visible: barWin.hudFullBar && barWin.showTelemetry
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.primary, 0.22)
+                }
+
+                Item {
+                    id: barSysSlot
+                    visible: barWin.hudFullBar && barWin.showTelemetry
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: sysBtn.targetWidth
+                    height: sysBtn.targetHeight
+                }
+
+                // Uptime compacto (solo HUD en pantallas >= 1440px)
+                Rectangle {
+                    id: hudUptimeBadge
+                    visible: barWin.hudFullBar && Boolean(barWin.sysState && barWin.sysState.telemetryReady) && barFrame.width >= 1440
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: hudUpRow.implicitWidth + 10
+                    color: "transparent"
+
+                    Row {
+                        id: hudUpRow
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        Text {
+                            text: "UP"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(10)
+                            font.weight: Font.DemiBold
+                            color: Qt.alpha(Theme.fgSubtle, 0.85)
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Text {
+                            text: (barWin.sysState && barWin.sysState.uptimeText) ? barWin.sysState.uptimeText.toUpperCase() : "--"
+                            font.family: Theme.monoFontFamily
+                            font.features: ({ "tnum": 1 })
+                            font.pixelSize: Theme.fs(11)
+                            color: Theme.fgSubtle
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+                }
+
+                // Red / VPN (clic izq: NetworkPopup)
+                Rectangle {
+                    id: hudNetBtn
+                    visible: barWin.hudFullBar && Boolean(barWin.sysState && barWin.sysState.netReady)
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: hudNetTxt.implicitWidth + 12
+                    radius: barWin.btnRadius
+                    readonly property string netKind: barWin.sysState ? barWin.sysState.netKind : "disconnected"
+                    readonly property bool hasVpn: Boolean(barWin.sysState && barWin.sysState.vpnName)
+                    readonly property bool isDown: netKind === "disconnected" || netKind === ""
+                    color: barWin.isNetworkHere
+                        ? Theme.hudCyanWash
+                        : (netM.containsMouse ? Theme.hudAmberWash : (isDown ? Qt.alpha(Theme.error, 0.16) : (hasVpn ? Qt.alpha(Theme.hudEmerald, 0.12) : "transparent")))
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                    Rectangle {
+                        visible: barWin.isNetworkHere || hudNetBtn.hasVpn || hudNetBtn.isDown || netM.containsMouse
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.leftMargin: 3
+                        anchors.rightMargin: 3
+                        height: 2
+                        color: hudNetBtn.isDown ? Theme.error : (hudNetBtn.hasVpn ? Theme.hudEmerald : Theme.hudAmber)
+                    }
+
+                    Text {
+                        id: hudNetTxt
+                        anchors.centerIn: parent
+                        text: {
+                            if (hudNetBtn.isDown) return "NET!";
+                            if (hudNetBtn.hasVpn) return "VPN";
+                            if (hudNetBtn.netKind === "wifi") return "WIFI";
+                            if (hudNetBtn.netKind === "ethernet") return "ETH";
+                            return "NET";
+                        }
+                        font.family: Theme.monoFontFamily
+                        font.pixelSize: Theme.fs(11)
+                        font.weight: (barWin.isNetworkHere || hudNetBtn.hasVpn || hudNetBtn.isDown) ? Font.Bold : Font.DemiBold
+                        font.letterSpacing: 0.6
+                        color: barWin.isNetworkHere
+                            ? Theme.hudAmber
+                            : (hudNetBtn.isDown ? Theme.error : (hudNetBtn.hasVpn ? Theme.hudEmerald : (netM.containsMouse ? Theme.hudAmber : Theme.fgSubtle)))
+                    }
+
+                    MouseArea {
+                        id: netM
+                        anchors.fill: parent
+                        anchors.topMargin: -12
+                        anchors.bottomMargin: -12
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: barWin.networkRequested(barWin.screen)
+                    }
+                }
+
+                // Alerta SSH (solo visible si hay túneles activos)
+                Rectangle {
+                    id: hudSshBadge
+                    visible: barWin.hudFullBar && Boolean(barWin.sysState && barWin.sysState.sshTunnelCount > 0)
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: hudSshTxt.implicitWidth + 10
+                    radius: barWin.btnRadius
+                    color: Qt.alpha(Theme.hudAmber, 0.14)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.hudAmber, 0.45)
+
+                    Text {
+                        id: hudSshTxt
+                        anchors.centerIn: parent
+                        text: "SSH:" + (barWin.sysState ? barWin.sysState.sshTunnelCount : 0)
+                        font.family: Theme.monoFontFamily
+                        font.features: ({ "tnum": 1 })
+                        font.pixelSize: Theme.fs(10)
+                        font.weight: Font.Bold
+                        color: Theme.hudAmber
+                    }
+                }
+
+                // Alerta SVC! (solo visible si algún servicio crítico cayó)
+                Rectangle {
+                    id: hudSvcBadge
+                    visible: barWin.hudFullBar && Boolean(barWin.sysState && barWin.sysState.hasDownCriticalService)
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
+                    width: hudSvcTxt.implicitWidth + 10
+                    radius: barWin.btnRadius
+                    color: Qt.alpha(Theme.error, 0.20)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.error, 0.65)
+
+                    Text {
+                        id: hudSvcTxt
+                        anchors.centerIn: parent
+                        text: "SVC!"
+                        font.family: Theme.monoFontFamily
+                        font.pixelSize: Theme.fs(10)
+                        font.weight: Font.Bold
+                        color: Theme.error
+                    }
+                }
+
+                Rectangle {
+                    visible: barWin.hudFullBar
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1
+                    height: Math.max(12, barWin.pillH - 14)
+                    color: Qt.alpha(Theme.primary, 0.22)
+                }
+
                 // Indicador t3 (solo en barra completa HUD; clic izq: T3Popup · der: TUI · medio: stop)
                 Rectangle {
                     id: t3Btn
@@ -1798,39 +2012,6 @@ PanelWindow {
                             }
                         }
                     }
-                }
-
-                Rectangle {
-                    visible: barWin.hudFullBar
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.primary, 0.22)
-                }
-
-                // Slots IA y Sistema (activos en barra completa HUD; en notch van en centerIsland)
-                Item {
-                    id: barAiSlot
-                    visible: barWin.hudFullBar
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: aiBtn.targetWidth
-                    height: aiBtn.targetHeight
-                }
-
-                Rectangle {
-                    visible: barWin.hudFullBar && barWin.showTelemetry
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.primary, 0.22)
-                }
-
-                Item {
-                    id: barSysSlot
-                    visible: barWin.hudFullBar && barWin.showTelemetry
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: sysBtn.targetWidth
-                    height: sysBtn.targetHeight
                 }
 
                 Rectangle {
@@ -2043,23 +2224,6 @@ PanelWindow {
                                 barWin.notifCenterRequested();
                         }
                     }
-                }
-
-                // Separador y slot Reloj / Fecha (activos en barra completa HUD)
-                Rectangle {
-                    visible: barWin.hudFullBar
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 1
-                    height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.primary, 0.22)
-                }
-
-                Item {
-                    id: barClockSlot
-                    visible: barWin.hudFullBar
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: centerClock.targetWidth
-                    height: centerClock.targetHeight
                 }
 
                 // Separador sutil de 1 px
