@@ -3,12 +3,7 @@
 # Consumido por scripts/hyprland-packages.sh, scripts/hyprland.sh y update.sh.
 # ==============================================================================
 
-hyprland-plugin-hyprbars
-waybar
-rofi
 fuzzel
-sway-notification-center
-swayosd
 grim
 slurp
 swappy
@@ -31,7 +26,6 @@ resvg
 udiskie
 python3-gi
 gir1.2-gtk-4.0
-gir1.2-gtk4layershell-1.0
 gnome-keyring
 seahorse
 libsecret-tools

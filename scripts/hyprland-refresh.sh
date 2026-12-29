@@ -131,23 +131,7 @@ for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
-link_file "$HYPR_SRC/scripts/t3-waybar" "$HOME/.local/bin/t3-waybar"
 link_file "$HYPR_SRC/scripts/t3-quick-menu" "$HOME/.local/bin/t3-quick-menu"
-for f in "$HYPR_SRC"/waybar/*; do
-    [ "$(basename "$f")" = "local.jsonc" ] && continue
-    link_file "$f" "$CONFIG_HOME/waybar/$(basename "$f")"
-done
-
-WAYBAR_LOCAL="$CONFIG_HOME/waybar/local.jsonc"
-if [ ! -e "$WAYBAR_LOCAL" ] && [ ! -L "$WAYBAR_LOCAL" ]; then
-    mkdir -p "$(dirname "$WAYBAR_LOCAL")"
-    printf '{}\n' >"$WAYBAR_LOCAL"
-    ok "$WAYBAR_LOCAL (override local vacío)"
-fi
-
-for f in "$HYPR_SRC"/rofi/*; do
-    link_file "$f" "$CONFIG_HOME/rofi/$(basename "$f")"
-done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
@@ -162,12 +146,6 @@ if [ -f "$CONFIG_HOME/kitty/local.conf" ] && [ ! -L "$CONFIG_HOME/kitty/local.co
 fi
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
-done
-for f in "$HYPR_SRC"/swaync/*; do
-    link_file "$f" "$CONFIG_HOME/swaync/$(basename "$f")"
-done
-for f in "$HYPR_SRC"/swayosd/*; do
-    link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
 for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
     [ -e "$f" ] || continue
@@ -326,4 +304,4 @@ if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no 
 fi
 
 echo "✔ Configuración y sesión refrescadas."
-echo "  Nota: hyprlock, rofi y fuzzel toman los cambios en su próxima apertura."
+echo "  Nota: hyprlock y fuzzel toman los cambios en su próxima apertura."

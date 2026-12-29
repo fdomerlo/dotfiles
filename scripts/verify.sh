@@ -32,7 +32,7 @@ check_optional() {
 # 0. Validación de sintaxis de scripts del repositorio y manifiestos
 echo -n "Sintaxis Bash de scripts del repositorio... "
 syntax_fail=0
-for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-waybar "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
+for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
     if [ -f "$s" ] && ! bash -n "$s" &>/dev/null; then
         syntax_fail=1
         echo -e "\n  -> Error de sintaxis en: ${s#"$REPO_DIR/"}"
@@ -47,7 +47,7 @@ fi
 echo -n "ShellCheck en scripts del repositorio... "
 if command -v shellcheck >/dev/null 2>&1; then
     sc_files=()
-    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-waybar "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
+    for s in "$REPO_DIR"/host/*.sh "$REPO_DIR"/scripts/*.sh "$REPO_DIR"/scripts/lib/*.sh "$REPO_DIR"/hypr/scripts/*.sh "$REPO_DIR"/hypr/scripts/t3-quick-menu "$REPO_DIR"/shell/yazi/*.sh "$REPO_DIR"/hypr/xdg-desktop-portal/*.sh "$REPO_DIR"/shell/devctl; do
         [ -f "$s" ] && sc_files+=("$s")
     done
     if shellcheck -S error -x -P "$REPO_DIR" "${sc_files[@]}" >/dev/null 2>&1; then
@@ -715,14 +715,6 @@ else
     # shellcheck source=hypr/scripts/lib-desktop.sh
     source "$REPO_DIR/hypr/scripts/lib-desktop.sh"
     active_theme="$(desktop_active_theme)"
-    active_stack="$(desktop_active_stack)"
-
-    echo -n "Widgets de escritorio GTK4 (LayerShell)... "
-    if python3 -c 'import gi; gi.require_version("Gtk4LayerShell", "1.0"); from gi.repository import Gtk4LayerShell' >/dev/null 2>&1; then
-        check_status 0 "gir1.2-gtk4layershell-1.0 presente"
-    else
-        check_status 1 "Falta gir1.2-gtk4layershell-1.0 (sudo apt-get install -y gir1.2-gtk4layershell-1.0)"
-    fi
 
     echo -n "Configuración de Hyprland desplegada... "
     cfg_missing=()
@@ -746,36 +738,18 @@ else
              "$HOME/.config/yazi/package.toml" \
              "$HOME/.config/yazi/yazi-actions.sh" \
              "$HOME/.config/yazi/yazi-drag.py" \
-             "$HOME/.config/waybar/local.jsonc" \
-             "$HOME/.config/rofi/config.rasi" \
              "$HOME/.config/fuzzel/fuzzel.ini" \
              "$HOME/.config/kitty/kitty.conf" \
              "$HOME/.config/swappy/config" \
-             "$HOME/.config/swaync/config.json" \
-             "$HOME/.local/bin/t3-waybar" \
              "$HOME/.local/bin/t3-quick-menu" \
-             "$HOME/.config/swayosd/config.toml" \
              "$HOME/.config/quickshell/shell.qml" \
              "$HOME/.config/quickshell/Theme.qml" \
              "$HOME/.config/quickshell/qmldir" \
              "$HOME/.config/quickshell/local.json"; do
         [ -e "$f" ] || cfg_missing+=("$f")
     done
-    for f in "$HOME/.config/waybar/config.jsonc" \
-             "$HOME/.config/waybar/style.css" \
-             "$HOME/.config/rofi/theme.rasi" \
-             "$HOME/.config/rofi/powermenu.rasi" \
-             "$HOME/.config/rofi/overview.rasi" \
-             "$HOME/.config/swaync/style.css" \
-             "$HOME/.config/swayosd/style.css"; do
-        if [ "$active_stack" = "waybar" ]; then
-            [ -e "$f" ] || cfg_missing+=("$f")
-        else
-            [ -L "$f" ] || [ -e "$f" ] || cfg_missing+=("$f")
-        fi
-    done
     if [ "${#cfg_missing[@]}" -eq 0 ]; then
-        check_status 0 "Symlinks de configuración presentes (tema: $active_theme · stack: $active_stack)"
+        check_status 0 "Symlinks de configuración presentes (tema: $active_theme · stack: quickshell)"
     else
         check_status 1 "Faltan: ${cfg_missing[*]} (ejecuta 'make hyprland')"
     fi
@@ -789,27 +763,11 @@ else
             check_status 1 "hyprctl reportó errores: $HYPR_ERRORS"
         fi
 
-        echo -n "Stack UI residente ($active_stack · tema: $active_theme)... "
-        if [ "$active_stack" = "quickshell" ]; then
-            if pgrep -x qs >/dev/null 2>&1 && qs ipc show >/dev/null 2>&1; then
-                if pgrep -x waybar >/dev/null 2>&1 || pgrep -x swaync >/dev/null 2>&1; then
-                    check_optional "Quickshell activo, pero Waybar/SwayNC siguen corriendo (ejecutá 'make refresh')"
-                else
-                    check_status 0 "Quickshell + IPC activos (sin solapamiento)"
-                fi
-            else
-                check_optional "Quickshell o IPC no detectados en sesión (ejecutá 'make refresh')"
-            fi
+        echo -n "Stack UI residente (quickshell · tema: $active_theme)... "
+        if pgrep -x qs >/dev/null 2>&1 && qs ipc show >/dev/null 2>&1; then
+            check_status 0 "Quickshell + IPC activos"
         else
-            if pgrep -x waybar >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
-                if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
-                    check_optional "Waybar/SwayNC activos, pero Quickshell sigue corriendo (ejecutá 'make refresh')"
-                else
-                    check_status 0 "Waybar y SwayNC activos (sin solapamiento)"
-                fi
-            else
-                check_optional "Waybar o SwayNC no detectados en sesión (ejecutá 'make refresh')"
-            fi
+            check_optional "Quickshell o IPC no detectados en sesión (ejecutá 'make refresh')"
         fi
 
         echo -n "Agente SSH y Keyring en sesión... "
