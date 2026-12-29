@@ -233,12 +233,20 @@ PanelWindow {
                 Text {
                     visible: !Theme.isRetro
                     anchors.centerIn: parent
-                    text: osdWin.iconGlyph
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fs(18)
-                    color: Theme.isRetro
-                        ? (osdWin.isAlertState ? Theme.fgOnError : Theme.fgOnPrimary)
-                        : osdWin.badgeFg
+                    text: {
+                        if (!Theme.isHud)
+                            return osdWin.iconGlyph;
+                        if (osdWin.isCaps) return "CAP";
+                        if (osdWin.isNum) return "NUM";
+                        if (osdWin.isMic) return osdWin.osdMuted ? "OFF" : "MIC";
+                        if (osdWin.isBrightness) return "BRT";
+                        return (osdWin.osdMuted || osdWin.osdValue <= 0) ? "MUT" : "VOL";
+                    }
+                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                    font.pixelSize: Theme.fs(Theme.isHud ? 11 : 18)
+                    font.weight: Theme.isHud ? Font.Bold : Font.Normal
+                    font.letterSpacing: Theme.isHud ? 0.6 : 0.0
+                    color: osdWin.badgeFg
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }
 

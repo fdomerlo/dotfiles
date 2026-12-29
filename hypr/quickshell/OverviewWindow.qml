@@ -525,10 +525,11 @@ PanelWindow {
 
                         Text {
                             visible: !Theme.isRetro
-                            text: "󰍉"
-                            color: Theme.accent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fs(15)
+                            text: Theme.isHud ? ">_" : "󰍉"
+                            color: Theme.isHud ? Theme.hudAmber : Theme.accent
+                            font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                            font.pixelSize: Theme.fs(Theme.isHud ? 13 : 15)
+                            font.weight: Theme.isHud ? Font.Bold : Font.Normal
                         }
 
                         RetroIcon {

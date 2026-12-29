@@ -822,7 +822,7 @@ PanelWindow {
                         parent: barWin.hudFullBar ? barAppsSlot : notchAppsSlot
                         x: 0
                         y: 0
-                        readonly property int targetWidth: 34
+                        readonly property int targetWidth: Theme.isHud ? Math.max(38, appsHudTxt.implicitWidth + 14) : 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
@@ -857,14 +857,24 @@ PanelWindow {
                         }
 
                         Text {
-                            visible: !Theme.isRetro
+                            visible: !Theme.isRetro && !Theme.isHud
                             anchors.centerIn: parent
                             text: "󰀻"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
-                            color: (barWin.isNotchAppsHere || barWin.overviewOpen)
-                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
-                                : (Theme.isHud && launcherM.containsMouse ? Theme.hudAmber : Theme.primary)
+                            color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
+                        }
+
+                        Text {
+                            id: appsHudTxt
+                            visible: Theme.isHud
+                            anchors.centerIn: parent
+                            text: "CMD"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: Font.Bold
+                            font.letterSpacing: 0.6
+                            color: (barWin.isNotchAppsHere || barWin.overviewOpen || launcherM.containsMouse) ? Theme.hudAmber : Theme.primary
                         }
 
                         RetroIcon {
@@ -905,7 +915,7 @@ PanelWindow {
                         parent: barWin.hudFullBar ? barAiSlot : notchAiSlot
                         x: 0
                         y: 0
-                        readonly property int targetWidth: 34
+                        readonly property int targetWidth: Theme.isHud ? Math.max(34, aiHudTxt.implicitWidth + 14) : 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
@@ -950,14 +960,26 @@ PanelWindow {
                         }
 
                         Text {
-                            visible: !Theme.isRetro
+                            visible: !Theme.isRetro && !Theme.isHud
                             anchors.centerIn: parent
                             text: "󰚩"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
-                            color: barWin.isNotchAiHere
-                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
-                                : (barWin.aiActive ? Theme.tertiary : (Theme.isHud && aiM.containsMouse ? Theme.hudAmber : Theme.fgMuted))
+                            color: barWin.isNotchAiHere ? Theme.fgOnPrimary : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
+                        }
+
+                        Text {
+                            id: aiHudTxt
+                            visible: Theme.isHud
+                            anchors.centerIn: parent
+                            text: "AI"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: (barWin.isNotchAiHere || barWin.aiActive) ? Font.Bold : Font.DemiBold
+                            font.letterSpacing: 0.6
+                            color: (barWin.isNotchAiHere || aiM.containsMouse)
+                                ? Theme.hudAmber
+                                : (barWin.aiActive ? Theme.hudEmerald : Theme.fgMuted)
                         }
 
                         RetroIcon {
@@ -1000,7 +1022,7 @@ PanelWindow {
                         parent: barWin.hudFullBar ? barMediaSlot : notchMediaSlot
                         x: 0
                         y: 0
-                        readonly property int targetWidth: 34
+                        readonly property int targetWidth: Theme.isHud ? Math.max(34, mediaHudTxt.implicitWidth + 14) : 34
                         readonly property int targetHeight: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
                         width: targetWidth
                         height: targetHeight
@@ -1055,16 +1077,30 @@ PanelWindow {
                         }
 
                         Text {
-                            visible: !Theme.isRetro
+                            visible: !Theme.isRetro && !Theme.isHud
                             anchors.centerIn: parent
                             text: barWin.mediaMuted ? "󰖁" : "󰎆"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
                             color: barWin.isNotchMediaHere
-                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
+                                ? Theme.fgOnPrimary
+                                : (barWin.mediaMuted ? Theme.error : (barWin.mediaPlaying ? Theme.secondary : Theme.fgMuted))
+                        }
+
+                        Text {
+                            id: mediaHudTxt
+                            visible: Theme.isHud
+                            anchors.centerIn: parent
+                            text: barWin.mediaMuted ? "MUTE" : (barWin.mediaPlaying ? "AV*" : "AV")
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: (barWin.isNotchMediaHere || barWin.mediaPlaying || barWin.mediaMuted) ? Font.Bold : Font.DemiBold
+                            font.letterSpacing: 0.6
+                            color: barWin.isNotchMediaHere
+                                ? Theme.hudAmber
                                 : (barWin.mediaMuted
                                     ? Theme.error
-                                    : (barWin.mediaPlaying ? Theme.secondary : (Theme.isHud && mediaM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
+                                    : (barWin.mediaPlaying ? Theme.hudEmerald : (mediaM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
                         }
 
                         RetroIcon {
@@ -1217,12 +1253,13 @@ PanelWindow {
 
                                 Text {
                                     visible: !Theme.isRetro
-                                    text: barWin.weatherGlyph
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fs(14)
+                                    text: Theme.isHud ? "WX" : barWin.weatherGlyph
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 11 : 14)
+                                    font.weight: Theme.isHud ? Font.DemiBold : Font.Normal
                                     color: barWin.isNotchDashHere
                                         ? Theme.fgOnPrimary
-                                        : (barWin.weatherStale ? Theme.fgSubtle : Theme.primary)
+                                        : (barWin.weatherStale ? Theme.fgSubtle : (Theme.isHud ? Theme.fgSubtle : Theme.primary))
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1761,7 +1798,7 @@ PanelWindow {
                     id: themeBtn
                     anchors.verticalCenter: parent.verticalCenter
                     height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                    width: 34
+                    width: Theme.isHud ? Math.max(34, themeHudTxt.implicitWidth + 14) : 34
                     radius: barWin.btnRadius
                     color: "transparent"
 
@@ -1793,14 +1830,24 @@ PanelWindow {
                     }
 
                     Text {
-                        visible: !Theme.isRetro
+                        visible: !Theme.isRetro && !Theme.isHud
                         anchors.centerIn: parent
-                        text: Theme.isHud ? "󰍹" : (Theme.isDark ? "󰖔" : "󰖨")
+                        text: Theme.isDark ? "󰖔" : "󰖨"
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fs(16)
-                        color: barWin.isAppearanceHere
-                            ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
-                            : (Theme.isHud && themeM.containsMouse ? Theme.hudAmber : Theme.primary)
+                        color: barWin.isAppearanceHere ? Theme.fgOnPrimary : Theme.primary
+                    }
+
+                    Text {
+                        id: themeHudTxt
+                        visible: Theme.isHud
+                        anchors.centerIn: parent
+                        text: "UI"
+                        font.family: Theme.monoFontFamily
+                        font.pixelSize: Theme.fs(11)
+                        font.weight: Font.Bold
+                        font.letterSpacing: 0.6
+                        color: (barWin.isAppearanceHere || themeM.containsMouse) ? Theme.hudAmber : Theme.primary
                     }
 
                     RetroIcon {
@@ -1885,17 +1932,30 @@ PanelWindow {
                         spacing: 5
 
                         Text {
-                            visible: !Theme.isRetro
+                            visible: !Theme.isRetro && !Theme.isHud
                             text: barWin.dndEnabled
                                 ? "󰂛"
                                 : (barWin.notifCount > 0 ? "󰂚" : "󰂜")
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
                             color: barWin.isNotifCenterHere
-                                ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
+                                ? Theme.fgOnPrimary
+                                : (barWin.dndEnabled ? Theme.fgOnErrorContainer : (barWin.notifCount > 0 ? Theme.primary : Theme.fgMuted))
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        Text {
+                            visible: Theme.isHud
+                            text: barWin.dndEnabled ? "DND" : "MSG"
+                            font.family: Theme.monoFontFamily
+                            font.pixelSize: Theme.fs(11)
+                            font.weight: (barWin.isNotifCenterHere || barWin.dndEnabled || barWin.notifCount > 0) ? Font.Bold : Font.DemiBold
+                            font.letterSpacing: 0.6
+                            color: barWin.isNotifCenterHere
+                                ? Theme.hudAmber
                                 : (barWin.dndEnabled
-                                    ? Theme.fgOnErrorContainer
-                                    : (barWin.notifCount > 0 ? Theme.primary : (Theme.isHud && notifM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
+                                    ? Theme.error
+                                    : (barWin.notifCount > 0 ? Theme.primary : (notifM.containsMouse ? Theme.hudAmber : Theme.fgSubtle)))
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -1996,13 +2056,13 @@ PanelWindow {
                         spacing: barWin.notchMode ? 0 : 5
 
                         Text {
-                            visible: !Theme.isRetro
+                            visible: !Theme.isRetro && !Theme.isHud
                             text: "󰐥"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(barWin.notchMode ? 15 : 14)
                             color: (barWin.isPowerHere || (Theme.isRetro && pwrM.containsMouse))
                                 ? Theme.fgOnError
-                                : (Theme.isHud && !pwrM.containsMouse ? Theme.fgMuted : Theme.error)
+                                : Theme.error
                             anchors.verticalCenter: parent.verticalCenter
                         }
 

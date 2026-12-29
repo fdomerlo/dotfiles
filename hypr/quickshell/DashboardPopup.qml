@@ -1213,13 +1213,11 @@ PanelWindow {
                                         spacing: 7
 
                                         Text {
-                                            visible: !Theme.isRetro
+                                            visible: !Theme.isRetro && !Theme.isHud
                                             text: tabBtn.modelData.glyph
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fs(16)
-                                            color: tabBtn.isCurrent
-                                                ? (Theme.isRetro ? Theme.fgOnPrimary : Theme.primary)
-                                                : Theme.fgSubtle
+                                            color: tabBtn.isCurrent ? Theme.primary : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
 
                                             Behavior on color { ColorAnimation { duration: Theme.animFast } }

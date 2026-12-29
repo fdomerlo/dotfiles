@@ -567,10 +567,11 @@ PanelWindow {
                         Text {
                             visible: !Theme.isRetro
                             anchors.centerIn: parent
-                            text: "󰅖"
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fs(13)
-                            color: t3CloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                            text: Theme.isHud ? "X" : "󰅖"
+                            font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                            font.pixelSize: Theme.fs(Theme.isHud ? 12 : 13)
+                            font.weight: Theme.isHud ? Font.Bold : Font.Normal
+                            color: t3CloseM.containsMouse ? (Theme.isHud ? Theme.hudAmber : Theme.fg) : Theme.fgSubtle
                         }
 
                         RetroIcon {
@@ -638,10 +639,23 @@ PanelWindow {
 
                                 Text {
                                     visible: !Theme.isRetro
-                                    text: t3Row.modelData.glyph
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fs(15)
-                                    color: t3Row.selected ? Theme.fgOnPrimaryContainer : Theme.primary
+                                    text: {
+                                        if (!Theme.isHud)
+                                            return t3Row.modelData.glyph;
+                                        const id = t3Row.modelData.id;
+                                        if (id === "note") return "[+]";
+                                        if (id === "agenda") return "[#]";
+                                        if (id === "review" || id === "done") return "[v]";
+                                        if (id === "start") return "[>]";
+                                        if (id === "stop") return "[.]";
+                                        return "[_]";
+                                    }
+                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.pixelSize: Theme.fs(Theme.isHud ? 12 : 15)
+                                    font.weight: Theme.isHud ? Font.Bold : Font.Normal
+                                    color: t3Row.selected
+                                        ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimaryContainer)
+                                        : Theme.primary
                                 }
 
                                 RetroIcon {

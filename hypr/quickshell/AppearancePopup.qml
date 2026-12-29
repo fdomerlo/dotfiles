@@ -451,7 +451,17 @@ PanelWindow {
                                     }
 
                                     Text {
-                                        text: (Theme.isRetro ? "" : (modelData.glyph + "  ")) + modelData.label
+                                        text: {
+                                            if (Theme.isRetro)
+                                                return modelData.label;
+                                            if (Theme.isHud) {
+                                                if (modelData.mode === "dark") return "[D] " + modelData.label;
+                                                if (modelData.mode === "light") return "[L] " + modelData.label;
+                                                if (modelData.mode === "hud") return "[>] " + modelData.label;
+                                                return "[R] " + modelData.label;
+                                            }
+                                            return modelData.glyph + "  " + modelData.label;
+                                        }
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fs(12)
                                         font.weight: selected ? Font.Bold : Font.Medium
