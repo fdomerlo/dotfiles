@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Volumen, brillo e indicadores de teclado (Caps/Num Lock) con OSD adaptado al
-# stack activo (Quickshell IPC o SwayOSD) y respaldo directo (wpctl/brightnessctl).
+# Volumen, brillo e indicadores de teclado (Caps/Num Lock) con OSD en Quickshell
+# y respaldo directo (wpctl/brightnessctl).
 #
 # Uso:
 #   osd.sh volume raise|lower|mute
@@ -11,30 +11,10 @@
 # ==============================================================================
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-
-# shellcheck source=hypr/scripts/lib-desktop.sh
-source "$SCRIPT_DIR/lib-desktop.sh"
-
 action="${1:-}"
 sub="${2:-}"
-stack="$(desktop_active_stack)"
-
-if [ "$stack" != "quickshell" ] && command -v swayosd-client >/dev/null 2>&1 && pgrep -x swayosd-server >/dev/null 2>&1; then
-    case "$action:$sub" in
-        volume:raise)     exec swayosd-client --output-volume raise ;;
-        volume:lower)     exec swayosd-client --output-volume lower ;;
-        volume:mute)      exec swayosd-client --output-volume mute-toggle ;;
-        mic:mute)         exec swayosd-client --input-volume mute-toggle ;;
-        brightness:raise) exec swayosd-client --brightness raise ;;
-        brightness:lower) exec swayosd-client --brightness lower ;;
-        lock:caps)        exec swayosd-client --caps-lock ;;
-        lock:num)         exec swayosd-client --num-lock ;;
-    esac
-fi
 
 notify_qs_osd() {
-    [ "$stack" = "quickshell" ] || return 0
     command -v qs >/dev/null 2>&1 || return 0
     # Llamada síncrona (~15 ms): en background puede cerrarse antes de escribir
     # en el socket IPC si el proceso padre termina de inmediato.
@@ -139,7 +119,7 @@ case "$action:$sub" in
         fi
         ;;
     lock:caps|lock:num)
-        if [ "$stack" = "quickshell" ] && state="$(read_lock_state "$sub")"; then
+        if state="$(read_lock_state "$sub")"; then
             notify_qs_osd showLock "$sub" "$state"
         fi
         ;;

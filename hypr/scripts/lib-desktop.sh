@@ -61,21 +61,7 @@ desktop_theme_prop() {
 }
 
 desktop_theme_stack() {
-    local theme="${1:-$(desktop_active_theme)}"
-    local stack
-    stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
-    case "$stack" in
-        quickshell)
-            if command -v qs >/dev/null 2>&1; then
-                printf 'quickshell\n'
-            else
-                printf 'waybar\n'
-            fi
-            ;;
-        *)
-            printf 'waybar\n'
-            ;;
-    esac
+    printf 'quickshell\n'
 }
 
 desktop_active_stack() {

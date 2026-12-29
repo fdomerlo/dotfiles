@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Orquesta el escritorio visual de Hyprland (Waybar/Rofi o Quickshell).
+# Orquesta el stack único de escritorio de Hyprland (Quickshell).
 #
 # Uso:
 #   ui-stack-sync.sh --start
 #   ui-stack-sync.sh --restart
-#   ui-stack-sync.sh --switch <prev_stack> <new_stack>
+#   ui-stack-sync.sh --switch [prev_stack] [new_stack]
 #   ui-stack-sync.sh --status
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
-CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # shellcheck source=hypr/scripts/lib-desktop.sh
 source "$SCRIPT_DIR/lib-desktop.sh"
@@ -31,20 +30,6 @@ wait_proc_gone() {
     for ((i = 0; i < 10; i++)); do
         pgrep -x "$name" >/dev/null 2>&1 || return 0
         sleep 0.05
-    done
-}
-
-stop_gtk_widgets() {
-    local runtime pid
-    runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-    if [ -r "$runtime/hypr-desktop-widgets.pid" ]; then
-        pid="$(tr -d '[:space:]' <"$runtime/hypr-desktop-widgets.pid" 2>/dev/null || true)"
-        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-            kill "$pid" >/dev/null 2>&1 || true
-        fi
-    fi
-    for pid in $(pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' 2>/dev/null || true); do
-        [ -n "$pid" ] && kill "$pid" >/dev/null 2>&1 || true
     done
 }
 
@@ -73,19 +58,6 @@ stop_quickshell_stack() {
     wait_proc_gone quickshell
 }
 
-stop_waybar_stack() {
-    pkill -x waybar 2>/dev/null || true
-    pkill -f '[s]waync-state.sh' 2>/dev/null || true
-    pkill -x swaync 2>/dev/null || true
-    pkill -x swayosd-server 2>/dev/null || true
-    pkill -x fuzzel 2>/dev/null || true
-    pkill -x rofi 2>/dev/null || true
-    stop_gtk_widgets
-    wait_proc_gone waybar
-    wait_proc_gone swaync
-    wait_proc_gone swayosd-server
-}
-
 apply_qs_ipc_mode() {
     local qs_mode="$1" i
     command -v qs >/dev/null 2>&1 || return 1
@@ -99,267 +71,46 @@ apply_qs_ipc_mode() {
     return 1
 }
 
-wait_swaync_ready() {
-    local i
-    command -v swaync-client >/dev/null 2>&1 || return 0
-    for ((i = 0; i < 30; i++)); do
-        if timeout 0.2 swaync-client -swb >/dev/null 2>&1; then
-            return 0
-        fi
-        sleep 0.05
-    done
-    return 0
-}
-
-station_has_backlight() {
-    compgen -G "/sys/class/backlight/*" >/dev/null 2>&1
-}
-
-build_swaync_desktop_config() {
-    local src="$1" dst="$2"
-    python3 - "$src" "$dst" <<'PY'
-import json
-import os
-import sys
-
-src, dst = sys.argv[1], sys.argv[2]
-with open(src, "r", encoding="utf-8") as f:
-    data = json.load(f)
-
-widgets = data.get("widgets")
-if isinstance(widgets, list):
-    data["widgets"] = [w for w in widgets if w != "backlight"]
-
-wcfg = data.get("widget-config")
-if isinstance(wcfg, dict) and "backlight" in wcfg:
-    del wcfg["backlight"]
-
-rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-try:
-    with open(dst, "r", encoding="utf-8") as f:
-        if f.read() == rendered:
-            print("unchanged")
-            sys.exit(0)
-except OSError:
-    pass
-
-os.makedirs(os.path.dirname(dst), exist_ok=True)
-tmp = f"{dst}.tmp.{os.getpid()}"
-with open(tmp, "w", encoding="utf-8") as f:
-    f.write(rendered)
-os.replace(tmp, dst)
-print("changed")
-PY
-}
-
-sync_swaync_stack() {
-    local mode="${1:-start}" started_swaync=0
-    command -v swaync >/dev/null 2>&1 || return 0
-
-    local pid
-    local swaync_cfg swaync_runtime_cfg wants_runtime_cfg=0 has_runtime_cfg=0 has_legacy_css=0 cfg_changed=0
-
-    # Limpiar runtime-style.css legado si quedó de una versión anterior.
-    rm -f "$CONFIG_HOME/swaync/runtime-style.css"
-
-    swaync_cfg="$CONFIG_HOME/swaync/config.json"
-    swaync_runtime_cfg="$CONFIG_HOME/swaync/runtime-config.json"
-    if ! station_has_backlight && [ -r "$swaync_cfg" ]; then
-        if [ "$(build_swaync_desktop_config "$swaync_cfg" "$swaync_runtime_cfg")" = "changed" ]; then
-            cfg_changed=1
-        fi
-        wants_runtime_cfg=1
-    elif [ -e "$swaync_runtime_cfg" ]; then
-        rm -f "$swaync_runtime_cfg"
-    fi
-
-    if pgrep -x swaync >/dev/null 2>&1; then
-        local cmdline
-        for pid in $(pgrep -x swaync 2>/dev/null || true); do
-            cmdline="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null || true)"
-            if grep -Fq -- "runtime-style.css" <<<"$cmdline"; then
-                has_legacy_css=1
-            fi
-            if grep -Fq -- "runtime-config.json" <<<"$cmdline"; then
-                has_runtime_cfg=1
-            fi
-        done
-        if [ "$has_legacy_css" -eq 1 ] || [ "$wants_runtime_cfg" -ne "$has_runtime_cfg" ]; then
-            pkill -x swaync >/dev/null 2>&1 || true
-            wait_proc_gone swaync
-        elif { [ "$mode" = "restart" ] || [ "$cfg_changed" -eq 1 ]; } && command -v swaync-client >/dev/null 2>&1; then
-            swaync-client -R >/dev/null 2>&1 || true
-            swaync-client -rs >/dev/null 2>&1 || true
-        fi
-    fi
-
-    if ! pgrep -x swaync >/dev/null 2>&1; then
-        local -a swaync_args=()
-        [ "$wants_runtime_cfg" -eq 1 ] && swaync_args+=(-c "$swaync_runtime_cfg")
-        setsid swaync "${swaync_args[@]}" >/dev/null 2>&1 </dev/null &
-        started_swaync=1
-    fi
-
-    if [ "$started_swaync" = "1" ]; then
-        wait_swaync_ready
-    fi
-}
-
-start_waybar_stack() {
-    local mode="${1:-start}"
-    has_hypr_session || return 0
-
-    if [ -x "$SCRIPT_DIR/smart-gaps-sync.sh" ]; then
-        "$SCRIPT_DIR/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
-    fi
-
-    if [ "$mode" = "restart" ]; then
-        pkill -x waybar >/dev/null 2>&1 || true
-        wait_proc_gone waybar
-    fi
-    if [ -x "$SCRIPT_DIR/start-waybar.sh" ] && ! pgrep -x waybar >/dev/null 2>&1; then
-        setsid "$SCRIPT_DIR/start-waybar.sh" >/dev/null 2>&1 </dev/null &
-    fi
-
-    sync_swaync_stack "$mode"
-
-    if [ -x "$SCRIPT_DIR/swaync-state.sh" ] && ! pgrep -f '[s]waync-state.sh' >/dev/null 2>&1; then
-        setsid "$SCRIPT_DIR/swaync-state.sh" >/dev/null 2>&1 </dev/null &
-    fi
-
-    if command -v swayosd-server >/dev/null 2>&1; then
-        if [ "$mode" = "restart" ] && pgrep -x swayosd-server >/dev/null 2>&1; then
-            pkill -x swayosd-server >/dev/null 2>&1 || true
-            wait_proc_gone swayosd-server
-        fi
-        if ! pgrep -x swayosd-server >/dev/null 2>&1; then
-            setsid swayosd-server >/dev/null 2>&1 </dev/null &
-        fi
-    fi
-
-    if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
-        if [ "$mode" = "restart" ]; then
-            stop_gtk_widgets
-            sleep 0.15
-        fi
-        if ! pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' >/dev/null 2>&1; then
-            setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" >/dev/null 2>&1 </dev/null &
-        fi
-    fi
-}
-
-start_quickshell_stack() {
-    local theme="$1" mode="${2:-start}" qs_mode
-    has_hypr_session || return 0
-    command -v qs >/dev/null 2>&1 || return 1
-
-    if [ -x "$SCRIPT_DIR/smart-gaps-sync.sh" ]; then
-        "$SCRIPT_DIR/smart-gaps-sync.sh" --no-reload sync >/dev/null 2>&1 || true
-    fi
-
+start_quickshell() {
+    local mode="${1:-start}" theme qs_mode
+    theme="$(desktop_active_theme)"
     qs_mode="$(qs_mode_for_theme "$theme")"
 
     if [ "$mode" = "restart" ]; then
         stop_quickshell_stack
-    fi
-    if ! pgrep -x qs >/dev/null 2>&1 && ! pgrep -x quickshell >/dev/null 2>&1; then
-        if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
-            setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
-        else
-            setsid qs -n >/dev/null 2>&1 </dev/null &
-        fi
-    fi
-
-    apply_qs_ipc_mode "$qs_mode" || true
-}
-
-cmd_start() {
-    local theme stack
-    theme="$(desktop_active_theme)"
-    stack="$(desktop_theme_stack "$theme")"
-    has_hypr_session || exit 0
-
-    if [ "$stack" = "quickshell" ]; then
-        stop_waybar_stack
-        start_quickshell_stack "$theme" "start"
-    else
-        stop_quickshell_stack
-        start_waybar_stack "start"
-    fi
-}
-
-cmd_restart() {
-    local theme stack
-    theme="$(desktop_active_theme)"
-    stack="$(desktop_theme_stack "$theme")"
-    has_hypr_session || exit 0
-
-    if [ "$stack" = "quickshell" ]; then
-        stop_waybar_stack
-        start_quickshell_stack "$theme" "restart"
-    else
-        stop_quickshell_stack
-        start_waybar_stack "restart"
-    fi
-}
-
-cmd_switch() {
-    local prev_stack="${1:-}" new_stack="${2:-}" theme qs_mode
-    theme="$(desktop_active_theme)"
-    [ -n "$new_stack" ] || new_stack="$(desktop_theme_stack "$theme")"
-    [ -n "$prev_stack" ] || prev_stack="$new_stack"
-    has_hypr_session || exit 0
-
-    if [ "$prev_stack" = "$new_stack" ]; then
-        if [ "$new_stack" = "quickshell" ]; then
-            qs_mode="$(qs_mode_for_theme "$theme")"
-            if pgrep -x qs >/dev/null 2>&1 && apply_qs_ipc_mode "$qs_mode"; then
-                return 0
-            fi
-            start_quickshell_stack "$theme" "start"
-        else
-            start_waybar_stack "restart"
-        fi
+    elif pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
+        apply_qs_ipc_mode "$qs_mode" || true
         return 0
     fi
 
-    if [ "$new_stack" = "quickshell" ]; then
-        stop_waybar_stack
-        start_quickshell_stack "$theme" "start"
-    else
-        stop_quickshell_stack
-        start_waybar_stack "start"
+    if [ -x "$SCRIPT_DIR/start-quickshell.sh" ]; then
+        setsid "$SCRIPT_DIR/start-quickshell.sh" >/dev/null 2>&1 </dev/null &
+    elif command -v qs >/dev/null 2>&1; then
+        setsid qs >/dev/null 2>&1 </dev/null &
     fi
+    apply_qs_ipc_mode "$qs_mode" || true
 }
 
-cmd_status() {
-    local theme stack active_proc="ninguno"
-    theme="$(desktop_active_theme)"
-    stack="$(desktop_theme_stack "$theme")"
-    if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
-        active_proc="quickshell"
-    elif pgrep -x waybar >/dev/null 2>&1; then
-        active_proc="waybar"
-    fi
-    printf 'theme=%s stack=%s running=%s config=%s\n' "$theme" "$stack" "$active_proc" "$CONFIG_HOME"
-}
-
-case "${1:-}" in
+ACTION="${1:---start}"
+case "$ACTION" in
     --start)
-        cmd_start
+        has_hypr_session || exit 0
+        start_quickshell start
         ;;
     --restart)
-        cmd_restart
+        has_hypr_session || exit 0
+        start_quickshell restart
         ;;
     --switch)
-        shift
-        cmd_switch "${1:-}" "${2:-}"
+        has_hypr_session || exit 0
+        start_quickshell start
         ;;
     --status)
-        cmd_status
+        theme="$(desktop_active_theme)"
+        printf 'theme=%s stack=quickshell\n' "$theme"
         ;;
     *)
-        echo "Uso: $(basename "$0") {--start|--restart|--switch <prev> <new>|--status}" >&2
+        echo "Uso: $0 [--start|--restart|--switch|--status]" >&2
         exit 2
         ;;
 esac

@@ -244,7 +244,7 @@ reload_desktop() {
 apply_theme() {
     local theme="$1" reload="${2:-1}"
     local theme_dir="$THEMES_DIR/$theme"
-    local prev_theme prev_stack ui_stack new_stack
+    local prev_theme prev_stack new_stack
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
@@ -255,18 +255,10 @@ apply_theme() {
         prev_stack="$(desktop_active_stack)"
     fi
 
-    ui_stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
     local missing=() f
     for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
-    if [ "$ui_stack" = "waybar" ]; then
-        for f in rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
-                 swaync/style.css swayosd/style.css \
-                 waybar/config.jsonc waybar/style.css; do
-            [ -e "$theme_dir/$f" ] || missing+=("$f")
-        done
-    fi
     if [ "${#missing[@]}" -gt 0 ]; then
         die "al tema '$theme' le faltan: ${missing[*]}"
     fi

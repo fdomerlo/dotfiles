@@ -158,70 +158,13 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,   bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = "m3_decel", style = "slidevert" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 3.8, bezier = "m3_decel", style = "fade" })
 
--- Reglas de capas Wayland (namespaces disjuntos para ambos stacks UI)
--- Stack Waybar + Rofi + Fuzzel + SwayNC + SwayOSD
-hl.layer_rule({
-    name         = "waybar-surface",
-    match        = { namespace = "^(waybar)$" },
-    blur         = true,
-    ignore_alpha = 0.79,
-    blur_popups  = true,
-    animation    = "slide top",
-})
-
-hl.layer_rule({
-    name         = "rofi-launcher",
-    match        = { namespace = "^(launcher|rofi)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    dim_around   = true,
-    animation    = "popin 94%",
-})
-
-hl.layer_rule({
-    name    = "rofi-backdrop-noanim",
-    match   = { namespace = "^(rofi-backdrop)$" },
-    no_anim = true,
-})
-
+-- Reglas de capas Wayland (Fuzzel para dmenu CLI y stack Quickshell)
 hl.layer_rule({
     name         = "fuzzel-launcher",
     match        = { namespace = "^(fuzzel)$" },
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "fade",
-})
-
-hl.layer_rule({
-    name         = "swaync-cc",
-    match        = { namespace = "^(swaync-control-center)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "fade",
-})
-
-hl.layer_rule({
-    name         = "swaync-notif",
-    match        = { namespace = "^(swaync-notification-window)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "slide right",
-})
-
-hl.layer_rule({
-    name         = "swayosd-surface",
-    match        = { namespace = "^(swayosd)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "fade",
-})
-
-hl.layer_rule({
-    name         = "hypr-desktop-widgets",
-    match        = { namespace = "^(hypr-desktop-widgets)$" },
-    blur         = true,
-    ignore_alpha = 0.25,
-    no_anim      = true,
 })
 
 -- Stack Quickshell

@@ -248,30 +248,5 @@ fi
 if [ "$NO_RELOAD" = "0" ] && { [ "$MODE_CHANGED" = "1" ] || [ "$LUA_CHANGED" = "1" ] || [ "${ACTION:-}" = "auto" ] || [ "${ACTION:-}" = "isla" ] || [ "${ACTION:-}" = "fija" ] || [ "${ACTION:-}" = "toggle" ]; }; then
     if command -v hyprctl >/dev/null 2>&1 && hyprctl version >/dev/null 2>&1; then
         hyprctl reload >/dev/null 2>&1 || true
-
-        if [ "$STACK" = "waybar" ]; then
-            # Reiniciar Waybar para aplicar/quitar estilo isla en ventanas únicas.
-            if pgrep -x waybar >/dev/null 2>&1 && [ -x "$SCRIPT_DIR/start-waybar.sh" ]; then
-                pkill -x waybar 2>/dev/null || true
-                for _ in $(seq 1 40); do
-                    pgrep -x waybar >/dev/null 2>&1 || break
-                    sleep 0.05
-                done
-                pgrep -x waybar >/dev/null 2>&1 && pkill -KILL -x waybar 2>/dev/null || true
-                setsid "$SCRIPT_DIR/start-waybar.sh" >/dev/null 2>&1 </dev/null &
-            fi
-
-            case "$TARGET_MODE" in
-                isla)
-                    notify-send -a "Apariencia" -t 2000 "Modo Isla activo" "Gaps, redondeo y barra flotante siempre activos" >/dev/null 2>&1 || true
-                    ;;
-                fija)
-                    notify-send -a "Apariencia" -t 2000 "Modo Fijo activo" "Barra fija arriba y ventanas en tiling sin gaps ni redondeo" >/dev/null 2>&1 || true
-                    ;;
-                *)
-                    notify-send -a "Apariencia" -t 2000 "Smart Gaps automático" "Ventana única sin márgenes; múltiples ventanas en isla" >/dev/null 2>&1 || true
-                    ;;
-            esac
-        fi
     fi
 fi

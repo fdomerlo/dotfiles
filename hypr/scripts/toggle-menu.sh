@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Alterna (muestra/oculta) un menú de fuzzel o rofi identificado por un marcador.
+# Alterna (muestra/oculta) un menú de fuzzel identificado por un marcador.
 #
 # Uso:
 #   toggle-menu.sh <marcador> <comando> [args...]
@@ -19,17 +19,15 @@ fi
 marker="$1"
 shift
 
-# Solo se inspeccionan procesos llamados exactamente "fuzzel" o "rofi": así el
+# Solo se inspeccionan procesos llamados exactamente "fuzzel": así el
 # shell que contiene el marcador en su propia línea de comandos no se mata a sí mismo.
 find_launcher() {
-    local proc pid
-    for proc in fuzzel rofi; do
-        for pid in $(pgrep -x "$proc" 2>/dev/null || true); do
-            if tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "$marker"; then
-                printf '%s\n' "$pid"
-                return 0
-            fi
-        done
+    local pid
+    for pid in $(pgrep -x fuzzel 2>/dev/null || true); do
+        if tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -Fq -- "$marker"; then
+            printf '%s\n' "$pid"
+            return 0
+        fi
     done
     return 1
 }
