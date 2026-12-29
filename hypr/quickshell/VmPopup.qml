@@ -438,10 +438,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: vmWin.barHeight
+            height: Theme.isRetro ? (vmWin.barHeight + 6) : vmWin.barHeight
             z: 50
             barH: vmWin.barHeight
             screen: vmWin.screen
@@ -455,7 +456,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !vmWin.notchMode
+            visible: !vmWin.notchMode && !Theme.isRetro
             anchors.left: parent.left
             anchors.right: vmDock.left
             anchors.rightMargin: vmDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
@@ -467,7 +468,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !vmWin.notchMode
+            visible: !vmWin.notchMode && !Theme.isRetro
             anchors.left: vmDock.right
             anchors.leftMargin: vmDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
             anchors.right: parent.right
@@ -480,8 +481,10 @@ PanelWindow {
 
         Item {
             id: vmDock
-            anchors.top: parent.top
-            anchors.topMargin: vmWin.notchMode ? (vmWin.barHeight + 8) : vmWin.barHeight
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (vmWin.notchMode ? (vmWin.barHeight + 8) : vmWin.barHeight)
+            anchors.bottomMargin: Theme.isRetro ? (vmWin.barHeight + 14) : 0
             x: vmWin.notchMode ? Math.round((parent.width - width) / 2) : Math.max(0, parent.width - width - 18)
             width: 472
             readonly property int maxBodyH: Math.max(280, (vmWin.screen ? vmWin.screen.height : 900) - vmWin.barHeight - 72)
@@ -510,7 +513,7 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.right: vmSurface.left
-                visible: !vmWin.notchMode && vmDock.height >= Theme.concaveRadius
+                visible: !vmWin.notchMode && !Theme.isRetro && vmDock.height >= Theme.concaveRadius
             }
 
             ConcaveCorner {
@@ -521,7 +524,17 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.left: vmSurface.right
-                visible: !vmWin.notchMode && vmDock.height >= Theme.concaveRadius
+                visible: !vmWin.notchMode && !Theme.isRetro && vmDock.height >= Theme.concaveRadius
+            }
+
+            // Sombra dura offset 2px (solo Retro)
+            Rectangle {
+                visible: Theme.isRetro && vmDock.height > 2
+                x: 2
+                y: 2
+                width: parent.width
+                height: parent.height
+                color: Theme.outline
             }
 
             Item {
@@ -534,11 +547,11 @@ PanelWindow {
 
                 Rectangle {
                     anchors.fill: parent
-                    radius: vmWin.notchMode ? Theme.radiusLarge : 0
+                    radius: (vmWin.notchMode || Theme.isRetro) ? Theme.radiusLarge : 0
                     bottomLeftRadius: vmSurface.cornerR
                     bottomRightRadius: vmSurface.cornerR
                     color: Theme.surfacePopout
-                    border.width: vmWin.notchMode ? Theme.popoutBorderWidth : 0
+                    border.width: (vmWin.notchMode || Theme.isRetro) ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                 }
 
@@ -561,7 +574,7 @@ PanelWindow {
                 }
 
                 Shape {
-                    visible: !vmWin.notchMode && vmDock.height > 2
+                    visible: !vmWin.notchMode && !Theme.isRetro && vmDock.height > 2
                     anchors.fill: parent
                     z: 2
                     ShapePath {

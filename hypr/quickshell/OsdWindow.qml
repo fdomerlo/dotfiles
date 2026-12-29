@@ -10,6 +10,7 @@ PanelWindow {
     required property string osdKind
     required property int osdValue
     required property bool osdMuted
+    property int barHeight: 42
 
     property bool revealed: false
 
@@ -149,7 +150,7 @@ PanelWindow {
         bottom: true
     }
     margins {
-        bottom: 48
+        bottom: Theme.isRetro ? (osdWin.barHeight + 24) : 48
     }
 
     implicitWidth: 304

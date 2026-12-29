@@ -56,6 +56,8 @@ PanelWindow {
     signal workspacePreviewCleared(var scr)
 
     readonly property int baseBarH: sysState ? sysState.barHeight : 42
+    readonly property int retroFloatMargin: 6
+    readonly property int retroIslandH: pillH + 6
     readonly property int notchTopFrameH: 7
     readonly property int notchExtraH: 4
     readonly property int notchH: baseBarH + notchExtraH
@@ -182,11 +184,11 @@ PanelWindow {
             return false;
         const pt = item.mapToItem(barFrame, 0, 0);
         return px >= pt.x && px <= pt.x + item.width
-            && py >= 0 && py <= barWin.barH;
+            && py >= 0 && py <= barFrame.height;
     }
 
     function hitTestTopBar(px, py) {
-        if (py < 0 || py > barH)
+        if (py < 0 || py > barFrame.height)
             return { kind: "none", target: "", wsId: -1 };
         if (itemContainsBarPoint(appsBtn, px, py))
             return { kind: "menu", target: "apps", wsId: -1 };
@@ -285,24 +287,34 @@ PanelWindow {
     }
 
     anchors {
-        top: true
+        top: !Theme.isRetro
+        bottom: Theme.isRetro
         left: true
         right: true
     }
 
-    implicitHeight: barH
+    implicitHeight: Theme.isRetro ? (retroIslandH + retroFloatMargin + 4) : barH
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: notchMode ? notchH : baseBarH
+    exclusiveZone: Theme.isRetro ? (retroIslandH + retroFloatMargin + 4) : (notchMode ? notchH : baseBarH)
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "quickshell-bar"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    mask: notchMode ? notchMask : null
+    mask: notchMode ? notchMask : (Theme.isRetro ? retroMask : null)
 
     color: "transparent"
 
     Region {
         id: notchMask
         item: notchMaskBox
+    }
+
+    Region {
+        id: retroMask
+        regions: [
+            Region { item: leftIsland },
+            Region { item: centerIsland },
+            Region { item: rightIsland }
+        ]
     }
 
     // Superficie superior continua estilo Material 3 / Caelestia (o notch central unificado)
@@ -391,7 +403,7 @@ PanelWindow {
                     anchors.bottom: parent.bottom
                     height: barWin.notchMode ? (parent.height + barWin.notchCornerR) : parent.height
                     radius: barWin.notchMode ? barWin.notchCornerR : 0
-                    color: barWin.hudFullBar ? Theme.surfaceGlass : Theme.surface
+                    color: barWin.retroFullBar ? "transparent" : (barWin.hudFullBar ? Theme.surfaceGlass : Theme.surface)
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
 
@@ -509,8 +521,9 @@ PanelWindow {
             z: 2
         }
 
-        // Línea inferior sutil que se desvanece cuando un popout se acopla o en modo notch
+        // Línea inferior sutil que se desvanece cuando un popout se acopla o en modo notch/retro
         Rectangle {
+            visible: !barWin.retroFullBar
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
@@ -567,21 +580,50 @@ PanelWindow {
             Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         }
 
+        // Sombras duras offset 2px estilo KDE 1 / CDE / System 7 (solo Retro)
+        Rectangle {
+            visible: barWin.retroFullBar && leftIsland.visible
+            z: 4
+            x: leftIsland.x + 2
+            y: leftIsland.y + 2
+            width: leftIsland.width
+            height: leftIsland.height
+            color: Theme.outline
+        }
+        Rectangle {
+            visible: barWin.retroFullBar && centerIsland.visible
+            z: 4
+            x: centerIsland.x + 2
+            y: centerIsland.y + 2
+            width: centerIsland.width
+            height: centerIsland.height
+            color: Theme.outline
+        }
+        Rectangle {
+            visible: barWin.retroFullBar && rightIsland.visible
+            z: 4
+            x: rightIsland.x + 2
+            y: rightIsland.y + 2
+            width: rightIsland.width
+            height: rightIsland.height
+            color: Theme.outline
+        }
+
         // =====================================================================
-        // ZONA IZQUIERDA: Workspaces (en notch junto al centro · en barra a la izq.)
+        // ZONA IZQUIERDA: Workspaces (en notch junto al centro · en barra/retro a la izq.)
         // =====================================================================
         Rectangle {
             id: leftIsland
             z: 5
             visible: barWin.hudFullBar || barWin.monitorWorkspaces.length > 0
-            anchors.verticalCenter: parent.verticalCenter
+            y: barWin.retroFullBar ? 2 : Math.round((barFrame.height - height) / 2)
             x: barWin.notchMode ? (barFrame.notchTargetX + barWin.notchInnerPad) : 12
-            height: barWin.pillH
-            width: leftCluster.implicitWidth + barWin.pillInnerPad * 2
+            height: barWin.retroFullBar ? barWin.retroIslandH : barWin.pillH
+            width: leftCluster.implicitWidth + barWin.pillInnerPad * 2 + (barWin.retroFullBar ? 4 : 0)
             radius: barWin.islandRadius
-            color: (!barWin.notchMode || Theme.isHud) ? "transparent" : Theme.surfaceContainer
-            border.width: 0
-            border.color: Qt.alpha(Theme.primary, 0.35)
+            color: barWin.retroFullBar ? Theme.surface : ((!barWin.notchMode || Theme.isHud) ? "transparent" : Theme.surfaceContainer)
+            border.width: barWin.retroFullBar ? 1 : 0
+            border.color: barWin.retroFullBar ? Theme.outline : Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
                 enabled: barWin.animReady
@@ -780,20 +822,22 @@ PanelWindow {
             z: 5
             readonly property bool centerIslandActive: barWin.isDashboardHere || barWin.overviewOpen
             visible: !barWin.hudFullBar
-            anchors.verticalCenter: parent.verticalCenter
+            y: barWin.retroFullBar ? 2 : Math.round((barFrame.height - height) / 2)
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barWin.notchInnerPad + (barFrame.leftW > 0 ? (barFrame.leftW + barWin.notchGroupGap) : 0))
                 : Math.round((barFrame.width - width) / 2)
-            height: barWin.pillH
-            width: centerCluster.implicitWidth + barWin.pillInnerPad * 2
+            height: barWin.retroFullBar ? barWin.retroIslandH : barWin.pillH
+            width: centerCluster.implicitWidth + barWin.pillInnerPad * 2 + (barWin.retroFullBar ? 4 : 0)
             radius: barWin.islandRadius
-            color: (!barWin.notchMode || Theme.isHud)
-                ? "transparent"
-                : (centerIslandActive
-                    ? Theme.surfaceContainerHigh
-                    : Theme.surfaceContainer)
-            border.width: (barWin.notchMode && !Theme.isHud && centerIslandActive) ? 1 : 0
-            border.color: Qt.alpha(Theme.primary, 0.35)
+            color: barWin.retroFullBar
+                ? Theme.surface
+                : ((!barWin.notchMode || Theme.isHud)
+                    ? "transparent"
+                    : (centerIslandActive
+                        ? Theme.surfaceContainerHigh
+                        : Theme.surfaceContainer))
+            border.width: barWin.retroFullBar ? 1 : ((barWin.notchMode && !Theme.isHud && centerIslandActive) ? 1 : 0)
+            border.color: barWin.retroFullBar ? Theme.outline : Qt.alpha(Theme.primary, 0.35)
 
             Behavior on x {
                 enabled: barWin.animReady
@@ -1611,20 +1655,24 @@ PanelWindow {
             readonly property bool rightIslandActive: barWin.isAppearanceHere
                 || barWin.isNotifCenterHere
                 || barWin.isPowerHere
-            anchors.verticalCenter: parent.verticalCenter
+            y: barWin.retroFullBar ? 2 : Math.round((barFrame.height - height) / 2)
             x: barWin.notchMode
                 ? (barFrame.notchTargetX + barFrame.notchTargetW - barWin.notchInnerPad - width)
                 : (barFrame.width - width - 12)
-            height: barWin.pillH
-            width: rightCluster.implicitWidth + barWin.pillInnerPad * 2
+            height: barWin.retroFullBar ? barWin.retroIslandH : barWin.pillH
+            width: rightCluster.implicitWidth + barWin.pillInnerPad * 2 + (barWin.retroFullBar ? 4 : 0)
             radius: barWin.islandRadius
-            color: (!barWin.notchMode || Theme.isHud)
-                ? "transparent"
-                : (rightIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-            border.width: (barWin.notchMode && !Theme.isHud && rightIslandActive) ? 1 : 0
-            border.color: barWin.isPowerHere
-                ? Qt.alpha(Theme.error, 0.45)
-                : Qt.alpha(Theme.primary, 0.35)
+            color: barWin.retroFullBar
+                ? Theme.surface
+                : ((!barWin.notchMode || Theme.isHud)
+                    ? "transparent"
+                    : (rightIslandActive ? Theme.surfaceContainerHigh : Theme.surfaceContainer))
+            border.width: barWin.retroFullBar ? 1 : ((barWin.notchMode && !Theme.isHud && rightIslandActive) ? 1 : 0)
+            border.color: barWin.retroFullBar
+                ? Theme.outline
+                : (barWin.isPowerHere
+                    ? Qt.alpha(Theme.error, 0.45)
+                    : Qt.alpha(Theme.primary, 0.35))
 
             Behavior on x {
                 enabled: barWin.animReady

@@ -230,10 +230,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: pwrWin.barH
+            height: Theme.isRetro ? (pwrWin.barH + 6) : pwrWin.barH
             z: 50
             barH: pwrWin.barH
             screen: pwrWin.screen
@@ -248,7 +249,7 @@ PanelWindow {
 
         // Borde sutil inferior de la barra superior a ambos lados del desplegable
         Rectangle {
-            visible: !pwrWin.notchMode
+            visible: !pwrWin.notchMode && !Theme.isRetro
             anchors.left: parent.left
             anchors.right: pwrDock.left
             anchors.rightMargin: pwrDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
@@ -266,7 +267,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !pwrWin.notchMode
+            visible: !pwrWin.notchMode && !Theme.isRetro
             anchors.left: pwrDock.right
             anchors.leftMargin: pwrDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
             anchors.right: parent.right
@@ -286,8 +287,10 @@ PanelWindow {
         // Contenedor acoplado a la barra superior (o centrado flotante a 8px en modo notch)
         Item {
             id: pwrDock
-            anchors.top: parent.top
-            anchors.topMargin: pwrWin.notchMode ? (pwrWin.barH + 8) : pwrWin.barH
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (pwrWin.notchMode ? (pwrWin.barH + 8) : pwrWin.barH)
+            anchors.bottomMargin: Theme.isRetro ? (pwrWin.barH + 14) : 0
             x: pwrWin.notchMode ? Math.round((parent.width - width) / 2) : Math.max(0, parent.width - width - 18)
             width: 436
             height: pwrWin.revealed ? (pwrBody.implicitHeight + 28) : 0
@@ -315,7 +318,7 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.right: pwrSurface.left
-                visible: !pwrWin.notchMode && pwrDock.height >= Theme.concaveRadius
+                visible: !pwrWin.notchMode && !Theme.isRetro && pwrDock.height >= Theme.concaveRadius
             }
 
             ConcaveCorner {
@@ -326,7 +329,17 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.left: pwrSurface.right
-                visible: !pwrWin.notchMode && pwrDock.height >= Theme.concaveRadius
+                visible: !pwrWin.notchMode && !Theme.isRetro && pwrDock.height >= Theme.concaveRadius
+            }
+
+            // Sombra dura offset 2px (solo Retro)
+            Rectangle {
+                visible: Theme.isRetro && pwrDock.height > 2
+                x: 2
+                y: 2
+                width: parent.width
+                height: parent.height
+                color: Theme.outline
             }
 
             Item {
@@ -341,10 +354,10 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: pwrWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
+                    height: (pwrWin.notchMode || Theme.isRetro) ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
                     color: Theme.surfacePopout
-                    border.width: pwrWin.notchMode ? Theme.popoutBorderWidth : 0
+                    border.width: (pwrWin.notchMode || Theme.isRetro) ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
@@ -359,7 +372,7 @@ PanelWindow {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     antialiasing: true
-                    visible: !pwrWin.notchMode && pwrDock.height >= Theme.concaveRadius
+                    visible: !pwrWin.notchMode && !Theme.isRetro && pwrDock.height >= Theme.concaveRadius
 
                     ShapePath {
                         strokeWidth: Theme.popoutBorderWidth

@@ -233,12 +233,14 @@ PanelWindow {
     onIsTargetActiveChanged: checkAutoClose()
 
     anchors {
-        top: true
+        top: !Theme.isRetro
+        bottom: Theme.isRetro
         left: true
         right: true
     }
     margins {
-        top: popupWin.barHeight + 8
+        top: Theme.isRetro ? 0 : (popupWin.barHeight + 8)
+        bottom: Theme.isRetro ? (popupWin.barHeight + 14) : 0
     }
 
     implicitHeight: cardContainer.implicitHeight + 16

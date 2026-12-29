@@ -138,10 +138,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: appWin.barHeight
+            height: Theme.isRetro ? (appWin.barHeight + 6) : appWin.barHeight
             z: 50
             barH: appWin.barHeight
             screen: appWin.screen
@@ -156,7 +157,7 @@ PanelWindow {
 
         // Borde sutil inferior de la barra superior a ambos lados del desplegable
         Rectangle {
-            visible: !appWin.notchMode
+            visible: !appWin.notchMode && !Theme.isRetro
             anchors.left: parent.left
             anchors.right: appDock.left
             anchors.rightMargin: appDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
@@ -174,7 +175,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !appWin.notchMode
+            visible: !appWin.notchMode && !Theme.isRetro
             anchors.left: appDock.right
             anchors.leftMargin: appDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
             anchors.right: parent.right
@@ -194,8 +195,10 @@ PanelWindow {
         // Popout compacto de Apariencia acoplado arriba-derecha (o centrado flotante a 8px en modo notch)
         Item {
             id: appDock
-            anchors.top: parent.top
-            anchors.topMargin: appWin.notchMode ? (appWin.barHeight + 8) : appWin.barHeight
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (appWin.notchMode ? (appWin.barHeight + 8) : appWin.barHeight)
+            anchors.bottomMargin: Theme.isRetro ? (appWin.barHeight + 14) : 0
             x: appWin.notchMode ? Math.round((parent.width - width) / 2) : Math.max(0, parent.width - width - 18)
             width: 392
             height: appWin.revealed ? (appBody.implicitHeight + 28) : 0
@@ -223,7 +226,7 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.right: appSurface.left
-                visible: !appWin.notchMode && appDock.height >= Theme.concaveRadius
+                visible: !appWin.notchMode && !Theme.isRetro && appDock.height >= Theme.concaveRadius
             }
 
             ConcaveCorner {
@@ -234,7 +237,17 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.left: appSurface.right
-                visible: !appWin.notchMode && appDock.height >= Theme.concaveRadius
+                visible: !appWin.notchMode && !Theme.isRetro && appDock.height >= Theme.concaveRadius
+            }
+
+            // Sombra dura offset 2px (solo Retro)
+            Rectangle {
+                visible: Theme.isRetro && appDock.height > 2
+                x: 2
+                y: 2
+                width: parent.width
+                height: parent.height
+                color: Theme.outline
             }
 
             Item {
@@ -249,10 +262,10 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: appWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
+                    height: (appWin.notchMode || Theme.isRetro) ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
                     color: Theme.surfacePopout
-                    border.width: appWin.notchMode ? Theme.popoutBorderWidth : 0
+                    border.width: (appWin.notchMode || Theme.isRetro) ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
@@ -267,7 +280,7 @@ PanelWindow {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     antialiasing: true
-                    visible: !appWin.notchMode && appDock.height >= Theme.concaveRadius
+                    visible: !appWin.notchMode && !Theme.isRetro && appDock.height >= Theme.concaveRadius
 
                     ShapePath {
                         strokeWidth: Theme.popoutBorderWidth

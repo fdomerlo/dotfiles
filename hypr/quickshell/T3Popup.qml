@@ -416,10 +416,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: t3Win.barH
+            height: Theme.isRetro ? (t3Win.barH + 6) : t3Win.barH
             z: 50
             barH: t3Win.barH
             screen: t3Win.screen
@@ -432,10 +433,23 @@ PanelWindow {
             onOutsideClicked: t3Win.closeRequested()
         }
 
+        // Sombra dura offset 2px (solo Retro)
+        Rectangle {
+            visible: Theme.isRetro && t3Card.height > 2
+            x: t3Card.x + 2
+            y: t3Card.y + 2
+            width: t3Card.width
+            height: t3Card.height
+            opacity: t3Card.opacity
+            color: Theme.outline
+        }
+
         Rectangle {
             id: t3Card
-            anchors.top: parent.top
-            anchors.topMargin: t3Win.notchMode ? (t3Win.barH + 10) : (t3Win.barH + 12)
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (t3Win.notchMode ? (t3Win.barH + 10) : (t3Win.barH + 12))
+            anchors.bottomMargin: Theme.isRetro ? (t3Win.barH + 14) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: 540
             height: t3Win.revealed ? (t3Col.implicitHeight + 32) : 0

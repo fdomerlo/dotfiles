@@ -901,10 +901,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: dashWin.barH
+            height: Theme.isRetro ? (dashWin.barH + 6) : dashWin.barH
             z: 50
             barH: dashWin.barH
             screen: dashWin.screen
@@ -919,7 +920,7 @@ PanelWindow {
 
         // Borde sutil inferior de la barra superior a ambos lados del desplegable
         Rectangle {
-            visible: !dashWin.notchMode
+            visible: !dashWin.notchMode && !Theme.isRetro
             anchors.left: parent.left
             anchors.right: dashDock.left
             anchors.rightMargin: dashDock.height >= dashWin.cornerSize ? dashWin.cornerSize : 0
@@ -937,7 +938,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !dashWin.notchMode
+            visible: !dashWin.notchMode && !Theme.isRetro
             anchors.left: dashDock.right
             anchors.leftMargin: dashDock.height >= dashWin.cornerSize ? dashWin.cornerSize : 0
             anchors.right: parent.right
@@ -957,8 +958,10 @@ PanelWindow {
         // Popout central grande acoplado a la barra superior (o flotante a 8px en modo notch)
         Item {
             id: dashDock
-            anchors.top: parent.top
-            anchors.topMargin: dashWin.notchMode ? (dashWin.barH + 8) : dashWin.barH
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (dashWin.notchMode ? (dashWin.barH + 8) : dashWin.barH)
+            anchors.bottomMargin: Theme.isRetro ? (dashWin.barH + 14) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: dashWin.panelWidth
             height: dashWin.revealed ? (dashBody.implicitHeight + 32) : 0
@@ -986,7 +989,7 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.right: dashSurface.left
-                visible: !dashWin.notchMode && dashDock.height >= dashWin.cornerSize
+                visible: !dashWin.notchMode && !Theme.isRetro && dashDock.height >= dashWin.cornerSize
             }
 
             ConcaveCorner {
@@ -997,7 +1000,17 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.left: dashSurface.right
-                visible: !dashWin.notchMode && dashDock.height >= dashWin.cornerSize
+                visible: !dashWin.notchMode && !Theme.isRetro && dashDock.height >= dashWin.cornerSize
+            }
+
+            // Sombra dura offset 2px (solo Retro)
+            Rectangle {
+                visible: Theme.isRetro && dashDock.height > 2
+                x: 2
+                y: 2
+                width: parent.width
+                height: parent.height
+                color: Theme.outline
             }
 
             Item {
@@ -1012,10 +1025,10 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: dashWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
+                    height: (dashWin.notchMode || Theme.isRetro) ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
                     color: Theme.surfacePopout
-                    border.width: dashWin.notchMode ? Theme.popoutBorderWidth : 0
+                    border.width: (dashWin.notchMode || Theme.isRetro) ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
@@ -1030,7 +1043,7 @@ PanelWindow {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     antialiasing: true
-                    visible: !dashWin.notchMode && dashDock.height >= Theme.concaveRadius
+                    visible: !dashWin.notchMode && !Theme.isRetro && dashDock.height >= Theme.concaveRadius
 
                     ShapePath {
                         strokeWidth: Theme.popoutBorderWidth
@@ -1310,13 +1323,27 @@ PanelWindow {
                     Item {
                         id: tabContentHost
                         Layout.fillWidth: true
-                        Layout.preferredHeight: {
-                            if (dashWin.activeTab === 0) return 376;
-                            if (dashWin.activeTab === 1) return tabDevAi.implicitHeight;
-                            if (dashWin.activeTab === 2) return tabMedia.implicitHeight;
-                            if (dashWin.activeTab === 3) return tabDashboard.implicitHeight;
-                            return tabSystem.implicitHeight;
-                        }
+                        readonly property real maxTabHostH: Math.max(
+                            376,
+                            (dashWin.screen ? dashWin.screen.height : 900) - dashWin.barH - 136
+                        )
+                        readonly property real fixedTabsH: Math.min(
+                            maxTabHostH,
+                            Math.max(
+                                376,
+                                tabDevAi.implicitHeight,
+                                tabMedia.implicitHeight,
+                                tabDashboard.implicitHeight,
+                                tabSystem.implicitHeight
+                            )
+                        )
+                        Layout.preferredHeight: (Theme.isRetro || Theme.isHud)
+                            ? fixedTabsH
+                            : (dashWin.activeTab === 0 ? 376
+                                : (dashWin.activeTab === 1 ? tabDevAi.implicitHeight
+                                    : (dashWin.activeTab === 2 ? tabMedia.implicitHeight
+                                        : (dashWin.activeTab === 3 ? tabDashboard.implicitHeight
+                                            : tabSystem.implicitHeight))))
                         clip: true
 
                         // -----------------------------------------------------
@@ -1326,7 +1353,7 @@ PanelWindow {
                             id: tabApps
                             anchors.left: parent.left
                             anchors.right: parent.right
-                            height: 376
+                            height: (Theme.isRetro || Theme.isHud) ? parent.height : 376
                             y: 0
                             opacity: dashWin.activeTab === 0 ? 1.0 : 0.0
                             visible: opacity > 0.01

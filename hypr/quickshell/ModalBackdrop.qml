@@ -32,9 +32,10 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        anchors.topMargin: backdropWin.notchMode ? 0 : backdropWin.barHeight
+        anchors.topMargin: (backdropWin.notchMode || Theme.isRetro) ? 0 : backdropWin.barHeight
+        anchors.bottomMargin: Theme.isRetro ? (backdropWin.barHeight + 6) : 0
         color: Theme.dimAround
-        opacity: (backdropWin.active && !Theme.isHud) ? 1.0 : 0.0
+        opacity: (backdropWin.active && !Theme.isHud && !Theme.isRetro) ? 1.0 : 0.0
         visible: opacity > 0.001
 
         Behavior on opacity {

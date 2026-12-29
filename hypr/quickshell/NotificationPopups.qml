@@ -71,12 +71,12 @@ PanelWindow {
         right: true
     }
     margins {
-        top: popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : popupWin.barHeight
-        right: popupWin.notchMode ? 14 : (18 - cornerSize)
+        top: Theme.isRetro ? 12 : (popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : popupWin.barHeight)
+        right: (popupWin.notchMode || Theme.isRetro) ? 14 : (18 - cornerSize)
     }
 
-    implicitWidth: popupWin.notchMode ? cardWidth : (cardWidth + cornerSize * 2)
-    implicitHeight: Math.min(620, Math.max(320, (popupWin.screen ? popupWin.screen.height : 900) - (popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : barHeight) - 32))
+    implicitWidth: (popupWin.notchMode || Theme.isRetro) ? cardWidth : (cardWidth + cornerSize * 2)
+    implicitHeight: Math.min(620, Math.max(320, (popupWin.screen ? popupWin.screen.height : 900) - (Theme.isRetro ? 12 : (popupWin.notchMode ? (popupWin.notchTopFrameH + 8) : barHeight)) - 32))
 
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -126,7 +126,7 @@ PanelWindow {
             borderColor: Theme.popoutBorder
             anchors.top: parent.top
             anchors.right: dockBody.left
-            visible: !popupWin.notchMode && dockContainer.height >= popupWin.cornerSize
+            visible: !popupWin.notchMode && !Theme.isRetro && dockContainer.height >= popupWin.cornerSize
         }
 
         // Esquina cóncava derecha fundida con la barra superior
@@ -138,7 +138,7 @@ PanelWindow {
             borderColor: Theme.popoutBorder
             anchors.top: parent.top
             anchors.left: dockBody.right
-            visible: !popupWin.notchMode && dockContainer.height >= popupWin.cornerSize
+            visible: !popupWin.notchMode && !Theme.isRetro && dockContainer.height >= popupWin.cornerSize
         }
 
         Item {

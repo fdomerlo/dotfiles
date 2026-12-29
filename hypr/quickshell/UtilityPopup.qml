@@ -371,10 +371,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: utilWin.barH
+            height: Theme.isRetro ? (utilWin.barH + 6) : utilWin.barH
             z: 50
             barH: utilWin.barH
             screen: utilWin.screen
@@ -387,10 +388,23 @@ PanelWindow {
             onOutsideClicked: utilWin.closeRequested()
         }
 
+        // Sombra dura offset 2px (solo Retro)
+        Rectangle {
+            visible: Theme.isRetro && utilCard.height > 2
+            x: utilCard.x + 2
+            y: utilCard.y + 2
+            width: utilCard.width
+            height: utilCard.height
+            opacity: utilCard.opacity
+            color: Theme.outline
+        }
+
         Rectangle {
             id: utilCard
-            anchors.top: parent.top
-            anchors.topMargin: utilWin.notchMode ? (utilWin.barH + 10) : (utilWin.barH + 12)
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (utilWin.notchMode ? (utilWin.barH + 10) : (utilWin.barH + 12))
+            anchors.bottomMargin: Theme.isRetro ? (utilWin.barH + 14) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: utilWin.cardWidth
             readonly property int targetHeight: {

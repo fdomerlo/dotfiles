@@ -2597,6 +2597,7 @@ ShellRoot {
             OsdWindow {
                 required property var modelData
                 screen: modelData
+                barHeight: root.effectiveBarHeight(modelData)
                 osdVisible: root.osdVisible
                 osdKind: root.osdKind
                 osdValue: root.osdValue

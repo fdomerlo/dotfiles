@@ -506,10 +506,11 @@ PanelWindow {
         }
 
         TopBarOverlayBridge {
-            anchors.top: parent.top
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
             anchors.left: parent.left
             anchors.right: parent.right
-            height: netWin.barHeight
+            height: Theme.isRetro ? (netWin.barHeight + 6) : netWin.barHeight
             z: 50
             barH: netWin.barHeight
             screen: netWin.screen
@@ -524,7 +525,7 @@ PanelWindow {
 
         // Borde sutil inferior de la barra superior a ambos lados del desplegable
         Rectangle {
-            visible: !netWin.notchMode
+            visible: !netWin.notchMode && !Theme.isRetro
             anchors.left: parent.left
             anchors.right: netDock.left
             anchors.rightMargin: netDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
@@ -542,7 +543,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: !netWin.notchMode
+            visible: !netWin.notchMode && !Theme.isRetro
             anchors.left: netDock.right
             anchors.leftMargin: netDock.height >= Theme.concaveRadius ? Theme.concaveRadius : 0
             anchors.right: parent.right
@@ -562,8 +563,10 @@ PanelWindow {
         // Popout nativo de Red y VPN acoplado arriba-derecha (o centrado en modo notch)
         Item {
             id: netDock
-            anchors.top: parent.top
-            anchors.topMargin: netWin.notchMode ? (netWin.barHeight + 8) : netWin.barHeight
+            anchors.top: Theme.isRetro ? undefined : parent.top
+            anchors.bottom: Theme.isRetro ? parent.bottom : undefined
+            anchors.topMargin: Theme.isRetro ? 0 : (netWin.notchMode ? (netWin.barHeight + 8) : netWin.barHeight)
+            anchors.bottomMargin: Theme.isRetro ? (netWin.barHeight + 14) : 0
             x: netWin.notchMode ? Math.round((parent.width - width) / 2) : Math.max(0, parent.width - width - 18)
             width: 416
             readonly property int maxBodyH: Math.max(260, (netWin.screen ? netWin.screen.height : 900) - netWin.barHeight - 80)
@@ -592,7 +595,7 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.right: netSurface.left
-                visible: !netWin.notchMode && netDock.height >= Theme.concaveRadius
+                visible: !netWin.notchMode && !Theme.isRetro && netDock.height >= Theme.concaveRadius
             }
 
             ConcaveCorner {
@@ -603,7 +606,17 @@ PanelWindow {
                 borderColor: Theme.popoutBorder
                 anchors.top: parent.top
                 anchors.left: netSurface.right
-                visible: !netWin.notchMode && netDock.height >= Theme.concaveRadius
+                visible: !netWin.notchMode && !Theme.isRetro && netDock.height >= Theme.concaveRadius
+            }
+
+            // Sombra dura offset 2px (solo Retro)
+            Rectangle {
+                visible: Theme.isRetro && netDock.height > 2
+                x: 2
+                y: 2
+                width: parent.width
+                height: parent.height
+                color: Theme.outline
             }
 
             Item {
@@ -618,10 +631,10 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    height: netWin.notchMode ? parent.height : (parent.height + Theme.radiusLarge)
+                    height: (netWin.notchMode || Theme.isRetro) ? parent.height : (parent.height + Theme.radiusLarge)
                     radius: Theme.radiusLarge
                     color: Theme.surfacePopout
-                    border.width: netWin.notchMode ? Theme.popoutBorderWidth : 0
+                    border.width: (netWin.notchMode || Theme.isRetro) ? Theme.popoutBorderWidth : 0
                     border.color: Theme.popoutBorder
                     Behavior on color { ColorAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
                 }
@@ -635,7 +648,7 @@ PanelWindow {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     antialiasing: true
-                    visible: !netWin.notchMode && netDock.height >= Theme.concaveRadius
+                    visible: !netWin.notchMode && !Theme.isRetro && netDock.height >= Theme.concaveRadius
 
                     ShapePath {
                         strokeWidth: Theme.popoutBorderWidth
