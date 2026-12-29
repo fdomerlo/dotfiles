@@ -21,8 +21,8 @@ desktop_active_theme() {
     fi
     if [ -r "$_LIB_THEMES_DIR/hud/theme.env" ]; then
         printf 'hud\n'
-    elif [ -r "$_LIB_THEMES_DIR/qs-dark/theme.env" ]; then
-        printf 'qs-dark\n'
+    elif [ -r "$_LIB_THEMES_DIR/notch-dark/theme.env" ]; then
+        printf 'notch-dark\n'
     else
         find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -exec test -r '{}/theme.env' \; -printf '%f\n' 2>/dev/null | sort | head -n1
     fi

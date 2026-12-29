@@ -198,7 +198,7 @@ Item {
                 glyph: "󰏘",
                 title: "Panel de Apariencia (actual: " + themeLabel + ")",
                 subtitle: "Cambiar tema (Quickshell qs-* o Waybar), barra y wallpaper",
-                keywords: "apariencia tema theme qs-dark qs-light waybar barra estilo",
+                keywords: "apariencia tema theme notch-dark notch-light hud retro barra estilo",
                 shortcut: "Super+Shift+T",
                 actionType: "appearance"
             },

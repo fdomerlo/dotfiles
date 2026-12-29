@@ -192,6 +192,9 @@ sync_all_apps() {
     sync_micro_theme "$theme" "$mode"
     sync_gtk_css "$theme"
     sync_editorial_colors "$theme"
+    if [ -x "$HYPR_DIR/scripts/lockscreen-switch.sh" ]; then
+        "$HYPR_DIR/scripts/lockscreen-switch.sh" sync-theme "$theme" >/dev/null 2>&1 || true
+    fi
 }
 
 list_themes() {

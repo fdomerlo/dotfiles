@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# hypr/scripts/lockscreen-switch.sh - Selector de estilo de pantalla de bloqueo
+# hypr/scripts/lockscreen-switch.sh - Gestor de pantalla de bloqueo por tema
 #
-# Cambia el symlink ~/.config/hypr/hyprlock.conf entre los presets:
-#   - Login Panel: terminal HUD central con reloj y telemetría (bajo consumo)
-#   - Editorial: composición luminosa y tipográfica, sin telemetría
+# Asigna el symlink ~/.config/hypr/hyprlock.conf según el tema activo:
+#   - retro              -> retro-lock  (hypr/themes/retro/hyprlock.conf)
+#   - hud                -> hud-lock    (terminal HUD central con telemetría)
+#   - notch-dark / notch-light -> notch-lock (composición editorial adaptada al tema)
 #
 # Uso:
 #   lockscreen-switch.sh              # muestra el preset activo
 #   lockscreen-switch.sh current      # ídem
-#   lockscreen-switch.sh current-id   # solo el id (theme, editorial, login-panel)
+#   lockscreen-switch.sh current-id   # solo el id (retro-lock, hud-lock, notch-lock)
 #   lockscreen-switch.sh list         # lista los presets disponibles
+#   lockscreen-switch.sh sync-theme [tema] # enlaza el lockscreen asignado al tema
+#   lockscreen-switch.sh sync-colors  # actualiza editorial.colors.conf
 #   lockscreen-switch.sh menu         # selector interactivo con fuzzel
-#   lockscreen-switch.sh <preset>     # aplica un preset (theme, editorial, login-panel)
+#   lockscreen-switch.sh <preset>     # aplica un preset manualmente
 # ==============================================================================
 set -euo pipefail
 
@@ -35,23 +38,45 @@ notify() {
     fi
 }
 
-preset_label() {
+normalize_preset() {
+    case "${1%.conf}" in
+        retro-lock|theme|retro)        printf 'retro-lock' ;;
+        hud-lock|login-panel|hud)      printf 'hud-lock' ;;
+        notch-lock|editorial|notch-*|qs-*) printf 'notch-lock' ;;
+        *)                             printf '%s' "${1%.conf}" ;;
+    esac
+}
+
+preset_for_theme() {
     case "$1" in
-        theme)        printf 'Tema activo (SOC Console en qs-* / Init-HUD en init-*)' ;;
-        editorial)    printf 'Editorial (composición tipográfica adaptada al tema)' ;;
-        login-panel)  printf 'Login Panel (terminal HUD central con telemetría, bajo consumo)' ;;
-        *)            printf '%s' "$1" ;;
+        retro|retro-light|sage*) printf 'retro-lock' ;;
+        hud|init-dark|init*)     printf 'hud-lock' ;;
+        *)                       printf 'notch-lock' ;;
+    esac
+}
+
+preset_label() {
+    case "$(normalize_preset "$1")" in
+        retro-lock)  printf 'retro-lock (Retro LCD)' ;;
+        hud-lock)    printf 'hud-lock (Login Panel HUD con telemetría)' ;;
+        notch-lock)  printf 'notch-lock (Editorial adaptada a Notch)' ;;
+        *)           printf '%s' "$1" ;;
     esac
 }
 
 list_presets() {
-    printf 'theme\neditorial\nlogin-panel\n'
+    printf 'retro-lock\nhud-lock\nnotch-lock\n'
 }
 
 sync_editorial_colors() {
+    local theme="${1:-}"
     local dst="$CONFIG_HOME/hypr/editorial.colors.conf"
-    local src="$HYPR_DIR/themes/active/editorial.colors.conf"
-    if [ ! -f "$src" ]; then
+    local src=""
+    if [ -n "$theme" ] && [ -f "$HYPR_DIR/themes/$theme/editorial.colors.conf" ]; then
+        src="$HYPR_DIR/themes/$theme/editorial.colors.conf"
+    elif [ -f "$HYPR_DIR/themes/active/editorial.colors.conf" ]; then
+        src="$HYPR_DIR/themes/active/editorial.colors.conf"
+    else
         src="$PRESETS_DIR/editorial.colors.conf"
     fi
     [ -f "$src" ] || return 0
@@ -61,37 +86,57 @@ sync_editorial_colors() {
 
 current_preset() {
     if [ ! -L "$TARGET_LINK" ] && [ ! -e "$TARGET_LINK" ]; then
-        printf 'theme'
+        printf 'notch-lock'
         return 0
     fi
-    local resolved
+    local raw resolved
+    raw="$(readlink "$TARGET_LINK" 2>/dev/null || true)"
+    if [[ "$raw" == "$PRESETS_DIR/"*.conf ]]; then
+        normalize_preset "$(basename "$raw" .conf)"
+        return 0
+    fi
     resolved="$(readlink -f "$TARGET_LINK" 2>/dev/null || true)"
     if [[ "$resolved" == "$PRESETS_DIR/"*.conf ]]; then
-        basename "$resolved" .conf
+        normalize_preset "$(basename "$resolved" .conf)"
+    elif [[ "$resolved" == *"/themes/retro/hyprlock.conf" ]]; then
+        printf 'retro-lock'
     else
-        printf 'theme'
+        printf 'notch-lock'
     fi
 }
 
 apply_preset() {
-    local name="${1%.conf}" src
-    if [ "$name" = "theme" ]; then
-        src="$THEME_DEFAULT"
-    else
-        src="$PRESETS_DIR/${name}.conf"
+    local name src quiet="${2:-0}"
+    name="$(normalize_preset "$1")"
+    src="$PRESETS_DIR/${name}.conf"
+    if [ ! -e "$src" ]; then
+        if [ "$name" = "retro-lock" ] && [ -e "$THEME_DEFAULT" ]; then
+            src="$THEME_DEFAULT"
+        else
+            die "No existe el preset '$name' ($src)"
+        fi
     fi
-
-    [ -e "$src" ] || die "No existe el preset '$name' ($src)"
 
     mkdir -p "$(dirname "$TARGET_LINK")"
     if [ -e "$TARGET_LINK" ] && [ ! -L "$TARGET_LINK" ]; then
         mv "$TARGET_LINK" "$TARGET_LINK.bak.$(date +%Y%m%d%H%M%S)"
     fi
-    sync_editorial_colors
+    sync_editorial_colors "${3:-}"
     ln -sfn "$src" "$TARGET_LINK"
 
-    notify "Pantalla de bloqueo" "Estilo aplicado: $(preset_label "$name")"
-    printf 'Lockscreen activo: %s (%s)\n' "$name" "$src"
+    if [ "$quiet" != "1" ]; then
+        notify "Pantalla de bloqueo" "Estilo aplicado: $(preset_label "$name")"
+        printf 'Lockscreen activo: %s (%s)\n' "$name" "$src"
+    fi
+}
+
+sync_for_theme() {
+    local theme="${1:-}"
+    if [ -z "$theme" ] && [ -L "$HYPR_DIR/themes/active" ]; then
+        theme="$(basename "$(readlink "$HYPR_DIR/themes/active")")"
+    fi
+    [ -n "$theme" ] || theme="notch-dark"
+    apply_preset "$(preset_for_theme "$theme")" 1 "$theme"
 }
 
 show_menu() {
@@ -132,8 +177,11 @@ case "${1:-current}" in
         current_preset
         printf '\n'
         ;;
+    sync-theme)
+        sync_for_theme "${2:-}"
+        ;;
     sync-colors)
-        sync_editorial_colors
+        sync_editorial_colors "${2:-}"
         ;;
     list)
         list_presets
@@ -146,7 +194,7 @@ case "${1:-current}" in
         apply_preset "$2"
         ;;
     -h|--help)
-        sed -n '2,18p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
+        sed -n '2,19p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
         ;;
     *)
         apply_preset "$1"

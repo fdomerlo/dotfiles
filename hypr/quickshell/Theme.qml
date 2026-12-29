@@ -6,8 +6,8 @@ Singleton {
     id: theme
 
     // Tema activo (cambia en caliente por IPC sin reiniciar Quickshell):
-    //   "dark"        -> Cyber-Teal Material 3 oscuro
-    //   "light"       -> Cyber-Teal Material 3 claro
+    //   "dark"        -> Notch Dark (Material 3 oscuro)
+    //   "light"       -> Notch Light (Material 3 claro)
     //   "hud"         -> HUD (FUI ECHO) oscuro, barra completa
     //   "retro"       -> Retro LCD claro (referencia handheld)
     property string themeName: "dark"
@@ -22,7 +22,7 @@ Singleton {
             themeName = "hud";
         } else if (key === "retro" || key === "retro-light" || key === "sage" || key === "sage-lcd" || key === "lcd-light") {
             themeName = "retro";
-        } else if (key === "qs-light" || key === "light" || key === "light-stone" || key === "stone" || key === "cyber-teal-light" || key === "mr-robot-light") {
+        } else if (key === "notch-light" || key === "qs-light" || key === "light" || key === "light-stone" || key === "stone" || key === "cyber-teal-light" || key === "mr-robot-light") {
             themeName = "light";
         } else {
             themeName = "dark";

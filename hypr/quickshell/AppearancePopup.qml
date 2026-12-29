@@ -23,42 +23,16 @@ PanelWindow {
     signal barWorkspaceClicked(int wsId)
 
     property bool revealed: false
-    property string activeLockscreen: "theme"
+    readonly property string activeLockscreen: Theme.isRetro ? "retro-lock" : (Theme.isHud ? "hud-lock" : "notch-lock")
 
     function runTheme(mode) {
         const home = Quickshell.env("HOME") || "";
         Quickshell.execDetached([home + "/.config/hypr/scripts/theme-switch.sh", mode]);
     }
 
-    function setLockscreenPreset(presetId) {
-        const home = Quickshell.env("HOME") || "";
-        activeLockscreen = presetId;
-        Quickshell.execDetached([home + "/.config/hypr/scripts/lockscreen-switch.sh", "set", presetId]);
-    }
-
-    function refreshLockscreen() {
-        if (!lockscreenProbe.running)
-            lockscreenProbe.running = true;
-    }
-
     function nextWallpaper() {
         const home = Quickshell.env("HOME") || "";
         Quickshell.execDetached([home + "/.config/hypr/scripts/wallpaper.sh", "--next"]);
-    }
-
-    Process {
-        id: lockscreenProbe
-        command: [
-            (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/lockscreen-switch.sh",
-            "current-id"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const val = String(text || "").trim();
-                if (val)
-                    appWin.activeLockscreen = val;
-            }
-        }
     }
 
     Timer {
@@ -74,7 +48,6 @@ PanelWindow {
     Component.onCompleted: {
         appScope.forceActiveFocus();
         if (panelOpen) {
-            refreshLockscreen();
             revealTimer.restart();
         }
     }
@@ -82,7 +55,6 @@ PanelWindow {
     onPanelOpenChanged: {
         if (panelOpen) {
             appScope.forceActiveFocus();
-            refreshLockscreen();
             revealTimer.restart();
         } else {
             revealTimer.stop();
@@ -117,10 +89,10 @@ PanelWindow {
         Keys.onEscapePressed: appWin.closeRequested()
         Keys.onPressed: event => {
             if (event.key === Qt.Key_D) {
-                appWin.runTheme("qs-dark");
+                appWin.runTheme("notch-dark");
                 event.accepted = true;
             } else if (event.key === Qt.Key_L) {
-                appWin.runTheme("qs-light");
+                appWin.runTheme("notch-light");
                 event.accepted = true;
             } else if (event.key === Qt.Key_T) {
                 appWin.runTheme("toggle");
@@ -415,8 +387,8 @@ PanelWindow {
 
                         Repeater {
                             model: [
-                                { id: "qs-dark",  mode: "dark",  glyph: "󰖔", label: "Cyber Osc.", span: 1 },
-                                { id: "qs-light", mode: "light", glyph: "󰖨", label: "Cyber Cla.", span: 1 },
+                                { id: "notch-dark",  mode: "dark",  glyph: "󰖔", label: "Notch Dark",  span: 1 },
+                                { id: "notch-light", mode: "light", glyph: "󰖨", label: "Notch Light", span: 1 },
                                 { id: "hud",      mode: "hud",   glyph: "◈", label: "HUD",        span: 1 },
                                 { id: "retro",    mode: "retro", glyph: "󰌽", label: "Retro",      span: 1 }
                             ]
@@ -611,9 +583,7 @@ PanelWindow {
                                 Text {
                                     id: lockPillTxt
                                     anchors.centerIn: parent
-                                    text: appWin.activeLockscreen === "editorial"
-                                        ? "Editorial"
-                                        : (appWin.activeLockscreen === "login-panel" ? "Login Panel" : "Tema")
+                                    text: appWin.activeLockscreen
                                     font.family: Theme.monoFontFamily
                                     font.pixelSize: Theme.fs(11)
                                     color: Theme.fgSubtle
@@ -621,49 +591,13 @@ PanelWindow {
                             }
                         }
 
-                        RowLayout {
+                        Text {
                             Layout.fillWidth: true
-                            spacing: 6
-
-                            Repeater {
-                                model: [
-                                    { id: "theme", label: "Tema" },
-                                    { id: "editorial", label: "Editorial" },
-                                    { id: "login-panel", label: "Login Panel" }
-                                ]
-
-                                delegate: Rectangle {
-                                    required property var modelData
-                                    readonly property bool selected: appWin.activeLockscreen === modelData.id
-
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 36
-                                    radius: Theme.radiusSmall
-                                    color: selected
-                                        ? Theme.primaryContainer
-                                        : (lkOptM.containsMouse ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-                                    border.width: selected ? 1 : 0
-                                    border.color: Qt.alpha(Theme.primary, 0.55)
-                                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.label
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fs(12)
-                                        font.weight: selected ? Font.Bold : Font.Medium
-                                        color: selected ? Theme.fgOnPrimaryContainer : Theme.fg
-                                    }
-
-                                    MouseArea {
-                                        id: lkOptM
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: appWin.setLockscreenPreset(modelData.id)
-                                    }
-                                }
-                            }
+                            text: "Asignado automáticamente al tema activo."
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fs(11)
+                            color: Theme.fgSubtle
+                            wrapMode: Text.WordWrap
                         }
                     }
                 }

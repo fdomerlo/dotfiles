@@ -16,7 +16,7 @@ asumir un hardware concreto.
   **Quickshell 0.3.2** como stack de escritorio (`quickshell`, `qt6-wayland` y
   `qml6-module-qtquick-shapes`, sin `hyprbars`), con 3 familias de temas en
   `hypr/quickshell/Theme.qml` y `hypr/themes/*/theme.env`:
-  - **Cyber-Teal M3** (`qs-dark`, `qs-light`).
+  - **Notch** (`notch-dark` Notch Dark, `notch-light` Notch Light).
   - **HUD** (`hud`, barra completa).
   - **Retro** (`retro`, LCD claro).
   La escala tipográfica se ajusta vía `Theme.fontScale` /

@@ -49,9 +49,9 @@ if [ ! -r "$ACTIVE_THEME_LINK/theme.env" ] || [ ! -r "$ACTIVE_THEME_LINK/theme.l
     if [ -r "$THEMES_DIR/hud/theme.env" ] && [ -r "$THEMES_DIR/hud/theme.lua" ]; then
         ln -sfn hud "$ACTIVE_THEME_LINK"
         warn "Tema activo ausente o incompleto; se configuró hud por defecto."
-    elif [ -r "$THEMES_DIR/qs-dark/theme.env" ] && [ -r "$THEMES_DIR/qs-dark/theme.lua" ]; then
-        ln -sfn qs-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o incompleto; se configuró qs-dark por defecto."
+    elif [ -r "$THEMES_DIR/notch-dark/theme.env" ] && [ -r "$THEMES_DIR/notch-dark/theme.lua" ]; then
+        ln -sfn notch-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o incompleto; se configuró notch-dark por defecto."
     fi
 fi
 
@@ -121,14 +121,11 @@ fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
 HYPRLOCK_DEST="$CONFIG_HOME/hypr/hyprlock.conf"
-HYPRLOCK_CUR="$(readlink -f -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
-if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.conf ]] && [ -e "$HYPRLOCK_CUR" ]; then
-    ok "$HYPRLOCK_DEST (preset $(basename "$HYPRLOCK_CUR" .conf) preservado)"
+if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-theme
+    ok "$HYPRLOCK_DEST (asignado al tema activo)"
 else
     link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
-fi
-if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
-    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-colors
 fi
 for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
