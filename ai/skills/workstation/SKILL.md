@@ -28,11 +28,13 @@ estación, no una máquina genérica ni un hardware fijo.
 - **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
-- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack dual:
-  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd` (`init-dark`,
-  `init-light`) y **Quickshell 0.3.2** (`qs-dark`, `qs-light`;
-  `qt6-wayland` + `qml6-module-qtquick-shapes`). Usa `kitty` y
-  portapapeles `wl-copy` / `wl-paste`. GNOME estándar queda como fallback en GDM.
+- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre
+  **Quickshell 0.3.2** como stack único (`qt6-wayland` +
+  `qml6-module-qtquick-shapes`) con 4 temas: `notch-dark`, `notch-light`,
+  `hud` y `retro`. **Fuzzel** permanece como utilidad `dmenu` ligera para
+  scripts CLI puntuales. Usa `kitty` y portapapeles `wl-copy` / `wl-paste`.
+  `greetd` + `tuigreet` como DM por defecto; GNOME estándar opcional vía
+  `make gnome-fallback`.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)

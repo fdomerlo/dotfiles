@@ -1,6 +1,6 @@
--- Tema de Neovim sincronizado con la estética INIT/HUD de Hyprland.
--- Resuelve hypr/themes/active y aplica la paleta init-dark (oscuro) o
--- init-light (claro) sobre tokyonight, que provee todos los grupos base.
+-- Tema de Neovim sincronizado con el tema activo de Hyprland.
+-- Resuelve hypr/themes/active y aplica la paleta oscura o clara sobre
+-- tokyonight, que provee todos los grupos base.
 -- Al recuperar el foco, vuelve a comprobar el tema para acompañar los cambios
 -- hechos con Super+Shift+T sin reiniciar Neovim.
 

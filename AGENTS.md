@@ -85,8 +85,7 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
-│                             # kitty/, fuzzel/, lockscreens/, themes/
-│                             # (artefactos Waybar/Rofi/SwayNC/SwayOSD pendientes de poda)
+│                             # kitty/, fuzzel/, lockscreens/, greetd/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
