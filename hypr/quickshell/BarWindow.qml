@@ -64,10 +64,10 @@ PanelWindow {
     readonly property int pillInnerPad: 4
     readonly property int islandRadius: barWin.notchMode
         ? Theme.radiusFull
-        : (Theme.isHud ? 2 : 10)
+        : (Theme.isRetro ? 0 : (Theme.isHud ? 2 : 10))
     readonly property int btnRadius: barWin.notchMode
         ? Theme.radiusFull
-        : (Theme.isHud ? 2 : 6)
+        : (Theme.isRetro ? 0 : (Theme.isHud ? 2 : 6))
     readonly property int notchConcaveSize: Math.min(Theme.concaveRadius, Math.floor((notchH - notchTopFrameH) * 0.36))
     readonly property int notchCornerR: Math.min(Theme.radiusLarge, Math.floor((notchH - notchTopFrameH) * 0.44))
     readonly property real notchHalfB: Theme.popoutBorderWidth / 2.0
@@ -77,6 +77,7 @@ PanelWindow {
         ? Theme.popoutBorder
         : Qt.alpha(Theme.outline, Theme.isDark ? 0.32 : 0.38)
     readonly property bool hudFullBar: Theme.isHud && !notchMode
+    readonly property bool retroFullBar: Theme.isRetro && !notchMode
     property bool animReady: false
 
     // Estado del indicador t3 (solo se consulta cuando la barra completa HUD está activa)
@@ -514,8 +515,8 @@ PanelWindow {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             height: 1
-            color: Theme.isHud ? Theme.primary : Theme.outlineVariant
-            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : (Theme.isHud ? 0.24 : 0.45)
+            color: Theme.isRetro ? Theme.outline : (Theme.isHud ? Theme.primary : Theme.outlineVariant)
+            opacity: (barWin.anyDockedOpen || barWin.hasPopupsHere || barWin.notchMode) ? 0.0 : (Theme.isRetro ? 1.0 : (Theme.isHud ? 0.24 : 0.45))
 
             Behavior on opacity { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
         }
@@ -653,12 +654,18 @@ PanelWindow {
                                 readonly property bool hasWins: barWin.workspaceHasWindows(modelData.id)
 
                                 height: Math.max(20, barWin.pillH - barWin.pillInnerPad * 2)
-                                width: Theme.isHud
-                                    ? (isActive ? Math.max(32, wsLabel.implicitWidth + 16) : Math.max(26, wsLabel.implicitWidth + 12))
+                                width: (Theme.isHud || Theme.isRetro)
+                                    ? (isActive ? Math.max(30, wsLabel.implicitWidth + 16) : Math.max(24, wsLabel.implicitWidth + 12))
                                     : (isActive
                                         ? Math.max(36, wsLabel.implicitWidth + 18)
                                         : (hasWins ? Math.max(24, wsLabel.implicitWidth + 12) : 20))
                                 radius: barWin.notchMode ? (Theme.isHud ? 2 : (height / 2)) : barWin.btnRadius
+                                border.width: Theme.isRetro
+                                    ? ((isActive || isUrgent || wsM.containsMouse || hasWins) ? 1 : 0)
+                                    : 0
+                                border.color: isUrgent
+                                    ? Theme.error
+                                    : ((isActive || wsM.containsMouse) ? Theme.outline : Theme.outlineVariant)
                                 color: Theme.isHud
                                     ? (isUrgent
                                         ? Qt.alpha(Theme.error, 0.24)
@@ -671,7 +678,7 @@ PanelWindow {
                                             ? Theme.primary
                                             : (wsM.containsMouse
                                                 ? Theme.surfaceContainerHighest
-                                                : (hasWins ? Theme.surfaceContainerHigh : Qt.alpha(Theme.surfaceContainerHighest, 0.0)))))
+                                                : (hasWins ? (Theme.isRetro ? Theme.surfaceContainer : Theme.surfaceContainerHigh) : Qt.alpha(Theme.surfaceContainerHighest, 0.0)))))
 
                                 Behavior on width {
                                     NumberAnimation {
@@ -689,8 +696,9 @@ PanelWindow {
                                         const raw = String(modelData.name);
                                         return (Theme.isHud && /^\d$/.test(raw)) ? ("0" + raw) : raw;
                                     }
-                                    font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
-                                    font.pixelSize: Theme.fs(Theme.isHud ? 12 : 14)
+                                    font.family: (Theme.isHud || Theme.isRetro) ? Theme.monoFontFamily : Theme.fontFamily
+                                    font.features: ({ "tnum": 1 })
+                                    font.pixelSize: Theme.fs((Theme.isHud || Theme.isRetro) ? 12 : 14)
                                     font.weight: isActive ? Font.Bold : (hasWins ? Font.DemiBold : Font.Normal)
                                     color: Theme.isHud
                                         ? (isUrgent ? Theme.error : (isActive ? Theme.primary : (hasWins ? Theme.fg : Theme.fgSubtle)))
@@ -849,6 +857,7 @@ PanelWindow {
                         }
 
                         Text {
+                            visible: !Theme.isRetro
                             anchors.centerIn: parent
                             text: "󰀻"
                             font.family: Theme.fontFamily
@@ -856,6 +865,13 @@ PanelWindow {
                             color: (barWin.isNotchAppsHere || barWin.overviewOpen)
                                 ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
                                 : (Theme.isHud && launcherM.containsMouse ? Theme.hudAmber : Theme.primary)
+                        }
+
+                        RetroIcon {
+                            anchors.centerIn: parent
+                            name: "apps"
+                            iconSize: Theme.fs(14)
+                            color: (barWin.isNotchAppsHere || barWin.overviewOpen) ? Theme.fgOnPrimary : Theme.primary
                         }
 
                         MouseArea {
@@ -934,6 +950,7 @@ PanelWindow {
                         }
 
                         Text {
+                            visible: !Theme.isRetro
                             anchors.centerIn: parent
                             text: "󰚩"
                             font.family: Theme.fontFamily
@@ -941,6 +958,13 @@ PanelWindow {
                             color: barWin.isNotchAiHere
                                 ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
                                 : (barWin.aiActive ? Theme.tertiary : (Theme.isHud && aiM.containsMouse ? Theme.hudAmber : Theme.fgMuted))
+                        }
+
+                        RetroIcon {
+                            anchors.centerIn: parent
+                            name: "ai"
+                            iconSize: Theme.fs(14)
+                            color: barWin.isNotchAiHere ? Theme.fgOnPrimary : (barWin.aiActive ? Theme.tertiary : Theme.fgMuted)
                         }
 
                         MouseArea {
@@ -1031,6 +1055,7 @@ PanelWindow {
                         }
 
                         Text {
+                            visible: !Theme.isRetro
                             anchors.centerIn: parent
                             text: barWin.mediaMuted ? "󰖁" : "󰎆"
                             font.family: Theme.fontFamily
@@ -1040,6 +1065,15 @@ PanelWindow {
                                 : (barWin.mediaMuted
                                     ? Theme.error
                                     : (barWin.mediaPlaying ? Theme.secondary : (Theme.isHud && mediaM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
+                        }
+
+                        RetroIcon {
+                            anchors.centerIn: parent
+                            name: barWin.mediaMuted ? "muted" : "media"
+                            iconSize: Theme.fs(14)
+                            color: barWin.isNotchMediaHere
+                                ? Theme.fgOnPrimary
+                                : (barWin.mediaMuted ? Theme.error : (barWin.mediaPlaying ? Theme.secondary : Theme.fgMuted))
                         }
 
                         MouseArea {
@@ -1065,7 +1099,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Theme.isRetro ? Theme.outlineVariant : Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Slot Reloj / Dashboard (Notch) -> se mueve a rightIsland en modo barra
@@ -1182,9 +1216,19 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 Text {
+                                    visible: !Theme.isRetro
                                     text: barWin.weatherGlyph
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fs(14)
+                                    color: barWin.isNotchDashHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.weatherStale ? Theme.fgSubtle : Theme.primary)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                RetroIcon {
+                                    name: "cloud"
+                                    iconSize: Theme.fs(12)
                                     color: barWin.isNotchDashHere
                                         ? Theme.fgOnPrimary
                                         : (barWin.weatherStale ? Theme.fgSubtle : Theme.primary)
@@ -1285,7 +1329,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Theme.isRetro ? Theme.outlineVariant : Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Slot Sistema / Telemetría (Notch) -> se mueve a rightIsland en modo barra
@@ -1338,6 +1382,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 Text {
+                                    visible: !Theme.isRetro
                                     text: Theme.isHud ? "CPU" : ""
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
                                     font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
@@ -1347,6 +1392,15 @@ PanelWindow {
                                         : (Theme.isHud
                                             ? ((barWin.cpuTempC >= 85 || barWin.cpuThrottling) ? Theme.error : (barWin.cpuTempC >= 75 ? Theme.hudAmber : Theme.fgSubtle))
                                             : ((barWin.cpuTempC >= 80 || barWin.cpuThrottling) ? Theme.error : Theme.primary))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                RetroIcon {
+                                    name: "cpu"
+                                    iconSize: Theme.fs(12)
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : ((barWin.cpuTempC >= 80 || barWin.cpuThrottling) ? Theme.error : Theme.primary)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1383,6 +1437,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 Text {
+                                    visible: !Theme.isRetro
                                     text: Theme.isHud ? "VRAM" : "󰢮"
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
                                     font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
@@ -1394,6 +1449,15 @@ PanelWindow {
                                             : (barWin.gpuVramPct >= 80
                                                 ? Theme.hudAmber
                                                 : (Theme.isHud ? Theme.fgSubtle : Theme.primary)))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                RetroIcon {
+                                    name: "gpu"
+                                    iconSize: Theme.fs(12)
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.gpuVramPct >= 92 ? Theme.error : Theme.primary)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1427,6 +1491,7 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
 
                                 Text {
+                                    visible: !Theme.isRetro
                                     text: Theme.isHud ? "MEM" : ""
                                     font.family: Theme.isHud ? Theme.monoFontFamily : Theme.fontFamily
                                     font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
@@ -1436,6 +1501,15 @@ PanelWindow {
                                         : (Theme.isHud
                                             ? (barWin.memPercent >= 88 ? Theme.error : (barWin.memPercent >= 75 ? Theme.hudAmber : Theme.fgSubtle))
                                             : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary))
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                RetroIcon {
+                                    name: "mem"
+                                    iconSize: Theme.fs(12)
+                                    color: barWin.isNotchSysHere
+                                        ? Theme.fgOnPrimary
+                                        : (barWin.memPercent >= 88 ? Theme.error : Theme.secondary)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -1719,6 +1793,7 @@ PanelWindow {
                     }
 
                     Text {
+                        visible: !Theme.isRetro
                         anchors.centerIn: parent
                         text: Theme.isHud ? "󰍹" : (Theme.isDark ? "󰖔" : "󰖨")
                         font.family: Theme.fontFamily
@@ -1726,6 +1801,13 @@ PanelWindow {
                         color: barWin.isAppearanceHere
                             ? (Theme.isHud ? Theme.hudAmber : Theme.fgOnPrimary)
                             : (Theme.isHud && themeM.containsMouse ? Theme.hudAmber : Theme.primary)
+                    }
+
+                    RetroIcon {
+                        anchors.centerIn: parent
+                        name: "theme"
+                        iconSize: Theme.fs(14)
+                        color: barWin.isAppearanceHere ? Theme.fgOnPrimary : Theme.primary
                     }
 
                     MouseArea {
@@ -1750,7 +1832,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Theme.isRetro ? Theme.outlineVariant : Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Notificaciones (clic izq.: Centro · clic der.: No Molestar)
@@ -1803,6 +1885,7 @@ PanelWindow {
                         spacing: 5
 
                         Text {
+                            visible: !Theme.isRetro
                             text: barWin.dndEnabled
                                 ? "󰂛"
                                 : (barWin.notifCount > 0 ? "󰂚" : "󰂜")
@@ -1813,6 +1896,15 @@ PanelWindow {
                                 : (barWin.dndEnabled
                                     ? Theme.fgOnErrorContainer
                                     : (barWin.notifCount > 0 ? Theme.primary : (Theme.isHud && notifM.containsMouse ? Theme.hudAmber : Theme.fgMuted)))
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        RetroIcon {
+                            name: barWin.dndEnabled ? "bell-off" : (barWin.notifCount > 0 ? "bell-ring" : "bell")
+                            iconSize: Theme.fs(14)
+                            color: barWin.isNotifCenterHere
+                                ? Theme.fgOnPrimary
+                                : (barWin.dndEnabled ? Theme.fgOnErrorContainer : (barWin.notifCount > 0 ? Theme.primary : Theme.fgMuted))
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -1867,7 +1959,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: Math.max(12, barWin.pillH - 14)
-                    color: Qt.alpha(Theme.outlineVariant, 0.45)
+                    color: Theme.isRetro ? Theme.outlineVariant : Qt.alpha(Theme.outlineVariant, 0.45)
                 }
 
                 // Botón Power / Cierre de sesión (sobrio en reposo en HUD; tinte rojo en otros temas)
@@ -1880,10 +1972,10 @@ PanelWindow {
                     color: barWin.isPowerHere
                         ? Theme.error
                         : (pwrM.containsMouse
-                            ? Qt.alpha(Theme.error, Theme.isHud ? 0.24 : (Theme.isDark ? 0.34 : 0.24))
-                            : (Theme.isHud ? "transparent" : Qt.alpha(Theme.error, Theme.isDark ? 0.16 : 0.12)))
-                    border.width: barWin.isPowerHere ? 0 : (Theme.isHud ? (pwrM.containsMouse ? 1 : 0) : 1)
-                    border.color: Qt.alpha(Theme.error, pwrM.containsMouse ? 0.65 : 0.28)
+                            ? (Theme.isRetro ? Theme.error : Qt.alpha(Theme.error, Theme.isHud ? 0.24 : (Theme.isDark ? 0.34 : 0.24)))
+                            : (Theme.isHud || Theme.isRetro ? "transparent" : Qt.alpha(Theme.error, Theme.isDark ? 0.16 : 0.12)))
+                    border.width: barWin.isPowerHere ? 0 : (Theme.isRetro ? 1 : (Theme.isHud ? (pwrM.containsMouse ? 1 : 0) : 1))
+                    border.color: Theme.isRetro ? Theme.error : Qt.alpha(Theme.error, pwrM.containsMouse ? 0.65 : 0.28)
 
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -1904,23 +1996,31 @@ PanelWindow {
                         spacing: barWin.notchMode ? 0 : 5
 
                         Text {
+                            visible: !Theme.isRetro
                             text: "󰐥"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(barWin.notchMode ? 15 : 14)
-                            color: barWin.isPowerHere
+                            color: (barWin.isPowerHere || (Theme.isRetro && pwrM.containsMouse))
                                 ? Theme.fgOnError
                                 : (Theme.isHud && !pwrM.containsMouse ? Theme.fgMuted : Theme.error)
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
+                        RetroIcon {
+                            name: "power"
+                            iconSize: Theme.fs(12)
+                            color: (barWin.isPowerHere || pwrM.containsMouse) ? Theme.fgOnError : Theme.error
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
                         Text {
                             visible: !barWin.notchMode
-                            text: Theme.isHud ? "PWR" : "Off"
+                            text: (Theme.isHud ? "PWR" : (Theme.isRetro ? "OFF" : "Off"))
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(12)
                             font.weight: Font.DemiBold
-                            font.letterSpacing: Theme.isHud ? 0.6 : 0.0
-                            color: barWin.isPowerHere
+                            font.letterSpacing: (Theme.isHud || Theme.isRetro) ? 0.6 : 0.0
+                            color: (barWin.isPowerHere || (Theme.isRetro && pwrM.containsMouse))
                                 ? Theme.fgOnError
                                 : (Theme.isHud && !pwrM.containsMouse ? Theme.fg : Theme.error)
                             anchors.verticalCenter: parent.verticalCenter

@@ -492,8 +492,8 @@ PanelWindow {
                     Layout.preferredHeight: 44
                     color: Theme.surfacePopout
                     radius: Theme.radiusLarge
-                    border.width: Theme.isHud ? 1 : 2
-                    border.color: Theme.isHud ? Theme.hudRim : Theme.activeBorder
+                    border.width: (Theme.isHud || Theme.isRetro) ? 1 : 2
+                    border.color: Theme.isHud ? Theme.hudRim : (Theme.isRetro ? Theme.outline : Theme.activeBorder)
                     clip: true
 
                     Rectangle {
@@ -524,10 +524,17 @@ PanelWindow {
                         spacing: 10
 
                         Text {
+                            visible: !Theme.isRetro
                             text: "󰍉"
                             color: Theme.accent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(15)
+                        }
+
+                        RetroIcon {
+                            name: "search"
+                            iconSize: Theme.fs(14)
+                            color: Theme.accent
                         }
 
                         TextInput {

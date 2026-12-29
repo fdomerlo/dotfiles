@@ -502,9 +502,16 @@ PanelWindow {
                     spacing: 10
 
                     Text {
+                        visible: !Theme.isRetro
                         text: "󰃭"
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fs(17)
+                        color: Theme.primary
+                    }
+
+                    RetroIcon {
+                        name: "agenda"
+                        iconSize: Theme.fs(14)
                         color: Theme.primary
                     }
 
@@ -525,9 +532,13 @@ PanelWindow {
                         height: 22
                         width: t3StateTxt.implicitWidth + 14
                         radius: Theme.radiusFull
-                        color: t3Win.timerActive
-                            ? (t3Win.overdue ? Theme.errorContainer : Theme.secondaryContainer)
-                            : Theme.surfaceContainerHigh
+                        border.width: Theme.isRetro ? 1 : 0
+                        border.color: t3Win.overdue ? Theme.error : Theme.outline
+                        color: Theme.isRetro
+                            ? (t3Win.overdue ? Theme.error : (t3Win.timerActive ? Theme.primary : Theme.surfaceContainerHigh))
+                            : (t3Win.timerActive
+                                ? (t3Win.overdue ? Theme.errorContainer : Theme.secondaryContainer)
+                                : Theme.surfaceContainerHigh)
 
                         Text {
                             id: t3StateTxt
@@ -536,11 +547,14 @@ PanelWindow {
                                 ? (t3Win.activeCode + " · " + t3Win.activeElapsed)
                                 : (t3Win.pendingCount + " pend.")
                             font.family: Theme.monoFontFamily
+                            font.features: ({ "tnum": 1 })
                             font.pixelSize: Theme.fs(11)
-                            font.weight: Font.Medium
-                            color: t3Win.timerActive
-                                ? (t3Win.overdue ? Theme.fgOnErrorContainer : Theme.fgOnSecondaryContainer)
-                                : Theme.fgSubtle
+                            font.weight: (Theme.isRetro && t3Win.timerActive) ? Font.Bold : Font.Medium
+                            color: Theme.isRetro
+                                ? (t3Win.overdue ? Theme.fgOnError : (t3Win.timerActive ? Theme.fgOnPrimary : Theme.fg))
+                                : (t3Win.timerActive
+                                    ? (t3Win.overdue ? Theme.fgOnErrorContainer : Theme.fgOnSecondaryContainer)
+                                    : Theme.fgSubtle)
                         }
                     }
 
@@ -551,10 +565,18 @@ PanelWindow {
                         color: t3CloseM.containsMouse ? Theme.surfaceContainerHigh : "transparent"
 
                         Text {
+                            visible: !Theme.isRetro
                             anchors.centerIn: parent
                             text: "󰅖"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(13)
+                            color: t3CloseM.containsMouse ? Theme.fg : Theme.fgSubtle
+                        }
+
+                        RetroIcon {
+                            anchors.centerIn: parent
+                            name: "close"
+                            iconSize: Theme.fs(12)
                             color: t3CloseM.containsMouse ? Theme.fg : Theme.fgSubtle
                         }
 
@@ -615,9 +637,24 @@ PanelWindow {
                                 spacing: 10
 
                                 Text {
+                                    visible: !Theme.isRetro
                                     text: t3Row.modelData.glyph
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fs(15)
+                                    color: t3Row.selected ? Theme.fgOnPrimaryContainer : Theme.primary
+                                }
+
+                                RetroIcon {
+                                    name: {
+                                        const id = t3Row.modelData.id;
+                                        if (id === "note") return "note";
+                                        if (id === "agenda") return "agenda";
+                                        if (id === "review" || id === "done") return "check";
+                                        if (id === "start") return "play";
+                                        if (id === "stop") return "stop";
+                                        return "terminal";
+                                    }
+                                    iconSize: Theme.fs(14)
                                     color: t3Row.selected ? Theme.fgOnPrimaryContainer : Theme.primary
                                 }
 

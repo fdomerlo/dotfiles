@@ -1477,7 +1477,7 @@ ShellRoot {
     }
 
     function isScreenNotchBar(_scr) {
-        return !Theme.isHud;
+        return !Theme.isHud && !Theme.isRetro;
     }
 
     function effectiveBarHeight(scr) {

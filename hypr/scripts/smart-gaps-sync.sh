@@ -179,19 +179,8 @@ trap 'rm -f "$TMP_FILE"' EXIT
 if [ "$TARGET_MODE" = "isla" ]; then
     cat >"$TMP_FILE" <<'EOF'
 -- Generado automáticamente por smart-gaps-sync.sh (modo: isla/notch).
--- Las ventanas únicas y maximizadas conservan gaps_out y redondeo (estilo isla),
--- pero sin borde de foco al no haber otras ventanas en el workspace.
-hl.window_rule({
-    name        = "island-no-border-wtv1",
-    match       = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-})
-
-hl.window_rule({
-    name        = "island-no-border-f1",
-    match       = { float = false, workspace = "f[1]" },
-    border_size = 0,
-})
+-- Las ventanas únicas (w[tv1]) y maximizadas (f[1]) conservan gaps_out,
+-- redondeo y el borde definido por el tema activo para mantener coherencia visual.
 EOF
 elif [ "$TARGET_MODE" = "fija" ]; then
     cat >"$TMP_FILE" <<'EOF'

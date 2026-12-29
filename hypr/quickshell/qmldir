@@ -23,6 +23,7 @@ HudBrackets 1.0 HudBrackets.qml
 HudGrid 1.0 HudGrid.qml
 HudSectionHeader 1.0 HudSectionHeader.qml
 HudWaveGraph 1.0 HudWaveGraph.qml
+RetroIcon 1.0 RetroIcon.qml
 TelemetryDonut 1.0 TelemetryDonut.qml
 MirrorSparkline 1.0 MirrorSparkline.qml
 PsiEqualizer 1.0 PsiEqualizer.qml

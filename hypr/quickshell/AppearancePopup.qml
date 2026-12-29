@@ -353,9 +353,16 @@ PanelWindow {
                         spacing: 8
 
                         Text {
+                            visible: !Theme.isRetro
                             text: "󰏘"
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fs(16)
+                            color: Theme.primary
+                        }
+
+                        RetroIcon {
+                            name: "theme"
+                            iconSize: Theme.fs(14)
                             color: Theme.primary
                         }
 
@@ -372,7 +379,7 @@ PanelWindow {
                             height: 24
                             width: modePillTxt.implicitWidth + 14
                             radius: Theme.radiusFull
-                            color: Theme.surfaceContainer
+                            color: Theme.isRetro ? Theme.primary : Theme.surfaceContainer
 
                             Text {
                                 id: modePillTxt
@@ -380,7 +387,8 @@ PanelWindow {
                                 text: Theme.isRetro ? "RETRO" : (Theme.isHud ? "HUD" : (Theme.isDark ? "Oscuro" : "Claro"))
                                 font.family: Theme.monoFontFamily
                                 font.pixelSize: Theme.fs(11)
-                                color: Theme.fgSubtle
+                                font.weight: Theme.isRetro ? Font.Bold : Font.Normal
+                                color: Theme.isRetro ? Theme.fgOnPrimary : Theme.fgSubtle
                             }
                         }
                     }
@@ -426,15 +434,32 @@ PanelWindow {
                                     color: Theme.hudAmber
                                 }
 
-                                Text {
+                                Row {
                                     anchors.centerIn: parent
-                                    text: modelData.glyph + "  " + modelData.label
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fs(12)
-                                    font.weight: selected ? Font.Bold : Font.Medium
-                                    color: selected
-                                        ? (Theme.isRetro ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
-                                        : Theme.fg
+                                    spacing: 6
+
+                                    RetroIcon {
+                                        name: {
+                                            if (modelData.mode === "dark") return "moon";
+                                            if (modelData.mode === "light") return "sun";
+                                            if (modelData.mode === "hud") return "hud";
+                                            return "retro";
+                                        }
+                                        iconSize: Theme.fs(12)
+                                        color: selected ? Theme.fgOnPrimary : Theme.fg
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
+
+                                    Text {
+                                        text: (Theme.isRetro ? "" : (modelData.glyph + "  ")) + modelData.label
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fs(12)
+                                        font.weight: selected ? Font.Bold : Font.Medium
+                                        color: selected
+                                            ? (Theme.isRetro ? Theme.fgOnPrimary : Theme.fgOnPrimaryContainer)
+                                            : Theme.fg
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
 
                                 MouseArea {

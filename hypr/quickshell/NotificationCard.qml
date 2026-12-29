@@ -118,17 +118,17 @@ Rectangle {
             ? Qt.tint(Theme.errorContainer, Qt.alpha(Theme.error, 0.16))
             : Theme.errorContainer)
         : ((cardMouse.containsMouse || keyboardSelected) ? Theme.surfaceContainerHigh : Theme.surfaceContainer)
-    border.width: (Theme.isHud && isCritical) ? 1 : (keyboardSelected ? 1 : 0)
-    border.color: isCritical ? Theme.error : (Theme.isHud ? Theme.hudAmber : Theme.primary)
+    border.width: (Theme.isRetro || (Theme.isHud && isCritical) || keyboardSelected) ? 1 : 0
+    border.color: isCritical ? Theme.error : (Theme.isRetro ? Theme.outline : (Theme.isHud ? Theme.hudAmber : Theme.primary))
     clip: true
 
-    // Barra direccional izquierda FUI ECHO (cian normal · ámbar foco · carmesí crítico)
+    // Barra direccional izquierda (FUI ECHO en HUD · acento sólido en notificaciones críticas de Retro)
     Rectangle {
-        visible: Theme.isHud
+        visible: Theme.isHud || (Theme.isRetro && card.isCritical)
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        width: 2
+        width: Theme.isRetro ? 3 : 2
         z: 10
         color: card.isCritical
             ? Theme.error

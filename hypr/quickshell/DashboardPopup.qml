@@ -1151,8 +1151,8 @@ PanelWindow {
                             anchors.right: parent.right
                             anchors.bottom: parent.bottom
                             height: 1
-                            color: Theme.outlineVariant
-                            opacity: 0.55
+                            color: Theme.isRetro ? Theme.outline : Theme.outlineVariant
+                            opacity: Theme.isRetro ? 1.0 : 0.55
                         }
 
                         Rectangle {
@@ -1161,7 +1161,9 @@ PanelWindow {
                             width: Math.max(0, tabStrip.tabW - 8)
                             height: tabStrip.height - 8
                             radius: Theme.radiusSmall
-                            color: Theme.surfaceContainer
+                            color: Theme.isRetro ? Theme.primary : Theme.surfaceContainer
+                            border.width: Theme.isRetro ? 1 : 0
+                            border.color: Theme.outline
 
                             Behavior on x {
                                 NumberAnimation {
@@ -1173,6 +1175,7 @@ PanelWindow {
                         }
 
                         Rectangle {
+                            visible: !Theme.isRetro
                             width: Theme.isHud ? Math.max(48, tabStrip.tabW - 16) : Math.min(76, Math.max(40, tabStrip.tabW * 0.48))
                             height: Theme.isHud ? 2 : 3
                             radius: Theme.isHud ? 0 : 2
@@ -1210,13 +1213,29 @@ PanelWindow {
                                         spacing: 7
 
                                         Text {
+                                            visible: !Theme.isRetro
                                             text: tabBtn.modelData.glyph
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fs(16)
-                                            color: tabBtn.isCurrent ? Theme.primary : Theme.fgSubtle
+                                            color: tabBtn.isCurrent
+                                                ? (Theme.isRetro ? Theme.fgOnPrimary : Theme.primary)
+                                                : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
 
                                             Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                                        }
+
+                                        RetroIcon {
+                                            name: {
+                                                if (tabBtn.modelData.id === "apps") return "apps";
+                                                if (tabBtn.modelData.id === "dev") return "ai";
+                                                if (tabBtn.modelData.id === "media") return "media";
+                                                if (tabBtn.modelData.id === "dashboard") return "dashboard";
+                                                return "system";
+                                            }
+                                            iconSize: Theme.fs(14)
+                                            color: tabBtn.isCurrent ? Theme.fgOnPrimary : Theme.fgSubtle
+                                            anchors.verticalCenter: parent.verticalCenter
                                         }
 
                                         Text {
@@ -1226,7 +1245,9 @@ PanelWindow {
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fs(Theme.isHud ? 11 : 13)
                                             font.weight: tabBtn.isCurrent ? Font.Bold : Font.Medium
-                                            color: tabBtn.isCurrent ? (Theme.isHud ? Theme.primary : Theme.fg) : Theme.fgSubtle
+                                            color: tabBtn.isCurrent
+                                                ? (Theme.isRetro ? Theme.fgOnPrimary : (Theme.isHud ? Theme.primary : Theme.fg))
+                                                : Theme.fgSubtle
                                             anchors.verticalCenter: parent.verticalCenter
 
                                             Behavior on color { ColorAnimation { duration: Theme.animFast } }

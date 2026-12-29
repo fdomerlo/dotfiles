@@ -171,12 +171,14 @@ PanelWindow {
         y: osdWin.revealed ? 7 : 24
         opacity: osdWin.revealed ? 1.0 : 0.0
         scale: osdWin.revealed ? 1.0 : 0.90
-        radius: Theme.isHud ? 2 : (height / 2)
+        radius: Theme.isRetro ? 0 : (Theme.isHud ? 2 : (height / 2))
         color: Theme.isHud ? Qt.alpha(Theme.surface, 0.94) : Theme.surface
-        border.width: Theme.isHud ? 1 : 2
+        border.width: (Theme.isHud || Theme.isRetro) ? 1 : 2
         border.color: Theme.isHud
             ? Qt.alpha(osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary), 0.28)
-            : (osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary))
+            : (Theme.isRetro
+                ? (osdWin.isAlertState ? Theme.error : Theme.outline)
+                : (osdWin.isAlertState ? Theme.error : (osdWin.isLock && !osdWin.lockActive ? Theme.outline : Theme.primary)))
         clip: true
 
         HudBrackets {
@@ -219,18 +221,41 @@ PanelWindow {
             Rectangle {
                 Layout.preferredWidth: 38
                 Layout.preferredHeight: 38
-                radius: Theme.isHud ? 2 : 19
-                color: osdWin.badgeBg
+                radius: Theme.isRetro ? 0 : (Theme.isHud ? 2 : 19)
+                border.width: Theme.isRetro ? 1 : 0
+                border.color: osdWin.isAlertState ? Theme.error : Theme.outline
+                color: Theme.isRetro
+                    ? (osdWin.isAlertState ? Theme.error : Theme.primary)
+                    : osdWin.badgeBg
 
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
                 Text {
+                    visible: !Theme.isRetro
                     anchors.centerIn: parent
                     text: osdWin.iconGlyph
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fs(18)
-                    color: osdWin.badgeFg
+                    color: Theme.isRetro
+                        ? (osdWin.isAlertState ? Theme.fgOnError : Theme.fgOnPrimary)
+                        : osdWin.badgeFg
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                }
+
+                RetroIcon {
+                    anchors.centerIn: parent
+                    name: {
+                        if (osdWin.isCaps) return "caps";
+                        if (osdWin.isNum) return "num";
+                        if (osdWin.isMic) return osdWin.osdMuted ? "mic-off" : "mic";
+                        if (osdWin.isBrightness) return "brightness";
+                        if (osdWin.osdMuted || osdWin.osdValue <= 0) return "muted";
+                        if (osdWin.osdValue <= 33) return "vol-low";
+                        if (osdWin.osdValue <= 66) return "vol-mid";
+                        return "vol-high";
+                    }
+                    iconSize: Theme.fs(18)
+                    color: osdWin.isAlertState ? Theme.fgOnError : Theme.fgOnPrimary
                 }
             }
 
@@ -270,7 +295,7 @@ PanelWindow {
                     // Barra continua Material 3 (dark / light)
                     Rectangle {
                         id: track
-                        visible: !Theme.isHud
+                        visible: !Theme.isHud && !Theme.isRetro
                         anchors.fill: parent
                         radius: 4
                         color: Theme.surfaceContainerHighest
@@ -278,7 +303,7 @@ PanelWindow {
 
                     Rectangle {
                         id: fill
-                        visible: !Theme.isHud
+                        visible: !Theme.isHud && !Theme.isRetro
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
@@ -298,11 +323,11 @@ PanelWindow {
                         }
                     }
 
-                    // Barra segmentada FUI ECHO de 20 ticks de precisión (HUD)
+                    // Barra segmentada (FUI ECHO en HUD · bloques LCD secos en Retro)
                     Row {
-                        visible: Theme.isHud
+                        visible: Theme.isHud || Theme.isRetro
                         anchors.fill: parent
-                        spacing: 3
+                        spacing: Theme.isRetro ? 2 : 3
 
                         Repeater {
                             model: 20
@@ -310,15 +335,17 @@ PanelWindow {
                                 required property int index
                                 readonly property real segFrac: (index + 1) / 20.0
                                 readonly property bool lit: osdWin.barFraction > 0 && segFrac <= osdWin.barFraction + 0.025
-                                width: Math.max(3, Math.floor((parent.width - 19 * 3) / 20))
+                                width: Math.max(3, Math.floor((parent.width - 19 * (Theme.isRetro ? 2 : 3)) / 20))
                                 height: parent.height
-                                radius: 1
+                                radius: Theme.isRetro ? 0 : 1
                                 color: !lit
-                                    ? Qt.alpha(Theme.outline, 0.38)
+                                    ? (Theme.isRetro ? Theme.surfaceContainerHigh : Qt.alpha(Theme.outline, 0.38))
                                     : (osdWin.isAlertState
                                         ? Theme.error
-                                        : (segFrac > 0.85 && !osdWin.isLock ? Theme.hudAmber : osdWin.stateAccent))
-                                Behavior on color { ColorAnimation { duration: 90 } }
+                                        : (Theme.isRetro
+                                            ? Theme.primary
+                                            : (segFrac > 0.85 && !osdWin.isLock ? Theme.hudAmber : osdWin.stateAccent)))
+                                Behavior on color { ColorAnimation { duration: Theme.isRetro ? 40 : 90 } }
                             }
                         }
                     }
