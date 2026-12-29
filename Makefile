@@ -9,7 +9,7 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland yazi-portal verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop gnome-fallback hyprland yazi-portal verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
@@ -26,7 +26,8 @@ help:
 	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Tshark, DBeaver, Bruno, Obsidian)"
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
-	@echo "  make desktop         - Mantiene GNOME Shell estándar (sin extensiones/extras) y directorios de trabajo"
+	@echo "  make desktop         - Mantiene GNOME Shell estándar (si está instalado) y directorios de trabajo"
+	@echo "  make gnome-fallback  - (Opcional) Instala gnome-core + gdm3 como sesión gráfica de recuperación"
 	@echo "  make timeshift       - (Opcional) Instala y configura Timeshift sin crear snapshots automáticos iniciales"
 	@echo "  make hyprland        - Instala y configura el escritorio Hyprland (mantiene GNOME como fallback)"
 	@echo "  make yazi-portal     - (Opcional) Compila e instala xdg-desktop-portal-termfilechooser (selector Abrir/Guardar con Yazi)"
@@ -200,7 +201,12 @@ desktop:
 	@echo "==> Manteniendo escritorio GNOME estándar y directorios de trabajo..."
 	bash scripts/desktop.sh
 
-# 7b. Escritorio principal Hyprland (mantiene GNOME estándar como fallback; Debian Testing)
+# 7a. Fallback gráfico completo opcional (gnome-core + gdm3)
+gnome-fallback:
+	@echo "==> Instalando GNOME fallback (gnome-core + gdm3)..."
+	bash scripts/gnome-fallback.sh
+
+# 7b. Escritorio principal Hyprland (greetd + tuigreet si no hay otro DM; conserva gdm3 si existe)
 hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh

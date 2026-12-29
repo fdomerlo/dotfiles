@@ -1,0 +1,22 @@
+# ==============================================================================
+# Microcode, firmware y aceleración de video (Debian Testing main/non-free-firmware).
+# Consumido por host/setup.sh (tras asegurar Components: ... non-free-firmware)
+# y actualizado con --only-upgrade por scripts/update.sh si están instalados.
+# ==============================================================================
+
+# Microcode CPU (host/setup.sh filtra por fabricante detectado)
+amd64-microcode
+intel-microcode
+
+# Firmware común para estaciones PC/notebooks (Wi-Fi, LAN, audio SOF, GPU)
+firmware-misc-nonfree
+firmware-amd-graphics
+firmware-intel-graphics
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-sof-signed
+
+# Aceleración gráfica / video VA-API
+mesa-vulkan-drivers
+intel-media-va-driver
