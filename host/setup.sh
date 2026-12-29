@@ -195,6 +195,9 @@ if systemctl list-unit-files fstrim.timer >/dev/null 2>&1; then
 fi
 if [ -r /etc/fstab ] && awk '$2=="/" && $3=="ext4" {found=1} END {exit !found}' /etc/fstab; then
     if ! awk '$1 !~ /^#/ && $2=="/" && $3=="ext4" && $4 ~ /(^|,)noatime(,|$)/ {found=1} END {exit !found}' /etc/fstab; then
+        FSTAB_STAMP="$(date +%Y%m%d%H%M%S)"
+        cp -a /etc/fstab "/etc/fstab.bak.${FSTAB_STAMP}"
+        echo "  ℹ️ Backup creado: /etc/fstab.bak.${FSTAB_STAMP}"
         sed -i -E '/^[[:space:]]*[^#[:space:]]+[[:space:]]+\/[[:space:]]+ext4[[:space:]]+/ {
             s/errors=remount-ro/noatime,errors=remount-ro/
             t
