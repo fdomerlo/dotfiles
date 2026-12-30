@@ -27,7 +27,7 @@ help:
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
 	@echo "  make desktop         - Mantiene GNOME Shell estándar (si está instalado) y directorios de trabajo"
-	@echo "  make gnome-fallback  - (Opcional) Instala gnome-core + gdm3 como sesión gráfica de recuperación"
+	@echo "  make gnome-fallback  - Instala/rehabilita gnome-core + gdm3 como sesión de recuperación (incluido en install/base-install/full-install)"
 	@echo "  make timeshift       - (Opcional) Instala y configura Timeshift sin crear snapshots automáticos iniciales"
 	@echo "  make hyprland        - Instala y configura el escritorio Hyprland (mantiene GNOME como fallback)"
 	@echo "  make yazi-portal     - (Opcional) Compila e instala xdg-desktop-portal-termfilechooser (selector Abrir/Guardar con Yazi)"
@@ -42,17 +42,17 @@ help:
 	@echo "  make clean-deep      - Limpieza profunda post-upgrade (alias de: devctl clean --deep)"
 
 # Instalación completa con Hyprland como escritorio principal y GNOME estándar como fallback
-install: host power-auto podman shell devtools tooling devai desktop hyprland clean
+install: host power-auto podman shell devtools tooling devai gnome-fallback desktop hyprland clean
 	@echo -e "\n✅ Instalación finalizada (Hyprland + GNOME fallback). Reinicia la sesión o elige Hyprland en GDM."
 	@echo -e "💡 Tip: Para habilitar respaldos del sistema, ejecuta: make timeshift (o usa 'make full-install')."
 
 # Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman)
-base-install: host power-auto podman shell devtools tooling devai desktop clean
+base-install: host power-auto podman shell devtools tooling devai gnome-fallback desktop clean
 	@echo -e "\n✅ Instalación base finalizada. Reinicia la sesión gráfica o terminal para aplicar todos los cambios."
 	@echo -e "💡 Tip: Para sumar Hyprland luego: make hyprland | Para respaldos: make timeshift"
 
 # Instalación completa con Hyprland + Timeshift
-full-install: host memory power-auto podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
+full-install: host memory power-auto podman shell devtools tooling devai virt timeshift gnome-fallback desktop hyprland clean-deep
 	@echo -e "\n✅ Instalación completa finalizada (Hyprland + Timeshift + GNOME fallback). Elige Hyprland en GDM."
 
 # Actualización idempotente (wrapper compatible de devctl update)
@@ -201,12 +201,12 @@ desktop:
 	@echo "==> Manteniendo escritorio GNOME estándar y directorios de trabajo..."
 	bash scripts/desktop.sh
 
-# 7a. Fallback gráfico completo opcional (gnome-core + gdm3)
+# 7a. Fallback gráfico completo (gnome-core + gdm3, deshabilita greetd si existiera)
 gnome-fallback:
-	@echo "==> Instalando GNOME fallback (gnome-core + gdm3)..."
+	@echo "==> Asegurando GNOME fallback (gnome-core + gdm3)..."
 	bash scripts/gnome-fallback.sh
 
-# 7b. Escritorio principal Hyprland (greetd + tuigreet si no hay otro DM; conserva gdm3 si existe)
+# 7b. Escritorio principal Hyprland (conserva/habilita gdm3 + GNOME fallback)
 hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh

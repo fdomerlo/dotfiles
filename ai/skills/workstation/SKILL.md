@@ -33,8 +33,8 @@ estación, no una máquina genérica ni un hardware fijo.
   `qml6-module-qtquick-shapes`) con 4 temas: `notch-dark`, `notch-light`,
   `hud` y `retro`. **Fuzzel** permanece como utilidad `dmenu` ligera para
   scripts CLI puntuales. Usa `kitty` y portapapeles `wl-copy` / `wl-paste`.
-  `greetd` + `tuigreet` como DM por defecto; GNOME estándar opcional vía
-  `make gnome-fallback`.
+  **GDM3** como display manager con **GNOME estándar** como sesión de fallback
+  (instalado automáticamente sin `preseed.cfg`; también disponible vía `make gnome-fallback`).
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)

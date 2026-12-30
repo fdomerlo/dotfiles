@@ -48,6 +48,7 @@ lazygit
 
 # Keyring y gestión de secretos
 gnome-keyring
+libpam-gnome-keyring
 seahorse
 libsecret-tools
 
@@ -64,6 +65,11 @@ network-manager-openvpn-gnome
 # Tipografías base del sistema (paquetes oficiales Debian)
 fonts-jetbrains-mono
 fonts-noto-core
+
+# Escritorio GNOME estándar (fallback) y display manager GDM3
+gnome-core
+gdm3
+gnome-software-plugin-flatpak
 
 # Ecosistema Flatpak y FUSE base (libfuse2t64/libfuse2 se detecta dinámicamente)
 flatpak

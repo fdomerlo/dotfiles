@@ -65,7 +65,7 @@ idempotencia.
 ├── docs/                     # Documentación técnica (runbook, política de swap) y
 │                             # manuales de usuario en docs/manuales/*.md
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
-│   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
+│   ├── apt-base.txt          # APT base (host/setup.sh; incluye apt-listbugs, rga, gnome-core y gdm3)
 │   ├── apt-hyprland-core.txt # Núcleo Hyprland (Testing main; incluye quickshell, qt6-wayland y qml6-module-qtquick-shapes)
 │   ├── apt-hyprland.txt      # Utilidades del escritorio (fuzzel, kitty, herramientas Wayland)
 │   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
@@ -85,7 +85,7 @@ idempotencia.
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
-│                             # kitty/, fuzzel/, lockscreens/, greetd/, themes/
+│                             # kitty/, fuzzel/, lockscreens/, themes/
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```

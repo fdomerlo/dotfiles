@@ -22,8 +22,21 @@ echo "==> Instalando GNOME fallback (gnome-core + gdm3)"
 echo "================================================================="
 
 export DEBIAN_FRONTEND=noninteractive
-sudo apt-get update -y
-sudo apt-get install -y gnome-core gnome-software-plugin-flatpak
+NEED_INSTALL=0
+for pkg in gnome-core gdm3 gnome-software-plugin-flatpak; do
+    if ! dpkg -s "$pkg" >/dev/null 2>&1; then
+        NEED_INSTALL=1
+        break
+    fi
+done
+
+if [ "$NEED_INSTALL" -eq 1 ]; then
+    echo "gdm3 shared/default-x-display-manager select gdm3" | sudo debconf-set-selections
+    sudo apt-get update -y
+    sudo apt-get install -y gnome-core gdm3 gnome-software-plugin-flatpak
+else
+    echo "  ✔ gnome-core, gdm3 y gnome-software-plugin-flatpak ya están instalados."
+fi
 
 if systemctl list-unit-files greetd.service >/dev/null 2>&1 && systemctl is-enabled --quiet greetd.service 2>/dev/null; then
     echo "==> Deshabilitando greetd.service para ceder display-manager.service a gdm3..."

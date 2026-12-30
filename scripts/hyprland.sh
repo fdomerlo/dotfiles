@@ -304,10 +304,10 @@ for unit in waybar.service swaync.service hypridle.service hyprsunset.service; d
 done
 
 # ------------------------------------------------------------------------------
-# 6b. Display manager liviano (greetd + tuigreet) si no hay otro DM presente
+# 6b. Display manager estándar (GDM3 + GNOME fallback; nunca instala greetd)
 # ------------------------------------------------------------------------------
 EXISTING_DM=""
-for dm in gdm3.service gdm.service sddm.service lightdm.service ly.service greetd.service; do
+for dm in gdm3.service gdm.service sddm.service lightdm.service ly.service; do
     if systemctl is-enabled --quiet "$dm" 2>/dev/null; then
         EXISTING_DM="$dm"
         break
@@ -323,75 +323,18 @@ if [ -z "$EXISTING_DM" ]; then
     done
 fi
 
-if [ -n "$EXISTING_DM" ] && [ "$EXISTING_DM" != "greetd.service" ]; then
-    ok "Display manager existente detectado ($EXISTING_DM); se conserva sin instalar greetd."
+if [ -n "$EXISTING_DM" ]; then
+    if systemctl list-unit-files greetd.service >/dev/null 2>&1 && systemctl is-enabled --quiet greetd.service 2>/dev/null; then
+        echo "==> Deshabilitando greetd.service para ceder display-manager.service a $EXISTING_DM..."
+        sudo systemctl disable greetd.service >/dev/null 2>&1 || true
+    fi
+    sudo systemctl enable "$EXISTING_DM" >/dev/null 2>&1 || true
+    sudo systemctl set-default graphical.target >/dev/null 2>&1 || true
+    ok "Display manager activo: $EXISTING_DM."
 else
-    echo "==> Configurando display manager liviano (greetd + tuigreet + keyring PAM)..."
-    sudo apt-get install -y greetd tuigreet libpam-gnome-keyring
-
-    GREETD_USER=""
-    if id _greetd >/dev/null 2>&1; then
-        GREETD_USER="_greetd"
-    elif id greeter >/dev/null 2>&1; then
-        GREETD_USER="greeter"
-    fi
-
-    if [ -z "$GREETD_USER" ]; then
-        warn "No existe usuario sin privilegios para greetd (_greetd/greeter); se omite la configuración de /etc/greetd/config.toml."
-    else
-        HYPR_CMD="/usr/bin/start-hyprland"
-        if [ ! -x "$HYPR_CMD" ] && [ -x /usr/bin/Hyprland ]; then
-            HYPR_CMD="/usr/bin/Hyprland"
-        fi
-
-        GREETD_TEMPLATE="$HYPR_SRC/greetd/config.toml"
-        GREETD_CONF="/etc/greetd/config.toml"
-        if [ -r "$GREETD_TEMPLATE" ]; then
-            GREETD_CONTENT="$(sed -E -e "s|^user = \".*\"|user = \"${GREETD_USER}\"|" -e "s|/usr/bin/start-hyprland|${HYPR_CMD}|g" "$GREETD_TEMPLATE")"
-        else
-            GREETD_CONTENT="$(cat <<EOF
-# Generado por ~/.dotfiles/scripts/hyprland.sh
-[terminal]
-vt = 1
-
-[default_session]
-command = "tuigreet --time --remember --remember-user-session --asterisks --width 64 --window-padding 2 --greeting 'Debian Testing - Workstation' --greet-align center --power-shutdown 'systemctl poweroff' --power-reboot 'systemctl reboot' --sessions /usr/share/wayland-sessions --cmd ${HYPR_CMD} --theme 'border=cyan;title=cyan;time=cyan;greet=cyan;prompt=cyan;input=white;text=white;action=gray;button=cyan;container=black'"
-user = "${GREETD_USER}"
-EOF
-)"
-        fi
-        if [ ! -f "$GREETD_CONF" ] || [ "$(sudo cat "$GREETD_CONF" 2>/dev/null || true)" != "$GREETD_CONTENT" ]; then
-            if [ -f "$GREETD_CONF" ] && ! sudo grep -qE "Generado por ~/.dotfiles/scripts/hyprland.sh|Plantilla de configuración de greetd" "$GREETD_CONF" 2>/dev/null; then
-                sudo cp -a "$GREETD_CONF" "${GREETD_CONF}.bak.$(date +%Y%m%d%H%M%S)"
-            fi
-            sudo mkdir -p /etc/greetd
-            printf '%s\n' "$GREETD_CONTENT" | sudo tee "$GREETD_CONF" >/dev/null
-            ok "$GREETD_CONF configurado desde hypr/greetd/config.toml (user=${GREETD_USER}, cmd=${HYPR_CMD})."
-        else
-            ok "$GREETD_CONF ya está actualizado."
-        fi
-
-        # Desbloqueo automático de gnome-keyring al iniciar sesión desde greetd.
-        GREETD_PAM="/etc/pam.d/greetd"
-        if [ -f "$GREETD_PAM" ] && ! sudo grep -q "pam_gnome_keyring.so" "$GREETD_PAM" 2>/dev/null; then
-            sudo cp -a "$GREETD_PAM" "${GREETD_PAM}.bak.$(date +%Y%m%d%H%M%S)"
-            if sudo grep -qE '^@include common-auth' "$GREETD_PAM"; then
-                sudo sed -i '/^@include common-auth/a auth       optional     pam_gnome_keyring.so' "$GREETD_PAM"
-            else
-                echo 'auth       optional     pam_gnome_keyring.so' | sudo tee -a "$GREETD_PAM" >/dev/null
-            fi
-            if sudo grep -qE '^@include common-session' "$GREETD_PAM"; then
-                sudo sed -i '/^@include common-session/a session    optional     pam_gnome_keyring.so auto_start' "$GREETD_PAM"
-            else
-                echo 'session    optional     pam_gnome_keyring.so auto_start' | sudo tee -a "$GREETD_PAM" >/dev/null
-            fi
-            ok "$GREETD_PAM configurado con pam_gnome_keyring."
-        fi
-
-        sudo systemctl enable greetd.service >/dev/null 2>&1 || warn "No se pudo habilitar greetd.service."
-        sudo systemctl set-default graphical.target >/dev/null 2>&1 || true
-        EXISTING_DM="greetd.service"
-    fi
+    echo "==> No se detectó GDM3 ni otro DM estándar; instalando GNOME fallback + GDM3..."
+    bash "$REPO_DIR/scripts/gnome-fallback.sh"
+    EXISTING_DM="gdm3.service"
 fi
 
 # ------------------------------------------------------------------------------
@@ -399,13 +342,13 @@ fi
 # ------------------------------------------------------------------------------
 echo
 echo "================================================================="
-echo "✔ Escritorio Hyprland instalado y configurado (DM: ${EXISTING_DM:-desconocido})."
+echo "✔ Escritorio Hyprland instalado y configurado (DM: ${EXISTING_DM:-gdm3.service})."
 echo "================================================================="
 cat <<EOF
 
 Próximos pasos:
-  1. Reiniciá (o cerrá sesión) y elegí "Hyprland" en el display manager (${EXISTING_DM:-greetd}).
-  2. Si necesitás una sesión gráfica de recuperación (GNOME + gdm3), ejecutá: make gnome-fallback
+  1. Reiniciá (o cerrá sesión) y elegí "Hyprland" en GDM (${EXISTING_DM:-gdm3.service}).
+  2. GNOME estándar queda disponible como sesión de recuperación en el mismo GDM.
   3. Verificá el estado con: devctl doctor
   4. Wallpaper opcional: colocá una imagen en
      $CONFIG_HOME/hypr/wallpapers/default.png

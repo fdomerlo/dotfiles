@@ -126,10 +126,13 @@ fi
 echo "==> Preconfigurando Tshark (wireshark-common) para captura de paquetes sin root..."
 echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
 
+echo "==> Preconfigurando GDM3 como display manager por defecto..."
+echo "gdm3 shared/default-x-display-manager select gdm3" | debconf-set-selections
+
 BASE_APT_PKGS=()
 read_manifest "$REPO_DIR/packages/apt-base.txt" BASE_APT_PKGS
 
-echo "==> Instalando paquetes base, CLI moderna, sysadmin, Flatpak, AppImage y Podman..."
+echo "==> Instalando paquetes base, GNOME fallback (gdm3), CLI moderna, sysadmin, Flatpak, AppImage y Podman..."
 apt-get install -y "${BASE_APT_PKGS[@]}" "${APPIMAGE_FUSE_PKGS[@]}"
 
 # Microcode, firmware y aceleración de video (filtrados por hardware cuando es posible).
@@ -184,6 +187,21 @@ if systemctl list-unit-files NetworkManager.service >/dev/null 2>&1; then
         systemctl enable NetworkManager.service >/dev/null 2>&1 || true
         echo "  ✔ NetworkManager.service habilitado (activo tras el próximo reinicio)."
     fi
+fi
+
+# Habilitar GDM3 como display manager estándar (deshabilitando greetd si quedó de una prueba previa).
+if systemctl list-unit-files greetd.service >/dev/null 2>&1 && systemctl is-enabled --quiet greetd.service 2>/dev/null; then
+    systemctl disable greetd.service >/dev/null 2>&1 || true
+    echo "  ✔ greetd.service deshabilitado para ceder el inicio de sesión a gdm3."
+fi
+if systemctl list-unit-files gdm3.service >/dev/null 2>&1; then
+    systemctl enable gdm3.service >/dev/null 2>&1 || true
+    systemctl set-default graphical.target >/dev/null 2>&1 || true
+    echo "  ✔ gdm3.service habilitado (graphical.target)."
+elif systemctl list-unit-files gdm.service >/dev/null 2>&1; then
+    systemctl enable gdm.service >/dev/null 2>&1 || true
+    systemctl set-default graphical.target >/dev/null 2>&1 || true
+    echo "  ✔ gdm.service habilitado (graphical.target)."
 fi
 
 # TRIM periódico en SSD/NVMe (no-op en HDD) y opción noatime en / ext4.

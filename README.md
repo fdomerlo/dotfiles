@@ -25,7 +25,7 @@ Aprovisionamiento idempotente para estaciones de trabajo de desarrollo, DevOps e
 **Cómo instalar Debian Testing idealmente con la ISO oficial [`debian-testing-amd64-netinst.iso`](https://cdimage.debian.org/cdimage/weekly-builds/amd64/iso-cd/debian-testing-amd64-netinst.iso):**
 - **Particionado:** GPT + EFI (`1 GiB`, `fat32`) + `/` (`ext4`). **Opcional:** sin partición swap en disco (el repo crea `zRAM` + `/swapfile` de `2–4 GiB`). Si el instalador crea una partición swap, `host/power.sh` la **reutiliza** con `pri=10` detrás de `zRAM` (`pri=100`) y no crea `/swapfile`.
 - **Cuentas:** dejá la contraseña de `root` **vacía** para que el instalador instale `sudo` y agregue tu usuario automáticamente.
-- **Software (`tasksel`):** solo **utilidades estándar del sistema** (sin escritorio). Si querés GNOME como recuperación desde el inicio, podés marcar *GNOME* (o instalarlo luego con `make gnome-fallback`).
+- **Software (`tasksel`):** solo **utilidades estándar del sistema** (sin escritorio). El aprovisionamiento (`make install`, `make base-install` y `make full-install`) instala automáticamente **`gnome-core` + `gdm3`** como sesión de recuperación junto con **Hyprland**, sin necesitar `preseed.cfg`.
 - **Locale, teclado y zona horaria:** elegí los tuyos; Hyprland lee `XKBLAYOUT` automáticamente desde `/etc/default/keyboard` (fallback `latam`).
 
 > Para migrar una estación existente en Debian Stable, ver [`docs/stable-to-testing-runbook.md`](docs/stable-to-testing-runbook.md).
@@ -45,16 +45,16 @@ sudo apt update && sudo apt install -y git curl make ca-certificates
 git clone https://github.com/fdomerlo/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 
-# Instalación estándar (Hyprland + greetd/tuigreet si no hay otro DM)
+# Instalación estándar (Hyprland + GNOME estándar y GDM3 como fallback)
 make install
 
 # Otras variantes:
 make full-install    # Igual que install + Quickemu + configuración Timeshift
-make base-install    # Solo base CLI/Tooling/Podman (sin Hyprland)
-make gnome-fallback  # (Opcional) Instala gnome-core + gdm3 como sesión gráfica de recuperación
+make base-install    # Solo GNOME estándar (GDM3) + CLI/Tooling/Podman (sin Hyprland)
+make gnome-fallback  # Instala/rehabilita gnome-core + gdm3 (útil para volver desde greetd)
 ```
 
-> Al terminar `make install` en una estación sin escritorio previo, reiniciá: `greetd` + `tuigreet` iniciará en TTY1 con desbloqueo automático de keyring (`pam_gnome_keyring`) y **Hyprland** listo para elegir. Si querés la suite creativa, instalala por APT (`sudo apt install blender gimp inkscape`) o Flathub (`flatpak install flathub org.blender.Blender org.gimp.GIMP org.inkscape.Inkscape`); los paquetes APT ya quedan registrados en [`packages/apt-optional.txt`](packages/apt-optional.txt) para actualizarse con `devctl update`.
+> Al terminar `make install`, reiniciá: **GDM3** iniciará con desbloqueo automático de keyring (`libpam-gnome-keyring`) y podrás elegir entre **Hyprland** y **GNOME** (fallback). Si querés la suite creativa, instalala por APT (`sudo apt install blender gimp inkscape`) o Flathub (`flatpak install flathub org.blender.Blender org.gimp.GIMP org.inkscape.Inkscape`); los paquetes APT ya quedan registrados en [`packages/apt-optional.txt`](packages/apt-optional.txt) para actualizarse con `devctl update`.
 
 > Todos los targets son idempotentes y pueden re-ejecutarse de forma segura. Ejecuta `make help` para ver todas las opciones.
 
@@ -122,7 +122,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `make devai` | Instala OpenCode, Antigravity y las skills globales de la estación |
 | `make virt` | (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon ni autostart |
 | `make desktop` | Mantiene GNOME Shell estándar (si está instalado) y los directorios de trabajo |
-| `make gnome-fallback` | (Opcional) Instala `gnome-core` + `gdm3` como sesión gráfica de recuperación |
+| `make gnome-fallback` | Instala/rehabilita `gnome-core` + `gdm3` como sesión gráfica de recuperación (incluido en `install`/`base-install`/`full-install`) |
 | `make timeshift` | (Opcional) Instala y configura Timeshift sin snapshots automáticos iniciales |
 | `make hyprland` | Instala o re-aplica solo el stack y la configuración de Hyprland |
 | `make yazi-portal` | (Opcional) Activa Yazi como diálogo Abrir/Guardar vía `xdg-desktop-portal-termfilechooser` |
