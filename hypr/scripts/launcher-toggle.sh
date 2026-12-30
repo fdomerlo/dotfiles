@@ -21,7 +21,8 @@ if [ "$tab" = "manuales" ] && [ -x "$SCRIPT_DIR/manuals.sh" ]; then
 fi
 
 command -v qs >/dev/null 2>&1 || exit 0
-pkill -x fuzzel 2>/dev/null || true
+# Cerrar un fuzzel abierto sin bloquear el camino crítico de apertura.
+pkill -x fuzzel >/dev/null 2>&1 &
 
 qs_dispatch_tab() {
     case "$tab" in

@@ -706,16 +706,6 @@ PanelWindow {
     }
 
     Timer {
-        id: revealTimer
-        interval: 16
-        repeat: false
-        onTriggered: {
-            if (dashWin.panelOpen)
-                dashWin.revealed = true;
-        }
-    }
-
-    Timer {
         id: mediaProgressTimer
         interval: 1000
         repeat: true
@@ -759,7 +749,7 @@ PanelWindow {
             tabApps.resetSelection();
             applyCurrentFocus();
             focusTimer.restart();
-            revealTimer.restart();
+            revealed = true;
         }
     }
 
@@ -774,9 +764,8 @@ PanelWindow {
             updateFocusRing();
             applyCurrentFocus();
             focusTimer.restart();
-            revealTimer.restart();
+            revealed = true;
         } else {
-            revealTimer.stop();
             focusTimer.stop();
             focusIndex = -1;
             helpOpen = false;
@@ -805,7 +794,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-dashboard"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: panelOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     mask: panelOpen ? null : emptyMask
 
     color: "transparent"
@@ -931,7 +920,7 @@ PanelWindow {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: dashWin.revealed ? Theme.animFast : Theme.animClose
+                    duration: dashWin.revealed ? 85 : 70
                     easing.type: Easing.OutCubic
                 }
             }
@@ -949,7 +938,7 @@ PanelWindow {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: dashWin.revealed ? Theme.animFast : Theme.animClose
+                    duration: dashWin.revealed ? 85 : 70
                     easing.type: Easing.OutCubic
                 }
             }
@@ -964,19 +953,32 @@ PanelWindow {
             anchors.bottomMargin: Theme.isRetro ? (dashWin.barH + 14) : 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: dashWin.panelWidth
-            height: dashWin.revealed ? (dashBody.implicitHeight + 32) : 0
+            // En modo notch el panel ya tiene su altura final desde el frame 0:
+            // evita relayout/re-clip y recálculo continuo de blur al abrir.
+            height: dashWin.notchMode
+                ? (dashBody.implicitHeight + 32)
+                : (dashWin.revealed ? (dashBody.implicitHeight + 32) : 0)
             opacity: dashWin.revealed ? 1.0 : 0.0
+            transform: Translate {
+                y: (dashWin.notchMode && !dashWin.revealed) ? -8 : 0
+                Behavior on y {
+                    NumberAnimation {
+                        duration: dashWin.revealed ? 100 : 80
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
 
             Behavior on height {
+                enabled: !dashWin.notchMode
                 NumberAnimation {
-                    duration: dashWin.revealed ? Theme.animTab : Theme.animClose
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: dashWin.revealed ? Theme.curveDecel : Theme.curveAccel
+                    duration: dashWin.revealed ? 110 : 90
+                    easing.type: Easing.OutCubic
                 }
             }
             Behavior on opacity {
                 NumberAnimation {
-                    duration: dashWin.revealed ? Theme.animFast : Theme.animClose
+                    duration: dashWin.revealed ? 85 : 70
                     easing.type: Easing.OutCubic
                 }
             }
@@ -1105,14 +1107,14 @@ PanelWindow {
                     anchors.right: parent.right
                     anchors.leftMargin: 18
                     anchors.rightMargin: 18
-                    y: dashWin.revealed ? 14 : -14
+                    y: (dashWin.notchMode || dashWin.revealed) ? 14 : -4
                     spacing: 16
 
                     Behavior on y {
+                        enabled: !dashWin.notchMode
                         NumberAnimation {
-                            duration: dashWin.revealed ? Theme.animPop : Theme.animClose
-                            easing.type: Easing.BezierSpline
-                            easing.bezierCurve: dashWin.revealed ? Theme.curveExpressive : Theme.curveAccel
+                            duration: dashWin.revealed ? 110 : 90
+                            easing.type: Easing.OutCubic
                         }
                     }
 
@@ -1368,8 +1370,8 @@ PanelWindow {
                             onActionActivated: act => dashWin.actionActivated(act)
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 0
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                enabled: dashWin.revealed && dashWin.activeTab === 0
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                             }
                         }
 
@@ -1387,8 +1389,8 @@ PanelWindow {
                             spacing: 12
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 3
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                enabled: dashWin.revealed && dashWin.activeTab === 3
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                             }
 
                             // COLUMNA PRINCIPAL IZQUIERDA (Clima expandido + Calendario)
@@ -2645,8 +2647,8 @@ PanelWindow {
                             spacing: 10
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 2
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                enabled: dashWin.revealed && dashWin.activeTab === 2
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                             }
 
                             RowLayout {
@@ -3402,8 +3404,8 @@ PanelWindow {
                             spacing: 10
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 4
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                enabled: dashWin.revealed && dashWin.activeTab === 4
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                             }
 
                             // 3 tarjetas métricas con gráficas vectoriales en vivo
@@ -4000,8 +4002,8 @@ PanelWindow {
                             spacing: 10
 
                             Behavior on opacity {
-                                enabled: dashWin.activeTab === 1
-                                NumberAnimation { duration: 110; easing.type: Easing.OutCubic }
+                                enabled: dashWin.revealed && dashWin.activeTab === 1
+                                NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
                             }
 
                             readonly property bool aiOn: Boolean(dashWin.sysState && dashWin.sysState.aiActive)

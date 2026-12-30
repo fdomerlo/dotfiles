@@ -79,7 +79,6 @@ ShellRoot {
 
     // Estado de popouts acoplados a la barra superior (notch unificado, energía e inhibidor)
     property bool dashboardOpen: false
-    property bool dashboardMounted: false
     property int dashboardTab: 3
     property var dashboardScreen: null
     property bool powerOpen: false
@@ -335,15 +334,6 @@ ShellRoot {
         }
     }
 
-    onDashboardOpenChanged: {
-        if (dashboardOpen) {
-            dashboardUnmountTimer.stop();
-            dashboardMounted = true;
-        } else {
-            dashboardUnmountTimer.restart();
-        }
-    }
-
     onPowerOpenChanged: {
         if (powerOpen) {
             powerUnmountTimer.stop();
@@ -475,12 +465,13 @@ ShellRoot {
     }
 
     Timer {
-        id: dashboardUnmountTimer
-        interval: 300
+        id: dashboardRefreshTimer
+        interval: 150
         repeat: false
         onTriggered: {
-            if (!root.dashboardOpen)
-                root.dashboardMounted = false;
+            if (!launcherStateProbe.running)
+                launcherStateProbe.running = true;
+            systemState.refreshAll();
         }
     }
 
@@ -1318,11 +1309,9 @@ ShellRoot {
         closeWorkspacePreview();
         if (tab !== undefined && tab >= 0 && tab <= 4)
             dashboardTab = tab;
-        if (!launcherStateProbe.running)
-            launcherStateProbe.running = true;
-        systemState.refreshAll();
         dashboardScreen = scr || resolveFocusedScreen();
         dashboardOpen = true;
+        dashboardRefreshTimer.restart();
         if (appearanceOpen)
             closeAppearance();
         if (clipboardOpen)
@@ -2060,6 +2049,27 @@ ShellRoot {
         }
     }
 
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "launcher_toggle"
+        description: "Alternar menú maestro (Apps)"
+        onPressed: root.toggleDashboard(null, 0)
+    }
+
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "launcher_dev"
+        description: "Alternar menú maestro (Dev & IA)"
+        onPressed: root.toggleDashboard(null, 1)
+    }
+
+    GlobalShortcut {
+        appid: "quickshell"
+        name: "dashboard_toggle"
+        description: "Alternar menú maestro (Dashboard)"
+        onPressed: root.toggleDashboard(null, 3)
+    }
+
     IpcHandler {
         target: "launcher"
 
@@ -2652,37 +2662,35 @@ ShellRoot {
         }
     }
 
-    LazyLoader {
-        active: root.dashboardMounted
-
-        DashboardPopup {
-            screen: root.dashboardScreen || root.resolveFocusedScreen()
-            panelOpen: root.dashboardOpen
-            activeTab: root.dashboardTab
-            sysState: systemState
-            currentDate: sysClock.date
-            dndEnabled: root.dndEnabled
-            idleInhibited: root.idleInhibited
-            notifCount: root.notifEntries.length
-            activeTheme: root.activeThemeName
-            barHeight: root.effectiveBarHeight(root.dashboardScreen || root.resolveFocusedScreen())
-            notchMode: root.isScreenNotchBar(root.dashboardScreen || root.resolveFocusedScreen())
-            barHitTester: root.hitTestBar
-            onCloseRequested: root.closeDashboard()
-            onTabSelected: tabIdx => { root.dashboardTab = tabIdx; }
-            onToggleDndRequested: root.toggleDnd()
-            onToggleIdleInhibitRequested: root.idleInhibited = !root.idleInhibited
-            onNotifCenterRequested: root.toggleNotifCenter()
-            onNetworkRequested: root.openNetwork(root.dashboardScreen)
-            onVmsRequested: root.openVms(root.dashboardScreen)
-            onPowerRequested: root.openPower(root.dashboardScreen)
-            onAppActivated: entry => root.launchAppEntry(entry)
-            onActionActivated: act => root.launchAction(act)
-            onOverviewRequested: root.openOverview()
-            onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
-            onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
-            onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
-        }
+    // Menú Maestro siempre montado: evita reconstruir ~4.6k líneas de QML y
+    // remapear la capa Wayland en cada apertura (principal causa del retardo).
+    DashboardPopup {
+        screen: root.dashboardScreen || root.resolveFocusedScreen()
+        panelOpen: root.dashboardOpen
+        activeTab: root.dashboardTab
+        sysState: systemState
+        currentDate: sysClock.date
+        dndEnabled: root.dndEnabled
+        idleInhibited: root.idleInhibited
+        notifCount: root.notifEntries.length
+        activeTheme: root.activeThemeName
+        barHeight: root.effectiveBarHeight(root.dashboardScreen || root.resolveFocusedScreen())
+        notchMode: root.isScreenNotchBar(root.dashboardScreen || root.resolveFocusedScreen())
+        barHitTester: root.hitTestBar
+        onCloseRequested: root.closeDashboard()
+        onTabSelected: tabIdx => { root.dashboardTab = tabIdx; }
+        onToggleDndRequested: root.toggleDnd()
+        onToggleIdleInhibitRequested: root.idleInhibited = !root.idleInhibited
+        onNotifCenterRequested: root.toggleNotifCenter()
+        onNetworkRequested: root.openNetwork(root.dashboardScreen)
+        onVmsRequested: root.openVms(root.dashboardScreen)
+        onPowerRequested: root.openPower(root.dashboardScreen)
+        onAppActivated: entry => root.launchAppEntry(entry)
+        onActionActivated: act => root.launchAction(act)
+        onOverviewRequested: root.openOverview()
+        onBarMenuHovered: (scr, target) => root.handleMenuHover(scr, target)
+        onBarMenuClicked: (scr, target, btn) => root.handleBarBridgeClick(scr, target, btn)
+        onBarWorkspaceClicked: wsId => root.handleBarBridgeWorkspace(wsId)
     }
 
     LazyLoader {

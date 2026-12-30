@@ -45,7 +45,10 @@ Item {
         }
     }
 
-    Component.onCompleted: manualsListProc.running = true
+    Component.onCompleted: {
+        manualsListProc.running = true;
+        resetSelection();
+    }
 
     Connections {
         target: DesktopEntries
