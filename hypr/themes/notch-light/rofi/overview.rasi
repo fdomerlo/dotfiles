@@ -1,0 +1,141 @@
+/* ==============================================================================
+ * Rofi 2.0 - Matriz de workspaces Notch Light (Cyber-Teal Material 3)
+ * ============================================================================== */
+
+* {
+    bg:            #e9edf1f2;
+    msg-bg:        #ffffffff;
+    card-bg:       #f8fafcee;
+    hairline:      #cbd5e1ff;
+    window-rim:    #006c7f4d;
+    fg:            #171f26ff;
+    fg-muted:      #60707eff;
+    primary:       #006c7fff;
+    on-primary:    #ffffffff;
+    sel-bg:        #c9ecf3ff;
+    active-bg:     #d7f3eaff;
+    active-border: #0f7b5bff;
+    active-fg:     #094935ff;
+    empty-bg:      #dfe5ebcc;
+    empty-fg:      #60707eff;
+
+    font: "Inter 14px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 960px;
+    height: 450px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 20px;
+}
+
+mainbox {
+    padding: 18px 20px;
+    spacing: 12px;
+    children: [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    expand: false;
+    padding: 10px 14px;
+    spacing: 10px;
+    background-color: @msg-bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 14px;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    font: "Inter Bold 14px";
+    text-color: @primary;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Filtrar aplicación, título o workspace...";
+    placeholder-color: @empty-fg;
+    text-color: @fg;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 8px 14px;
+    background-color: @msg-bg;
+    border: 1px solid;
+    border-color: @hairline;
+    border-radius: 12px;
+}
+
+textbox {
+    text-color: @primary;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    padding: 14px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 1px solid;
+    border-color: @hairline;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @active-bg;
+    border: 1px solid;
+    border-color: @active-border;
+    text-color: @active-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @empty-bg;
+    text-color: @empty-fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @primary;
+    text-color: @on-primary;
+}
+
+element-text {
+    font: "JetBrains Mono 68";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

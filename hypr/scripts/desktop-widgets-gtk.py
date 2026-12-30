@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Tarjetas flotantes de telemetría FUI (GTK4 + Cairo + gtk4-layer-shell) y motor
-de alertas por histéresis para el stack Waybar + Rofi + Fuzzel + SwayNC (init-dark).
+Tarjetas flotantes opcionales de telemetría FUI (GTK4 + Cairo + gtk4-layer-shell)
+y motor de alertas por histéresis para el stack Waybar + Rofi + Fuzzel + SwayNC.
 
 Aislado por completo del entorno de escritorio:
   - Consume hypr/scripts/telemetry-collector.py vía stdout NDJSON
@@ -1267,7 +1267,7 @@ def sanitize_bento_cards(
 
 def load_widgets_config() -> dict[str, Any]:
     cfg: dict[str, Any] = {
-        "showDesktopWidgets": True,
+        "showDesktopWidgets": False,
         "desktopWidgetsMonitor": "secondary",
         "desktopWidgetsPosition": "right",
         "desktopWidgetsLayout": "bento",
@@ -3644,7 +3644,7 @@ class DesktopWidgetsApp(Gtk.Application):
 
     def _rebuild_windows(self) -> None:
         self._clear_windows()
-        if not bool(self.cfg.get("showDesktopWidgets", True)) and not self.preview:
+        if not bool(self.cfg.get("showDesktopWidgets", False)) and not self.preview:
             return
 
         layout_mode = str(self.cfg.get("desktopWidgetsLayout") or "bento").strip().lower()
@@ -4773,7 +4773,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
             gap = int(self.cfg.get("bentoGap") or 8)
             full_w = bool(self.cfg.get("bentoFullWidth", True))
 
-            self.sw_show_all.set_active(bool(self.cfg.get("showDesktopWidgets", True)))
+            self.sw_show_all.set_active(bool(self.cfg.get("showDesktopWidgets", False)))
             self.sw_full_width.set_active(full_w)
             pos = str(self.cfg.get("desktopWidgetsPosition") or "right").lower()
             self.pos_combo.set_selected(1 if pos == "left" else 0)
@@ -4961,7 +4961,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
     def _persist_and_signal(self) -> str:
         saved = save_widgets_config(
             {
-                "showDesktopWidgets": bool(self.cfg.get("showDesktopWidgets", True)),
+                "showDesktopWidgets": bool(self.cfg.get("showDesktopWidgets", False)),
                 "desktopWidgetsMonitor": str(self.cfg.get("desktopWidgetsMonitor") or "secondary"),
                 "desktopWidgetsPosition": str(self.cfg.get("desktopWidgetsPosition") or "right"),
                 "desktopWidgetsLayout": "bento",
@@ -4976,7 +4976,7 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
             }
         )
         self.cfg = saved
-        _ok, msg = signal_running_daemon_or_start(start_if_missing=bool(saved.get("showDesktopWidgets", True)))
+        _ok, msg = signal_running_daemon_or_start(start_if_missing=bool(saved.get("showDesktopWidgets", False)))
         return msg
 
     def _on_apply_live(self, _btn: Gtk.Button) -> None:

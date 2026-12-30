@@ -13,14 +13,24 @@ SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-# Resolver polaridad activa para alinear los colores Pango con Init-HUD (dark/light).
+# Resolver tema activo: en `hud` se aplican colores Pango tácticos; en `notch-*` y
+# `retro-*` se hereda el color desde CSS de Waybar para preservar el contraste en
+# hover e inversión binaria.
+THEME_FAMILY="hud"
 POLARITY="dark"
 if [ -r "$SCRIPT_DIR/lib-desktop.sh" ]; then
     # shellcheck source=hypr/scripts/lib-desktop.sh
     source "$SCRIPT_DIR/lib-desktop.sh"
     POLARITY="$(desktop_theme_polarity 2>/dev/null || echo "dark")"
+    THEME_FAMILY="$(desktop_theme_family 2>/dev/null || echo "hud")"
 elif [ -L "$CONFIG_HOME/hypr/themes/active" ]; then
-    case "$(readlink -f "$CONFIG_HOME/hypr/themes/active" 2>/dev/null || true)" in
+    _tname="$(basename "$(readlink -f "$CONFIG_HOME/hypr/themes/active" 2>/dev/null || true)")"
+    case "$_tname" in
+        retro-*) THEME_FAMILY="retro" ;;
+        notch-*) THEME_FAMILY="notch" ;;
+        hud*)    THEME_FAMILY="hud" ;;
+    esac
+    case "$_tname" in
         *light*) POLARITY="light" ;;
     esac
 fi
@@ -37,7 +47,10 @@ fi
 
 emit_fallback() {
     local msg="${1:-t3 no disponible}"
-    local text="<span foreground='${C_SUBTLE}'>T3::N/D</span>"
+    local text="T3::N/D"
+    if [ "$THEME_FAMILY" = "hud" ]; then
+        text="<span foreground='${C_SUBTLE}'>T3::N/D</span>"
+    fi
     if command -v jq >/dev/null 2>&1; then
         jq -nc --arg text "$text" --arg tip "$msg" \
             '{text: $text, tooltip: $tip, class: "idle"}'
@@ -119,21 +132,39 @@ escape_pango() {
 
 code_pango="$(escape_pango "$task_code")"
 
-case "$wb_class" in
-    overdue)
-        wb_text="<span foreground='${C_CRIT}' weight='700'>󰀨 T3::${code_pango} · ${elapsed_fmt}</span>"
-        ;;
-    running)
-        wb_text="<span foreground='${C_OK}'>▶</span> <span weight='700'>${code_pango}</span> <span foreground='${C_SUBTLE}'>·</span> <span weight='600'>${elapsed_fmt}</span>"
-        ;;
-    idle)
-        if [ "${pending_count:-0}" -gt 0 ]; then
-            wb_text="<span foreground='${C_SUBTLE}'>T3::</span><span weight='600'>${pending_count}</span>"
-        else
-            wb_text="<span foreground='${C_SUBTLE}'>T3::IDLE</span>"
-        fi
-        ;;
-esac
+if [ "$THEME_FAMILY" = "hud" ]; then
+    case "$wb_class" in
+        overdue)
+            wb_text="<span foreground='${C_CRIT}' weight='700'>󰀨 T3::${code_pango} · ${elapsed_fmt}</span>"
+            ;;
+        running)
+            wb_text="<span foreground='${C_OK}'>▶</span> <span weight='700'>${code_pango}</span> <span foreground='${C_SUBTLE}'>·</span> <span weight='600'>${elapsed_fmt}</span>"
+            ;;
+        idle)
+            if [ "${pending_count:-0}" -gt 0 ]; then
+                wb_text="<span foreground='${C_SUBTLE}'>T3::</span><span weight='600'>${pending_count}</span>"
+            else
+                wb_text="<span foreground='${C_SUBTLE}'>T3::IDLE</span>"
+            fi
+            ;;
+    esac
+else
+    case "$wb_class" in
+        overdue)
+            wb_text="󰀨 ${code_pango} · ${elapsed_fmt}"
+            ;;
+        running)
+            wb_text="▶ ${code_pango} · ${elapsed_fmt}"
+            ;;
+        idle)
+            if [ "${pending_count:-0}" -gt 0 ]; then
+                wb_text="T3 ${pending_count}"
+            else
+                wb_text="T3"
+            fi
+            ;;
+    esac
+fi
 
 tooltip_raw="$(jq -nr \
     --argjson st "$STATUS_JSON" \

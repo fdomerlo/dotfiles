@@ -63,6 +63,16 @@
           "label": "󰾅  Perfil energía",
           "type": "normal",
           "command": "bash -c '\"$HOME/.config/hypr/scripts/power-profile.sh\" cycle'"
+        },
+        {
+          "label": "󰖔  Luz nocturna",
+          "type": "normal",
+          "command": "bash -c '\"$HOME/.config/hypr/scripts/nightlight-toggle.sh\"'"
+        },
+        {
+          "label": "󰕮  Widgets",
+          "type": "normal",
+          "command": "bash -c '\"$HOME/.config/hypr/scripts/widgets-toggle.sh\" toggle'"
         }
       ]
     },

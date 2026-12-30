@@ -1,0 +1,255 @@
+/* ==============================================================================
+   SwayNC - Retro Sage LCD (retro-light)
+   ============================================================================== */
+
+@define-color cc-bg #b4bfa2;
+@define-color noti-bg #c2ccb2;
+@define-color noti-bg-darker #aab598;
+@define-color noti-bg-hover #cbd4bc;
+@define-color ink #23291e;
+@define-color ink-deep #1b2017;
+@define-color ink-muted #303829;
+@define-color ink-subtle #414b37;
+@define-color inv-fg #c8d2b8;
+@define-color danger #7b3328;
+@define-color danger-fg #e2e8d5;
+
+* {
+  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+  font-size: 12px;
+  border-radius: 0px;
+}
+
+.notification-row { outline: none; }
+.notification-row:focus,
+.notification-row:hover { background: transparent; }
+
+.notification-row .notification-background { padding: 5px 10px; }
+
+.notification-row .notification-background .close-button {
+  background: transparent;
+  color: @ink-deep;
+  border-radius: 0px;
+  margin-top: 8px;
+  margin-right: 8px;
+  box-shadow: none;
+  border: 1px solid @ink;
+  min-width: 22px;
+  min-height: 22px;
+}
+
+.notification-row .notification-background .close-button:hover {
+  background: @ink;
+  color: @inv-fg;
+}
+
+.notification-row .notification-background .notification {
+  border-radius: 0px;
+  border: 1px solid @ink;
+  padding: 0;
+  background: @noti-bg;
+  box-shadow: 3px 3px 0px @ink;
+}
+
+.notification-row .notification-background .notification:hover {
+  background: @noti-bg-hover;
+}
+
+.notification-row .notification-background .notification.critical {
+  background: @danger;
+  border: 1px solid @ink-deep;
+  color: @danger-fg;
+}
+
+.notification-row .notification-background .notification.critical .summary,
+.notification-row .notification-background .notification.critical .body,
+.notification-row .notification-background .notification.critical .time {
+  color: @danger-fg;
+}
+
+.notification-row .notification-background .notification .notification-action,
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 6px;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  color: @ink-deep;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content {
+  background: transparent;
+  padding: 6px 8px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: @ink-deep;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .time {
+  font-size: 11px;
+  color: @ink-subtle;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .body {
+  font-size: 12px;
+  color: @ink-muted;
+}
+
+.control-center {
+  background-color: @cc-bg;
+  color: @ink-deep;
+  border: 2px solid @ink;
+  border-radius: 0px;
+  padding: 10px;
+  box-shadow: 4px 4px 0px @ink;
+}
+
+.control-center .control-center-list,
+.blank-window,
+.floating-notifications {
+  background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+  color: @ink-subtle;
+}
+
+.widget-title {
+  color: @inv-fg;
+  background: @ink;
+  margin: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.widget-title > button {
+  padding: 4px 10px;
+  color: @ink-deep;
+  background: @noti-bg;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  box-shadow: none;
+}
+
+.widget-title > button:hover {
+  background: @noti-bg-darker;
+}
+
+.widget-dnd {
+  color: @ink-deep;
+  margin: 8px;
+}
+
+.widget-dnd > switch {
+  background: @noti-bg-darker;
+  border: 1px solid @ink;
+  border-radius: 0px;
+}
+
+.widget-dnd > switch:checked {
+  background: @ink;
+}
+
+.widget-dnd > switch slider {
+  background: @noti-bg;
+  border: 1px solid @ink;
+  border-radius: 0px;
+}
+
+.widget-mpris .widget-mpris-player {
+  padding: 10px 12px;
+  margin: 8px;
+  background-color: @noti-bg;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  box-shadow: 2px 2px 0px @ink;
+}
+
+.widget-mpris .widget-mpris-player .widget-mpris-title {
+  font-weight: 700;
+  color: @ink-deep;
+}
+
+.widget-mpris .widget-mpris-player .widget-mpris-subtitle {
+  color: @ink-muted;
+}
+
+.widget-buttons-grid {
+  padding: 6px;
+  margin: 8px;
+  background-color: @noti-bg;
+  border: 1px solid @ink;
+  border-radius: 0px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  color: @ink-deep;
+  background: @noti-bg-darker;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  padding: 8px 10px;
+  margin: 3px;
+  box-shadow: none;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: @noti-bg-hover;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.active,
+.widget-buttons-grid > flowbox > flowboxchild > button:checked {
+  background: @ink;
+  color: @inv-fg;
+  font-weight: 700;
+}
+
+.widget-volume,
+.widget-backlight {
+  background-color: @noti-bg;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  padding: 8px 10px;
+  margin: 8px;
+}
+
+.per-app-volume {
+  background-color: @noti-bg-darker;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  padding: 4px 8px 8px 8px;
+  margin: 0 8px 8px 8px;
+}
+
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  background: @noti-bg-darker;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  min-height: 8px;
+}
+
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  background: @ink;
+  border-radius: 0px;
+}
+
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  background: @ink;
+  border-radius: 0px;
+}
+
+.widget-inhibitors { margin: 8px; }
+.widget-inhibitors > button {
+  padding: 5px 10px;
+  color: @inv-fg;
+  background: @ink;
+  border: 1px solid @ink;
+  border-radius: 0px;
+  box-shadow: none;
+}

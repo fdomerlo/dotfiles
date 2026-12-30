@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Configuración estructural común de Hyprland 0.57+ (Lua).
--- Compartida por todos los temas independientemente del stack UI (Waybar/Rofi o Quickshell).
+-- Compartida por todos los temas del stack Waybar + Rofi + Fuzzel + SwayNC.
 -- Los overrides visuales por tema (gaps, bordes, rounding, blur, sombras, curvas)
 -- se cargan al final desde `conf/theme.lua` (-> themes/active/theme.lua).
 -- ==============================================================================
@@ -12,6 +12,42 @@ if not config_home or config_home == "" then
 end
 local conf_dir = config_home .. "/hypr/conf"
 local scripts = config_home .. "/hypr/scripts"
+
+-- Lee la distribución de teclado del sistema desde /etc/default/keyboard (fallback: "latam").
+local function read_system_keyboard()
+    local kb = {
+        layout  = "latam",
+        variant = "",
+        model   = "pc105",
+        options = "",
+    }
+    local f = io.open("/etc/default/keyboard", "r")
+    if not f then
+        return kb
+    end
+    for line in f:lines() do
+        local key, val = line:match('^%s*([A-Z0-9_]+)%s*=%s*"([^"]*)"')
+        if not key then
+            key, val = line:match("^%s*([A-Z0-9_]+)%s*=%s*'([^']*)'")
+        end
+        if not key then
+            key, val = line:match("^%s*([A-Z0-9_]+)%s*=%s*([^#%s]*)")
+        end
+        if key == "XKBLAYOUT" and val ~= "" then
+            kb.layout = val
+        elseif key == "XKBVARIANT" then
+            kb.variant = val
+        elseif key == "XKBMODEL" and val ~= "" then
+            kb.model = val
+        elseif key == "XKBOPTIONS" then
+            kb.options = val
+        end
+    end
+    f:close()
+    return kb
+end
+
+local sys_kb = read_system_keyboard()
 
 hl.config({
     general = {
@@ -67,10 +103,10 @@ hl.config({
     },
 
     input = {
-        kb_layout  = "latam",
-        kb_variant = "",
-        kb_model   = "pc105",
-        kb_options = "",
+        kb_layout  = sys_kb.layout,
+        kb_variant = sys_kb.variant,
+        kb_model   = sys_kb.model,
+        kb_options = sys_kb.options,
         -- NumLock encendido al iniciar la sesión (workspaces con el teclado numérico).
         numlock_by_default = true,
         -- Foco "loose": el puntero hace hover y scroll en la ventana bajo el cursor,
@@ -122,8 +158,7 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,   bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = "m3_decel", style = "slidevert" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 3.8, bezier = "m3_decel", style = "fade" })
 
--- Reglas de capas Wayland (namespaces disjuntos para ambos stacks UI)
--- Stack Waybar + Rofi + Fuzzel + SwayNC + SwayOSD
+-- Reglas de capas Wayland (stack Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD)
 hl.layer_rule({
     name         = "waybar-surface",
     match        = { namespace = "^(waybar)$" },
@@ -186,41 +221,6 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.25,
     no_anim      = true,
-})
-
--- Stack Quickshell
-hl.layer_rule({
-    name      = "quickshell-bar",
-    match     = { namespace = "^(quickshell-bar)$" },
-    animation = "slide top",
-})
-
-hl.layer_rule({
-    name    = "quickshell-popouts-no-anim",
-    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name    = "quickshell-notif-no-anim",
-    match   = { namespace = "^(quickshell-notifications|quickshell-workspace-preview)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-osd",
-    match        = { namespace = "^(quickshell-osd)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    no_anim      = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-overview",
-    match        = { namespace = "^(quickshell-overview)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "fade",
 })
 
 -- Gestos Touchpad estilo GNOME (Hyprland 0.57+)

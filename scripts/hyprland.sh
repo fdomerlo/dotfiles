@@ -2,7 +2,7 @@
 # scripts/hyprland.sh - Escritorio principal Hyprland para Debian Testing (GNOME como fallback).
 #
 # Instala el stack Hyprland desde Debian Testing main (Hyprland 0.57+ Lua +
-# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD + Quickshell)
+# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD)
 # y despliega la configuración del repo en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
@@ -132,12 +132,12 @@ link_file() {
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    if [ -d "$THEMES_DIR/init-dark" ]; then
-        ln -sfn init-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró init-dark por defecto."
-    elif [ -d "$THEMES_DIR/qs-dark" ]; then
-        ln -sfn qs-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró qs-dark por defecto."
+    if [ -d "$THEMES_DIR/hud" ]; then
+        ln -sfn hud "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró hud por defecto."
+    elif [ -d "$THEMES_DIR/notch-dark" ]; then
+        ln -sfn notch-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró notch-dark por defecto."
     fi
 fi
 
@@ -189,11 +189,14 @@ HYPRLOCK_DEST="$CONFIG_HOME/hypr/hyprlock.conf"
 HYPRLOCK_CUR="$(readlink -f -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
 if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.conf ]] && [ -e "$HYPRLOCK_CUR" ]; then
     ok "$HYPRLOCK_DEST (preset $(basename "$HYPRLOCK_CUR" .conf) preservado)"
+    if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+        bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-colors
+    fi
+elif [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-theme
+    ok "$HYPRLOCK_DEST (sincronizado al tema activo)"
 else
     link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
-fi
-if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
-    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-colors
 fi
 for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
@@ -231,17 +234,6 @@ done
 for f in "$HYPR_SRC"/swayosd/*; do
     link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
-    [ -e "$f" ] || continue
-    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
-done
-
-QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
-if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
-    mkdir -p "$(dirname "$QS_LOCAL")"
-    printf '{}\n' >"$QS_LOCAL"
-    ok "$QS_LOCAL (override local vacío)"
-fi
 
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
@@ -352,8 +344,8 @@ Atajos y gestos principales:
   Super+A              ventanas y workspaces     Super+Y       yazi (Super+Shift+F nautilus)
   Super+Return         terminal (kitty)          Super+L       bloquear (hyprlock)
   Super+Shift+Return   terminal con tmux         Super+Q       cerrar ventana
-  Alt+Tab              cambiar de ventana        Super+N       notificaciones (QS / SwayNC)
-  Super+Shift+T        apariencia / temas (qs-*) Super+F1      cheatsheet de atajos
+  Alt+Tab              cambiar de ventana        Super+N       notificaciones (SwayNC)
+  Super+Shift+T        apariencia / temas        Super+F1      cheatsheet de atajos
   Super+V              historial portapapeles    Print         captura + swappy
   3 dedos horizontal   cambiar workspace         3 dedos arriba/abajo lanzador / ventanas
 

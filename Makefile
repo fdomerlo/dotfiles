@@ -9,7 +9,7 @@ export CHSH=no
 export KEEP_ZSHRC=yes
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop hyprland yazi-portal verify clean clean-deep gitconfig github-auth
+.PHONY: help install base-install full-install update refresh host memory power power-auto timeshift podman shell devtools tooling devai virt desktop gnome-fallback hyprland yazi-portal verify clean clean-deep gitconfig github-auth
 
 # Target por defecto: mostrar ayuda
 help:
@@ -26,7 +26,8 @@ help:
 	@echo "  make tooling         - Instala navegadores, editores y suite sysadmin/productividad (Firefox default, Chrome para PWAs, LibreOffice, VS Code, Zed, Neovim, Remmina, Tshark, DBeaver, Bruno, Obsidian)"
 	@echo "  make devai           - Instala OpenCode CLI, Antigravity CLI, Core/IDE y skills globales"
 	@echo "  make virt            - (Opcional) Instala Quickemu + QEMU/KVM para VMs sin daemon"
-	@echo "  make desktop         - Mantiene GNOME Shell estándar (sin extensiones/extras) y directorios de trabajo"
+	@echo "  make desktop         - Mantiene GNOME Shell estándar (si está instalado) y directorios de trabajo"
+	@echo "  make gnome-fallback  - Instala/rehabilita gnome-core + gdm3 como sesión de recuperación (incluido en install/base-install/full-install)"
 	@echo "  make timeshift       - (Opcional) Instala y configura Timeshift sin crear snapshots automáticos iniciales"
 	@echo "  make hyprland        - Instala y configura el escritorio Hyprland (mantiene GNOME como fallback)"
 	@echo "  make yazi-portal     - (Opcional) Compila e instala xdg-desktop-portal-termfilechooser (selector Abrir/Guardar con Yazi)"
@@ -41,17 +42,17 @@ help:
 	@echo "  make clean-deep      - Limpieza profunda post-upgrade (alias de: devctl clean --deep)"
 
 # Instalación completa con Hyprland como escritorio principal y GNOME estándar como fallback
-install: host power-auto podman shell devtools tooling devai desktop hyprland clean
+install: host power-auto podman shell devtools tooling devai gnome-fallback desktop hyprland clean
 	@echo -e "\n✅ Instalación finalizada (Hyprland + GNOME fallback). Reinicia la sesión o elige Hyprland en GDM."
 	@echo -e "💡 Tip: Para habilitar respaldos del sistema, ejecuta: make timeshift (o usa 'make full-install')."
 
 # Estación base sin Hyprland (solo GNOME estándar + CLI/Tooling/Podman)
-base-install: host power-auto podman shell devtools tooling devai desktop clean
+base-install: host power-auto podman shell devtools tooling devai gnome-fallback desktop clean
 	@echo -e "\n✅ Instalación base finalizada. Reinicia la sesión gráfica o terminal para aplicar todos los cambios."
 	@echo -e "💡 Tip: Para sumar Hyprland luego: make hyprland | Para respaldos: make timeshift"
 
 # Instalación completa con Hyprland + Timeshift
-full-install: host memory power-auto podman shell devtools tooling devai virt desktop timeshift hyprland clean-deep
+full-install: host memory power-auto podman shell devtools tooling devai virt timeshift gnome-fallback desktop hyprland clean-deep
 	@echo -e "\n✅ Instalación completa finalizada (Hyprland + Timeshift + GNOME fallback). Elige Hyprland en GDM."
 
 # Actualización idempotente (wrapper compatible de devctl update)
@@ -131,7 +132,7 @@ shell:
 	ln -sf $(ROOT_DIR)/shell/mc/ini $(HOME)/.config/mc/ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/nord.ini
 	ln -sf $(ROOT_DIR)/shell/mc/skins/cyber-teal-light.ini $(HOME)/.local/share/mc/skins/cyber-teal-light.ini
-	ln -sf $(ROOT_DIR)/shell/mc/skins/init-dark.ini $(HOME)/.local/share/mc/skins/init-dark.ini
+	ln -sf $(ROOT_DIR)/shell/mc/skins/hud.ini $(HOME)/.local/share/mc/skins/hud.ini
 	@ln -sf $(ROOT_DIR)/shell/mc/skins/nord.ini $(HOME)/.local/share/mc/skins/active.ini
 	@if [ -L $(ROOT_DIR)/hypr/themes/active ] && [ -x $(ROOT_DIR)/hypr/scripts/theme-switch.sh ]; then \
 		bash $(ROOT_DIR)/hypr/scripts/theme-switch.sh sync-apps >/dev/null 2>&1 || true; \
@@ -200,7 +201,12 @@ desktop:
 	@echo "==> Manteniendo escritorio GNOME estándar y directorios de trabajo..."
 	bash scripts/desktop.sh
 
-# 7b. Escritorio principal Hyprland (mantiene GNOME estándar como fallback; Debian Testing)
+# 7a. Fallback gráfico completo (gnome-core + gdm3, deshabilita greetd si existiera)
+gnome-fallback:
+	@echo "==> Asegurando GNOME fallback (gnome-core + gdm3)..."
+	bash scripts/gnome-fallback.sh
+
+# 7b. Escritorio principal Hyprland (conserva/habilita gdm3 + GNOME fallback)
 hyprland:
 	@echo "==> Configurando escritorio Hyprland..."
 	bash scripts/hyprland.sh

@@ -11,6 +11,9 @@ cron
 # Calidad de scripts (opcional, usado por devctl doctor / verify.sh)
 shellcheck
 
+# Widgets flotantes opcionales de escritorio (hypr/scripts/desktop-widgets-gtk.py)
+gir1.2-gtk4layershell-1.0
+
 # Fallback Neovim APT / Runtime FUSE2 dinámico / Audio base
 neovim
 libfuse2t64
@@ -23,6 +26,11 @@ firefox-l10n-es-ar
 code
 google-chrome-stable
 antigravity-app
+
+# Suite creativa bajo demanda (también disponible vía Flathub)
+blender
+gimp
+inkscape
 
 # Virtualización opcional sin daemon (scripts/virt.sh -> make virt)
 quickemu

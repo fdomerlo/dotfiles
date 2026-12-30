@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Utilidades compartidas para resolver el tema activo, sus metadatos (theme.env)
-# y el stack de interfaz activo (waybar | quickshell).
+# Utilidades compartidas para resolver el tema activo y sus metadatos (theme.env).
 # Pensado para ser cargado con `source` desde hypr/scripts/*.sh.
 # ==============================================================================
 
@@ -19,10 +18,10 @@ desktop_active_theme() {
             return 0
         fi
     fi
-    if [ -d "$_LIB_THEMES_DIR/init-dark" ]; then
-        printf 'init-dark\n'
-    elif [ -d "$_LIB_THEMES_DIR/qs-dark" ]; then
-        printf 'qs-dark\n'
+    if [ -d "$_LIB_THEMES_DIR/hud" ]; then
+        printf 'hud\n'
+    elif [ -d "$_LIB_THEMES_DIR/notch-dark" ]; then
+        printf 'notch-dark\n'
     else
         find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -printf '%f\n' 2>/dev/null | sort | head -n1
     fi
@@ -61,25 +60,11 @@ desktop_theme_prop() {
 }
 
 desktop_theme_stack() {
-    local theme="${1:-$(desktop_active_theme)}"
-    local stack
-    stack="$(desktop_theme_prop "UI_STACK" "$theme" "waybar")"
-    case "$stack" in
-        quickshell)
-            if command -v qs >/dev/null 2>&1; then
-                printf 'quickshell\n'
-            else
-                printf 'waybar\n'
-            fi
-            ;;
-        *)
-            printf 'waybar\n'
-            ;;
-    esac
+    printf 'waybar\n'
 }
 
 desktop_active_stack() {
-    desktop_theme_stack "$(desktop_active_theme)"
+    printf 'waybar\n'
 }
 
 desktop_theme_polarity() {
@@ -104,8 +89,7 @@ desktop_theme_family() {
         printf '%s\n' "$fam"
         return 0
     fi
-    fam="${theme#qs-}"
-    fam="${fam%-dark}"
+    fam="${theme%-dark}"
     fam="${fam%-light}"
     printf '%s\n' "$fam"
 }

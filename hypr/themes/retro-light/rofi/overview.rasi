@@ -1,0 +1,135 @@
+/* ==============================================================================
+ * Rofi 2.0 - Matriz de workspaces Retro Sage LCD (retro-light)
+ * ============================================================================== */
+
+* {
+    bg:          #b4bfa2f5;
+    bg-hi:       #c2ccb2ff;
+    bg-lo:       #aab598ff;
+    ink:         #23291eff;
+    ink-deep:    #1b2017ff;
+    ink-muted:   #303829ff;
+    ink-subtle:  #414b37ff;
+    inv-fg:      #c8d2b8ff;
+
+    font: "JetBrains Mono 13px";
+    background-color: transparent;
+    text-color: @ink-deep;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 960px;
+    height: 450px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @ink;
+    border-radius: 0px;
+}
+
+mainbox {
+    padding: 0px;
+    spacing: 0px;
+    children: [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    expand: false;
+    padding: 10px 14px;
+    spacing: 10px;
+    background-color: @ink;
+    border: 0px 0px 2px 0px;
+    border-color: @ink;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    font: "JetBrains Mono Bold 13px";
+    text-color: @inv-fg;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "FILTRAR APLICACIÓN, TÍTULO O WORKSPACE...";
+    placeholder-color: #9ba68aff;
+    text-color: @inv-fg;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 8px 14px;
+    background-color: @bg-lo;
+    border: 0px 0px 1px 0px;
+    border-color: @ink;
+}
+
+textbox {
+    text-color: @ink-deep;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    padding: 14px;
+    spacing: 10px;
+}
+
+element {
+    padding: 14px 12px;
+    border: 1px solid;
+    border-color: @ink;
+    border-radius: 0px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-hi;
+    text-color: @ink-deep;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-lo;
+    border: 2px solid;
+    border-color: @ink;
+    text-color: @ink-deep;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg;
+    border-color: #23291e66;
+    text-color: @ink-subtle;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @ink;
+    border-color: @ink;
+    text-color: @inv-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 68";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

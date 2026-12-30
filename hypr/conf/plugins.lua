@@ -82,25 +82,23 @@ local function active_theme_family()
         end
     end
     if not f then
-        return "init", "dark", "waybar"
+        return "hud", "dark"
     end
-    local fam, pol, ui_stack = "init", "dark", "waybar"
+    local fam, pol = "hud", "dark"
     for line in f:lines() do
         local k, v = line:match("^([A-Z0-9_]+)=(.+)$")
         if k == "FAMILY" then
             fam = v:gsub('^"(.*)"$', "%1")
         elseif k == "POLARITY" then
             pol = v:gsub('^"(.*)"$', "%1")
-        elseif k == "UI_STACK" then
-            ui_stack = v:gsub('^"(.*)"$', "%1")
         end
     end
     f:close()
-    return fam, pol, ui_stack
+    return fam, pol
 end
 
-local _, theme_pol, theme_stack = active_theme_family()
-local use_hyprbars = (theme_stack ~= "quickshell")
+local theme_fam, theme_pol = active_theme_family()
+local use_hyprbars = (theme_fam == "hud" or theme_fam == "init")
 
 local hyprbars_paths = {
     "/usr/lib/x86_64-linux-gnu/hyprland/plugins/libhyprbars.so",
@@ -121,7 +119,7 @@ end
 if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
     local is_light = (theme_pol == "light")
 
-    -- Chasis cristal Init-HUD: superficie de panel (no la base del abismo) para
+    -- Chasis cristal HUD: superficie de panel (no la base del abismo) para
     -- que la barra se lea como cabecera incluso sobre apps oscuras.
     local bar_bg = "rgba(13, 30, 42, 0.88)"
     local bar_fg = "rgb(ff9e2c)"
@@ -135,8 +133,8 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
         inactive_btn = "rgba(0, 0, 0, 0)"
     end
 
-    -- Geometría HUD (30 px, mono 12 semibold) para los temas Waybar / Init-HUD.
-    -- En temas Quickshell (qs-*) hyprbars no se carga.
+    -- Geometría HUD (30 px, mono 12 semibold) exclusiva del tema hud.
+    -- En temas notch-* y retro-* hyprbars no se carga.
     local bar_height = 30
     local bar_text_size = 12
     local bar_text_weight = "semibold"

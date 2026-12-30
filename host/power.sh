@@ -131,7 +131,45 @@ elif [ -f "$LOGIND_CONF" ]; then
     echo "  ✔ Eliminado $LOGIND_CONF (equipo sin batería)."
 fi
 
-# 4. Swapfile colchón de respaldo en disco (clamp(RAM/4, 2..4) GiB, pri=10 detrás de zRAM pri=100).
+# 4. Swap en disco: reutilizar partición swap preexistente (pri=10) si existe;
+#    si no, gestionar /swapfile colchón (clamp(RAM/4, 2..4) GiB, pri=10 detrás de zRAM pri=100).
+find_existing_swap_partition() {
+    local dev=""
+    if [ -r /proc/swaps ]; then
+        dev=$(awk 'NR>1 && $1 !~ /^\/dev\/zram/ && $1 != "/swapfile" && $2 == "partition" {print $1; exit}' /proc/swaps)
+        if [ -n "$dev" ]; then
+            printf '%s\n' "$dev"
+            return 0
+        fi
+    fi
+    if [ -r /etc/fstab ]; then
+        dev=$(awk '$1 !~ /^#/ && $1 != "/swapfile" && $1 !~ /^\/dev\/zram/ && $3 == "swap" {print $1; exit}' /etc/fstab)
+        if [ -n "$dev" ]; then
+            printf '%s\n' "$dev"
+            return 0
+        fi
+    fi
+    return 1
+}
+
+ensure_fstab_swap_pri10() {
+    local target="$1"
+    awk -v tgt="$target" '
+        $1 == tgt && $3 == "swap" {
+            if ($4 ~ /(^|,)pri=[0-9]+(,|$)/) {
+                if ($4 !~ /(^|,)pri=10(,|$)/) {
+                    gsub(/pri=[0-9]+/, "pri=10", $4)
+                }
+            } else {
+                $4 = $4 ",pri=10"
+            }
+        }
+        { print }
+    ' /etc/fstab > /etc/fstab.tmp && ! cmp -s /etc/fstab /etc/fstab.tmp && mv /etc/fstab.tmp /etc/fstab && return 0
+    rm -f /etc/fstab.tmp
+    return 1
+}
+
 ensure_fstab_swapfile() {
     local line="/swapfile none swap defaults,pri=10 0 0"
     if grep -qE '^[[:space:]]*/swapfile[[:space:]]' /etc/fstab; then
@@ -145,7 +183,17 @@ ensure_fstab_swapfile() {
     fi
 }
 
-if [ "$ROOT_FSTYPE" = "ext4" ]; then
+EXISTING_SWAP_PART="$(find_existing_swap_partition || true)"
+if [ -n "$EXISTING_SWAP_PART" ]; then
+    echo "  ✔ Partición swap preexistente detectada ($EXISTING_SWAP_PART); se reutiliza sin crear /swapfile."
+    # Ajustar prioridad en /etc/fstab (por ruta literal o UUID).
+    if [ -r /etc/fstab ]; then
+        SWAP_FSTAB_ID=$(awk -v p="$EXISTING_SWAP_PART" '$1 !~ /^#/ && $3 == "swap" && $1 != "/swapfile" && $1 !~ /^\/dev\/zram/ {print $1; exit}' /etc/fstab)
+        if [ -n "$SWAP_FSTAB_ID" ] && ensure_fstab_swap_pri10 "$SWAP_FSTAB_ID"; then
+            echo "  ✔ Prioridad de $SWAP_FSTAB_ID ajustada a pri=10 en /etc/fstab (detrás de zRAM pri=100)."
+        fi
+    fi
+elif [ "$ROOT_FSTYPE" = "ext4" ]; then
     TARGET_SWAP_GIB=$(awk '/MemTotal:/ {gb=int(($2+1048575)/1048576/4); if (gb<2) gb=2; if (gb>4) gb=4; print gb}' /proc/meminfo)
     TARGET_BYTES=$((TARGET_SWAP_GIB * 1024 * 1024 * 1024))
     TOLERANCE_BYTES=$((512 * 1024 * 1024))

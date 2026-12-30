@@ -1,0 +1,223 @@
+/* ==============================================================================
+   Waybar - Notch Light (Cyber-Teal Material 3 · Piedra Claro)
+   Isla central unificada, apenas desplazada del borde superior, con píldoras M3.
+   ============================================================================== */
+
+@define-color surface #e9edf1;
+@define-color surface-container #ffffff;
+@define-color surface-high #dfe5eb;
+@define-color primary #006c7f;
+@define-color on-primary #ffffff;
+@define-color primary-container #c9ecf3;
+@define-color secondary #0f7b5b;
+@define-color tertiary #5b4db2;
+@define-color error #c4324f;
+@define-color fg #171f26;
+@define-color fg-muted #3c4a56;
+@define-color fg-subtle #60707e;
+@define-color outline rgba(0, 108, 127, 0.24);
+
+* {
+    font-family: "Inter", "Symbols Nerd Font", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 0;
+    border: none;
+    border-radius: 999px;
+}
+
+window#waybar {
+    background: transparent;
+    color: @fg;
+}
+
+window#waybar > box {
+    background: transparent;
+    margin: 0;
+    padding: 0;
+}
+
+.modules-center {
+    background-color: rgba(233, 237, 241, 0.94);
+    border: 1px solid rgba(0, 108, 127, 0.24);
+    border-radius: 16px;
+    padding: 4px 8px;
+    box-shadow: 0 4px 14px rgba(23, 31, 38, 0.14);
+}
+
+window#waybar.solo .modules-center,
+window#waybar.fullscreen .modules-center {
+    border-radius: 14px;
+}
+
+#custom-launcher,
+#custom-media,
+#custom-t3,
+#custom-ai-service,
+#custom-clock,
+#custom-sysmon,
+#custom-recording,
+#custom-nightlight,
+#custom-idle-inhibit,
+#network,
+#custom-vpn,
+#bluetooth,
+#custom-volume,
+#custom-backlight,
+#battery,
+#custom-theme,
+#tray,
+#custom-notification,
+#custom-power {
+    background-color: transparent;
+    color: @fg-muted;
+    padding: 3px 9px;
+    margin: 0 1px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#custom-launcher:hover,
+#custom-media:hover,
+#custom-t3:hover,
+#custom-ai-service:hover,
+#custom-clock:hover,
+#custom-sysmon:hover,
+#network:hover,
+#custom-vpn:hover,
+#bluetooth:hover,
+#custom-volume:hover,
+#custom-backlight:hover,
+#battery:hover,
+#custom-theme:hover,
+#custom-notification:hover {
+    background-color: @surface-high;
+    color: @fg;
+}
+
+#custom-launcher {
+    background-color: @surface-container;
+    color: @primary;
+    font-size: 15px;
+    padding: 3px 11px;
+}
+
+#custom-launcher:hover {
+    background-color: @primary;
+    color: @on-primary;
+}
+
+#workspaces {
+    background-color: @surface-container;
+    padding: 2px 4px;
+    margin: 0 3px;
+}
+
+#workspaces button {
+    padding: 2px 8px;
+    margin: 0 2px;
+    min-width: 22px;
+    background: transparent;
+    color: @fg-subtle;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+    border-radius: 999px;
+    transition: all 0.16s ease;
+}
+
+#workspaces button:hover {
+    background-color: @surface-high;
+    color: @fg;
+}
+
+#workspaces button.active {
+    background-color: @primary;
+    color: @on-primary;
+    padding: 2px 12px;
+    font-weight: 700;
+}
+
+#workspaces button.urgent {
+    background-color: @error;
+    color: #ffffff;
+}
+
+#custom-clock {
+    background-color: @surface-container;
+    color: @fg;
+    font-weight: 600;
+    padding: 3px 12px;
+    margin: 0 3px;
+}
+
+#custom-sysmon {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+}
+
+#custom-t3 {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+}
+
+#custom-t3.running {
+    background-color: rgba(15, 123, 91, 0.14);
+    color: @secondary;
+}
+
+#custom-t3.overdue,
+#custom-recording,
+#battery.critical,
+#custom-sysmon.critical {
+    background-color: rgba(196, 50, 79, 0.14);
+    color: @error;
+}
+
+#custom-ai-service.active,
+#custom-vpn.connected {
+    background-color: rgba(91, 77, 178, 0.14);
+    color: @tertiary;
+}
+
+#custom-nightlight,
+#custom-idle-inhibit,
+#battery.warning,
+#custom-sysmon.warning {
+    color: @secondary;
+}
+
+#custom-theme {
+    color: @primary;
+}
+
+#custom-notification.notification {
+    color: @primary;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @fg-subtle;
+}
+
+#custom-power {
+    background-color: rgba(196, 50, 79, 0.12);
+    color: @error;
+    padding: 3px 11px;
+    margin-left: 3px;
+}
+
+#custom-power:hover {
+    background-color: @error;
+    color: #ffffff;
+}
+
+tooltip {
+    background-color: rgba(255, 255, 255, 0.98);
+    color: @fg;
+    border: 1px solid rgba(0, 108, 127, 0.30);
+    border-radius: 12px;
+}
+
+tooltip label {
+    color: @fg;
+    padding: 4px 6px;
+}

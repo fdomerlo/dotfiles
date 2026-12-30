@@ -1,0 +1,49 @@
+/* ==============================================================================
+   SwayOSD - Retro Sage LCD (retro-light)
+   ============================================================================== */
+
+window#osd {
+    padding: 10px 16px;
+    border-radius: 0px;
+    border: 2px solid #23291e;
+    background-color: #b4bfa2;
+    box-shadow: 3px 3px 0px #23291e;
+}
+
+window#osd #container {
+    margin: 4px 2px;
+    min-width: 224px;
+}
+
+window#osd image {
+    color: #1b2017;
+}
+
+window#osd label,
+window#osd label.title-4 {
+    color: #1b2017;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+window#osd progressbar {
+    min-height: 8px;
+    border-radius: 0px;
+    background: transparent;
+    border: none;
+}
+
+window#osd trough {
+    min-height: inherit;
+    border-radius: 0px;
+    border: 1px solid #23291e;
+    background: #aab598;
+}
+
+window#osd progress {
+    min-height: inherit;
+    border-radius: 0px;
+    border: none;
+    background: #23291e;
+}

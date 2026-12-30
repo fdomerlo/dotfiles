@@ -75,8 +75,7 @@ EOF
 
 # Cierra fuzzel u otro menú de rofi previo para evitar solapamientos de foco.
 # Si ya estaba abierto este mismo menú (identificado por self_marker), lo cierra y sale.
-# En temas Quickshell (qs-*) no existe rofi/theme.rasi (symlink roto);
-# usar fuzzel, que sí dispone de paleta qs-dark/qs-light.
+# Si no existe rofi/theme.rasi legible, hacer fallback a fuzzel.
 use_fuzzel() {
     [ ! -r "$ROFI_THEME" ] && command -v fuzzel >/dev/null 2>&1
 }
@@ -165,8 +164,8 @@ capture_note() {
         current_theme="$(desktop_active_theme)"
         project_pango="$(escape_pango "$project")"
         case "$current_theme" in
-            init-dark|init-light)
-                header_tag="◈ INIT // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
+            hud)
+                header_tag="◈ HUD // T3_CAPTURE  ::  PROYECTO [ ${project_pango^^} ]"
                 mesg_text="<span size='small'>DESTINO: <b>${project_pango}</b>  //  PREFIJO OPCIONAL: <b>PROYECTO: texto</b></span>"
                 theme_override="window { width: 660px; height: 225px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"textbox-hints\" ]; }
@@ -258,8 +257,8 @@ pick_task_code() {
     else
         current_theme="$(desktop_active_theme)"
         case "$current_theme" in
-            init-dark|init-light)
-                header_tag="◈ INIT // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
+            hud)
+                header_tag="◈ HUD // T3_TASK_PICK  ::  PENDIENTES [ ${count} ]"
                 mesg_text="<span size='small'>ACCIÓN: <b>${action_hint^^}</b>  //  ELEGÍ UNA TAREA PENDIENTE</span>"
                 theme_override="window { width: 700px; height: 560px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
@@ -325,10 +324,6 @@ case "$mode" in
         exit 0
         ;;
     note)
-        if [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1 \
-            && qs ipc call t3 note >/dev/null 2>&1; then
-            exit 0
-        fi
         close_existing_menus "Nota t3"
         capture_note
         exit 0
@@ -342,11 +337,6 @@ case "$mode" in
         exit 0
         ;;
 esac
-
-if [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1 \
-    && qs ipc call t3 toggle >/dev/null 2>&1; then
-    exit 0
-fi
 
 if use_fuzzel; then
     require_cmd fuzzel
@@ -405,8 +395,8 @@ else
 fi
 
 case "$current_theme" in
-    init-dark|init-light)
-        header_tag="◈ INIT // T3_TASKS  ::  ${state_tag}  ::  PENDIENTES [ ${pending_count} ]"
+    hud)
+        header_tag="◈ HUD // T3_TASKS  ::  ${state_tag}  ::  PENDIENTES [ ${pending_count} ]"
         mesg_text="$hud_mesg"
         theme_override="window { width: 680px; height: 520px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }

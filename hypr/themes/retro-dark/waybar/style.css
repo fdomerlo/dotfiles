@@ -1,0 +1,217 @@
+/* ==============================================================================
+   Waybar - Retro Olive Phosphor (retro-dark)
+   Barra inferior con 3 islas flotantes, bordes 0px, sombra dura e inversión binaria.
+   ============================================================================== */
+
+@define-color surface #181c15;
+@define-color container #22281d;
+@define-color high #2b3225;
+@define-color primary #c5ccb2;
+@define-color on-primary #151912;
+@define-color secondary #9ca786;
+@define-color warn #c3a568;
+@define-color danger #c97463;
+@define-color fg #cfd5bc;
+@define-color fg-muted #a6ae92;
+@define-color fg-subtle #80886d;
+@define-color outline #8c9479;
+@define-color shadow #404736;
+
+* {
+    font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0px;
+}
+
+window#waybar {
+    background: transparent;
+    color: @fg;
+}
+
+window#waybar > box {
+    background: transparent;
+    padding: 0px 4px 4px 0px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background-color: @surface;
+    border: 1px solid @outline;
+    border-radius: 0px;
+    padding: 0px;
+    box-shadow: 3px 3px 0px @shadow;
+}
+
+window#waybar.solo .modules-left,
+window#waybar.solo .modules-center,
+window#waybar.solo .modules-right,
+window#waybar.fullscreen .modules-left,
+window#waybar.fullscreen .modules-center,
+window#waybar.fullscreen .modules-right {
+    box-shadow: 2px 2px 0px @shadow;
+}
+
+#custom-launcher,
+#custom-media,
+#custom-t3,
+#custom-ai-service,
+#custom-clock,
+#custom-sysmon,
+#custom-recording,
+#custom-nightlight,
+#custom-idle-inhibit,
+#network,
+#custom-vpn,
+#bluetooth,
+#custom-volume,
+#custom-backlight,
+#battery,
+#custom-theme,
+#tray,
+#custom-notification,
+#custom-power {
+    background-color: transparent;
+    color: @fg;
+    padding: 4px 8px;
+    margin: 0px;
+    border-right: 1px solid rgba(140, 148, 121, 0.28);
+}
+
+#custom-media,
+#custom-clock,
+#custom-power {
+    border-right: none;
+}
+
+#custom-launcher:hover,
+#custom-media:hover,
+#custom-t3:hover,
+#custom-ai-service:hover,
+#custom-clock:hover,
+#custom-sysmon:hover,
+#network:hover,
+#custom-vpn:hover,
+#bluetooth:hover,
+#custom-volume:hover,
+#custom-backlight:hover,
+#battery:hover,
+#custom-theme:hover,
+#custom-notification:hover,
+#custom-power:hover {
+    background-color: @primary;
+    color: @on-primary;
+}
+
+#custom-launcher {
+    background-color: @primary;
+    color: @on-primary;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-right: 1px solid @outline;
+}
+
+#custom-launcher:hover {
+    background-color: @high;
+    color: @fg;
+}
+
+#workspaces {
+    background-color: transparent;
+    padding: 0px;
+    margin: 0px;
+    border-right: 1px solid rgba(140, 148, 121, 0.28);
+}
+
+#workspaces button {
+    padding: 4px 8px;
+    margin: 0px;
+    min-width: 24px;
+    background-color: transparent;
+    color: @fg-muted;
+    border-radius: 0px;
+    border-right: 1px solid rgba(140, 148, 121, 0.20);
+}
+
+#workspaces button:last-child {
+    border-right: none;
+}
+
+#workspaces button:hover {
+    background-color: @high;
+    color: @fg;
+}
+
+#workspaces button.active {
+    background-color: @primary;
+    color: @on-primary;
+    font-weight: 700;
+}
+
+#workspaces button.urgent {
+    background-color: @danger;
+    color: @on-primary;
+}
+
+#custom-clock {
+    padding: 4px 12px;
+    font-weight: 700;
+}
+
+#custom-t3.running,
+#custom-ai-service.active,
+#custom-vpn.connected {
+    background-color: @primary;
+    color: @on-primary;
+}
+
+#custom-t3.overdue,
+#custom-recording,
+#battery.critical,
+#custom-sysmon.critical {
+    background-color: @danger;
+    color: @on-primary;
+}
+
+#custom-nightlight,
+#custom-idle-inhibit,
+#battery.warning,
+#custom-sysmon.warning {
+    background-color: @container;
+    color: @warn;
+}
+
+#custom-notification.notification {
+    background-color: @primary;
+    color: @on-primary;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @fg-subtle;
+}
+
+#custom-power {
+    padding: 4px 10px;
+    font-weight: 700;
+}
+
+#custom-power:hover {
+    background-color: @danger;
+    color: @on-primary;
+}
+
+tooltip {
+    background-color: @container;
+    color: @fg;
+    border: 1px solid @outline;
+    border-radius: 0px;
+}
+
+tooltip label {
+    color: @fg;
+    padding: 4px 6px;
+}

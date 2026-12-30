@@ -66,8 +66,10 @@ if command -v apt-get &>/dev/null; then
     sudo apt-get update -y || warn "apt-get update falló, continúo con caché local."
 
     BASE_APT_PKGS=()
+    FW_APT_PKGS=()
     OPT_APT_PKGS=()
     read_manifest "$REPO_DIR/packages/apt-base.txt" BASE_APT_PKGS
+    [ -r "$REPO_DIR/packages/apt-firmware.txt" ] && read_manifest "$REPO_DIR/packages/apt-firmware.txt" FW_APT_PKGS
     read_manifest "$REPO_DIR/packages/apt-optional.txt" OPT_APT_PKGS
 
     # Paquetes del escritorio Hyprland: compartidos con scripts/hyprland.sh.
@@ -76,6 +78,7 @@ if command -v apt-get &>/dev/null; then
 
     CANDIDATES=(
         "${BASE_APT_PKGS[@]}"
+        "${FW_APT_PKGS[@]}"
         "${OPT_APT_PKGS[@]}"
         "${HYPR_CORE_PKGS[@]}"
         "${HYPR_MAIN_PKGS[@]}"

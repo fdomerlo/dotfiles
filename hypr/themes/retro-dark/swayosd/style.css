@@ -1,0 +1,49 @@
+/* ==============================================================================
+   SwayOSD - Retro Olive Phosphor (retro-dark)
+   ============================================================================== */
+
+window#osd {
+    padding: 10px 16px;
+    border-radius: 0px;
+    border: 2px solid #8c9479;
+    background-color: #181c15;
+    box-shadow: 3px 3px 0px #404736;
+}
+
+window#osd #container {
+    margin: 4px 2px;
+    min-width: 224px;
+}
+
+window#osd image {
+    color: #c5ccb2;
+}
+
+window#osd label,
+window#osd label.title-4 {
+    color: #cfd5bc;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+window#osd progressbar {
+    min-height: 8px;
+    border-radius: 0px;
+    background: transparent;
+    border: none;
+}
+
+window#osd trough {
+    min-height: inherit;
+    border-radius: 0px;
+    border: 1px solid #8c9479;
+    background: #22281d;
+}
+
+window#osd progress {
+    min-height: inherit;
+    border-radius: 0px;
+    border: none;
+    background: #c5ccb2;
+}

@@ -1,0 +1,117 @@
+/* ==============================================================================
+ * Rofi 2.0 - Powermenu Retro Sage LCD (retro-light)
+ * ============================================================================== */
+
+* {
+    bg:          #b4bfa2f5;
+    bg-hi:       #c2ccb2ff;
+    bg-lo:       #aab598ff;
+    ink:         #23291eff;
+    ink-deep:    #1b2017ff;
+    inv-fg:      #c8d2b8ff;
+    warn:        #5b512cff;
+    danger:      #7b3328ff;
+    danger-fg:   #e2e8d5ff;
+
+    font: "JetBrains Mono 13px";
+    background-color: transparent;
+    text-color: @ink-deep;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 660px;
+    height: 230px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @ink;
+    border-radius: 0px;
+}
+
+mainbox {
+    padding: 0px;
+    spacing: 0px;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 10px 14px;
+    background-color: @ink;
+    border: 0px 0px 2px 0px;
+    border-color: @ink;
+}
+
+textbox {
+    font: "JetBrains Mono Bold 14px";
+    text-color: @inv-fg;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 1;
+    columns: 5;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    padding: 16px;
+    spacing: 10px;
+}
+
+element {
+    padding: 16px 8px;
+    border: 1px solid;
+    border-color: @ink;
+    border-radius: 0px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-hi;
+    text-color: @ink-deep;
+}
+
+element selected.normal {
+    background-color: @ink;
+    text-color: @inv-fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-lo;
+    text-color: @warn;
+}
+
+element selected.active {
+    background-color: @ink;
+    text-color: @inv-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-lo;
+    border-color: @danger;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger;
+    border-color: @danger;
+    text-color: @danger-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 38";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

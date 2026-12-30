@@ -4,7 +4,7 @@ yazi-drag.py - Ventana flotante Drag & Drop nativa (GTK4 / Wayland) sin compilar
 
 Provee tanto `Gdk.FileList` (apps GTK/Wayland nativas y portal) como
 `text/uri-list` (Firefox, Chrome, Electron, Discord, Slack, Zed, etc.).
-Se adapta automáticamente al tema activo del escritorio (init-dark, init-light, dark, light).
+Se adapta automáticamente al tema activo del escritorio (hud, notch-dark, notch-light, retro-dark, retro-light).
 """
 
 from __future__ import annotations
@@ -35,11 +35,11 @@ def detect_active_theme() -> str:
                 return link.resolve().name
         except OSError:
             pass
-    return "dark"
+    return "hud"
 
 
 def theme_css(theme: str) -> bytes:
-    if theme == "init-dark":
+    if theme == "hud":
         bg = "rgba(7, 16, 23, 0.94)"
         panel = "rgba(13, 30, 42, 0.90)"
         border = "rgba(45, 226, 230, 0.45)"
@@ -48,33 +48,42 @@ def theme_css(theme: str) -> bytes:
         fg = "#d8f3f8"
         muted = "#5c8291"
         radius = "2px"
-    elif theme == "init-light":
-        bg = "rgba(232, 239, 243, 0.96)"
-        panel = "rgba(243, 247, 249, 0.96)"
-        border = "rgba(0, 118, 138, 0.42)"
-        accent = "#00768a"
-        amber = "#b85600"
-        fg = "#0f212b"
-        muted = "#4f6f7e"
-        radius = "2px"
-    elif theme in ("light", "cyber-teal-light") or theme.endswith("-light"):
-        bg = "rgba(244, 246, 248, 0.96)"
-        panel = "rgba(232, 237, 242, 0.95)"
-        border = "rgba(57, 102, 99, 0.35)"
-        accent = "#396663"
-        amber = "#b45309"
-        fg = "#171c1b"
-        muted = "#4c5f5d"
-        radius = "8px"
+    elif theme == "retro-light":
+        bg = "rgba(180, 191, 162, 0.98)"
+        panel = "rgba(194, 204, 178, 0.98)"
+        border = "#23291e"
+        accent = "#1b2017"
+        amber = "#5b512c"
+        fg = "#1b2017"
+        muted = "#414b37"
+        radius = "0px"
+    elif theme == "retro-dark":
+        bg = "rgba(24, 28, 21, 0.98)"
+        panel = "rgba(34, 40, 29, 0.98)"
+        border = "#8c9479"
+        accent = "#c5ccb2"
+        amber = "#c3a568"
+        fg = "#cfd5bc"
+        muted = "#80886d"
+        radius = "0px"
+    elif theme.endswith("-light"):
+        bg = "rgba(233, 237, 241, 0.96)"
+        panel = "rgba(255, 255, 255, 0.96)"
+        border = "rgba(0, 108, 127, 0.35)"
+        accent = "#006c7f"
+        amber = "#0f7b5b"
+        fg = "#171f26"
+        muted = "#60707e"
+        radius = "12px"
     else:
-        bg = "rgba(19, 25, 29, 0.95)"
-        panel = "rgba(27, 36, 42, 0.92)"
-        border = "rgba(117, 189, 183, 0.35)"
-        accent = "#75bdb7"
-        amber = "#e5a95c"
-        fg = "#dfe5e3"
-        muted = "#93a39f"
-        radius = "8px"
+        bg = "rgba(13, 19, 23, 0.95)"
+        panel = "rgba(24, 34, 40, 0.94)"
+        border = "rgba(34, 211, 238, 0.35)"
+        accent = "#22d3ee"
+        amber = "#7dd3c8"
+        fg = "#f0f6f8"
+        muted = "#91a8b0"
+        radius = "12px"
 
     css = f"""
     window {{
@@ -167,7 +176,7 @@ class DragWindow(Gtk.ApplicationWindow):
         title_box.set_hexpand(True)
         lbl_title = Gtk.Label(
             label="DRAG // ARRASTRAR ARCHIVOS"
-            if detect_active_theme() in ("init-dark", "init-light")
+            if detect_active_theme() == "hud"
             else "Arrastrar archivos"
         )
         lbl_title.set_xalign(0)

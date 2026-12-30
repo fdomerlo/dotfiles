@@ -48,6 +48,7 @@ lazygit
 
 # Keyring y gestión de secretos
 gnome-keyring
+libpam-gnome-keyring
 seahorse
 libsecret-tools
 
@@ -57,6 +58,7 @@ remmina-plugin-rdp
 remmina-plugin-vnc
 remmina-plugin-secret
 tshark
+network-manager
 network-manager-openvpn
 network-manager-openvpn-gnome
 
@@ -64,9 +66,13 @@ network-manager-openvpn-gnome
 fonts-jetbrains-mono
 fonts-noto-core
 
+# Escritorio GNOME estándar (fallback) y display manager GDM3
+gnome-core
+gdm3
+gnome-software-plugin-flatpak
+
 # Ecosistema Flatpak y FUSE base (libfuse2t64/libfuse2 se detecta dinámicamente)
 flatpak
-gnome-software-plugin-flatpak
 xdg-desktop-portal-gnome
 libglib2.0-bin
 fuse3

@@ -4,9 +4,10 @@
 #
 # Reúne en un solo paso:
 #   - Alternar Claro ↔ Oscuro en la familia activa
-#   - Modo de Smart Gaps (Automático vs Siempre Isla)
-#   - Siguiente wallpaper y luz nocturna
-#   - Selector directo de todos los temas disponibles (Waybar y Quickshell)
+#   - Modo de Smart Gaps (Automático / Siempre Isla / Siempre Fija)
+#   - Siguiente wallpaper, estilo de pantalla de bloqueo y luz nocturna
+#   - Widgets flotantes opcionales bajo demanda y editor Bento
+#   - Selector directo de todos los temas disponibles (stack Waybar)
 # ==============================================================================
 set -euo pipefail
 
@@ -37,12 +38,11 @@ if pids="$(pgrep -x rofi 2>/dev/null)"; then
 fi
 
 current_theme="$(desktop_active_theme)"
-current_stack="$(desktop_active_stack)"
 current_pol="$(desktop_theme_polarity "$current_theme")"
 
 if [ "$current_pol" = "light" ]; then
     polarity_action="Cambiar a modo Oscuro"
-    active_col="#00768a"
+    active_col="#006c7f"
 else
     polarity_action="Cambiar a modo Claro"
     active_col="#2de2e6"
@@ -83,14 +83,19 @@ else
     nl_short="OFF"
 fi
 
-w_short="ON"
-w_label="Ocultar widgets de escritorio"
+w_short="OFF"
+w_label="Mostrar widgets de escritorio (opcional)"
 if [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
     w_json="$("$SCRIPT_DIR/widgets-toggle.sh" status 2>/dev/null || true)"
-    if printf '%s' "$w_json" | grep -qE '"visible"[[:space:]]*:[[:space:]]*false'; then
-        w_short="OFF"
-        w_label="Mostrar widgets de escritorio"
+    if printf '%s' "$w_json" | grep -qE '"visible"[[:space:]]*:[[:space:]]*true'; then
+        w_short="ON"
+        w_label="Ocultar widgets de escritorio"
     fi
+fi
+
+lock_cur="auto"
+if [ -x "$SCRIPT_DIR/lockscreen-switch.sh" ]; then
+    lock_cur="$("$SCRIPT_DIR/lockscreen-switch.sh" current-id 2>/dev/null || echo "auto")"
 fi
 
 declare -a ROW_LABELS=()
@@ -104,49 +109,44 @@ add_row() {
 add_row "󰔎  ${polarity_action}   <span alpha='55%' size='small'>[${current_theme}]</span>" "toggle_polarity"
 add_row "󰕮  ${mark_auto} Smart Gaps: Automático   <span alpha='55%' size='small'>[1 ventana sin márgenes]</span>" "sg_auto"
 add_row "󰝘  ${mark_isla} Smart Gaps: Siempre Isla   <span alpha='55%' size='small'>[gaps y barra flotante]</span>" "sg_isla"
-add_row "󰘸  ${mark_fija} Barra: Siempre Fija   <span alpha='55%' size='small'>[pegada al borde superior]</span>" "sg_fija"
+add_row "󰘸  ${mark_fija} Barra: Siempre Fija   <span alpha='55%' size='small'>[pegada al borde]</span>" "sg_fija"
 add_row "󰸨  Siguiente wallpaper   <span alpha='55%' size='small'>[Super+W]</span>" "wall_next"
+if [ -x "$SCRIPT_DIR/lockscreen-switch.sh" ]; then
+    add_row "󰌾  Pantalla de bloqueo   <span alpha='55%' size='small'>[${lock_cur}]</span>" "lock_menu"
+fi
 add_row "󰖔  ${nl_label}   <span alpha='55%' size='small'>[Super+Ctrl+N]</span>" "nightlight"
 add_row "󰕮  ${w_label}   <span alpha='55%' size='small'>[${w_short}]</span>" "widgets_toggle"
-if [ "$current_stack" != "quickshell" ] && [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
+if [ -x "$SCRIPT_DIR/widgets-toggle.sh" ]; then
     add_row "󰙵  Editar distribución de widgets   <span alpha='55%' size='small'>[Bento FUI]</span>" "widgets_edit"
 fi
 
-while IFS='|' read -r t stack _ label _; do
+while IFS='|' read -r t _ _ label _; do
     [ -n "$t" ] || continue
-    if [ "$stack" = "quickshell" ]; then
-        stack_tag="QS"
-    else
-        stack_tag="Waybar"
-    fi
     if [ "$t" = "$current_theme" ]; then
-        case "$current_theme" in
-            init-dark|init-light)
-                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
-                ;;
-            *)
-                add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${stack_tag} · ${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
-                ;;
-        esac
+        if [ "$current_theme" = "hud" ]; then
+            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
+        else
+            add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
+        fi
     else
-        add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[${stack_tag} · ${label}]</span>" "theme:${t}"
+        add_row "󰏘  ○ Tema: ${t}   <span alpha='55%' size='small'>[${label}]</span>" "theme:${t}"
     fi
 done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
 case "$current_theme" in
-    init-dark|init-light)
-        header_tag="◈ INIT // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]  ::  GAPS [ ${sg_short^^} ]"
+    hud)
+        header_tag="◈ HUD // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]  ::  GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
-        theme_override="window { width: 640px; height: 640px; }
+        theme_override="window { width: 640px; height: 660px; }
 mainbox { children: [ \"textbox-header\", \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; }
 textbox-header { content: \"${header_tag}\"; }
-entry { placeholder: \"FILTER // TEMA · SMART GAPS · WALLPAPER...\"; }
-listview { lines: 12; fixed-height: true; dynamic: false; }
+entry { placeholder: \"FILTER // TEMA · SMART GAPS · LOCKSCREEN · WALLPAPER...\"; }
+listview { lines: 13; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
         ;;
     *)
         mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
-        theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, gaps o wallpaper...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+        theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, lockscreen, gaps o wallpaper...\"; } listview { lines: 13; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
         ;;
 esac
 
@@ -193,6 +193,9 @@ case "$action" in
         ;;
     wall_next)
         exec "$SCRIPT_DIR/wallpaper.sh" --next
+        ;;
+    lock_menu)
+        exec "$SCRIPT_DIR/lockscreen-switch.sh" menu
         ;;
     nightlight)
         exec "$SCRIPT_DIR/nightlight-toggle.sh"

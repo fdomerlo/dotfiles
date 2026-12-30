@@ -1,0 +1,184 @@
+/* ==============================================================================
+ * Rofi 2.0 - Retro Olive Phosphor (retro-dark)
+ * Estética CRT fósforo oliva: 0px rounding, bordes 1px-2px, inversión binaria.
+ * ============================================================================== */
+
+* {
+    bg:          #181c15f5;
+    bg-card:     #22281dff;
+    bg-hi:       #2b3225ff;
+    outline:     #8c9479ff;
+    primary:     #c5ccb2ff;
+    on-primary:  #151912ff;
+    fg:          #cfd5bcff;
+    fg-muted:    #a6ae92ff;
+    fg-subtle:   #80886dff;
+    danger:      #c97463ff;
+
+    font: "JetBrains Mono 13px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 780px;
+    height: 640px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @outline;
+    border-radius: 0px;
+}
+
+mainbox {
+    padding: 0px;
+    spacing: 0px;
+    children: [ "inputbar", "mode-switcher", "message", "listview", "textbox-hints" ];
+}
+
+inputbar {
+    expand: false;
+    padding: 10px 14px;
+    spacing: 10px;
+    background-color: @primary;
+    border: 0px 0px 2px 0px;
+    border-color: @outline;
+    children: [ "prompt", "textbox-prompt-colon", "entry" ];
+}
+
+prompt {
+    font: "JetBrains Mono Bold 13px";
+    text-color: @on-primary;
+    vertical-align: 0.5;
+}
+
+textbox-prompt-colon {
+    expand: false;
+    str: ">";
+    font: "JetBrains Mono Bold 13px";
+    text-color: @on-primary;
+    vertical-align: 0.5;
+}
+
+entry {
+    font: "JetBrains Mono 13px";
+    placeholder: "BUSCAR APPS, VENTANAS, DEV, SISTEMA...";
+    placeholder-color: #4b5440ff;
+    text-color: @on-primary;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+mode-switcher {
+    expand: false;
+    padding: 0px;
+    spacing: 0px;
+    background-color: @bg-card;
+    border: 0px 0px 1px 0px;
+    border-color: @outline;
+}
+
+button {
+    padding: 8px 10px;
+    background-color: transparent;
+    text-color: @fg-muted;
+    border: 0px 1px 0px 0px;
+    border-color: #8c947955;
+    border-radius: 0px;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: pointer;
+}
+
+button selected {
+    font: "JetBrains Mono Bold 13px";
+    background-color: @primary;
+    text-color: @on-primary;
+}
+
+message {
+    expand: false;
+    padding: 8px 14px;
+    background-color: @bg-card;
+    border: 0px 0px 1px 0px;
+    border-color: #8c947955;
+}
+
+textbox {
+    text-color: @fg;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 9;
+    columns: 1;
+    fixed-height: true;
+    dynamic: false;
+    scrollbar: false;
+    padding: 10px 12px;
+    spacing: 4px;
+}
+
+element {
+    padding: 9px 12px;
+    border: 1px solid;
+    border-color: transparent;
+    border-radius: 0px;
+    cursor: pointer;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-card;
+    border-color: #8c947933;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @primary;
+    border-color: @primary;
+    text-color: @on-primary;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg-hi;
+    border-color: @danger;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger;
+    border-color: @danger;
+    text-color: @on-primary;
+}
+
+element-text {
+    font: "JetBrains Mono 13px";
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    highlight: bold underline #c5ccb2ff;
+    cursor: inherit;
+}
+
+element-text selected {
+    highlight: bold underline #151912ff;
+}
+
+textbox-hints {
+    expand: false;
+    padding: 8px 12px;
+    background-color: @bg-card;
+    border: 1px 0px 0px 0px;
+    border-color: @outline;
+    font: "JetBrains Mono 12px";
+    text-color: @fg-subtle;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    content: "[TAB/←→] PESTAÑA  |  [↑↓] NAVEGAR  |  [ENTER] EJECUTAR  |  [ESC] SALIR";
+}

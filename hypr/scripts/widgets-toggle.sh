@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Controla los widgets flotantes de escritorio y alertas para el stack activo
-# (Waybar/GTK4 o Quickshell) manteniendo ambos stacks desacoplados.
+# Controla los widgets flotantes opcionales de escritorio (desktop-widgets-gtk.py).
+#
+# Por defecto los widgets están desactivados (0 MB en RAM al iniciar sesión).
+# Al ocultarlos se termina el proceso daemon; al activarlos se lanza bajo demanda.
 #
 # Uso:
 #   widgets-toggle.sh [toggle|show|hide|status|alerts-test|edit]
@@ -14,39 +16,55 @@ RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 WIDGETS_CFG="$CONFIG_HOME/hypr/widgets.json"
 PID_FILE="$RUNTIME_DIR/hypr-desktop-widgets.pid"
 
-# shellcheck source=hypr/scripts/lib-desktop.sh
-source "$SCRIPT_DIR/lib-desktop.sh"
-
 action="${1:-toggle}"
-stack="$(desktop_active_stack)"
 
-if [ "$stack" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
-    case "$action" in
-        toggle)      exec qs ipc call widgets toggle ;;
-        show)        exec qs ipc call widgets show ;;
-        hide)        exec qs ipc call widgets hide ;;
-        status)      exec qs ipc call widgets status ;;
-        alerts-test) exec qs ipc call alerts test ;;
-        edit)
-            command -v notify-send >/dev/null 2>&1 && \
-                notify-send -a Sistema -t 4500 \
-                    "Editor Bento no disponible en Quickshell" \
-                    "La edición visual de tarjetas aplica a temas GTK4/Waybar (init-dark)." || true
-            exit 0
-            ;;
-    esac
-fi
+is_daemon_running() {
+    local pid=""
+    if [ -r "$PID_FILE" ]; then
+        pid="$(tr -d '[:space:]' <"$PID_FILE" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            return 0
+        fi
+    fi
+    pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' >/dev/null 2>&1
+}
+
+stop_daemon() {
+    local pid=""
+    if [ -r "$PID_FILE" ]; then
+        pid="$(tr -d '[:space:]' <"$PID_FILE" 2>/dev/null || true)"
+        if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null || true
+        fi
+        rm -f "$PID_FILE"
+    fi
+    for pid in $(pgrep -f '^(/usr/bin/)?python3? [^ ]*desktop-widgets-gtk\.py' 2>/dev/null || true); do
+        [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+    done
+}
+
+signal_daemon() {
+    local sig="$1" pid=""
+    if [ -r "$PID_FILE" ]; then
+        pid="$(tr -d '[:space:]' <"$PID_FILE" 2>/dev/null || true)"
+    fi
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        kill "-$sig" "$pid" 2>/dev/null || true
+        return 0
+    fi
+    return 1
+}
 
 update_gtk_cfg() {
-    local mode="$1"
-    python3 - "$WIDGETS_CFG" "$mode" <<'PY'
+    local mode="$1" running_flag="${2:-0}"
+    python3 - "$WIDGETS_CFG" "$mode" "$running_flag" <<'PY'
 import json
 import os
 import sys
 
-path, mode = sys.argv[1], sys.argv[2]
+path, mode, running_flag = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
 data = {
-    "showDesktopWidgets": True,
+    "showDesktopWidgets": False,
     "desktopWidgetsMonitor": "secondary",
     "desktopWidgetsPosition": "right",
     "desktopWidgetsLayout": "bento",
@@ -62,15 +80,15 @@ try:
 except Exception:
     pass
 
-if mode == "toggle":
-    data["showDesktopWidgets"] = not bool(data.get("showDesktopWidgets", True))
-elif mode == "show":
+if mode == "show":
     data["showDesktopWidgets"] = True
 elif mode == "hide":
     data["showDesktopWidgets"] = False
 elif mode == "status":
+    visible = bool(data.get("showDesktopWidgets", False)) and running_flag
     print(json.dumps({
-        "visible": bool(data.get("showDesktopWidgets", True)),
+        "visible": visible,
+        "running": running_flag,
         "position": data.get("desktopWidgetsPosition", "right"),
         "layout": data.get("desktopWidgetsLayout", "bento"),
         "monitor": data.get("desktopWidgetsMonitor", "secondary"),
@@ -89,23 +107,47 @@ os.replace(tmp, path)
 PY
 }
 
-signal_daemon() {
-    local sig="$1" pid=""
-    if [ -r "$PID_FILE" ]; then
-        pid="$(tr -d '[:space:]' <"$PID_FILE" 2>/dev/null || true)"
-    fi
-    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-        kill "-$sig" "$pid" 2>/dev/null || true
+ensure_layer_shell_available() {
+    if python3 -c 'import gi; gi.require_version("Gtk4LayerShell", "1.0")' >/dev/null 2>&1; then
         return 0
     fi
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -u normal -a Sistema -t 6000 \
+            "Widgets opcionales no instalados" \
+            "Instalá el paquete opcional: sudo apt install gir1.2-gtk4layershell-1.0" || true
+    fi
+    echo "Falta el paquete opcional gir1.2-gtk4layershell-1.0" >&2
     return 1
+}
+
+start_widgets() {
+    ensure_layer_shell_available || exit 1
+    update_gtk_cfg show 1
+    if ! signal_daemon USR1; then
+        if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
+            setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" >/dev/null 2>&1 </dev/null &
+        else
+            echo "No se encontró $SCRIPT_DIR/desktop-widgets-gtk.py" >&2
+            exit 1
+        fi
+    fi
+}
+
+stop_widgets() {
+    update_gtk_cfg hide 0
+    stop_daemon
 }
 
 case "$action" in
     status)
-        update_gtk_cfg status
+        if is_daemon_running; then
+            update_gtk_cfg status 1
+        else
+            update_gtk_cfg status 0
+        fi
         ;;
     edit)
+        ensure_layer_shell_available || exit 1
         if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
             setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" --edit-layout >/dev/null 2>&1 </dev/null &
         else
@@ -118,15 +160,20 @@ case "$action" in
             command -v notify-send >/dev/null 2>&1 && \
                 notify-send -u critical -a Sistema -t 6000 \
                     "Prueba de alerta de telemetría" \
-                    "SwayNC listo (daemon de widgets aún no iniciado)." || true
+                    "SwayNC listo (widgets de escritorio desactivados)." || true
         fi
         ;;
-    toggle|show|hide)
-        update_gtk_cfg "$action"
-        if ! signal_daemon USR1; then
-            if [ -x "$SCRIPT_DIR/desktop-widgets-gtk.py" ]; then
-                setsid "$SCRIPT_DIR/desktop-widgets-gtk.py" >/dev/null 2>&1 </dev/null &
-            fi
+    show)
+        start_widgets
+        ;;
+    hide)
+        stop_widgets
+        ;;
+    toggle)
+        if is_daemon_running; then
+            stop_widgets
+        else
+            start_widgets
         fi
         ;;
     *)

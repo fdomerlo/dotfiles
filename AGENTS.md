@@ -12,11 +12,19 @@ sistemas, desarrollo asistido con IA y DevOps sobre **Debian Testing (rolling)**
 El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
-- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) con stack
-  dual seleccionable por tema (`hypr/themes/*/theme.env`):
-  - **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** (`init-dark`, `init-light`, con `hyprbars` y widgets laterales GTK4).
-  - **Quickshell 0.3.2** (`qs-dark`, `qs-light`; requiere `quickshell`, `qt6-wayland` y `qml6-module-qtquick-shapes`, sin `hyprbars` ni widgets laterales; escala vía `Theme.fontScale` / `~/.config/quickshell/local.json` / `qs ipc call theme setFontScale`).
-  **GNOME estándar** queda como fallback en GDM, sin extensiones.
+- **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre el
+  stack único **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD**, con 5 temas
+  seleccionables en `hypr/themes/*/theme.env`:
+  - `hud`: barra superior completa FUI táctica, con `hyprbars` en ventanas flotantes.
+  - `notch-dark` / `notch-light`: Cyber-Teal Material 3, isla central superior
+    apenas desplazada del borde (`margin-top: 5`), sin `hyprbars`.
+  - `retro-light` (Sage LCD) / `retro-dark` (Olive Phosphor): barra inferior de
+    3 islas flotantes, bordes `0px`, sombra dura `3px 3px 0px` e inversión binaria,
+    sin `hyprbars`.
+  - **Widgets flotantes (`hypr/scripts/desktop-widgets-gtk.py`):** estrictamente
+    **opcionales bajo demanda** (desactivados por defecto, 0 MB al iniciar sesión;
+    requieren `gir1.2-gtk4layershell-1.0` de `packages/apt-optional.txt`).
+  **GNOME estándar (`gnome-core` + `gdm3`)** queda como fallback limpio en GDM3, sin extensiones.
 - **Contenedores:** Podman rootless con `crun` + `pasta`, socket compatible con
   Docker para herramientas que lo esperan.
 - **Shell:** Zsh + Oh My Zsh, Starship, Atuin, Zoxide, fzf, tmux, `devctl`.
@@ -32,10 +40,11 @@ asumir un hardware concreto.
   `hypr/conf/keybinds.lua`.
 - **Memoria y energía:** el swap corre sobre `zram0` (`systemd-zram-generator`,
   `zram-size = min(ram / 2, 4096)`, `zstd`, `pri=100`) respaldado por un
-  `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre raíz **ext4**; `host/memory.sh`
-  (`make memory`) aplica zRAM y sysctls (`swappiness=100`, `page-cluster=0`);
-  `host/power.sh` (`make power`) deshabilita la hibernación, limpia residuos
-  previos (`99-hibernate.cfg`) y ajusta `/swapfile` dejando solo suspensión a RAM.
+  `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre raíz **ext4** (o reutilizando
+  partición swap existente); `host/memory.sh` (`make memory`) aplica zRAM y
+  sysctls (`swappiness=100`, `page-cluster=0`); `host/power.sh` (`make power`)
+  deshabilita la hibernación, limpia residuos previos (`99-hibernate.cfg`) y
+  ajusta el swap dejando solo suspensión a RAM.
 
 ## Principio rector
 
@@ -54,15 +63,17 @@ idempotencia.
 ├── AGENTS.md                 # Reglas de mantenimiento de este repositorio
 ├── Makefile                  # Aprovisionamiento inicial: install, base-install,
 │                             # full-install, host, memory, power, podman, shell,
-│                             # devtools, tooling, devai, virt, hyprland, yazi-portal
-│                             # (y wrappers devctl)
+│                             # devtools, tooling, devai, virt, hyprland,
+│                             # gnome-fallback, yazi-portal (y wrappers devctl)
+├── bootstrap.sh              # Preparación mínima de sudo/git/make en TTY
 ├── docs/                     # Documentación técnica (runbook, política de swap) y
 │                             # manuales de usuario en docs/manuales/*.md
 ├── packages/                 # Manifiestos declarativos (una entrada por línea)
-│   ├── apt-base.txt          # APT base (host/setup.sh, incluye apt-listbugs y rga)
-│   ├── apt-hyprland-core.txt # Núcleo Hyprland (Testing main; incluye quickshell, qt6-wayland y qml6-module-qtquick-shapes)
+│   ├── apt-base.txt          # APT base (host/setup.sh, incluye gnome-core, gdm3, apt-listbugs y rga)
+│   ├── apt-firmware.txt      # Firmware no libre opcional/dinámico
+│   ├── apt-hyprland-core.txt # Núcleo Hyprland (Testing main)
 │   ├── apt-hyprland.txt      # Utilidades del escritorio (waybar, rofi, fuzzel, swaync, swayosd, kitty)
-│   ├── apt-optional.txt      # APT opcional/bajo demanda (incluye Quickemu)
+│   ├── apt-optional.txt      # APT opcional/bajo demanda (Quickemu, gir1.2-gtk4layershell-1.0, suite creativa)
 │   ├── flatpak.txt           # Apps Flatpak
 │   └── external.txt          # Inventario de binarios fuera de APT
 ├── host/                     # setup.sh (root): APT Testing; memory.sh: zRAM/sysctls;
@@ -70,6 +81,7 @@ idempotencia.
 │                             # linger, timeshift.sh
 ├── scripts/                  # Instaladores modulares y mantenimiento
 │   ├── devai.sh              # OpenCode, Antigravity y enlace de skills globales
+│   ├── gnome-fallback.sh     # Asegura gnome-core + gdm3 como sesión fallback
 │   ├── virt.sh               # Quickemu + QEMU/KVM (sin daemon)
 │   ├── verify.sh             # Diagnóstico de salud (devctl doctor / make verify)
 │   ├── update.sh             # APT --only-upgrade + self-updates user-space
@@ -78,9 +90,9 @@ idempotencia.
 │   └── lib/                  # packages.sh, debian.sh, downloads.sh (SHA256)
 ├── shell/                    # zshrc, gitconfig, tmux, starship, atuin, devctl,
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
-├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, quickshell/,
+├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, lockscreens/,
 │                             # rofi/, waybar/, kitty/, fuzzel/,
-│                             # swaync/, swayosd/, themes/
+│                             # swaync/, swayosd/, themes/{hud,notch-*,retro-*}
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
@@ -91,15 +103,13 @@ idempotencia.
    Los enlaces se crean con `ln -sf` / `ln -sfn`; los archivos se escriben solo
    si cambian.
 2. **Sin daemons permanentes nuevos.** Podman rootless ya usa systemd de usuario;
-   no agregar servicios always-on (ni `libvirtd`, ni servidores de modelos).
+   no agregar servicios always-on (ni `libvirtd`, ni servidores de modelos, ni
+   auto-arrancar `desktop-widgets-gtk.py`).
 3. **Sin IA local.** Los modelos son cloud vía OpenCode (`/connect`) o
    Antigravity; el repo no despliega servidores de inferencia porque no son
    portables entre estaciones y suman mantenimiento.
 4. **Paquetes APT siempre en `packages/*.txt`**, nunca hardcodeados en un script
    (salvo casos dinámicos ya existentes, como Chrome o Neovim).
-
-
-
 5. **Instaladores remotos** (OpenCode, Antigravity, Zed, etc.) se ejecutan con
    `run_with_zshrc_guard` para que no ensucien `shell/zshrc`.
 6. **No tocar** claves SSH, `gh auth`, `chsh`, linger ni
@@ -113,12 +123,11 @@ idempotencia.
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
    servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
-10. **Paridad dual de stacks (`Waybar+Rofi+Fuzzel` y `Quickshell`):** toda
-    actualización, nueva funcionalidad, menú o ajuste a nivel de sistema debe
-    aplicarse en **ambos stacks** (`hypr/scripts/rofi-*.sh` / `waybar` / `fuzzel`
-    y `hypr/quickshell/*.qml`), salvo que sea exclusiva de uno en particular.
-    Cuando sea posible, compartir la lógica de backend en `hypr/scripts/*.sh`
-    como fuente única de verdad.
+10. **Paridad entre los 5 temas (`hud`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`):**
+    todo tema en `hypr/themes/<id>/` debe proveer el conjunto completo de archivos
+    del stack único (`theme.env`, `theme.lua`, `hyprlock.conf`, `editorial.colors.conf`,
+    `kitty/kitty.conf`, `fuzzel/fuzzel.ini`, `waybar/{config.jsonc,style.css}`,
+    `rofi/{theme,overview,powermenu}.rasi`, `swaync/style.css`, `swayosd/style.css`).
 
 ## Flujos típicos
 
@@ -142,7 +151,7 @@ idempotencia.
   `appearance-toggle.sh`, `notifications-toggle.sh`, `clipboard.sh`, `powermenu.sh`, `osd.sh`.
 - Centro Unificado y selector de ventanas (Rofi 2.0): `hypr/rofi/config.rasi`,
   `hypr/scripts/rofi-all.sh`, `rofi-apps.sh`, `rofi-actions.sh`, `rofi-windows.sh`.
-- Después: `make refresh` (re-enlaza y recarga Hyprland y el stack UI activo: Waybar o Quickshell).
+- Después: `make refresh` (re-enlaza y recarga Hyprland, Waybar, SwayNC y SwayOSD).
 
 ### Agregar una guía de ayuda
 - Crear `docs/manuales/<tema>.md` (minúsculas, sin prefijo `MANUAL-`).
@@ -171,8 +180,8 @@ idempotencia.
 - `devctl update` (`make update`): APT `--only-upgrade` + herramientas
   user-space + Flatpak (en Testing avisa si quedan paquetes retenidos para
   `sudo apt full-upgrade` manual revisado por `apt-listbugs`).
-- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y el
-  stack UI activo (`sync` hace `git pull --ff-only` previo).
+- `devctl refresh` / `devctl sync`: re-enlaza y recarga Hyprland y
+  Waybar/SwayNC/SwayOSD (`sync` hace `git pull --ff-only` previo).
 - `devctl clean` / `devctl clean --deep`: limpieza estándar o profunda de APT,
   huérfanos, logs y cachés.
 - `devctl memory`: estado de zRAM, swap y sysctls (sin root).
