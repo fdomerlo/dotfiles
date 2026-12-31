@@ -31,9 +31,9 @@ mc
 7zip
 ffmpeg
 zoxide
-atuin
-starship
 tmux
+# atuin y starship: removidos temporalmente de Debian Testing (forky);
+# se instalan desde GitHub Releases en scripts/devtools.sh.
 
 # Visores ligeros, previews y utilidades de Yazi
 zathura

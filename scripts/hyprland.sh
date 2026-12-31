@@ -2,7 +2,7 @@
 # scripts/hyprland.sh - Escritorio principal Hyprland para Debian Testing (GNOME como fallback).
 #
 # Instala el stack Hyprland desde Debian Testing main (Hyprland 0.57+ Lua +
-# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD + Quickshell)
+# Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD)
 # y despliega la configuración del repo en ~/.config con symlinks idempotentes.
 # No reemplaza GNOME: Hyprland se agrega como sesión adicional en GDM.
 #
@@ -131,13 +131,13 @@ link_file() {
 
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
-if [ ! -r "$ACTIVE_THEME_LINK/theme.env" ] || [ ! -r "$ACTIVE_THEME_LINK/theme.lua" ]; then
-    if [ -r "$THEMES_DIR/hud/theme.env" ] && [ -r "$THEMES_DIR/hud/theme.lua" ]; then
-        ln -sfn hud "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o incompleto; se configuró hud por defecto."
-    elif [ -r "$THEMES_DIR/notch-dark/theme.env" ] && [ -r "$THEMES_DIR/notch-dark/theme.lua" ]; then
+if [ ! -d "$ACTIVE_THEME_LINK" ]; then
+    if [ -d "$THEMES_DIR/hud-dark" ]; then
+        ln -sfn hud-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró hud-dark por defecto."
+    elif [ -d "$THEMES_DIR/notch-dark" ]; then
         ln -sfn notch-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o incompleto; se configuró notch-dark por defecto."
+        warn "Tema activo ausente o retirado; se configuró notch-dark por defecto."
     fi
 fi
 
@@ -186,9 +186,15 @@ fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
 HYPRLOCK_DEST="$CONFIG_HOME/hypr/hyprlock.conf"
-if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+HYPRLOCK_CUR="$(readlink -f -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
+if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.conf ]] && [ -e "$HYPRLOCK_CUR" ]; then
+    ok "$HYPRLOCK_DEST (preset $(basename "$HYPRLOCK_CUR" .conf) preservado)"
+    if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+        bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-colors
+    fi
+elif [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
     bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-theme
-    ok "$HYPRLOCK_DEST (asignado al tema activo)"
+    ok "$HYPRLOCK_DEST (sincronizado al tema activo)"
 else
     link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
 fi
@@ -196,7 +202,23 @@ for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
+link_file "$HYPR_SRC/scripts/t3-waybar" "$HOME/.local/bin/t3-waybar"
 link_file "$HYPR_SRC/scripts/t3-quick-menu" "$HOME/.local/bin/t3-quick-menu"
+for f in "$HYPR_SRC"/waybar/*; do
+    [ "$(basename "$f")" = "local.jsonc" ] && continue
+    link_file "$f" "$CONFIG_HOME/waybar/$(basename "$f")"
+done
+
+WAYBAR_LOCAL="$CONFIG_HOME/waybar/local.jsonc"
+if [ ! -e "$WAYBAR_LOCAL" ] && [ ! -L "$WAYBAR_LOCAL" ]; then
+    mkdir -p "$(dirname "$WAYBAR_LOCAL")"
+    printf '{}\n' >"$WAYBAR_LOCAL"
+    ok "$WAYBAR_LOCAL (override local vacío)"
+fi
+
+for f in "$HYPR_SRC"/rofi/*; do
+    link_file "$f" "$CONFIG_HOME/rofi/$(basename "$f")"
+done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
@@ -206,17 +228,12 @@ done
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
-    [ -e "$f" ] || continue
-    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
+for f in "$HYPR_SRC"/swaync/*; do
+    link_file "$f" "$CONFIG_HOME/swaync/$(basename "$f")"
 done
-
-QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
-if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
-    mkdir -p "$(dirname "$QS_LOCAL")"
-    printf '{}\n' >"$QS_LOCAL"
-    ok "$QS_LOCAL (override local vacío)"
-fi
+for f in "$HYPR_SRC"/swayosd/*; do
+    link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
+done
 
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
@@ -304,51 +321,17 @@ for unit in waybar.service swaync.service hypridle.service hyprsunset.service; d
 done
 
 # ------------------------------------------------------------------------------
-# 6b. Display manager estándar (GDM3 + GNOME fallback; nunca instala greetd)
-# ------------------------------------------------------------------------------
-EXISTING_DM=""
-for dm in gdm3.service gdm.service sddm.service lightdm.service ly.service; do
-    if systemctl is-enabled --quiet "$dm" 2>/dev/null; then
-        EXISTING_DM="$dm"
-        break
-    fi
-done
-
-if [ -z "$EXISTING_DM" ]; then
-    for pkg_dm in gdm3 sddm lightdm ly; do
-        if dpkg -s "$pkg_dm" >/dev/null 2>&1; then
-            EXISTING_DM="${pkg_dm}.service"
-            break
-        fi
-    done
-fi
-
-if [ -n "$EXISTING_DM" ]; then
-    if systemctl list-unit-files greetd.service >/dev/null 2>&1 && systemctl is-enabled --quiet greetd.service 2>/dev/null; then
-        echo "==> Deshabilitando greetd.service para ceder display-manager.service a $EXISTING_DM..."
-        sudo systemctl disable greetd.service >/dev/null 2>&1 || true
-    fi
-    sudo systemctl enable "$EXISTING_DM" >/dev/null 2>&1 || true
-    sudo systemctl set-default graphical.target >/dev/null 2>&1 || true
-    ok "Display manager activo: $EXISTING_DM."
-else
-    echo "==> No se detectó GDM3 ni otro DM estándar; instalando GNOME fallback + GDM3..."
-    bash "$REPO_DIR/scripts/gnome-fallback.sh"
-    EXISTING_DM="gdm3.service"
-fi
-
-# ------------------------------------------------------------------------------
 # 7. Resultado y próximos pasos
 # ------------------------------------------------------------------------------
 echo
 echo "================================================================="
-echo "✔ Escritorio Hyprland instalado y configurado (DM: ${EXISTING_DM:-gdm3.service})."
+echo "✔ Escritorio Hyprland instalado y configurado (GNOME disponible como fallback en GDM)."
 echo "================================================================="
 cat <<EOF
 
 Próximos pasos:
-  1. Reiniciá (o cerrá sesión) y elegí "Hyprland" en GDM (${EXISTING_DM:-gdm3.service}).
-  2. GNOME estándar queda disponible como sesión de recuperación en el mismo GDM.
+  1. Cerrá sesión y elegí la sesión "Hyprland" en GDM.
+  2. Para volver a GNOME, elegí "GNOME" (o "GNOME on Xorg") en GDM.
   3. Verificá el estado con: devctl doctor
   4. Wallpaper opcional: colocá una imagen en
      $CONFIG_HOME/hypr/wallpapers/default.png
@@ -361,8 +344,8 @@ Atajos y gestos principales:
   Super+A              ventanas y workspaces     Super+Y       yazi (Super+Shift+F nautilus)
   Super+Return         terminal (kitty)          Super+L       bloquear (hyprlock)
   Super+Shift+Return   terminal con tmux         Super+Q       cerrar ventana
-  Alt+Tab              cambiar de ventana        Super+N       notificaciones (QS / SwayNC)
-  Super+Shift+T        apariencia / temas (qs-*) Super+F1      cheatsheet de atajos
+  Alt+Tab              cambiar de ventana        Super+N       notificaciones (SwayNC)
+  Super+Shift+T        apariencia / temas        Super+F1      cheatsheet de atajos
   Super+V              historial portapapeles    Print         captura + swappy
   3 dedos horizontal   cambiar workspace         3 dedos arriba/abajo lanzador / ventanas
 

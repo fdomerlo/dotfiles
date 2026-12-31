@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- Configuración estructural común de Hyprland 0.57+ (Lua).
--- Compartida por todos los temas independientemente del stack UI (Waybar/Rofi o Quickshell).
+-- Compartida por todos los temas del stack Waybar + Rofi + Fuzzel + SwayNC.
 -- Los overrides visuales por tema (gaps, bordes, rounding, blur, sombras, curvas)
 -- se cargan al final desde `conf/theme.lua` (-> themes/active/theme.lua).
 -- ==============================================================================
@@ -158,7 +158,44 @@ hl.animation({ leaf = "workspaces",       enabled = true, speed = 5,   bezier = 
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4.5, bezier = "m3_decel", style = "slidevert" })
 hl.animation({ leaf = "layers",           enabled = true, speed = 3.8, bezier = "m3_decel", style = "fade" })
 
--- Reglas de capas Wayland (Fuzzel para dmenu CLI y stack Quickshell)
+-- Reglas de capas Wayland (stack Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD)
+hl.layer_rule({
+    name         = "waybar-surface",
+    match        = { namespace = "^(waybar)$" },
+    blur         = true,
+    ignore_alpha = 0.79,
+    blur_popups  = true,
+    animation    = "slide top",
+})
+
+-- En temas retro-* los menús Rofi flotan con sombra dura sólida sin oscurecer el fondo.
+local is_retro_theme = false
+local theme_env_file = io.open(config_home .. "/hypr/themes/active/theme.env", "r")
+if theme_env_file then
+    for line in theme_env_file:lines() do
+        if line == "FAMILY=retro" then
+            is_retro_theme = true
+            break
+        end
+    end
+    theme_env_file:close()
+end
+
+hl.layer_rule({
+    name         = "rofi-launcher",
+    match        = { namespace = "^(launcher|rofi)$" },
+    blur         = not is_retro_theme,
+    ignore_alpha = 0.2,
+    dim_around   = not is_retro_theme,
+    animation    = "popin 94%",
+})
+
+hl.layer_rule({
+    name    = "rofi-backdrop-noanim",
+    match   = { namespace = "^(rofi-backdrop)$" },
+    no_anim = true,
+})
+
 hl.layer_rule({
     name         = "fuzzel-launcher",
     match        = { namespace = "^(fuzzel)$" },
@@ -167,48 +204,36 @@ hl.layer_rule({
     animation    = "fade",
 })
 
--- Stack Quickshell
 hl.layer_rule({
-    name         = "quickshell-bar",
-    match        = { namespace = "^(quickshell-bar)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    animation    = "slide top",
-})
-
-hl.layer_rule({
-    name    = "quickshell-popouts-no-anim",
-    match   = { namespace = "^(quickshell-backdrop|quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard|quickshell-network|quickshell-vms|quickshell-t3|quickshell-utility)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-popouts-blur",
-    match        = { namespace = "^(quickshell-launcher|quickshell-notif-center|quickshell-dashboard|quickshell-power|quickshell-appearance|quickshell-clipboard|quickshell-network|quickshell-vms|quickshell-t3|quickshell-utility|quickshell-desktop-widgets)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-})
-
-hl.layer_rule({
-    name    = "quickshell-notif-no-anim",
-    match   = { namespace = "^(quickshell-notifications|quickshell-workspace-preview)$" },
-    no_anim = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-osd",
-    match        = { namespace = "^(quickshell-osd)$" },
-    blur         = true,
-    ignore_alpha = 0.2,
-    no_anim      = true,
-})
-
-hl.layer_rule({
-    name         = "quickshell-overview",
-    match        = { namespace = "^(quickshell-overview)$" },
+    name         = "swaync-cc",
+    match        = { namespace = "^(swaync-control-center)$" },
     blur         = true,
     ignore_alpha = 0.2,
     animation    = "fade",
+})
+
+hl.layer_rule({
+    name         = "swaync-notif",
+    match        = { namespace = "^(swaync-notification-window)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "slide right",
+})
+
+hl.layer_rule({
+    name         = "swayosd-surface",
+    match        = { namespace = "^(swayosd)$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+    animation    = "fade",
+})
+
+hl.layer_rule({
+    name         = "hypr-desktop-widgets",
+    match        = { namespace = "^(hypr-desktop-widgets)$" },
+    blur         = not is_retro_theme,
+    ignore_alpha = 0.25,
+    no_anim      = true,
 })
 
 -- Gestos Touchpad estilo GNOME (Hyprland 0.57+)

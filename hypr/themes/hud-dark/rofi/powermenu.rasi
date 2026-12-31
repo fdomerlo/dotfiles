@@ -1,0 +1,144 @@
+/* ==============================================================================
+ * Rofi 2.0 - Powermenu Init-HUD (INIT ECHO)
+ * ============================================================================== */
+
+* {
+    bg:            #071017cc;
+    msg-bg:        #0d1e2a78;
+    card-bg:       #0d1e2a5c;
+    hairline:      #2de2e628;
+    window-rim:    #2de2e64d;
+    fg:            #d8f3f8ff;
+    fg-muted:      #5c8291ff;
+    cyan-core:     #2de2e6ff;
+    sel-fg:        #071017ff;
+
+    warn:          #ff9e2cff;
+    warn-bg:       #ff9e2c18;
+    warn-sel:      #ff9e2cff;
+    warn-sel-fg:   #071017ff;
+
+    danger:        #ff2a4bff;
+    danger-bg:     #2d0a12cc;
+    danger-sel:    #ff2a4bff;
+    danger-sel-fg: #ffffffff;
+
+    font: "JetBrains Mono 14px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 660px;
+    /* Altura fija: con Rofi 2.0 y listview fixed-height/dynamic:false, el
+       auto-height deja la lista con 0 px y las tarjetas no se dibujan.
+       250px cubre el mensaje de dos líneas del script + tarjetas con borde. */
+    height: 250px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 2px;
+}
+
+mainbox {
+    padding: 16px 18px;
+    spacing: 11px;
+    children: [ "textbox-header", "message", "listview" ];
+}
+
+textbox-header {
+    expand: false;
+    padding: 0px 2px 7px 2px;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
+    /* >=13px evita un bug de Rofi 2.0 que oculta listview (lines: 1) cuando textbox-header usa 12px/9pt */
+    font: "JetBrains Mono Bold 14px";
+    text-color: @cyan-core;
+    content: "◈ INIT // POWER_CONTROL  ::  AUTH LEVEL 01  ::  CONFIRM DIRECTIVE";
+}
+
+message {
+    padding: 8px 12px;
+    background-color: @msg-bg;
+    border: 0px;
+    border-radius: 2px;
+}
+
+textbox {
+    text-color: @cyan-core;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 1;
+    columns: 5;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 8px;
+}
+
+element {
+    padding: 15px 6px;
+    border: 0px;
+    border-radius: 2px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 0px;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @warn-sel;
+    border: 0px;
+    text-color: @warn-sel-fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @warn-bg;
+    border: 0px 0px 2px 0px;
+    border-color: @warn;
+    text-color: @warn;
+}
+
+element selected.active {
+    background-color: @warn-sel;
+    border: 0px;
+    text-color: @warn-sel-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @danger-bg;
+    border: 0px 0px 2px 0px;
+    border-color: @danger;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger-sel;
+    border: 0px;
+    text-color: @danger-sel-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 38";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

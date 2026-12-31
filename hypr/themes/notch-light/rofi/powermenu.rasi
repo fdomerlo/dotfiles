@@ -1,0 +1,123 @@
+/* ==============================================================================
+ * Rofi 2.0 - Powermenu Notch Light (Cyber-Teal Material 3)
+ * ============================================================================== */
+
+* {
+    bg:            #e9edf1f2;
+    msg-bg:        #ffffffff;
+    card-bg:       #f8fafcee;
+    hairline:      #cbd5e1ff;
+    window-rim:    #006c7f4d;
+    fg:            #171f26ff;
+    primary:       #006c7fff;
+    on-primary:    #ffffffff;
+
+    warn:          #5b4db2ff;
+    warn-bg:       #ebe7fbff;
+    warn-sel:      #006c7fff;
+    warn-sel-fg:   #ffffffff;
+
+    danger:        #c4324fff;
+    danger-bg:     #f9dce3ff;
+    danger-sel:    #c4324fff;
+    danger-sel-fg: #ffffffff;
+
+    font: "Inter 14px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 660px;
+    height: 230px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @window-rim;
+    border-radius: 20px;
+}
+
+mainbox {
+    padding: 18px 20px;
+    spacing: 12px;
+    children: [ "message", "listview" ];
+}
+
+message {
+    padding: 8px 14px;
+    background-color: @msg-bg;
+    border: 1px solid;
+    border-color: @hairline;
+    border-radius: 12px;
+}
+
+textbox {
+    text-color: @primary;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 1;
+    columns: 5;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    padding: 16px 8px;
+    border-radius: 14px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 1px solid;
+    border-color: @hairline;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @primary;
+    text-color: @on-primary;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @warn-bg;
+    text-color: @warn;
+}
+
+element selected.active {
+    background-color: @warn-sel;
+    text-color: @warn-sel-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @danger-bg;
+    text-color: @danger;
+}
+
+element selected.urgent {
+    background-color: @danger-sel;
+    text-color: @danger-sel-fg;
+}
+
+element-text {
+    font: "JetBrains Mono 38";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

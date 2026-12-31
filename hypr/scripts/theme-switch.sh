@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Intercambiador de temas de Hyprland (Waybar/Rofi y Quickshell).
+# Intercambiador de temas de Hyprland (Waybar + Rofi + Fuzzel + SwayNC + SwayOSD).
 #
 # Los archivos con variantes visuales viven en hypr/themes/<tema>/ y los paths
 # clásicos (hypr/conf/theme.lua, hypr/waybar/style.css, hypr/rofi/theme.rasi,
 # etc.) son symlinks a hypr/themes/active/<archivo>. Cambiar de tema solo mueve
-# el symlink "active" y sincroniza apps TUI/GTK, sin tocar archivos versionados.
+# el symlink "active" y sincroniza apps TUI/GTK y lockscreen, sin tocar
+# archivos versionados.
 #
 # Uso:
 #   theme-switch.sh                 # muestra el tema activo
@@ -15,7 +16,7 @@
 #   theme-switch.sh toggle          # alterna al siguiente tema
 #   theme-switch.sh toggle-polarity # alterna claro/oscuro en la familia activa
 #   theme-switch.sh dark|light      # aplica modo oscuro/claro en la familia activa
-#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, micro, kitty y GTK
+#   theme-switch.sh sync-apps       # sincroniza btop, yazi, tmux, mc, micro, kitty, GTK y lockscreen
 #   theme-switch.sh <tema>          # aplica un tema
 #   theme-switch.sh --no-reload <tema>
 # ==============================================================================
@@ -51,7 +52,7 @@ sync_btop_theme() {
     local src="$REPO_DIR/shell/btop/themes/neutral.theme"
     if [ -f "$REPO_DIR/shell/btop/themes/${theme}.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/${theme}.theme"
-    elif [ -f "$REPO_DIR/shell/btop/themes/${fam}.theme" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/btop/themes/${fam}.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/${fam}.theme"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/neutral-light.theme"
@@ -69,7 +70,7 @@ sync_mc_theme() {
     local src="$REPO_DIR/shell/mc/skins/nord.ini"
     if [ -f "$REPO_DIR/shell/mc/skins/${theme}.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/${theme}.ini"
-    elif [ -f "$REPO_DIR/shell/mc/skins/${fam}.ini" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/mc/skins/${fam}.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/${fam}.ini"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
@@ -86,7 +87,7 @@ sync_tmux_theme() {
     local src="$REPO_DIR/shell/tmux-theme-dark.conf"
     if [ -f "$REPO_DIR/shell/tmux-theme-${theme}.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-${theme}.conf"
-    elif [ -f "$REPO_DIR/shell/tmux-theme-${fam}.conf" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-${fam}.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-${fam}.conf"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-light.conf"
@@ -107,13 +108,15 @@ sync_yazi_theme() {
     mkdir -p "$yazi_cfg/flavors"
     if [ -d "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" ]; then
         ln -sfn "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" "$yazi_cfg/flavors/${theme}.yazi"
-    elif [ -d "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" ]; then
+    elif [ "$mode" != "light" ] && [ -d "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" ]; then
         ln -sfn "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" "$yazi_cfg/flavors/${fam}.yazi"
     fi
     if [ -f "$REPO_DIR/shell/yazi/theme-${theme}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
-    elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-retro-light.toml" ]; then
+        src="$REPO_DIR/shell/yazi/theme-retro-light.toml"
     elif [ -f "$REPO_DIR/shell/yazi/theme-hud.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-hud.toml"
     fi
@@ -128,8 +131,10 @@ sync_micro_theme() {
     local src="$REPO_DIR/shell/micro/colorschemes/hud.micro"
     if [ -f "$REPO_DIR/shell/micro/colorschemes/${theme}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${theme}.micro"
-    elif [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${fam}.micro"
+    elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/retro-light.micro" ]; then
+        src="$REPO_DIR/shell/micro/colorschemes/retro-light.micro"
     fi
     [ -f "$src" ] || return 0
     mkdir -p "$micro_cfg/colorschemes"
@@ -168,14 +173,15 @@ sync_gtk_css() {
     fi
 }
 
-sync_editorial_colors() {
+sync_lockscreen() {
     local theme="$1"
+    if [ -x "$SCRIPT_DIR/lockscreen-switch.sh" ]; then
+        "$SCRIPT_DIR/lockscreen-switch.sh" sync-theme "$theme" >/dev/null 2>&1 || true
+        return 0
+    fi
     local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
     local dst="$config_home/hypr/editorial.colors.conf"
     local src="$THEMES_DIR/$theme/editorial.colors.conf"
-    if [ ! -f "$src" ]; then
-        src="$HYPR_DIR/lockscreens/editorial.colors.conf"
-    fi
     [ -f "$src" ] || return 0
     mkdir -p "$config_home/hypr"
     ln -sfn "$src" "$dst"
@@ -191,10 +197,7 @@ sync_all_apps() {
     sync_yazi_theme "$theme" "$mode"
     sync_micro_theme "$theme" "$mode"
     sync_gtk_css "$theme"
-    sync_editorial_colors "$theme"
-    if [ -x "$HYPR_DIR/scripts/lockscreen-switch.sh" ]; then
-        "$HYPR_DIR/scripts/lockscreen-switch.sh" sync-theme "$theme" >/dev/null 2>&1 || true
-    fi
+    sync_lockscreen "$theme"
 }
 
 list_themes() {
@@ -202,14 +205,13 @@ list_themes() {
 }
 
 list_themes_meta() {
-    local t stack pol label fam
+    local t pol label fam
     while IFS= read -r t; do
         [ -n "$t" ] || continue
-        stack="$(desktop_theme_prop "UI_STACK" "$t" "waybar")"
         pol="$(desktop_theme_polarity "$t")"
         label="$(desktop_theme_label "$t")"
         fam="$(desktop_theme_family "$t")"
-        printf '%s|%s|%s|%s|%s\n' "$t" "$stack" "$pol" "$label" "$fam"
+        printf '%s|waybar|%s|%s|%s\n' "$t" "$pol" "$label" "$fam"
     done < <(list_themes)
 }
 
@@ -217,12 +219,12 @@ current_theme() {
     [ -L "$ACTIVE_LINK" ] || return 1
     local resolved
     resolved="$(basename "$(readlink "$ACTIVE_LINK")")"
-    [ -n "$resolved" ] && [ -r "$THEMES_DIR/$resolved/theme.env" ] && [ -r "$THEMES_DIR/$resolved/theme.lua" ] || return 1
+    [ -n "$resolved" ] && [ -d "$THEMES_DIR/$resolved" ] || return 1
     printf '%s\n' "$resolved"
 }
 
 reload_desktop() {
-    local theme="$1" prev_stack="${2:-}" new_stack="${3:-}" label
+    local theme="$1" label
     label="$(desktop_theme_label "$theme")"
 
     if [ -x "$HYPR_DIR/scripts/smart-gaps-sync.sh" ]; then
@@ -232,7 +234,7 @@ reload_desktop() {
     hyprctl reload >/dev/null 2>&1 || true
 
     if [ -x "$HYPR_DIR/scripts/ui-stack-sync.sh" ]; then
-        "$HYPR_DIR/scripts/ui-stack-sync.sh" --switch "$prev_stack" "$new_stack" || true
+        "$HYPR_DIR/scripts/ui-stack-sync.sh" --restart || true
     fi
 
     pkill -USR1 -x kitty 2>/dev/null || true
@@ -244,52 +246,40 @@ reload_desktop() {
 apply_theme() {
     local theme="$1" reload="${2:-1}"
     local theme_dir="$THEMES_DIR/$theme"
-    local prev_theme prev_stack new_stack
 
     [ -d "$theme_dir" ] || die "no existe el tema '$theme'"
 
-    prev_theme="$(current_theme || true)"
-    if [ -n "$prev_theme" ]; then
-        prev_stack="$(desktop_theme_stack "$prev_theme")"
-    else
-        prev_stack="$(desktop_active_stack)"
-    fi
-
     local missing=() f
-    for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini; do
+    for f in theme.env theme.lua hyprlock.conf kitty/kitty.conf fuzzel/fuzzel.ini \
+             rofi/theme.rasi rofi/powermenu.rasi rofi/overview.rasi \
+             swaync/style.css swayosd/style.css \
+             waybar/config.jsonc waybar/style.css; do
         [ -e "$theme_dir/$f" ] || missing+=("$f")
     done
     if [ "${#missing[@]}" -gt 0 ]; then
         die "al tema '$theme' le faltan: ${missing[*]}"
     fi
 
-    new_stack="$(desktop_theme_stack "$theme")"
-
     ln -sfn "$theme" "$ACTIVE_LINK"
     sync_all_apps "$theme"
 
     if [ "$reload" = "1" ]; then
-        reload_desktop "$theme" "$prev_stack" "$new_stack"
+        reload_desktop "$theme"
     fi
 
     printf 'Tema activo: %s\n' "$theme"
 }
 
 show_menu() {
-    local current choice t stack tag label
+    local current choice t label
     local -a rows=()
     current="$(current_theme || true)"
     if ! command -v fuzzel >/dev/null 2>&1; then
         die "fuzzel no está instalado"
     fi
-    while IFS='|' read -r t stack _ label _; do
+    while IFS='|' read -r t _ _ label _; do
         [ -n "$t" ] || continue
-        if [ "$stack" = "quickshell" ]; then
-            tag="QS"
-        else
-            tag="Waybar"
-        fi
-        rows+=("$(printf '%-14s [%s · %s]' "$t" "$tag" "$label")")
+        rows+=("$(printf '%-14s [%s]' "$t" "$label")")
     done < <(list_themes_meta)
 
     choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --prompt "Temas (actual: ${current:-ninguno}): " --width 48 --lines "${#rows[@]}" 2>/dev/null || true)"
@@ -299,19 +289,9 @@ show_menu() {
 }
 
 toggle_theme() {
-    local current stack themes=() next t
+    local current themes=() next
     current="$(current_theme || true)"
-    stack="$(desktop_active_stack)"
-    while IFS= read -r t; do
-        [ -n "$t" ] || continue
-        if [ "$(desktop_theme_stack "$t")" = "$stack" ]; then
-            themes+=("$t")
-        fi
-    done < <(list_themes)
-
-    if [ "${#themes[@]}" -eq 0 ]; then
-        mapfile -t themes < <(list_themes)
-    fi
+    mapfile -t themes < <(list_themes)
     [ "${#themes[@]}" -gt 0 ] || die "no hay temas en $THEMES_DIR"
 
     next="${themes[0]}"
@@ -327,15 +307,13 @@ toggle_theme() {
 
 apply_polarity() {
     local target_polarity="$1" reload="${2:-1}"
-    local current stack family candidate t
+    local current family candidate t
     current="$(desktop_active_theme)"
-    stack="$(desktop_theme_prop "UI_STACK" "$current" "waybar")"
     family="$(family_for_theme "$current")"
     candidate=""
 
     while IFS= read -r t; do
-        if [ "$(desktop_theme_prop "UI_STACK" "$t" "waybar")" = "$stack" ] \
-           && [ "$(family_for_theme "$t")" = "$family" ] \
+        if [ "$(family_for_theme "$t")" = "$family" ] \
            && [ "$(polarity_for_theme "$t")" = "$target_polarity" ]; then
             candidate="$t"
             break
@@ -343,17 +321,17 @@ apply_polarity() {
     done < <(list_themes)
 
     if [ -z "$candidate" ]; then
-        if [ "$stack" = "quickshell" ] && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
-            candidate="qs-${target_polarity}"
-        elif [ -d "$THEMES_DIR/init-${target_polarity}" ]; then
-            candidate="init-${target_polarity}"
-        elif command -v qs >/dev/null 2>&1 && [ -d "$THEMES_DIR/qs-${target_polarity}" ]; then
-            candidate="qs-${target_polarity}"
+        if [ -d "$THEMES_DIR/notch-${target_polarity}" ]; then
+            candidate="notch-${target_polarity}"
+        elif [ -d "$THEMES_DIR/retro-${target_polarity}" ]; then
+            candidate="retro-${target_polarity}"
+        elif [ -d "$THEMES_DIR/hud-${target_polarity}" ]; then
+            candidate="hud-${target_polarity}"
         else
             if command -v notify-send >/dev/null 2>&1; then
-                notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible para '$stack'" >/dev/null 2>&1 || true
+                notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible" >/dev/null 2>&1 || true
             fi
-            die "no hay un tema '$target_polarity' disponible para el stack '$stack'"
+            die "no hay un tema '$target_polarity' disponible"
         fi
     fi
     apply_theme "$candidate" "$reload"
@@ -402,7 +380,7 @@ case "${1:-}" in
         [ -n "$active" ] && sync_all_apps "$active"
         ;;
     -h|--help)
-        sed -n '2,22p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
+        sed -n '2,21p' "$SCRIPT_PATH" | sed 's/^# \{0,1\}//'
         ;;
     *)
         apply_theme "$1" "$reload"

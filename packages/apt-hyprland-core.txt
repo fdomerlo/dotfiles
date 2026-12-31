@@ -11,6 +11,3 @@ hyprpolkitagent
 hyprland-guiutils
 hyprpicker
 hyprsunset
-quickshell
-qt6-wayland
-qml6-module-qtquick-shapes

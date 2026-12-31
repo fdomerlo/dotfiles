@@ -42,16 +42,16 @@ echo "================================================================="
 echo "==> Refrescando configuración de Hyprland"
 echo "================================================================="
 
-# El tema activo es estado runtime (gitignored); asegurar que sea un tema completo.
+# El tema activo es estado runtime (gitignored); asegurar que exista.
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
-if [ ! -r "$ACTIVE_THEME_LINK/theme.env" ] || [ ! -r "$ACTIVE_THEME_LINK/theme.lua" ]; then
-    if [ -r "$THEMES_DIR/hud/theme.env" ] && [ -r "$THEMES_DIR/hud/theme.lua" ]; then
-        ln -sfn hud "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o incompleto; se configuró hud por defecto."
-    elif [ -r "$THEMES_DIR/notch-dark/theme.env" ] && [ -r "$THEMES_DIR/notch-dark/theme.lua" ]; then
+if [ ! -d "$ACTIVE_THEME_LINK" ]; then
+    if [ -d "$THEMES_DIR/hud-dark" ]; then
+        ln -sfn hud-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró hud-dark por defecto."
+    elif [ -d "$THEMES_DIR/notch-dark" ]; then
         ln -sfn notch-dark "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o incompleto; se configuró notch-dark por defecto."
+        warn "Tema activo ausente o retirado; se configuró notch-dark por defecto."
     fi
 fi
 
@@ -121,17 +121,36 @@ fi
 
 link_file "$HYPR_SRC/hypridle.conf" "$CONFIG_HOME/hypr/hypridle.conf"
 HYPRLOCK_DEST="$CONFIG_HOME/hypr/hyprlock.conf"
-if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
-    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-theme
-    ok "$HYPRLOCK_DEST (asignado al tema activo)"
+HYPRLOCK_CUR="$(readlink -f -- "$HYPRLOCK_DEST" 2>/dev/null || true)"
+if [ -L "$HYPRLOCK_DEST" ] && [[ "$HYPRLOCK_CUR" == "$HYPR_SRC/lockscreens/"*.conf ]] && [ -e "$HYPRLOCK_CUR" ]; then
+    ok "$HYPRLOCK_DEST (preset $(basename "$HYPRLOCK_CUR" .conf) preservado)"
 else
     link_file "$HYPR_SRC/hyprlock.conf" "$HYPRLOCK_DEST"
+fi
+if [ -x "$HYPR_SRC/scripts/lockscreen-switch.sh" ]; then
+    bash "$HYPR_SRC/scripts/lockscreen-switch.sh" sync-colors
 fi
 for f in "$HYPR_SRC"/scripts/*.sh "$HYPR_SRC"/scripts/*.py; do
     [ -e "$f" ] || continue
     link_file "$f" "$CONFIG_HOME/hypr/scripts/$(basename "$f")"
 done
+link_file "$HYPR_SRC/scripts/t3-waybar" "$HOME/.local/bin/t3-waybar"
 link_file "$HYPR_SRC/scripts/t3-quick-menu" "$HOME/.local/bin/t3-quick-menu"
+for f in "$HYPR_SRC"/waybar/*; do
+    [ "$(basename "$f")" = "local.jsonc" ] && continue
+    link_file "$f" "$CONFIG_HOME/waybar/$(basename "$f")"
+done
+
+WAYBAR_LOCAL="$CONFIG_HOME/waybar/local.jsonc"
+if [ ! -e "$WAYBAR_LOCAL" ] && [ ! -L "$WAYBAR_LOCAL" ]; then
+    mkdir -p "$(dirname "$WAYBAR_LOCAL")"
+    printf '{}\n' >"$WAYBAR_LOCAL"
+    ok "$WAYBAR_LOCAL (override local vacío)"
+fi
+
+for f in "$HYPR_SRC"/rofi/*; do
+    link_file "$f" "$CONFIG_HOME/rofi/$(basename "$f")"
+done
 for f in "$HYPR_SRC"/fuzzel/*; do
     link_file "$f" "$CONFIG_HOME/fuzzel/$(basename "$f")"
 done
@@ -147,17 +166,12 @@ fi
 for f in "$HYPR_SRC"/swappy/*; do
     link_file "$f" "$CONFIG_HOME/swappy/$(basename "$f")"
 done
-for f in "$HYPR_SRC"/quickshell/*.qml "$HYPR_SRC"/quickshell/qmldir; do
-    [ -e "$f" ] || continue
-    link_file "$f" "$CONFIG_HOME/quickshell/$(basename "$f")"
+for f in "$HYPR_SRC"/swaync/*; do
+    link_file "$f" "$CONFIG_HOME/swaync/$(basename "$f")"
 done
-
-QS_LOCAL="$CONFIG_HOME/quickshell/local.json"
-if [ ! -e "$QS_LOCAL" ] && [ ! -L "$QS_LOCAL" ]; then
-    mkdir -p "$(dirname "$QS_LOCAL")"
-    printf '{}\n' >"$QS_LOCAL"
-    ok "$QS_LOCAL (override local vacío)"
-fi
+for f in "$HYPR_SRC"/swayosd/*; do
+    link_file "$f" "$CONFIG_HOME/swayosd/$(basename "$f")"
+done
 
 for f in "$HYPR_SRC"/fontconfig/*.conf; do
     link_file "$f" "$CONFIG_HOME/fontconfig/conf.d/$(basename "$f")"
@@ -183,7 +197,7 @@ if [ -f "$HYPR_SRC/wallpapers/default.png" ]; then
 fi
 
 # Eliminar symlinks rotos que apunten al repo (scripts/configs retirados,
-# incluidos los antiguos *.conf de Hyprland 0.55 y quickshell/).
+# incluidos antiguos *.conf de Hyprland 0.55 o symlinks heredados de quickshell/).
 prune_stale_links() {
     local dir link
     if [ -L "$CONFIG_HOME/hypr/hyprland.conf" ] && [[ "$(readlink "$CONFIG_HOME/hypr/hyprland.conf")" == "$HYPR_SRC/"* ]]; then
@@ -198,12 +212,6 @@ prune_stale_links() {
                "$CONFIG_HOME/fontconfig/conf.d" "$CONFIG_HOME/xdg-desktop-portal"; do
         [ -d "$dir" ] || continue
         while IFS= read -r -d '' link; do
-            local target
-            target="$(readlink "$link" 2>/dev/null || true)"
-            # Conservar symlinks cuyo primer salto existe en el repo (p.ej. waybar/* -> ../themes/active/* cuando un tema Quickshell está activo).
-            if [ -n "$target" ] && [ -L "$target" ]; then
-                continue
-            fi
             rm -f "$link"
             warn "eliminado symlink roto: $link"
         done < <(find "$dir" -maxdepth 1 -type l -lname "$HYPR_SRC/*" -xtype l -print0 2>/dev/null)
@@ -270,11 +278,10 @@ if command -v systemctl >/dev/null 2>&1; then
     done
 fi
 
-# Orquestar el stack UI activo del tema actual (waybar | quickshell).
+# Orquestar el stack UI activo (Waybar + SwayNC + SwayOSD).
 if [ -x "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" ]; then
     "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --restart
-    active_stack="$(bash "$CONFIG_HOME/hypr/scripts/ui-stack-sync.sh" --status 2>/dev/null | sed -n 's/.*stack=\([^ ]*\).*/\1/p' || true)"
-    ok "Stack UI sincronizado (${active_stack:-activo})."
+    ok "Stack UI sincronizado (Waybar + SwayNC)."
 fi
 
 # Detener hyprsunset neutro heredado si la luz nocturna no está activa.
@@ -304,4 +311,4 @@ if [ -n "$config_errors" ] && ! printf '%s\n' "$config_errors" | grep -qiE '^no 
 fi
 
 echo "✔ Configuración y sesión refrescadas."
-echo "  Nota: hyprlock y fuzzel toman los cambios en su próxima apertura."
+echo "  Nota: hyprlock, rofi y fuzzel toman los cambios en su próxima apertura."

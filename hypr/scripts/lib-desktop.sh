@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Utilidades compartidas para resolver el tema activo, sus metadatos (theme.env)
-# y el stack de interfaz activo (waybar | quickshell).
+# Utilidades compartidas para resolver el tema activo y sus metadatos (theme.env).
 # Pensado para ser cargado con `source` desde hypr/scripts/*.sh.
 # ==============================================================================
 
@@ -14,17 +13,17 @@ desktop_active_theme() {
     local resolved
     if [ -L "$_LIB_ACTIVE_LINK" ] || [ -d "$_LIB_ACTIVE_LINK" ]; then
         resolved="$(basename "$(readlink "$_LIB_ACTIVE_LINK" 2>/dev/null || printf '%s' "$_LIB_ACTIVE_LINK")")"
-        if [ -n "$resolved" ] && [ -r "$_LIB_THEMES_DIR/$resolved/theme.env" ] && [ -r "$_LIB_THEMES_DIR/$resolved/theme.lua" ]; then
+        if [ -n "$resolved" ] && [ -d "$_LIB_THEMES_DIR/$resolved" ]; then
             printf '%s\n' "$resolved"
             return 0
         fi
     fi
-    if [ -r "$_LIB_THEMES_DIR/hud/theme.env" ]; then
-        printf 'hud\n'
-    elif [ -r "$_LIB_THEMES_DIR/notch-dark/theme.env" ]; then
+    if [ -d "$_LIB_THEMES_DIR/hud-dark" ]; then
+        printf 'hud-dark\n'
+    elif [ -d "$_LIB_THEMES_DIR/notch-dark" ]; then
         printf 'notch-dark\n'
     else
-        find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -exec test -r '{}/theme.env' \; -printf '%f\n' 2>/dev/null | sort | head -n1
+        find "$_LIB_THEMES_DIR" -mindepth 1 -maxdepth 1 -type d ! -name 'active' -printf '%f\n' 2>/dev/null | sort | head -n1
     fi
 }
 
@@ -61,11 +60,11 @@ desktop_theme_prop() {
 }
 
 desktop_theme_stack() {
-    printf 'quickshell\n'
+    printf 'waybar\n'
 }
 
 desktop_active_stack() {
-    desktop_theme_stack "$(desktop_active_theme)"
+    printf 'waybar\n'
 }
 
 desktop_theme_polarity() {
@@ -90,8 +89,7 @@ desktop_theme_family() {
         printf '%s\n' "$fam"
         return 0
     fi
-    fam="${theme#qs-}"
-    fam="${fam%-dark}"
+    fam="${theme%-dark}"
     fam="${fam%-light}"
     printf '%s\n' "$fam"
 }

@@ -1,0 +1,51 @@
+# ==============================================================================
+# btop - Retro Sage LCD (Modo Claro)
+# Fondo transparente (hereda #c2ccb2 de Kitty), hairlines oliva y tinta oscura.
+# ==============================================================================
+
+theme[main_bg]=""
+theme[main_fg]="#1b2017"
+theme[title]="#23291e"
+theme[hi_fg]="#5b512c"
+theme[selected_bg]="#23291e"
+theme[selected_fg]="#c8d2b8"
+theme[inactive_fg]="#414b37"
+theme[proc_misc]="#3b4532"
+
+theme[cpu_box]="#272e21"
+theme[mem_box]="#272e21"
+theme[net_box]="#272e21"
+theme[proc_box]="#272e21"
+theme[div_line]="#667159"
+
+theme[temp_start]="#3b4532"
+theme[temp_mid]="#5b512c"
+theme[temp_end]="#7b3328"
+
+theme[cpu_start]="#414b37"
+theme[cpu_mid]="#23291e"
+theme[cpu_end]="#7b3328"
+
+theme[free_start]="#667159"
+theme[free_mid]="#3b4532"
+theme[free_end]="#23291e"
+
+theme[cached_start]="#667159"
+theme[cached_mid]="#414b37"
+theme[cached_end]="#1b2017"
+
+theme[available_start]="#667159"
+theme[available_mid]="#3b4532"
+theme[available_end]="#1b2017"
+
+theme[used_start]="#3b4532"
+theme[used_mid]="#5b512c"
+theme[used_end]="#7b3328"
+
+theme[download_start]="#667159"
+theme[download_mid]="#3b4532"
+theme[download_end]="#23291e"
+
+theme[upload_start]="#667159"
+theme[upload_mid]="#5b512c"
+theme[upload_end]="#23291e"

@@ -1,6 +1,6 @@
 ---
 name: Workstation Debian
-description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go/rustup, Hyprland 0.57 Lua/Wayland + Waybar/Rofi 2.0 y Quickshell 0.3.2). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
+description: Perfil operativo de esta estación de trabajo Debian Testing rolling (ingeniería de sistemas, desarrollo asistido por IA y DevOps; Podman rootless, uv/fnm/sdkman/go/rustup, Hyprland 0.57 Lua/Wayland + Waybar/Rofi 2.0/Fuzzel/SwayNC/SwayOSD y GNOME fallback en GDM3). Usar al trabajar en cualquier proyecto sobre la estación, definir contenedores, elegir runtimes, diagnosticar el sistema o recomendar comandos.
 ---
 
 # Workstation Debian Testing
@@ -28,13 +28,12 @@ estación, no una máquina genérica ni un hardware fijo.
 - **Shell y CLI de ingeniería:** `zsh`, `tmux`, `nvim`, `rg` (ripgrep), `rga`
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
-- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre
-  **Quickshell 0.3.2** como stack único (`qt6-wayland` +
-  `qml6-module-qtquick-shapes`) con 4 temas: `notch-dark`, `notch-light`,
-  `hud` y `retro`. **Fuzzel** permanece como utilidad `dmenu` ligera para
-  scripts CLI puntuales. Usa `kitty` y portapapeles `wl-copy` / `wl-paste`.
-  **GDM3** como display manager con **GNOME estándar** como sesión de fallback
-  (instalado automáticamente sin `preseed.cfg`; también disponible vía `make gnome-fallback`).
+- **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre el stack único
+  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd`, con 6 temas
+  (`hud-dark`, `hud-light`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`). Usa `kitty`
+  y portapapeles `wl-copy` / `wl-paste`. Widgets de escritorio GTK4
+  (`desktop-widgets-gtk.py`) son opcionales bajo demanda. **GNOME estándar
+  (`gnome-core` + `gdm3`)** queda como fallback limpio en GDM3.
 - **Virtualización bajo demanda:** Quickemu + QEMU/KVM (`quickget` / `quickemu`
   en `~/VMs`), sin `libvirtd` ni autostart. Cada VM es un proceso de usuario.
 - **Agentes de IA:** OpenCode CLI (`c` / `cc`, con `--standalone` por defecto)
@@ -92,8 +91,9 @@ ruta); `Makefile` queda reservado al aprovisionamiento inicial en `~/.dotfiles`:
 - **Sin IA local:** no proponer instalar Ollama, LlamaFile, GGUF ni servidores
   de inferencia locales.
 - **Sin daemons permanentes extra:** evitar proponer servicios `systemd`
-  always-on innecesarios (ni `libvirtd`, ni `dockerd`, ni dejar el servicio de
-  fondo de OpenCode activo salvo que el usuario use `oc-on`).
+  always-on innecesarios (ni `libvirtd`, ni `dockerd`, ni auto-arrancar
+  `desktop-widgets-gtk.py`, ni dejar el servicio de fondo de OpenCode activo
+  salvo que el usuario use `oc-on`).
 - **Cuidado de secretos:** nunca exponer ni commitear tokens, credenciales de
   proveedores (`~/.config/opencode/*.json`, credenciales bajo `~/.gemini/`),
   claves SSH ni archivos `.env*`.

@@ -3,6 +3,15 @@
 -- Sintaxis Lua nativa de Hyprland 0.57+.
 -- ==============================================================================
 
+-- Waybar debe quedar por encima del panel de swaync (mismo nivel "top").
+-- Sin esto, la superficie a pantalla completa del panel tapa la barra y sus
+-- clics no llegan a Waybar mientras el centro de notificaciones está abierto.
+hl.layer_rule({
+    name  = "waybar-above-swaync",
+    match = { namespace = "^(waybar)$" },
+    order = -1,
+})
+
 -- Evita el parpadeo/doble fade al intercambiar superficies de swaybg en capa background.
 hl.layer_rule({
     name    = "wallpaper-no-anim",

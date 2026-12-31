@@ -60,6 +60,7 @@ enable_inhibit() {
 }
 
 disable_inhibit() {
+    local sync_swaync="${1:-0}"
     local pid=""
     if pid="$(read_active_pid 2>/dev/null)"; then
         pkill -P "$pid" 2>/dev/null || true
@@ -67,6 +68,10 @@ disable_inhibit() {
     fi
     rm -f "$PID_FILE"
     notify_waybar
+
+    if [ "$sync_swaync" = "1" ] && command -v swaync-client >/dev/null 2>&1; then
+        swaync-client -R >/dev/null 2>&1 || true
+    fi
 }
 
 cmd="${1:-status}"

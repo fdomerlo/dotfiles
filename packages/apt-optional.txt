@@ -11,8 +11,13 @@ cron
 # Calidad de scripts (opcional, usado por devctl doctor / verify.sh)
 shellcheck
 
-# Fallback Neovim APT / Runtime FUSE2 dinámico / Audio base
+# Widgets flotantes opcionales de escritorio (hypr/scripts/desktop-widgets-gtk.py)
+gir1.2-gtk4layershell-1.0
+
+# Fallback Neovim APT / Runtime FUSE2 dinámico / Audio base / CLI shell previa vía APT
 neovim
+atuin
+starship
 libfuse2t64
 libfuse2
 pipewire

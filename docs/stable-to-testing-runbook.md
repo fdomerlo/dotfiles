@@ -90,7 +90,7 @@ make shell
 make refresh
 ```
 
-Opcional: purgar paquetes heredados de Trixie que ya no se usan (`quickshell` ahora se gestiona en `packages/apt-hyprland-core.txt` junto con `qt6-wayland` y `qml6-module-qtquick-shapes`):
+Opcional: purgar paquetes heredados de Trixie que ya no se usan:
 ```bash
 sudo apt purge -y wireshark qt5ct qt6ct qtwayland5 2>/dev/null || true
 sudo apt autoremove --purge -y

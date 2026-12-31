@@ -25,7 +25,8 @@ read_manifest "$_HYPR_PKG_REPO_DIR/packages/apt-hyprland.txt" HYPR_MAIN_PKGS
 # shellcheck disable=SC2034
 HYPR_REQUIRED_BINS=(
     Hyprland hyprctl hypridle hyprlock hyprpicker hyprsunset
-    fuzzel grim slurp swappy wf-recorder wl-copy cliphist swaybg qs
+    waybar rofi fuzzel grim slurp swappy wf-recorder wl-copy cliphist swaybg
+    swaync swaync-client swayosd-server swayosd-client
     brightnessctl playerctl wpctl kitty zathura imv-wayland seahorse nautilus pavucontrol
     nm-connection-editor blueman-manager socat fdfind gnome-calculator tesseract
     resvg magick

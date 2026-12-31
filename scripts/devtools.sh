@@ -348,6 +348,78 @@ else
     echo "✔ lazydocker ya está instalado"
 fi
 
+# Starship: prompt cross-shell (binario oficial musl; removido temporalmente de Debian Testing).
+if ! command -v starship &> /dev/null && [ ! -f "$HOME/.local/bin/starship" ]; then
+    echo "Instalando Starship (prompt oficial user-space)..."
+    mkdir -p "$HOME/.local/bin"
+    DET_ARCH=$(dpkg --print-architecture)
+    if [ "$DET_ARCH" = "amd64" ]; then
+        STARSHIP_TARGET="x86_64-unknown-linux-musl"
+    elif [ "$DET_ARCH" = "arm64" ]; then
+        STARSHIP_TARGET="aarch64-unknown-linux-musl"
+    else
+        STARSHIP_TARGET=""
+    fi
+
+    if [ -n "$STARSHIP_TARGET" ]; then
+        STARSHIP_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/starship/starship/releases/latest)
+        STARSHIP_VERSION="${STARSHIP_LATEST_URL##*/}"
+        STARSHIP_ASSET="starship-${STARSHIP_TARGET}.tar.gz"
+        TMP_DIR=$(mktemp -d)
+        curl -fsSL -o "$TMP_DIR/$STARSHIP_ASSET" "https://github.com/starship/starship/releases/download/${STARSHIP_VERSION}/${STARSHIP_ASSET}"
+        verify_sha256_url "$TMP_DIR/$STARSHIP_ASSET" "$STARSHIP_ASSET" \
+            "https://github.com/starship/starship/releases/download/${STARSHIP_VERSION}/${STARSHIP_ASSET}.sha256" || {
+            rm -rf "$TMP_DIR"
+            exit 1
+        }
+        tar -xzf "$TMP_DIR/$STARSHIP_ASSET" -C "$TMP_DIR"
+        mv "$TMP_DIR/starship" "$HOME/.local/bin/starship"
+        chmod +x "$HOME/.local/bin/starship"
+        rm -rf "$TMP_DIR"
+        echo "✔ starship ($STARSHIP_VERSION) instalado correctamente en ~/.local/bin/starship"
+    else
+        echo "⚠️ Arquitectura $DET_ARCH no soportada para binario oficial de Starship"
+    fi
+else
+    echo "✔ starship ya está instalado"
+fi
+
+# Atuin: historial de shell en SQLite (binario oficial musl; removido temporalmente de Debian Testing).
+if ! command -v atuin &> /dev/null && [ ! -f "$HOME/.local/bin/atuin" ]; then
+    echo "Instalando Atuin (historial oficial user-space)..."
+    mkdir -p "$HOME/.local/bin"
+    DET_ARCH=$(dpkg --print-architecture)
+    if [ "$DET_ARCH" = "amd64" ]; then
+        ATUIN_TARGET="x86_64-unknown-linux-musl"
+    elif [ "$DET_ARCH" = "arm64" ]; then
+        ATUIN_TARGET="aarch64-unknown-linux-musl"
+    else
+        ATUIN_TARGET=""
+    fi
+
+    if [ -n "$ATUIN_TARGET" ]; then
+        ATUIN_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/atuinsh/atuin/releases/latest)
+        ATUIN_VERSION="${ATUIN_LATEST_URL##*/}"
+        ATUIN_ASSET="atuin-${ATUIN_TARGET}.tar.gz"
+        TMP_DIR=$(mktemp -d)
+        curl -fsSL -o "$TMP_DIR/$ATUIN_ASSET" "https://github.com/atuinsh/atuin/releases/download/${ATUIN_VERSION}/${ATUIN_ASSET}"
+        verify_sha256_url "$TMP_DIR/$ATUIN_ASSET" "$ATUIN_ASSET" \
+            "https://github.com/atuinsh/atuin/releases/download/${ATUIN_VERSION}/${ATUIN_ASSET}.sha256" || {
+            rm -rf "$TMP_DIR"
+            exit 1
+        }
+        tar -xzf "$TMP_DIR/$ATUIN_ASSET" -C "$TMP_DIR" --strip-components=1
+        mv "$TMP_DIR/atuin" "$HOME/.local/bin/atuin"
+        chmod +x "$HOME/.local/bin/atuin"
+        rm -rf "$TMP_DIR"
+        echo "✔ atuin ($ATUIN_VERSION) instalado correctamente en ~/.local/bin/atuin"
+    else
+        echo "⚠️ Arquitectura $DET_ARCH no soportada para binario oficial de Atuin"
+    fi
+else
+    echo "✔ atuin ya está instalado"
+fi
+
 # Enlazar wrapper de imv si el paquete de Debian está instalado
 if [ -x /usr/libexec/imv/imv ] && [ ! -e "$HOME/.local/bin/imv" ]; then
     mkdir -p "$HOME/.local/bin"

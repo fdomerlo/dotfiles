@@ -1,0 +1,254 @@
+/* ==============================================================================
+   SwayNC - Notch Dark (Cyber-Teal Material 3)
+   ============================================================================== */
+
+@define-color cc-bg rgba(13, 19, 23, 0.92);
+@define-color hairline rgba(34, 211, 238, 0.24);
+@define-color noti-bg rgba(24, 34, 40, 0.92);
+@define-color noti-bg-darker #121a1f;
+@define-color noti-bg-hover #212f37;
+@define-color text-color #f0f6f8;
+@define-color text-muted #c6d6dc;
+@define-color text-disabled #91a8b0;
+@define-color primary #22d3ee;
+@define-color on-primary #041b21;
+@define-color secondary #7dd3c8;
+@define-color error #f38ba8;
+
+* {
+  font-family: "Inter", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  border-radius: 14px;
+}
+
+.notification-row { outline: none; }
+.notification-row:focus,
+.notification-row:hover { background: transparent; }
+
+.notification-row .notification-background { padding: 5px 10px; }
+
+.notification-row .notification-background .close-button {
+  background: transparent;
+  color: @text-disabled;
+  border-radius: 999px;
+  margin-top: 8px;
+  margin-right: 8px;
+  box-shadow: none;
+  border: none;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.notification-row .notification-background .close-button:hover {
+  background: @error;
+  color: #300916;
+}
+
+.notification-row .notification-background .notification {
+  border-radius: 14px;
+  border: 1px solid @hairline;
+  padding: 0;
+  background: @noti-bg;
+  box-shadow: none;
+}
+
+.notification-row .notification-background .notification:hover {
+  background: @noti-bg-hover;
+}
+
+.notification-row .notification-background .notification.critical {
+  background: rgba(95, 29, 49, 0.94);
+  border: 1px solid @error;
+}
+
+.notification-row .notification-background .notification.critical .summary {
+  color: @error;
+}
+
+.notification-row .notification-background .notification .notification-action,
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 6px;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  color: @text-color;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content {
+  background: transparent;
+  padding: 6px 8px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .summary {
+  font-size: 14px;
+  font-weight: 700;
+  color: @text-color;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .time {
+  font-size: 11px;
+  color: @text-disabled;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .body {
+  font-size: 13px;
+  color: @text-muted;
+}
+
+.control-center {
+  background-color: @cc-bg;
+  color: @text-color;
+  border: 1px solid @hairline;
+  border-radius: 20px;
+  padding: 10px;
+}
+
+.control-center .control-center-list,
+.blank-window,
+.floating-notifications {
+  background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+  color: @text-disabled;
+}
+
+.widget-title {
+  color: @text-color;
+  margin: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.widget-title > button {
+  padding: 5px 12px;
+  color: @primary;
+  background: rgba(34, 211, 238, 0.14);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.widget-title > button:hover {
+  background: @primary;
+  color: @on-primary;
+}
+
+.widget-dnd {
+  color: @text-color;
+  margin: 8px;
+}
+
+.widget-dnd > switch {
+  background: @noti-bg;
+  border: 1px solid @hairline;
+  border-radius: 999px;
+}
+
+.widget-dnd > switch:checked {
+  background: @primary;
+  border-color: @primary;
+}
+
+.widget-dnd > switch slider {
+  background: @text-muted;
+  border-radius: 999px;
+}
+
+.widget-dnd > switch:checked slider {
+  background: @on-primary;
+}
+
+.widget-mpris .widget-mpris-player {
+  padding: 10px 12px;
+  margin: 8px;
+  background-color: @noti-bg;
+  border: 1px solid @hairline;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .widget-mpris-title {
+  font-weight: 700;
+  color: @text-color;
+}
+
+.widget-mpris .widget-mpris-player .widget-mpris-subtitle {
+  color: @text-muted;
+}
+
+.widget-buttons-grid {
+  padding: 6px;
+  margin: 8px;
+  background-color: @noti-bg;
+  border: 1px solid @hairline;
+  border-radius: 16px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  color: @text-color;
+  background: @noti-bg-darker;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 3px;
+  box-shadow: none;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: @noti-bg-hover;
+  border-color: @hairline;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button.active,
+.widget-buttons-grid > flowbox > flowboxchild > button:checked {
+  background: @primary;
+  color: @on-primary;
+  font-weight: 700;
+}
+
+.widget-volume,
+.widget-backlight {
+  background-color: @noti-bg;
+  border: 1px solid @hairline;
+  border-radius: 16px;
+  padding: 8px 10px;
+  margin: 8px;
+}
+
+.per-app-volume {
+  background-color: @noti-bg-darker;
+  border-radius: 12px;
+  padding: 4px 8px 8px 8px;
+  margin: 0 8px 8px 8px;
+}
+
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  background: @noti-bg-darker;
+  border-radius: 999px;
+  min-height: 6px;
+}
+
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  background: @primary;
+  border-radius: 999px;
+}
+
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  background: @text-color;
+  border-radius: 999px;
+}
+
+.widget-inhibitors { margin: 8px; }
+.widget-inhibitors > button {
+  padding: 5px 12px;
+  color: @secondary;
+  background: rgba(125, 211, 200, 0.14);
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+}

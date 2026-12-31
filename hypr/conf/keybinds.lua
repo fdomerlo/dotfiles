@@ -7,6 +7,7 @@ local home = os.getenv("HOME") or ""
 local scripts = home .. "/.config/hypr/scripts"
 
 local terminal    = "kitty"
+local launcher    = scripts .. "/launcher-toggle.sh"
 local menuToggle  = scripts .. "/toggle-menu.sh"
 local fileManager         = terminal .. " --class=yazi --title=Yazi -- yazi"
 local fallbackFileManager = "nautilus"
@@ -61,14 +62,13 @@ end
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -- tmux new-session -A -s main"))
 
--- Un solo toque de Super (o Super+D / Super+Space) abre el Menú Maestro (Apps).
--- Usa GlobalShortcut de Quickshell para evitar el fork/exec de bash + qs IPC (~60–90 ms).
-hl.bind("Super_L", hl.dsp.global("quickshell:launcher_toggle"), { release = true, description = "Lanzador de aplicaciones" })
-hl.bind(mod .. " + D", hl.dsp.global("quickshell:launcher_toggle"), { description = "Lanzador de aplicaciones" })
-hl.bind(mod .. " + Space", hl.dsp.global("quickshell:launcher_toggle"), { description = "Lanzador de aplicaciones" })
+-- Un solo toque de Super (o Super+D / Super+Space) abre el Lanzador / Centro Unificado.
+hl.bind("Super_L", hl.dsp.exec_cmd(launcher), { release = true })
+hl.bind(mod .. " + D", hl.dsp.exec_cmd(launcher))
+hl.bind(mod .. " + Space", hl.dsp.exec_cmd(launcher))
 
--- Dashboard / Centro Unificado
-hl.bind(mod .. " + I", hl.dsp.global("quickshell:dashboard_toggle"), { description = "Dashboard / Centro Unificado" })
+-- Dashboard / Centro Unificado (Waybar+Rofi)
+hl.bind(mod .. " + I", hl.dsp.exec_cmd(scripts .. "/dashboard-toggle.sh"))
 
 -- Overview / selector visual de ventanas y workspaces
 -- Archivos: Super+Y abre Yazi (principal); Super+Shift+F abre Nautilus como
@@ -97,7 +97,7 @@ hl.bind(mod .. " + ALT + N", hl.dsp.exec_cmd(home .. "/.local/bin/t3-quick-menu 
 -- IA integrada (OpenCode + TUIs externas): pestaña Dev & IA, TUI directa y explicación del portapapeles.
 -- Se usa "I" (de IA) en lugar de "O": las letras existen en cualquier layout y
 -- no comparten tecla física con los dígitos de workspace.
-hl.bind(mod .. " + SHIFT + A", hl.dsp.global("quickshell:launcher_dev"), { description = "Lanzador · pestaña Dev & IA" })
+hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd(launcher .. " dev"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/ai.sh open"))
 hl.bind(mod .. " + CTRL + I", hl.dsp.exec_cmd(scripts .. "/ai.sh explain"))
 

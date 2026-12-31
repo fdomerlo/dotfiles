@@ -1,0 +1,59 @@
+/* ==============================================================================
+   SwayOSD - Init-HUD (INIT ECHO)
+   ============================================================================== */
+
+window#osd {
+    padding: 10px 16px;
+    border-radius: 2px;
+    border: 1px solid rgba(45, 226, 230, 0.28);
+    border-left: 2px solid #2de2e6;
+    border-right: 2px solid #ff9e2c;
+    background-color: rgba(7, 16, 23, 0.80);
+    background-image:
+        linear-gradient(rgba(45, 226, 230, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45, 226, 230, 0.035) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+
+window#osd #container {
+    margin: 4px 2px;
+    min-width: 224px;
+}
+
+window#osd image {
+    color: #2de2e6;
+}
+
+window#osd label,
+window#osd label.title-4 {
+    color: #d8f3f8;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+}
+
+window#osd progressbar {
+    min-height: 6px;
+    border-radius: 2px;
+    background: transparent;
+    border: none;
+}
+
+window#osd progressbar:disabled {
+    opacity: 0.45;
+}
+
+window#osd trough {
+    min-height: inherit;
+    border-radius: 2px;
+    border: none;
+    background: #0d1e2a;
+}
+
+window#osd progress {
+    min-height: inherit;
+    border-radius: 2px;
+    border: none;
+    background: linear-gradient(90deg, #168794 0%, #2de2e6 72%, #ff9e2c 100%);
+}

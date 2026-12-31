@@ -1,0 +1,305 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Proveedor de pestañas personalizadas para Rofi 2.0 (protocolo script-mode).
+#
+# Reemplaza el catálogo de acciones sin daemon residente:
+#   rofi-actions.sh <dev|capturar|estilo|sistema|manuales>
+#
+# Protocolo Rofi script-mode:
+#   ROFI_RETV=0 (o vacío): emite opciones y filas con \0info\x1f<id>\x1fmeta\x1f<keywords>
+#   ROFI_RETV=1:           ejecuta la acción identificada por ROFI_INFO en segundo plano
+# ==============================================================================
+set -euo pipefail
+
+CATEGORY="${1:-}"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+SCRIPTS="$CONFIG_HOME/hypr/scripts"
+RETV="${ROFI_RETV:-0}"
+INFO="${ROFI_INFO:-}"
+
+emit_row() {
+    local id="$1" glyph="$2" title="$3" shortcut="$4" keywords="$5"
+    local t_esc s_esc display
+    t_esc="${title//&/&amp;}"
+    t_esc="${t_esc//</&lt;}"
+    t_esc="${t_esc//>/&gt;}"
+    if [ -n "$shortcut" ]; then
+        s_esc="${shortcut//&/&amp;}"
+        s_esc="${s_esc//</&lt;}"
+        s_esc="${s_esc//>/&gt;}"
+        display="${glyph}  ${t_esc}   <span alpha='55%' size='small'>[${s_esc}]</span>"
+    else
+        display="${glyph}  ${t_esc}"
+    fi
+    printf '%s\0info\x1f%s\x1fmeta\x1f%s\n' "$display" "$id" "$keywords"
+}
+
+detach() {
+    setsid -f "$@" >/dev/null 2>&1 </dev/null
+}
+
+detach_delayed() {
+    local delay="$1"
+    shift
+    setsid -f bash -c 'sleep "$1"; shift; exec "$@"' _ "$delay" "$@" >/dev/null 2>&1 </dev/null
+}
+
+detach_term_hold() {
+    local title="$1" cmd="$2"
+    setsid -f kitty --class=tui-float --title="◈ $title" -- bash -lc \
+        "export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$HOME/.local/share/fnm:/usr/local/bin:\$PATH\"; $cmd; echo; read -n 1 -s -r -p 'Presioná cualquier tecla para cerrar...'" \
+        >/dev/null 2>&1 </dev/null
+}
+
+list_dev() {
+    printf '\0prompt\x1fDev & IA\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    local svc_on=0 comm_file proc_name cmdline
+    for comm_file in /proc/[0-9]*/comm; do
+        [ -O "$comm_file" ] || continue
+        IFS= read -r proc_name <"$comm_file" 2>/dev/null || continue
+        if [ "$proc_name" = "opencode" ]; then
+            cmdline="$(tr '\0' ' ' <"${comm_file%/comm}/cmdline" 2>/dev/null || true)"
+            if [[ "$cmdline" =~ (^|/)opencode[[:space:]]+serve[[:space:]]+--service([[:space:]]|$) ]]; then
+                svc_on=1
+                break
+            fi
+        fi
+    done
+
+    emit_row "ai-menu"       "󰙵" "Menú IA (acciones rápidas)"                ""              "ia ai menu asistente acciones rapidas"
+    emit_row "ai-ask-tui"    "󰭹" "Preguntar a la IA (TUI mini)"             ""              "ia ai preguntar tui mini chat"
+    emit_row "ai-open"       "󰆍" "Abrir OpenCode"                            "Super+Shift+I" "opencode agente ia ai terminal code"
+    if command -v agy >/dev/null 2>&1 || [ -x "$HOME/.local/bin/agy" ]; then
+        emit_row "ai-open-antigravity" "󰓅" "Abrir Antigravity"               ""              "antigravity agy agente ia ai terminal"
+    fi
+    if [ "$svc_on" -eq 1 ]; then
+        emit_row "ai-svc-toggle" "󰐥" "Detener servicio OpenCode"              ""              "opencode servicio service daemon stop detener apagar"
+    else
+        emit_row "ai-svc-toggle" "󰐊" "Iniciar servicio OpenCode"              ""              "opencode servicio service daemon start iniciar encender"
+    fi
+
+    emit_row "editor"        "󰅩" "Abrir editor (Zed)"                       "Super+C"       "editor zed code vscode nvim codigo abrir"
+    emit_row "t3-open"       "󰄬" "Abrir t3 (tareas y timers)"              "Super+Ctrl+T"  "t3 tareas timer tiempo task tracker agenda"
+    emit_row "t3-note"       "󰝖" "Nota rápida en t3 (INBOX)"               "Super+Alt+N"   "t3 nota nueva tarea inbox captura rapida"
+    emit_row "t3-menu"       "󰃭" "Menú rápido t3 (agenda/timer)"           "Super+T"       "t3 menu rapido agenda revision timer"
+    emit_row "vm-menu"       "󰍹" "Máquinas virtuales (Quickemu)"            ""              "vm virtual machine quickemu quickget qemu windows kvm importar qcow2"
+    emit_row "scratchpad"    "󰆍" "Terminal flotante (Scratchpad)"           "Super+Shift+S" "terminal scratchpad flotante kitty consola"
+    emit_row "devctl-doctor" "󰒍" "Diagnóstico de estación (devctl doctor)"  ""              "devctl doctor diagnostico chequeo sistema"
+    emit_row "devctl-update" "󰚰" "Actualizar estación (devctl update)"      ""              "devctl update actualizar upgrade"
+    emit_row "devctl-clean"  "󰃢" "Limpieza profunda (devctl clean)"         ""              "devctl clean limpiar cache"
+    emit_row "btop"          "󰍛" "Monitor de sistema (btop)"                ""              "btop monitor cpu ram procesos htop"
+    emit_row "lazydocker"    "󰡨" "Contenedores (lazydocker)"                ""              "lazydocker podman docker contenedores tui"
+    emit_row "nautilus"      "󰉋" "Archivos gráficos (Nautilus)"            "Super+E"       "nautilus archivos gestor file manager grafico"
+    emit_row "yazi"          "󰉋" "Gestor de archivos (yazi)"                "Super+Y"       "yazi archivos gestor file manager tui"
+    emit_row "manuals-menu"  "󰈙" "Ayuda & Manuales"                         ""              "ayuda manuales manpage guia documentacion glow"
+}
+
+list_capturar() {
+    printf '\0prompt\x1fCapturar\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    local rec_glyph="󰑋" rec_title="Grabar pantalla (monitor actual)"
+    local rec_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-recording.state"
+    if [ -f "$rec_state" ] && pgrep -x wf-recorder >/dev/null 2>&1; then
+        rec_glyph="󰓛"
+        rec_title="Detener grabación en curso"
+    fi
+
+    emit_row "shot-region"   "󰆞" "Captura de región (anotar con Swappy)"    "Print"         "screenshot captura region swappy recortar imagen"
+    emit_row "shot-raw"      "󰆟" "Captura de región al portapapeles"        "Ctrl+Print"    "screenshot captura portapapeles raw copiar"
+    emit_row "shot-full"     "󰍹" "Captura de pantalla completa"             "Shift+Print"   "screenshot full pantalla completa print"
+    emit_row "rec-toggle"    "$rec_glyph" "$rec_title"                      "Super+Shift+R" "grabar video pantalla record wf-recorder detener"
+    emit_row "rec-region"    "󰩭" "Grabar región de pantalla"                ""              "grabar video region area slurp wf-recorder"
+    emit_row "color-picker"  "󰈊" "Selector de color (Hex)"                  "Super+Shift+P" "color picker hex hyprpicker gotero"
+    emit_row "ocr-region"    "󰊄" "OCR de región (extraer texto)"            "Super+Ctrl+O"  "ocr texto tesseract copiar imagen"
+}
+
+list_estilo() {
+    printf '\0prompt\x1fEstilo\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    local theme_label="ninguno" theme_count=0 theme_keywords=""
+    local script_real themes_dir active_target d name
+    script_real="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+    themes_dir="${script_real%/*/*}/themes"
+    if [ -d "$themes_dir" ]; then
+        if [ -L "$themes_dir/active" ]; then
+            active_target="$(readlink "$themes_dir/active" 2>/dev/null || true)"
+            active_target="${active_target%/}"
+            active_target="${active_target##*/}"
+            [ -n "$active_target" ] && theme_label="$active_target"
+        fi
+        for d in "$themes_dir"/*/; do
+            [ -d "$d" ] || continue
+            name="${d%/}"
+            name="${name##*/}"
+            [ "$name" = "active" ] && continue
+            # Ignora carpetas residuales sin el manifiesto de un tema válido.
+            [ -r "$d/theme.env" ] || continue
+            theme_keywords+="${name} "
+            theme_count=$((theme_count + 1))
+        done
+    elif [ -x "$SCRIPTS/theme-switch.sh" ]; then
+        theme_label="$("$SCRIPTS/theme-switch.sh" current 2>/dev/null || echo "ninguno")"
+        theme_keywords="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | tr '\n' ' ' || true)"
+        theme_count="$("$SCRIPTS/theme-switch.sh" list 2>/dev/null | wc -l | tr -d ' ' || echo "0")"
+    fi
+
+    local sg_mode="auto" sg_label="Automático (Smart Gaps)" sg_file="$CONFIG_HOME/hypr/smart-gaps.mode"
+    if [ -r "$sg_file" ]; then
+        IFS= read -r sg_mode < "$sg_file" || sg_mode="auto"
+        sg_mode="${sg_mode//[[:space:]]/}"
+    fi
+    case "${sg_mode,,}" in
+        isla|islands|island|notch|off|false|0)
+            sg_label="Siempre Isla (gaps y barra flotante)"
+            ;;
+        fija|fijo|fixed|dock)
+            sg_label="Siempre Fija (barra pegada al borde)"
+            ;;
+    esac
+
+    local nl_title="Activar luz nocturna (4000K)" nl_val=""
+    local nl_state="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight.state"
+    if [ -r "$nl_state" ]; then
+        IFS= read -r nl_val < "$nl_state" || nl_val=""
+        [ "$nl_val" = "on" ] && nl_title="Desactivar luz nocturna (4000K)"
+    fi
+
+    emit_row "appearance-menu" "󰏘" "Menú Apariencia (actual: $theme_label)"    "Super+Shift+T" "apariencia tema claro oscuro smart gaps isla wallpaper"
+    emit_row "theme-polarity"  "󰔎" "Alternar Claro / Oscuro ($theme_label)"       ""              "claro oscuro dark light polaridad tema alternar"
+    emit_row "smart-gaps"      "󰕮" "Bordes y barra: $sg_label"                    ""              "smart gaps isla fija fijo automatico barra waybar notch dock bordes redondeo"
+    emit_row "theme-menu"      "󰸉" "Elegir paleta (${theme_count} temas)"         ""              "tema theme waybar ${theme_keywords}"
+    emit_row "lock-menu"       "󰌾" "Estilo de pantalla de bloqueo"                ""              "lockscreen bloqueo hyprlock candado soc matrix estilo"
+    emit_row "wall-next"       "󰸨" "Siguiente wallpaper"                          "Super+W"       "wallpaper fondo pantalla imagen siguiente"
+    emit_row "nightlight"      "󰖔" "$nl_title"                                    "Super+Ctrl+N"  "luz nocturna nightlight filtro azul hyprsunset 4000k"
+    emit_row "notif-toggle"    "󰂚" "Centro de notificaciones"                     "Super+N"       "notificaciones swaync panel alertas"
+}
+
+list_sistema() {
+    printf '\0prompt\x1fSistema\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    local pp_prof="" pp_raw="" pp_label="n/d" pp_glyph="󰾅"
+    if command -v busctl >/dev/null 2>&1; then
+        pp_raw="$(busctl get-property org.freedesktop.UPower.PowerProfiles \
+            /org/freedesktop/UPower/PowerProfiles \
+            org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null || true)"
+        if [[ "$pp_raw" == s\ \"*\" ]]; then
+            pp_prof="${pp_raw#s \"}"
+            pp_prof="${pp_prof%\"}"
+        fi
+    fi
+    if [ -z "$pp_prof" ] && [ -x "$SCRIPTS/power-profile.sh" ]; then
+        pp_prof="$("$SCRIPTS/power-profile.sh" current 2>/dev/null || echo "n/d")"
+    fi
+    case "$pp_prof" in
+        performance) pp_label="Rendimiento"; pp_glyph="󰓅" ;;
+        balanced)    pp_label="Equilibrado"; pp_glyph="󰾅" ;;
+        power-saver) pp_label="Ahorro";      pp_glyph="󰌪" ;;
+        *)           pp_label="${pp_prof:-n/d}"; pp_glyph="󰾅" ;;
+    esac
+
+    emit_row "network"       "󰤨" "Red y VPN (NetworkManager)"               ""              "red wifi network vpn nmcli internet"
+    emit_row "audio"         "󰕾" "Audio (pavucontrol)"                      ""              "audio volumen sonido microfono pavucontrol pipewire"
+    emit_row "bluetooth"     "󰂯" "Bluetooth (blueman)"                      ""              "bluetooth auriculares dispositivos blueman"
+    emit_row "power-profile" "$pp_glyph" "Perfil de energía (actual: $pp_label)" ""             "energia perfil power performance balanced ahorro rendimiento cpu"
+    emit_row "clipboard"     "󰅌" "Historial del portapapeles"               "Super+V"       "portapapeles clipboard historial pegar cliphist"
+    emit_row "file-search"   "󰈞" "Buscar archivos"                          "Super+Ctrl+F"  "buscar archivos ficheros fd search"
+    emit_row "webapps"       "󰖟" "Web Apps / PWAs (instalar, abrir, quitar)" ""             "webapp pwa chrome instalar abrir quitar web"
+    emit_row "keybinds"      "󰌌" "Cheatsheet de atajos"                     "Super+F1"      "atajos keybinds teclas ayuda shortcuts"
+    emit_row "hypr-reload"   "󰑐" "Recargar configuración Hyprland"          "Super+Esc"     "recargar reload hyprland configuracion"
+    emit_row "powermenu"     "󰐥" "Energía y sesión"                         "Super+X"       "energia sesion apagar reiniciar suspender hibernar bloquear power logout hibernate"
+}
+
+list_manuales() {
+    printf '\0prompt\x1fAyuda\n'
+    printf '\0markup-rows\x1ftrue\n'
+
+    if [ -x "$SCRIPTS/manuals.sh" ]; then
+        local mid mtitle
+        while IFS=$'\t' read -r mid mtitle; do
+            [ -n "$mid" ] || continue
+            emit_row "manual:${mid}" "󰈙" "${mtitle:-$mid}" "" "ayuda manpage manpages guia documentacion ${mid} ${mtitle:-}"
+        done < <("$SCRIPTS/manuals.sh" list 2>/dev/null || true)
+    fi
+}
+
+run_action() {
+    case "$1" in
+        # Ayuda
+        manual:*)      detach "$SCRIPTS/manuals.sh" open "${1#manual:}" ;;
+
+        # Dev & IA
+        ai-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Asistente IA' "$SCRIPTS/ai-menu.sh" ;;
+        ai-ask-tui)    detach "$SCRIPTS/ai.sh" ask-tui ;;
+        ai-open)       detach "$SCRIPTS/ai.sh" open ;;
+        ai-open-antigravity) detach "$SCRIPTS/ai.sh" open-antigravity ;;
+        ai-svc-toggle) detach "$SCRIPTS/ai.sh" service toggle ;;
+        editor)        detach "$SCRIPTS/editor.sh" ;;
+        t3-open)       detach "$HOME/.local/bin/t3-quick-menu" --open ;;
+        t3-note)       detach_delayed 0.09 "$HOME/.local/bin/t3-quick-menu" --note ;;
+        t3-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Tareas t3' "$HOME/.local/bin/t3-quick-menu" ;;
+        vm-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'VMs:' "$SCRIPTS/vm-menu.sh" ;;
+        scratchpad)    detach "$SCRIPTS/scratchpad.sh" ;;
+        devctl-doctor) detach_term_hold "devctl doctor" "devctl doctor" ;;
+        devctl-update) detach_term_hold "devctl update" "devctl update" ;;
+        devctl-clean)  detach_term_hold "devctl clean"  "devctl clean" ;;
+        btop)          detach kitty --class=tui-float -- btop ;;
+        lazydocker)    detach "$SCRIPTS/tui-float.sh" lazydocker ;;
+        nautilus)      detach nautilus ;;
+        yazi)          detach kitty --class=yazi --title=Yazi -- yazi ;;
+        manuals-menu)  detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Menú · Ayuda' "$SCRIPTS/manuals.sh" menu ;;
+
+        # Capturar
+        shot-region)   detach_delayed 0.22 "$SCRIPTS/screenshot-region.sh" ;;
+        shot-raw)      detach_delayed 0.22 "$SCRIPTS/screenshot-region.sh" --raw ;;
+        shot-full)     detach_delayed 0.26 "$SCRIPTS/screenshot-full.sh" ;;
+        rec-toggle)    detach_delayed 0.18 "$SCRIPTS/screen-record.sh" ;;
+        rec-region)    detach_delayed 0.22 "$SCRIPTS/screen-record.sh" --region ;;
+        color-picker)  detach_delayed 0.22 "$SCRIPTS/color-picker.sh" ;;
+        ocr-region)    detach_delayed 0.22 "$SCRIPTS/ocr-region.sh" ;;
+
+        # Estilo
+        appearance-menu) detach_delayed 0.09 "$SCRIPTS/appearance-toggle.sh" ;;
+        theme-polarity)  detach "$SCRIPTS/theme-switch.sh" toggle-polarity ;;
+        smart-gaps)      detach "$SCRIPTS/smart-gaps-sync.sh" toggle ;;
+        theme-menu)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Temas' "$SCRIPTS/theme-switch.sh" menu ;;
+        lock-menu)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Lockscreen' "$SCRIPTS/lockscreen-switch.sh" menu ;;
+        wall-next)       detach "$SCRIPTS/wallpaper.sh" --next ;;
+        nightlight)      detach "$SCRIPTS/nightlight-toggle.sh" ;;
+        notif-toggle|swaync-toggle) detach_delayed 0.04 "$SCRIPTS/notifications-toggle.sh" ;;
+
+        # Sistema
+        network)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Red:' "$SCRIPTS/network-menu.sh" ;;
+        audio)         detach pavucontrol ;;
+        bluetooth)     detach blueman-manager ;;
+        power-profile) detach "$SCRIPTS/power-profile.sh" cycle ;;
+        clipboard)     detach_delayed 0.09 "$SCRIPTS/clipboard.sh" ;;
+        file-search)   detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Archivo:' "$SCRIPTS/file-search.sh" ;;
+        webapps)       detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Web Apps' "$SCRIPTS/webapp-install.sh" menu ;;
+        keybinds)      detach_delayed 0.09 "$SCRIPTS/toggle-menu.sh" 'Atajos' "$SCRIPTS/keybinds.sh" ;;
+        hypr-reload)
+            detach bash -c "if hyprctl reload >/dev/null 2>&1; then notify-send -a Hyprland 'Hyprland' 'Configuración recargada'; else notify-send -u critical -a Hyprland 'Hyprland' 'Error al recargar configuración'; fi"
+            ;;
+        powermenu)     detach_delayed 0.09 "$SCRIPTS/powermenu.sh" ;;
+    esac
+}
+
+if [ "$RETV" = "1" ] && [ -n "$INFO" ]; then
+    run_action "$INFO"
+    exit 0
+fi
+
+case "$CATEGORY" in
+    dev)      list_dev ;;
+    capturar)  list_capturar ;;
+    estilo)    list_estilo ;;
+    sistema)   list_sistema ;;
+    manuales)  list_manuales ;;
+    *)
+        printf '\0message\x1fCategoría desconocida: %s\n' "$CATEGORY"
+        ;;
+esac

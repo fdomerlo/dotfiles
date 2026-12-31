@@ -340,6 +340,88 @@ else
     warn "lazydocker no instalado (ejecuta 'make devtools')."
 fi
 
+step "Actualizando Starship (user-space)..."
+if [ -x "$HOME/.local/bin/starship" ]; then
+    DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+    if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
+        STARSHIP_TARGET="x86_64-unknown-linux-musl"
+    elif [ "$DET_ARCH" = "arm64" ] || [ "$DET_ARCH" = "aarch64" ]; then
+        STARSHIP_TARGET="aarch64-unknown-linux-musl"
+    else
+        STARSHIP_TARGET=""
+    fi
+    if [ -n "$STARSHIP_TARGET" ]; then
+        STARSHIP_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/starship/starship/releases/latest 2>/dev/null || echo "")
+        STARSHIP_VERSION="${STARSHIP_LATEST_URL##*/}"
+        STARSHIP_CUR_VER="$("$HOME/.local/bin/starship" --version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
+        if [ -n "$STARSHIP_VERSION" ] && [ "$STARSHIP_VERSION" != "latest" ]; then
+            if [ -n "$STARSHIP_CUR_VER" ] && [ "$STARSHIP_CUR_VER" = "${STARSHIP_VERSION#v}" ]; then
+                ok "Starship ya está al día ($STARSHIP_VERSION)."
+            else
+                TMP_DIR=$(mktemp -d)
+                STARSHIP_ASSET="starship-${STARSHIP_TARGET}.tar.gz"
+                if curl -fsSL "https://github.com/starship/starship/releases/download/${STARSHIP_VERSION}/${STARSHIP_ASSET}" -o "$TMP_DIR/$STARSHIP_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$STARSHIP_ASSET" "$STARSHIP_ASSET" \
+                        "https://github.com/starship/starship/releases/download/${STARSHIP_VERSION}/${STARSHIP_ASSET}.sha256" \
+                    && tar -xzf "$TMP_DIR/$STARSHIP_ASSET" -C "$TMP_DIR" 2>/dev/null \
+                    && [ -f "$TMP_DIR/starship" ]; then
+                    mv "$TMP_DIR/starship" "$HOME/.local/bin/starship"
+                    chmod +x "$HOME/.local/bin/starship"
+                    ok "Starship actualizado ($STARSHIP_VERSION)."
+                else
+                    warn "no se pudo descargar o verificar actualización de Starship."
+                fi
+                rm -rf "$TMP_DIR"
+            fi
+        fi
+    fi
+elif command -v starship &>/dev/null; then
+    ok "Starship gestionado fuera de ~/.local/bin (p. ej. APT)."
+else
+    warn "starship no instalado (ejecuta 'make devtools')."
+fi
+
+step "Actualizando Atuin (user-space)..."
+if [ -x "$HOME/.local/bin/atuin" ]; then
+    DET_ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+    if [ "$DET_ARCH" = "amd64" ] || [ "$DET_ARCH" = "x86_64" ]; then
+        ATUIN_TARGET="x86_64-unknown-linux-musl"
+    elif [ "$DET_ARCH" = "arm64" ] || [ "$DET_ARCH" = "aarch64" ]; then
+        ATUIN_TARGET="aarch64-unknown-linux-musl"
+    else
+        ATUIN_TARGET=""
+    fi
+    if [ -n "$ATUIN_TARGET" ]; then
+        ATUIN_LATEST_URL=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/atuinsh/atuin/releases/latest 2>/dev/null || echo "")
+        ATUIN_VERSION="${ATUIN_LATEST_URL##*/}"
+        ATUIN_CUR_VER="$("$HOME/.local/bin/atuin" --version 2>/dev/null | awk 'NR==1 {print $2; exit}' || true)"
+        if [ -n "$ATUIN_VERSION" ] && [ "$ATUIN_VERSION" != "latest" ]; then
+            if [ -n "$ATUIN_CUR_VER" ] && [ "$ATUIN_CUR_VER" = "${ATUIN_VERSION#v}" ]; then
+                ok "Atuin ya está al día ($ATUIN_VERSION)."
+            else
+                TMP_DIR=$(mktemp -d)
+                ATUIN_ASSET="atuin-${ATUIN_TARGET}.tar.gz"
+                if curl -fsSL "https://github.com/atuinsh/atuin/releases/download/${ATUIN_VERSION}/${ATUIN_ASSET}" -o "$TMP_DIR/$ATUIN_ASSET" 2>/dev/null \
+                    && verify_sha256_url "$TMP_DIR/$ATUIN_ASSET" "$ATUIN_ASSET" \
+                        "https://github.com/atuinsh/atuin/releases/download/${ATUIN_VERSION}/${ATUIN_ASSET}.sha256" \
+                    && tar -xzf "$TMP_DIR/$ATUIN_ASSET" -C "$TMP_DIR" --strip-components=1 2>/dev/null \
+                    && [ -f "$TMP_DIR/atuin" ]; then
+                    mv "$TMP_DIR/atuin" "$HOME/.local/bin/atuin"
+                    chmod +x "$HOME/.local/bin/atuin"
+                    ok "Atuin actualizado ($ATUIN_VERSION)."
+                else
+                    warn "no se pudo descargar o verificar actualización de Atuin."
+                fi
+                rm -rf "$TMP_DIR"
+            fi
+        fi
+    fi
+elif command -v atuin &>/dev/null; then
+    ok "Atuin gestionado fuera de ~/.local/bin (p. ej. APT)."
+else
+    warn "atuin no instalado (ejecuta 'make devtools')."
+fi
+
 step "Actualizando t3 (Task & Time Tracker)..."
 if command -v t3 &>/dev/null || [ -x "$HOME/.local/bin/t3" ] || [ -x "$HOME/.go/bin/t3" ]; then
     T3_GO_BIN=""

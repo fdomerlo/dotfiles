@@ -1,0 +1,174 @@
+/* ==============================================================================
+ * Rofi 2.0 - Matriz de workspaces Retro Olive Phosphor (retro-dark)
+ * ============================================================================== */
+
+* {
+    bg:          #181c15f5;
+    bg-card:     #22281dff;
+    bg-hi:       #2b3225ff;
+    outline:     #8c9479ff;
+    shadow:      #404736ff;
+    primary:     #c5ccb2ff;
+    on-primary:  #151912ff;
+    fg:          #cfd5bcff;
+    fg-muted:    #a6ae92ff;
+    fg-subtle:   #80886dff;
+
+    font: "JetBrains Mono 13px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 963px;
+    height: 453px;
+    background-color: transparent;
+    border: 0px;
+    border-radius: 0px;
+    children: [ "frame-row" ];
+}
+
+frame-row {
+    orientation: horizontal;
+    expand: true;
+    padding: 0px;
+    spacing: 0px;
+    children: [ "frame-col", "shadow-right" ];
+}
+
+frame-col {
+    orientation: vertical;
+    expand: true;
+    padding: 0px;
+    spacing: 0px;
+    children: [ "mainbox", "shadow-bottom" ];
+}
+
+shadow-right {
+    expand: false;
+    margin: 3px 0px 0px 0px;
+    padding: 0px 3px 0px 0px;
+    border: 0px;
+    background-color: @shadow;
+}
+
+shadow-bottom {
+    expand: false;
+    margin: 0px 0px 0px 3px;
+    padding: 0px 0px 3px 0px;
+    border: 0px;
+    background-color: @shadow;
+}
+
+mainbox {
+    expand: true;
+    padding: 0px;
+    spacing: 0px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @outline;
+    border-radius: 0px;
+    children: [ "inputbar", "message", "listview" ];
+}
+
+inputbar {
+    expand: false;
+    padding: 10px 14px;
+    spacing: 10px;
+    background-color: @primary;
+    border: 0px 0px 2px 0px;
+    border-color: @outline;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    font: "JetBrains Mono Bold 13px";
+    text-color: @on-primary;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "FILTRAR APLICACIÓN, TÍTULO O WORKSPACE...";
+    placeholder-color: #4b5440ff;
+    text-color: @on-primary;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 8px 14px;
+    background-color: @bg-card;
+    border: 0px 0px 1px 0px;
+    border-color: @outline;
+}
+
+textbox {
+    text-color: @primary;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    padding: 14px;
+    spacing: 10px;
+}
+
+element {
+    padding: 14px 12px;
+    border: 1px solid;
+    border-color: @outline;
+    border-radius: 0px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @bg-card;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @bg-hi;
+    border: 2px solid;
+    border-color: @primary;
+    text-color: @primary;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @bg;
+    border-color: #8c947955;
+    text-color: @fg-subtle;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @primary;
+    border-color: @primary;
+    text-color: @on-primary;
+}
+
+element-text {
+    font: "JetBrains Mono 68";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

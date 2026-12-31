@@ -1,0 +1,215 @@
+/* ==============================================================================
+   Waybar - Retro Sage LCD (retro-light)
+   Barra inferior con 3 islas flotantes, bordes 0px, sombra dura y contraste binario.
+   ============================================================================== */
+
+@define-color lcd-bg #b4bfa2;
+@define-color lcd-hi #c2ccb2;
+@define-color lcd-lo #aab598;
+@define-color ink #23291e;
+@define-color ink-deep #1b2017;
+@define-color ink-muted #303829;
+@define-color ink-subtle #414b37;
+@define-color inv-fg #c8d2b8;
+@define-color danger #7b3328;
+@define-color danger-fg #e2e8d5;
+@define-color warn #5b512c;
+
+* {
+    font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 0;
+    border: none;
+    border-radius: 0px;
+}
+
+window#waybar {
+    background: transparent;
+    color: @ink-deep;
+}
+
+window#waybar > box {
+    background: transparent;
+    padding: 0px 4px 4px 0px;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background-color: @lcd-bg;
+    border: 1px solid @ink;
+    border-radius: 0px;
+    padding: 0px;
+    box-shadow: 3px 3px 0px @ink;
+}
+
+window#waybar.solo .modules-left,
+window#waybar.solo .modules-center,
+window#waybar.solo .modules-right,
+window#waybar.fullscreen .modules-left,
+window#waybar.fullscreen .modules-center,
+window#waybar.fullscreen .modules-right {
+    box-shadow: 2px 2px 0px @ink;
+}
+
+#custom-launcher,
+#custom-media,
+#custom-t3,
+#custom-ai-service,
+#custom-clock,
+#custom-sysmon,
+#custom-recording,
+#custom-nightlight,
+#custom-idle-inhibit,
+#network,
+#custom-vpn,
+#bluetooth,
+#custom-volume,
+#custom-backlight,
+#battery,
+#custom-theme,
+#tray,
+#custom-notification,
+#custom-power {
+    background-color: transparent;
+    color: @ink-deep;
+    padding: 4px 8px;
+    margin: 0px;
+    border-right: 1px solid rgba(35, 41, 30, 0.25);
+}
+
+#custom-media,
+#custom-clock,
+#custom-power {
+    border-right: none;
+}
+
+#custom-launcher:hover,
+#custom-media:hover,
+#custom-t3:hover,
+#custom-ai-service:hover,
+#custom-clock:hover,
+#custom-sysmon:hover,
+#network:hover,
+#custom-vpn:hover,
+#bluetooth:hover,
+#custom-volume:hover,
+#custom-backlight:hover,
+#battery:hover,
+#custom-theme:hover,
+#custom-notification:hover,
+#custom-power:hover {
+    background-color: @ink;
+    color: @inv-fg;
+}
+
+#custom-launcher {
+    background-color: @ink;
+    color: @inv-fg;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-right: 1px solid @ink;
+}
+
+#custom-launcher:hover {
+    background-color: @lcd-hi;
+    color: @ink-deep;
+}
+
+#workspaces {
+    background-color: transparent;
+    padding: 0px;
+    margin: 0px;
+    border-right: 1px solid rgba(35, 41, 30, 0.25);
+}
+
+#workspaces button {
+    padding: 4px 8px;
+    margin: 0px;
+    min-width: 24px;
+    background-color: transparent;
+    color: @ink-muted;
+    border-radius: 0px;
+    border-right: 1px solid rgba(35, 41, 30, 0.18);
+}
+
+#workspaces button:last-child {
+    border-right: none;
+}
+
+#workspaces button:hover {
+    background-color: @lcd-hi;
+    color: @ink-deep;
+}
+
+#workspaces button.active {
+    background-color: @ink;
+    color: @inv-fg;
+    font-weight: 700;
+}
+
+#workspaces button.urgent {
+    background-color: @danger;
+    color: @danger-fg;
+}
+
+#custom-clock {
+    padding: 4px 12px;
+    font-weight: 700;
+}
+
+#custom-t3.running,
+#custom-ai-service.active,
+#custom-vpn.connected {
+    background-color: @ink;
+    color: @inv-fg;
+}
+
+#custom-t3.overdue,
+#custom-recording,
+#battery.critical,
+#custom-sysmon.critical {
+    background-color: @danger;
+    color: @danger-fg;
+}
+
+#custom-nightlight,
+#custom-idle-inhibit,
+#battery.warning,
+#custom-sysmon.warning {
+    background-color: @lcd-lo;
+    color: @warn;
+}
+
+#custom-notification.notification {
+    background-color: @ink;
+    color: @inv-fg;
+}
+
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none {
+    color: @ink-subtle;
+}
+
+#custom-power {
+    padding: 4px 10px;
+    font-weight: 700;
+}
+
+#custom-power:hover {
+    background-color: @danger;
+    color: @danger-fg;
+}
+
+tooltip {
+    background-color: @lcd-hi;
+    color: @ink-deep;
+    border: 1px solid @ink;
+    border-radius: 0px;
+}
+
+tooltip label {
+    color: @ink-deep;
+    padding: 4px 6px;
+}

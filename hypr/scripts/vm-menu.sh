@@ -1614,12 +1614,6 @@ case "${1:-menu}" in
         write_quickemu_conf "$@"
         ;;
     menu|"")
-        if [ "${VM_FORCE_FUZZEL:-0}" != "1" ] && declare -F desktop_active_stack >/dev/null 2>&1 \
-            && [ "$(desktop_active_stack)" = "quickshell" ] && command -v qs >/dev/null 2>&1; then
-            if qs ipc call vms toggle >/dev/null 2>&1; then
-                exit 0
-            fi
-        fi
         menu_main
         ;;
     list|status)
