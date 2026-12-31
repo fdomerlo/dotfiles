@@ -28,6 +28,7 @@ import math
 import os
 import shutil
 import signal
+import string
 import subprocess
 import sys
 import threading
@@ -80,43 +81,679 @@ WIDGET_OPACITY_MIN = 0.60
 WIDGET_OPACITY_MAX = 1.00
 WIDGET_OPACITY_DEFAULT = 0.80
 
-DARK_PALETTE: dict[str, Any] = {
-    "is_light": False,
-    "card_rgb": (7 / 255.0, 16 / 255.0, 23 / 255.0),
-    "bg_card": (13 / 255.0, 30 / 255.0, 42 / 255.0, 0.90),
-    "editor_bg": (5 / 255.0, 11 / 255.0, 17 / 255.0),
-    "monitor_bg": (9 / 255.0, 19 / 255.0, 28 / 255.0),
-    "editor_card_rgb": (13 / 255.0, 30 / 255.0, 42 / 255.0),
-    "cyan": (45 / 255.0, 226 / 255.0, 230 / 255.0),
-    "emerald": (44 / 255.0, 234 / 255.0, 163 / 255.0),
-    "amber": (255 / 255.0, 158 / 255.0, 44 / 255.0),
-    "crimson": (255 / 255.0, 42 / 255.0, 75 / 255.0),
-    "outline": (27 / 255.0, 66 / 255.0, 84 / 255.0),
-    "fg": (216 / 255.0, 243 / 255.0, 248 / 255.0),
-    "fg_muted": (152 / 255.0, 190 / 255.0, 201 / 255.0),
-    "fg_subtle": (92 / 255.0, 130 / 255.0, 145 / 255.0),
+def _hex_rgb(h: str) -> tuple[float, float, float]:
+    h = h.lstrip("#")
+    return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0)
+
+
+THEME_PALETTES: dict[tuple[str, str], dict[str, Any]] = {
+    ("hud", "dark"): {
+        "family": "hud",
+        "polarity": "dark",
+        "is_light": False,
+        "header_inverted": False,
+        "shadow_rgb": None,
+        "header_bg_rgb": None,
+        "card_rgb": (7 / 255.0, 16 / 255.0, 23 / 255.0),
+        "bg_card": (13 / 255.0, 30 / 255.0, 42 / 255.0, 0.90),
+        "editor_bg": (5 / 255.0, 11 / 255.0, 17 / 255.0),
+        "monitor_bg": (9 / 255.0, 19 / 255.0, 28 / 255.0),
+        "editor_card_rgb": (13 / 255.0, 30 / 255.0, 42 / 255.0),
+        "cyan": (45 / 255.0, 226 / 255.0, 230 / 255.0),
+        "emerald": (44 / 255.0, 234 / 255.0, 163 / 255.0),
+        "amber": (255 / 255.0, 158 / 255.0, 44 / 255.0),
+        "crimson": (255 / 255.0, 42 / 255.0, 75 / 255.0),
+        "outline": (27 / 255.0, 66 / 255.0, 84 / 255.0),
+        "fg": (216 / 255.0, 243 / 255.0, 248 / 255.0),
+        "fg_muted": (152 / 255.0, 190 / 255.0, 201 / 255.0),
+        "fg_subtle": (92 / 255.0, 130 / 255.0, 145 / 255.0),
+        "css": {
+            "hdr_font": '"JetBrains Mono", "Inter", monospace',
+            "model_font": '"Inter", "JetBrains Mono", sans-serif',
+            "card_pad": "0px",
+            "hdr_pad": "6px 16px 5px 12px",
+            "body_pad": "8px 12px 8px 12px",
+            "tag_radius": "2px",
+            "pill_radius": "2px",
+            "panel_radius": "3px",
+            "ctrl_radius": "2px",
+            "switch_radius": "12px",
+            "switch_slider_radius": "10px",
+            "primary": "#2de2e6",
+            "secondary": "#2ceaa3",
+            "amber": "#ff9e2c",
+            "crimson": "#ff2a4b",
+            "fg": "#d8f3f8",
+            "fg_muted": "#98bec9",
+            "fg_subtle": "#5c8291",
+            "tag_border": "rgba(45, 226, 230, 0.34)",
+            "tag_bg": "rgba(45, 226, 230, 0.10)",
+            "tag_fg": "#d8f3f8",
+            "tag_amber_border": "rgba(255, 158, 44, 0.45)",
+            "tag_amber_bg": "rgba(255, 158, 44, 0.14)",
+            "tag_amber_fg": "#ff9e2c",
+            "tag_emerald_border": "rgba(44, 234, 163, 0.42)",
+            "tag_emerald_bg": "rgba(44, 234, 163, 0.12)",
+            "tag_emerald_fg": "#2ceaa3",
+            "tag_crimson_border": "rgba(255, 42, 75, 0.65)",
+            "tag_crimson_bg": "rgba(255, 42, 75, 0.20)",
+            "tag_crimson_fg": "#ffd6dc",
+            "pill_border": "rgba(27, 66, 84, 0.70)",
+            "pill_bg": "rgba(10, 22, 32, 0.88)",
+            "pill_ok_border": "rgba(44, 234, 163, 0.36)",
+            "pill_ok_bg": "rgba(19, 41, 57, 0.92)",
+            "pill_warn_border": "rgba(255, 158, 44, 0.45)",
+            "pill_warn_bg": "rgba(42, 26, 10, 0.85)",
+            "pill_warn_fg": "#ff9e2c",
+            "pill_down_border": "#ff2a4b",
+            "pill_down_bg": "#3b0a16",
+            "pill_down_fg": "#ffd6dc",
+            "vsep": "rgba(45, 226, 230, 0.20)",
+            "hsep": "rgba(45, 226, 230, 0.14)",
+            "ed_bg": "#071017",
+            "ed_bar_bg": "#0a1620",
+            "ed_border": "#1b4254",
+            "ed_panel_bg": "rgba(13, 30, 42, 0.92)",
+            "ed_btn_bg": "#0d1e2a",
+            "ed_btn_hover_bg": "#142c3d",
+            "ed_btn_hover_border": "#2de2e6",
+            "ed_primary_bg": "rgba(45, 226, 230, 0.18)",
+            "ed_primary_fg": "#d8f3f8",
+            "ed_primary_border": "#2de2e6",
+            "ed_primary_hover_bg": "rgba(45, 226, 230, 0.30)",
+            "ed_emerald_bg": "rgba(44, 234, 163, 0.14)",
+            "ed_emerald_fg": "#2ceaa3",
+            "ed_emerald_border": "rgba(44, 234, 163, 0.55)",
+            "ed_emerald_hover_bg": "rgba(44, 234, 163, 0.25)",
+            "ed_warn_bg": "rgba(255, 158, 44, 0.12)",
+            "ed_warn_fg": "#ff9e2c",
+            "ed_warn_border": "rgba(255, 158, 44, 0.45)",
+            "ed_chip_on_bg": "rgba(45, 226, 230, 0.14)",
+            "ed_chip_on_fg": "#d8f3f8",
+            "ed_chip_on_border": "rgba(45, 226, 230, 0.50)",
+            "ed_chip_off_bg": "#0a1620",
+            "ed_chip_off_fg": "#5c8291",
+            "ed_chip_off_border": "#1b4254",
+            "ed_input_bg": "#0a1620",
+            "ed_switch_on_bg": "rgba(45, 226, 230, 0.30)",
+            "ed_switch_on_border": "#2de2e6",
+            "ed_switch_knob": "#98bec9",
+            "ed_switch_on_knob": "#2de2e6",
+            "ed_scale_hl": "#2de2e6",
+            "ed_scale_slider_bg": "#d8f3f8",
+            "ed_scale_slider_border": "#2de2e6",
+            "extra_css": "",
+            "extra_editor_css": "",
+        },
+    },
+    ("hud", "light"): {
+        "family": "hud",
+        "polarity": "light",
+        "is_light": True,
+        "header_inverted": False,
+        "shadow_rgb": None,
+        "header_bg_rgb": None,
+        "card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
+        "bg_card": (243 / 255.0, 247 / 255.0, 249 / 255.0, 0.92),
+        "editor_bg": (221 / 255.0, 230 / 255.0, 236 / 255.0),
+        "monitor_bg": (232 / 255.0, 239 / 255.0, 243 / 255.0),
+        "editor_card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
+        "cyan": (0 / 255.0, 118 / 255.0, 138 / 255.0),
+        "emerald": (11 / 255.0, 128 / 255.0, 87 / 255.0),
+        "amber": (184 / 255.0, 86 / 255.0, 0 / 255.0),
+        "crimson": (204 / 255.0, 25 / 255.0, 59 / 255.0),
+        "outline": (141 / 255.0, 178 / 255.0, 191 / 255.0),
+        "fg": (15 / 255.0, 33 / 255.0, 43 / 255.0),
+        "fg_muted": (53 / 255.0, 83 / 255.0, 98 / 255.0),
+        "fg_subtle": (79 / 255.0, 111 / 255.0, 126 / 255.0),
+        "css": {
+            "hdr_font": '"JetBrains Mono", "Inter", monospace',
+            "model_font": '"Inter", "JetBrains Mono", sans-serif',
+            "card_pad": "0px",
+            "hdr_pad": "6px 16px 5px 12px",
+            "body_pad": "8px 12px 8px 12px",
+            "tag_radius": "2px",
+            "pill_radius": "2px",
+            "panel_radius": "3px",
+            "ctrl_radius": "2px",
+            "switch_radius": "12px",
+            "switch_slider_radius": "10px",
+            "primary": "#00768a",
+            "secondary": "#0b8057",
+            "amber": "#b85600",
+            "crimson": "#cc193b",
+            "fg": "#0f212b",
+            "fg_muted": "#355362",
+            "fg_subtle": "#4f6f7e",
+            "tag_border": "rgba(0, 118, 138, 0.36)",
+            "tag_bg": "rgba(0, 118, 138, 0.10)",
+            "tag_fg": "#0f212b",
+            "tag_amber_border": "rgba(184, 86, 0, 0.45)",
+            "tag_amber_bg": "rgba(184, 86, 0, 0.12)",
+            "tag_amber_fg": "#8c4100",
+            "tag_emerald_border": "rgba(11, 128, 87, 0.42)",
+            "tag_emerald_bg": "rgba(11, 128, 87, 0.12)",
+            "tag_emerald_fg": "#0b8057",
+            "tag_crimson_border": "rgba(204, 25, 59, 0.65)",
+            "tag_crimson_bg": "rgba(204, 25, 59, 0.14)",
+            "tag_crimson_fg": "#9c0f2b",
+            "pill_border": "rgba(141, 178, 191, 0.72)",
+            "pill_bg": "rgba(221, 230, 236, 0.90)",
+            "pill_ok_border": "rgba(11, 128, 87, 0.40)",
+            "pill_ok_bg": "rgba(235, 247, 242, 0.94)",
+            "pill_warn_border": "rgba(184, 86, 0, 0.45)",
+            "pill_warn_bg": "rgba(250, 238, 224, 0.94)",
+            "pill_warn_fg": "#964600",
+            "pill_down_border": "#cc193b",
+            "pill_down_bg": "#fae0e5",
+            "pill_down_fg": "#9c0f2b",
+            "vsep": "rgba(0, 118, 138, 0.22)",
+            "hsep": "rgba(0, 118, 138, 0.16)",
+            "ed_bg": "#e8eff3",
+            "ed_bar_bg": "#dde6ec",
+            "ed_border": "#8db2bf",
+            "ed_panel_bg": "rgba(243, 247, 249, 0.96)",
+            "ed_btn_bg": "#dde6ec",
+            "ed_btn_hover_bg": "#d2e3ea",
+            "ed_btn_hover_border": "#00768a",
+            "ed_primary_bg": "#005f70",
+            "ed_primary_fg": "#ffffff",
+            "ed_primary_border": "#005f70",
+            "ed_primary_hover_bg": "#00768a",
+            "ed_emerald_bg": "rgba(11, 128, 87, 0.12)",
+            "ed_emerald_fg": "#0b8057",
+            "ed_emerald_border": "rgba(11, 128, 87, 0.55)",
+            "ed_emerald_hover_bg": "rgba(11, 128, 87, 0.22)",
+            "ed_warn_bg": "rgba(184, 86, 0, 0.10)",
+            "ed_warn_fg": "#964600",
+            "ed_warn_border": "rgba(184, 86, 0, 0.45)",
+            "ed_chip_on_bg": "rgba(0, 118, 138, 0.14)",
+            "ed_chip_on_fg": "#0f212b",
+            "ed_chip_on_border": "rgba(0, 118, 138, 0.55)",
+            "ed_chip_off_bg": "#dde6ec",
+            "ed_chip_off_fg": "#4f6f7e",
+            "ed_chip_off_border": "#b5cdd6",
+            "ed_input_bg": "#f3f7f9",
+            "ed_switch_on_bg": "rgba(0, 118, 138, 0.28)",
+            "ed_switch_on_border": "#00768a",
+            "ed_switch_knob": "#4f6f7e",
+            "ed_switch_on_knob": "#00768a",
+            "ed_scale_hl": "#00768a",
+            "ed_scale_slider_bg": "#005f70",
+            "ed_scale_slider_border": "#005f70",
+            "extra_css": "",
+            "extra_editor_css": "",
+        },
+    },
+    ("notch", "dark"): {
+        "family": "notch",
+        "polarity": "dark",
+        "is_light": False,
+        "header_inverted": False,
+        "shadow_rgb": None,
+        "header_bg_rgb": None,
+        "card_rgb": _hex_rgb("#0d1317"),
+        "bg_card": (*_hex_rgb("#182228"), 0.92),
+        "editor_bg": _hex_rgb("#0a0f13"),
+        "monitor_bg": _hex_rgb("#0d1317"),
+        "editor_card_rgb": _hex_rgb("#182228"),
+        "cyan": _hex_rgb("#22d3ee"),
+        "emerald": _hex_rgb("#7dd3c8"),
+        "amber": _hex_rgb("#f5a97f"),
+        "crimson": _hex_rgb("#f38ba8"),
+        "outline": _hex_rgb("#3f535c"),
+        "fg": _hex_rgb("#f0f6f8"),
+        "fg_muted": _hex_rgb("#c6d6dc"),
+        "fg_subtle": _hex_rgb("#91a8b0"),
+        "css": {
+            "hdr_font": '"Inter", "JetBrains Mono", sans-serif',
+            "model_font": '"Inter", "JetBrains Mono", sans-serif',
+            "card_pad": "0px",
+            "hdr_pad": "7px 14px 6px 14px",
+            "body_pad": "8px 14px 10px 14px",
+            "tag_radius": "999px",
+            "pill_radius": "10px",
+            "panel_radius": "12px",
+            "ctrl_radius": "8px",
+            "switch_radius": "999px",
+            "switch_slider_radius": "999px",
+            "primary": "#22d3ee",
+            "secondary": "#7dd3c8",
+            "amber": "#f5a97f",
+            "crimson": "#f38ba8",
+            "fg": "#f0f6f8",
+            "fg_muted": "#c6d6dc",
+            "fg_subtle": "#91a8b0",
+            "tag_border": "rgba(34, 211, 238, 0.34)",
+            "tag_bg": "rgba(34, 211, 238, 0.12)",
+            "tag_fg": "#f0f6f8",
+            "tag_amber_border": "rgba(245, 169, 127, 0.45)",
+            "tag_amber_bg": "rgba(245, 169, 127, 0.14)",
+            "tag_amber_fg": "#f5a97f",
+            "tag_emerald_border": "rgba(125, 211, 200, 0.42)",
+            "tag_emerald_bg": "rgba(125, 211, 200, 0.12)",
+            "tag_emerald_fg": "#7dd3c8",
+            "tag_crimson_border": "rgba(243, 139, 168, 0.55)",
+            "tag_crimson_bg": "rgba(243, 139, 168, 0.18)",
+            "tag_crimson_fg": "#ffd6e1",
+            "pill_border": "rgba(63, 83, 92, 0.65)",
+            "pill_bg": "rgba(24, 34, 40, 0.88)",
+            "pill_ok_border": "rgba(125, 211, 200, 0.38)",
+            "pill_ok_bg": "rgba(15, 66, 78, 0.80)",
+            "pill_warn_border": "rgba(245, 169, 127, 0.45)",
+            "pill_warn_bg": "rgba(56, 36, 26, 0.85)",
+            "pill_warn_fg": "#f5a97f",
+            "pill_down_border": "#f38ba8",
+            "pill_down_bg": "rgba(95, 29, 49, 0.85)",
+            "pill_down_fg": "#ffd6e1",
+            "vsep": "rgba(63, 83, 92, 0.45)",
+            "hsep": "rgba(63, 83, 92, 0.32)",
+            "ed_bg": "#0d1317",
+            "ed_bar_bg": "#121a1f",
+            "ed_border": "#3f535c",
+            "ed_panel_bg": "rgba(24, 34, 40, 0.94)",
+            "ed_btn_bg": "#182228",
+            "ed_btn_hover_bg": "#212f37",
+            "ed_btn_hover_border": "#22d3ee",
+            "ed_primary_bg": "rgba(34, 211, 238, 0.18)",
+            "ed_primary_fg": "#f0f6f8",
+            "ed_primary_border": "#22d3ee",
+            "ed_primary_hover_bg": "rgba(34, 211, 238, 0.28)",
+            "ed_emerald_bg": "rgba(125, 211, 200, 0.14)",
+            "ed_emerald_fg": "#7dd3c8",
+            "ed_emerald_border": "rgba(125, 211, 200, 0.50)",
+            "ed_emerald_hover_bg": "rgba(125, 211, 200, 0.24)",
+            "ed_warn_bg": "rgba(245, 169, 127, 0.14)",
+            "ed_warn_fg": "#f5a97f",
+            "ed_warn_border": "rgba(245, 169, 127, 0.45)",
+            "ed_chip_on_bg": "#0f424e",
+            "ed_chip_on_fg": "#f0f6f8",
+            "ed_chip_on_border": "rgba(34, 211, 238, 0.55)",
+            "ed_chip_off_bg": "#121a1f",
+            "ed_chip_off_fg": "#91a8b0",
+            "ed_chip_off_border": "#27363d",
+            "ed_input_bg": "#121a1f",
+            "ed_switch_on_bg": "rgba(34, 211, 238, 0.30)",
+            "ed_switch_on_border": "#22d3ee",
+            "ed_switch_knob": "#91a8b0",
+            "ed_switch_on_knob": "#22d3ee",
+            "ed_scale_hl": "#22d3ee",
+            "ed_scale_slider_bg": "#f0f6f8",
+            "ed_scale_slider_border": "#22d3ee",
+            "extra_css": "",
+            "extra_editor_css": "",
+        },
+    },
+    ("notch", "light"): {
+        "family": "notch",
+        "polarity": "light",
+        "is_light": True,
+        "header_inverted": False,
+        "shadow_rgb": None,
+        "header_bg_rgb": None,
+        "card_rgb": _hex_rgb("#e9edf1"),
+        "bg_card": (1.0, 1.0, 1.0, 0.94),
+        "editor_bg": _hex_rgb("#dfe5eb"),
+        "monitor_bg": _hex_rgb("#e9edf1"),
+        "editor_card_rgb": (1.0, 1.0, 1.0),
+        "cyan": _hex_rgb("#006c7f"),
+        "emerald": _hex_rgb("#0f7b5b"),
+        "amber": _hex_rgb("#b85600"),
+        "crimson": _hex_rgb("#c4324f"),
+        "outline": _hex_rgb("#9eb5bf"),
+        "fg": _hex_rgb("#171f26"),
+        "fg_muted": _hex_rgb("#3c4a56"),
+        "fg_subtle": _hex_rgb("#60707e"),
+        "css": {
+            "hdr_font": '"Inter", "JetBrains Mono", sans-serif',
+            "model_font": '"Inter", "JetBrains Mono", sans-serif',
+            "card_pad": "0px",
+            "hdr_pad": "7px 14px 6px 14px",
+            "body_pad": "8px 14px 10px 14px",
+            "tag_radius": "999px",
+            "pill_radius": "10px",
+            "panel_radius": "12px",
+            "ctrl_radius": "8px",
+            "switch_radius": "999px",
+            "switch_slider_radius": "999px",
+            "primary": "#006c7f",
+            "secondary": "#0f7b5b",
+            "amber": "#b85600",
+            "crimson": "#c4324f",
+            "fg": "#171f26",
+            "fg_muted": "#3c4a56",
+            "fg_subtle": "#60707e",
+            "tag_border": "rgba(0, 108, 127, 0.28)",
+            "tag_bg": "#c9ecf3",
+            "tag_fg": "#004e5d",
+            "tag_amber_border": "rgba(184, 86, 0, 0.36)",
+            "tag_amber_bg": "rgba(184, 86, 0, 0.12)",
+            "tag_amber_fg": "#8c4100",
+            "tag_emerald_border": "rgba(15, 123, 91, 0.36)",
+            "tag_emerald_bg": "rgba(15, 123, 91, 0.12)",
+            "tag_emerald_fg": "#0b5e45",
+            "tag_crimson_border": "rgba(196, 50, 79, 0.50)",
+            "tag_crimson_bg": "rgba(196, 50, 79, 0.12)",
+            "tag_crimson_fg": "#942138",
+            "pill_border": "rgba(158, 181, 191, 0.72)",
+            "pill_bg": "rgba(255, 255, 255, 0.90)",
+            "pill_ok_border": "rgba(15, 123, 91, 0.38)",
+            "pill_ok_bg": "rgba(229, 245, 239, 0.94)",
+            "pill_warn_border": "rgba(184, 86, 0, 0.42)",
+            "pill_warn_bg": "rgba(250, 238, 224, 0.94)",
+            "pill_warn_fg": "#8c4100",
+            "pill_down_border": "#c4324f",
+            "pill_down_bg": "#f9e0e6",
+            "pill_down_fg": "#942138",
+            "vsep": "rgba(0, 108, 127, 0.18)",
+            "hsep": "rgba(0, 108, 127, 0.14)",
+            "ed_bg": "#e9edf1",
+            "ed_bar_bg": "#dfe5eb",
+            "ed_border": "#9eb5bf",
+            "ed_panel_bg": "rgba(255, 255, 255, 0.96)",
+            "ed_btn_bg": "#ffffff",
+            "ed_btn_hover_bg": "#dfe5eb",
+            "ed_btn_hover_border": "#006c7f",
+            "ed_primary_bg": "#006c7f",
+            "ed_primary_fg": "#ffffff",
+            "ed_primary_border": "#006c7f",
+            "ed_primary_hover_bg": "#005868",
+            "ed_emerald_bg": "rgba(15, 123, 91, 0.12)",
+            "ed_emerald_fg": "#0f7b5b",
+            "ed_emerald_border": "rgba(15, 123, 91, 0.45)",
+            "ed_emerald_hover_bg": "rgba(15, 123, 91, 0.22)",
+            "ed_warn_bg": "rgba(184, 86, 0, 0.10)",
+            "ed_warn_fg": "#8c4100",
+            "ed_warn_border": "rgba(184, 86, 0, 0.42)",
+            "ed_chip_on_bg": "#c9ecf3",
+            "ed_chip_on_fg": "#004e5d",
+            "ed_chip_on_border": "rgba(0, 108, 127, 0.48)",
+            "ed_chip_off_bg": "#dfe5eb",
+            "ed_chip_off_fg": "#60707e",
+            "ed_chip_off_border": "#b5c4cd",
+            "ed_input_bg": "#ffffff",
+            "ed_switch_on_bg": "rgba(0, 108, 127, 0.28)",
+            "ed_switch_on_border": "#006c7f",
+            "ed_switch_knob": "#60707e",
+            "ed_switch_on_knob": "#006c7f",
+            "ed_scale_hl": "#006c7f",
+            "ed_scale_slider_bg": "#006c7f",
+            "ed_scale_slider_border": "#006c7f",
+            "extra_css": "",
+            "extra_editor_css": "",
+        },
+    },
+    ("retro", "dark"): {
+        "family": "retro",
+        "polarity": "dark",
+        "is_light": False,
+        "header_inverted": True,
+        "shadow_rgb": _hex_rgb("#404736"),
+        "header_bg_rgb": _hex_rgb("#c5ccb2"),
+        "card_rgb": _hex_rgb("#181c15"),
+        "bg_card": (*_hex_rgb("#22281d"), 0.96),
+        "editor_bg": _hex_rgb("#151912"),
+        "monitor_bg": _hex_rgb("#181c15"),
+        "editor_card_rgb": _hex_rgb("#22281d"),
+        "cyan": _hex_rgb("#c5ccb2"),
+        "emerald": _hex_rgb("#9ca786"),
+        "amber": _hex_rgb("#c3a568"),
+        "crimson": _hex_rgb("#c97463"),
+        "outline": _hex_rgb("#8c9479"),
+        "fg": _hex_rgb("#cfd5bc"),
+        "fg_muted": _hex_rgb("#a6ae92"),
+        "fg_subtle": _hex_rgb("#80886d"),
+        "css": {
+            "hdr_font": '"JetBrains Mono", monospace',
+            "model_font": '"JetBrains Mono", monospace',
+            "card_pad": "0px 3px 3px 0px",
+            "hdr_pad": "5px 10px 5px 10px",
+            "body_pad": "8px 10px 8px 10px",
+            "tag_radius": "0px",
+            "pill_radius": "0px",
+            "panel_radius": "0px",
+            "ctrl_radius": "0px",
+            "switch_radius": "0px",
+            "switch_slider_radius": "0px",
+            "primary": "#c5ccb2",
+            "secondary": "#9ca786",
+            "amber": "#c3a568",
+            "crimson": "#c97463",
+            "fg": "#cfd5bc",
+            "fg_muted": "#a6ae92",
+            "fg_subtle": "#80886d",
+            "tag_border": "#151912",
+            "tag_bg": "#181c15",
+            "tag_fg": "#cfd5bc",
+            "tag_amber_border": "#151912",
+            "tag_amber_bg": "#22281d",
+            "tag_amber_fg": "#c3a568",
+            "tag_emerald_border": "#151912",
+            "tag_emerald_bg": "#22281d",
+            "tag_emerald_fg": "#c5ccb2",
+            "tag_crimson_border": "#151912",
+            "tag_crimson_bg": "#c97463",
+            "tag_crimson_fg": "#151912",
+            "pill_border": "#8c9479",
+            "pill_bg": "#22281d",
+            "pill_ok_border": "#c5ccb2",
+            "pill_ok_bg": "#2b3225",
+            "pill_warn_border": "#c3a568",
+            "pill_warn_bg": "#22281d",
+            "pill_warn_fg": "#c3a568",
+            "pill_down_border": "#c97463",
+            "pill_down_bg": "#c97463",
+            "pill_down_fg": "#151912",
+            "vsep": "rgba(140, 148, 121, 0.35)",
+            "hsep": "rgba(140, 148, 121, 0.28)",
+            "ed_bg": "#181c15",
+            "ed_bar_bg": "#22281d",
+            "ed_border": "#8c9479",
+            "ed_panel_bg": "#22281d",
+            "ed_btn_bg": "#181c15",
+            "ed_btn_hover_bg": "#c5ccb2",
+            "ed_btn_hover_border": "#c5ccb2",
+            "ed_primary_bg": "#c5ccb2",
+            "ed_primary_fg": "#151912",
+            "ed_primary_border": "#c5ccb2",
+            "ed_primary_hover_bg": "#cfd5bc",
+            "ed_emerald_bg": "#22281d",
+            "ed_emerald_fg": "#c5ccb2",
+            "ed_emerald_border": "#8c9479",
+            "ed_emerald_hover_bg": "#2b3225",
+            "ed_warn_bg": "#22281d",
+            "ed_warn_fg": "#c3a568",
+            "ed_warn_border": "#c3a568",
+            "ed_chip_on_bg": "#c5ccb2",
+            "ed_chip_on_fg": "#151912",
+            "ed_chip_on_border": "#c5ccb2",
+            "ed_chip_off_bg": "#181c15",
+            "ed_chip_off_fg": "#80886d",
+            "ed_chip_off_border": "#8c9479",
+            "ed_input_bg": "#181c15",
+            "ed_switch_on_bg": "#c5ccb2",
+            "ed_switch_on_border": "#c5ccb2",
+            "ed_switch_knob": "#80886d",
+            "ed_switch_on_knob": "#151912",
+            "ed_scale_hl": "#c5ccb2",
+            "ed_scale_slider_bg": "#c5ccb2",
+            "ed_scale_slider_border": "#151912",
+            "extra_css": """
+.hud-card-hdr .hud-hdr,
+.hud-card-hdr .hdr-primary,
+.hud-card-hdr .hdr-secondary,
+.hud-card-hdr .hdr-amber,
+.hud-card-hdr .hdr-crimson,
+.hud-card-hdr .hud-subtle {
+    color: #151912;
+}
+.hud-card-hdr .hud-tag-pill {
+    border-color: #151912;
+    background-color: #181c15;
+    color: #cfd5bc;
+}
+.hud-card-hdr .hud-tag-pill.pill-amber {
+    border-color: #151912;
+    background-color: #22281d;
+    color: #c3a568;
+}
+.hud-card-hdr .hud-tag-pill.pill-emerald {
+    border-color: #151912;
+    background-color: #22281d;
+    color: #c5ccb2;
+}
+.hud-card-hdr .hud-tag-pill.pill-crimson {
+    border-color: #151912;
+    background-color: #c97463;
+    color: #151912;
+}
+""",
+            "extra_editor_css": """
+.fui-ed-btn:hover {
+    color: #151912;
+}
+""",
+        },
+    },
+    ("retro", "light"): {
+        "family": "retro",
+        "polarity": "light",
+        "is_light": True,
+        "header_inverted": True,
+        "shadow_rgb": _hex_rgb("#23291e"),
+        "header_bg_rgb": _hex_rgb("#23291e"),
+        "card_rgb": _hex_rgb("#b4bfa2"),
+        "bg_card": (*_hex_rgb("#c2ccb2"), 0.96),
+        "editor_bg": _hex_rgb("#aab598"),
+        "monitor_bg": _hex_rgb("#b4bfa2"),
+        "editor_card_rgb": _hex_rgb("#c2ccb2"),
+        "cyan": _hex_rgb("#23291e"),
+        "emerald": _hex_rgb("#303829"),
+        "amber": _hex_rgb("#5b512c"),
+        "crimson": _hex_rgb("#7b3328"),
+        "outline": _hex_rgb("#23291e"),
+        "fg": _hex_rgb("#1b2017"),
+        "fg_muted": _hex_rgb("#303829"),
+        "fg_subtle": _hex_rgb("#414b37"),
+        "css": {
+            "hdr_font": '"JetBrains Mono", monospace',
+            "model_font": '"JetBrains Mono", monospace',
+            "card_pad": "0px 3px 3px 0px",
+            "hdr_pad": "5px 10px 5px 10px",
+            "body_pad": "8px 10px 8px 10px",
+            "tag_radius": "0px",
+            "pill_radius": "0px",
+            "panel_radius": "0px",
+            "ctrl_radius": "0px",
+            "switch_radius": "0px",
+            "switch_slider_radius": "0px",
+            "primary": "#23291e",
+            "secondary": "#303829",
+            "amber": "#5b512c",
+            "crimson": "#7b3328",
+            "fg": "#1b2017",
+            "fg_muted": "#303829",
+            "fg_subtle": "#414b37",
+            "tag_border": "#c8d2b8",
+            "tag_bg": "#b4bfa2",
+            "tag_fg": "#1b2017",
+            "tag_amber_border": "#c8d2b8",
+            "tag_amber_bg": "#c2ccb2",
+            "tag_amber_fg": "#5b512c",
+            "tag_emerald_border": "#c8d2b8",
+            "tag_emerald_bg": "#c2ccb2",
+            "tag_emerald_fg": "#1b2017",
+            "tag_crimson_border": "#e2e8d5",
+            "tag_crimson_bg": "#7b3328",
+            "tag_crimson_fg": "#e2e8d5",
+            "pill_border": "#23291e",
+            "pill_bg": "#c2ccb2",
+            "pill_ok_border": "#23291e",
+            "pill_ok_bg": "#c8d2b8",
+            "pill_warn_border": "#5b512c",
+            "pill_warn_bg": "#aab598",
+            "pill_warn_fg": "#5b512c",
+            "pill_down_border": "#7b3328",
+            "pill_down_bg": "#7b3328",
+            "pill_down_fg": "#e2e8d5",
+            "vsep": "rgba(35, 41, 30, 0.30)",
+            "hsep": "rgba(35, 41, 30, 0.25)",
+            "ed_bg": "#b4bfa2",
+            "ed_bar_bg": "#aab598",
+            "ed_border": "#23291e",
+            "ed_panel_bg": "#c2ccb2",
+            "ed_btn_bg": "#b4bfa2",
+            "ed_btn_hover_bg": "#23291e",
+            "ed_btn_hover_border": "#23291e",
+            "ed_primary_bg": "#23291e",
+            "ed_primary_fg": "#c8d2b8",
+            "ed_primary_border": "#23291e",
+            "ed_primary_hover_bg": "#303829",
+            "ed_emerald_bg": "#c2ccb2",
+            "ed_emerald_fg": "#1b2017",
+            "ed_emerald_border": "#23291e",
+            "ed_emerald_hover_bg": "#c8d2b8",
+            "ed_warn_bg": "#aab598",
+            "ed_warn_fg": "#5b512c",
+            "ed_warn_border": "#5b512c",
+            "ed_chip_on_bg": "#23291e",
+            "ed_chip_on_fg": "#c8d2b8",
+            "ed_chip_on_border": "#23291e",
+            "ed_chip_off_bg": "#b4bfa2",
+            "ed_chip_off_fg": "#414b37",
+            "ed_chip_off_border": "#23291e",
+            "ed_input_bg": "#c2ccb2",
+            "ed_switch_on_bg": "#23291e",
+            "ed_switch_on_border": "#23291e",
+            "ed_switch_knob": "#414b37",
+            "ed_switch_on_knob": "#c8d2b8",
+            "ed_scale_hl": "#23291e",
+            "ed_scale_slider_bg": "#23291e",
+            "ed_scale_slider_border": "#c8d2b8",
+            "extra_css": """
+.hud-card-hdr .hud-hdr,
+.hud-card-hdr .hdr-primary,
+.hud-card-hdr .hdr-secondary,
+.hud-card-hdr .hdr-amber,
+.hud-card-hdr .hdr-crimson,
+.hud-card-hdr .hud-subtle {
+    color: #c8d2b8;
+}
+.hud-card-hdr .hud-tag-pill {
+    border-color: #c8d2b8;
+    background-color: #b4bfa2;
+    color: #1b2017;
+}
+.hud-card-hdr .hud-tag-pill.pill-amber {
+    border-color: #c8d2b8;
+    background-color: #c2ccb2;
+    color: #5b512c;
+}
+.hud-card-hdr .hud-tag-pill.pill-emerald {
+    border-color: #c8d2b8;
+    background-color: #c2ccb2;
+    color: #1b2017;
+}
+.hud-card-hdr .hud-tag-pill.pill-crimson {
+    border-color: #e2e8d5;
+    background-color: #7b3328;
+    color: #e2e8d5;
+}
+""",
+            "extra_editor_css": """
+.fui-ed-btn:hover {
+    color: #c8d2b8;
+}
+""",
+        },
+    },
 }
 
-LIGHT_PALETTE: dict[str, Any] = {
-    "is_light": True,
-    "card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
-    "bg_card": (243 / 255.0, 247 / 255.0, 249 / 255.0, 0.92),
-    "editor_bg": (221 / 255.0, 230 / 255.0, 236 / 255.0),
-    "monitor_bg": (232 / 255.0, 239 / 255.0, 243 / 255.0),
-    "editor_card_rgb": (243 / 255.0, 247 / 255.0, 249 / 255.0),
-    "cyan": (0 / 255.0, 118 / 255.0, 138 / 255.0),
-    "emerald": (11 / 255.0, 128 / 255.0, 87 / 255.0),
-    "amber": (184 / 255.0, 86 / 255.0, 0 / 255.0),
-    "crimson": (204 / 255.0, 25 / 255.0, 59 / 255.0),
-    "outline": (141 / 255.0, 178 / 255.0, 191 / 255.0),
-    "fg": (15 / 255.0, 33 / 255.0, 43 / 255.0),
-    "fg_muted": (53 / 255.0, 83 / 255.0, 98 / 255.0),
-    "fg_subtle": (79 / 255.0, 111 / 255.0, 126 / 255.0),
-}
-
+DARK_PALETTE: dict[str, Any] = THEME_PALETTES[("hud", "dark")]
+LIGHT_PALETTE: dict[str, Any] = THEME_PALETTES[("hud", "light")]
 PALETTE: dict[str, Any] = dict(DARK_PALETTE)
 
-# Paleta INIT // HUD activa (se actualiza dinámicamente vía apply_active_palette)
+# Paleta activa (se actualiza dinámicamente vía apply_active_palette)
 C_BG_CARD = DARK_PALETTE["bg_card"]
 C_CYAN = DARK_PALETTE["cyan"]
 C_EMERALD = DARK_PALETTE["emerald"]
@@ -128,27 +765,51 @@ C_FG_MUTED = DARK_PALETTE["fg_muted"]
 C_FG_SUBTLE = DARK_PALETTE["fg_subtle"]
 
 
-def detect_theme_polarity() -> str:
+def detect_active_theme() -> tuple[str, str]:
     for link_path in ACTIVE_THEME_LINK_PATHS:
         env_path = os.path.join(link_path, "theme.env")
+        fam = ""
+        pol = ""
         try:
             with open(env_path, "r", encoding="utf-8") as f:
                 for raw in f:
                     line = raw.strip()
-                    if line.startswith("POLARITY="):
+                    if line.startswith("FAMILY="):
+                        fam = line.split("=", 1)[1].strip().strip('"').strip("'").lower()
+                    elif line.startswith("POLARITY="):
                         val = line.split("=", 1)[1].strip().strip('"').strip("'").lower()
                         if val in ("light", "dark"):
-                            return val
+                            pol = val
         except OSError:
             pass
-        try:
-            if os.path.lexists(link_path):
-                target = os.path.basename(os.path.realpath(link_path)).lower()
-                if "light" in target:
-                    return "light"
-        except OSError:
-            pass
-    return "dark"
+        if not fam or not pol:
+            try:
+                if os.path.lexists(link_path):
+                    target = os.path.basename(os.path.realpath(link_path)).lower()
+                    if not fam:
+                        if target.startswith("retro"):
+                            fam = "retro"
+                        elif target.startswith("notch"):
+                            fam = "notch"
+                        elif target.startswith(("hud", "init")):
+                            fam = "hud"
+                    if not pol:
+                        pol = "light" if "light" in target else "dark"
+            except OSError:
+                pass
+        if fam or pol:
+            if fam == "init":
+                fam = "hud"
+            if fam not in ("hud", "notch", "retro"):
+                fam = "hud"
+            if pol not in ("light", "dark"):
+                pol = "dark"
+            return (fam, pol)
+    return ("hud", "dark")
+
+
+def detect_theme_polarity() -> str:
+    return detect_active_theme()[1]
 
 
 def clamp_widget_opacity(val: Any) -> float:
@@ -160,446 +821,11 @@ def clamp_widget_opacity(val: Any) -> float:
         return WIDGET_OPACITY_DEFAULT
     return round(max(WIDGET_OPACITY_MIN, min(WIDGET_OPACITY_MAX, op)), 2)
 
-CSS_STYLES = """
-window.desktop-widgets-win,
-window.desktop-widgets-win.background,
-window.desktop-widgets-win > box,
-window.desktop-widgets-win > overlay {
-    background: none;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-.hud-card {
-    background: none;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0px;
-}
-
-.hud-card-hdr {
-    padding: 6px 16px 5px 12px;
-    background-color: transparent;
-    border: none;
-}
-
-.hud-card-body {
-    padding: 8px 12px 8px 12px;
-}
-
-/* Visor de altura fija: recorta el contenido en vez de estirar la fila Bento. */
-.hud-card-viewport {
-    background: none;
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0px;
-}
-.hud-card-viewport viewport {
-    background: none;
-    background-color: transparent;
-}
-.hud-card-viewport scrollbar {
-    min-width: 0px;
-    min-height: 0px;
-    opacity: 0;
-}
-
-.hud-hdr {
-    font-family: "JetBrains Mono", "Inter", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-}
-.hdr-primary { color: #2de2e6; }
-.hdr-secondary { color: #2ceaa3; }
-.hdr-amber { color: #ff9e2c; }
-.hdr-crimson { color: #ff2a4b; }
-
-.hud-tag-pill {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    padding: 1px 7px;
-    border-radius: 2px;
-    border: 1px solid rgba(45, 226, 230, 0.34);
-    background-color: rgba(45, 226, 230, 0.10);
-    color: #d8f3f8;
-}
-.hud-tag-pill.pill-amber {
-    border-color: rgba(255, 158, 44, 0.45);
-    background-color: rgba(255, 158, 44, 0.14);
-    color: #ff9e2c;
-}
-.hud-tag-pill.pill-emerald {
-    border-color: rgba(44, 234, 163, 0.42);
-    background-color: rgba(44, 234, 163, 0.12);
-    color: #2ceaa3;
-}
-.hud-tag-pill.pill-crimson {
-    border-color: rgba(255, 42, 75, 0.65);
-    background-color: rgba(255, 42, 75, 0.20);
-    color: #ffd6dc;
-}
-
-.hud-badge {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-
-.hud-sub {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-
-.hud-subtle {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-variant-numeric: tabular-nums;
-    color: #5c8291;
-}
-
-.hud-model {
-    font-family: "Inter", "JetBrains Mono", sans-serif;
-    font-size: 10.5px;
-    color: #98bec9;
-}
-
-.hud-big {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 23px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #d8f3f8;
-}
-
-.hud-med {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #d8f3f8;
-}
-
-.hud-ruler-lbl {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #98bec9;
-}
-
-.hud-ruler-val {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #d8f3f8;
-}
-
-.hud-donut-val {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #d8f3f8;
-}
-
-.hud-donut-sub {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9px;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-
-.hud-donut-lbl {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 8.5px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #5c8291;
-}
-
-.hud-therm-lbl {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #5c8291;
-}
-
-.hud-therm-sub {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-
-.hud-therm-val {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 17px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #d8f3f8;
-}
-
-.hud-proc-name {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
-    font-weight: 600;
-    color: #d8f3f8;
-}
-
-.hud-proc-cpu {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-
-.hud-proc-mem {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-variant-numeric: tabular-nums;
-    color: #5c8291;
-}
-
-.hud-pill {
-    border-radius: 2px;
-    padding: 3px 7px;
-    border: 1px solid rgba(27, 66, 84, 0.70);
-    background-color: rgba(10, 22, 32, 0.88);
-}
-.hud-pill.ok {
-    border-color: rgba(44, 234, 163, 0.36);
-    background-color: rgba(19, 41, 57, 0.92);
-}
-.hud-pill.warn {
-    border-color: rgba(255, 158, 44, 0.45);
-    background-color: rgba(42, 26, 10, 0.85);
-}
-.hud-pill.down {
-    border-color: #ff2a4b;
-    background-color: #3b0a16;
-}
-.hud-pill-lbl {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    color: #5c8291;
-}
-.hud-pill.ok .hud-pill-lbl { color: #d8f3f8; }
-.hud-pill.warn .hud-pill-lbl { color: #ff9e2c; }
-.hud-pill.down .hud-pill-lbl { color: #ffd6dc; font-weight: 700; }
-
-.hud-pill-det {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 9.5px;
-    font-variant-numeric: tabular-nums;
-    color: #98bec9;
-}
-.hud-pill.warn .hud-pill-det { color: #ff9e2c; }
-.hud-pill.down .hud-pill-det { color: #ffd6dc; }
-
-.text-ok { color: #2ceaa3; }
-.text-primary { color: #2de2e6; }
-.text-amber { color: #ff9e2c; }
-.text-crimson { color: #ff2a4b; }
-.hud-vsep { background-color: rgba(45, 226, 230, 0.20); }
-.hud-hsep { background-color: rgba(45, 226, 230, 0.14); }
-flowboxchild { padding: 0; margin: 0; background: transparent; }
-"""
-
-
 def rgba(rgb: tuple[float, float, float], alpha: float = 1.0) -> tuple[float, float, float, float]:
     return (rgb[0], rgb[1], rgb[2], alpha)
 
 
-EDITOR_CSS_STYLES = """
-window.fui-editor-win {
-    background-color: #071017;
-    color: #d8f3f8;
-}
-.fui-ed-topbar {
-    background-color: #0a1620;
-    border-bottom: 1px solid #1b4254;
-    padding: 10px 14px;
-}
-.fui-ed-footer {
-    background-color: #0a1620;
-    border-top: 1px solid #1b4254;
-    padding: 10px 14px;
-}
-.fui-ed-panel {
-    background-color: rgba(13, 30, 42, 0.92);
-    border: 1px solid #1b4254;
-    border-radius: 3px;
-    padding: 10px 12px;
-}
-.fui-ed-title {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    color: #2de2e6;
-}
-.fui-ed-sec {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    color: #2de2e6;
-}
-.fui-ed-lbl {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    color: #98bec9;
-}
-.fui-ed-hint {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
-    color: #5c8291;
-}
-.fui-ed-status {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #98bec9;
-}
-.fui-ed-status.ok { color: #2ceaa3; }
-.fui-ed-status.warn { color: #ff9e2c; }
-.fui-ed-btn {
-    background-image: none;
-    background-color: #0d1e2a;
-    color: #d8f3f8;
-    border: 1px solid #1b4254;
-    border-radius: 2px;
-    padding: 5px 10px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    font-weight: 600;
-}
-.fui-ed-btn:hover {
-    background-color: #142c3d;
-    border-color: #2de2e6;
-}
-.fui-ed-btn-primary {
-    background-image: none;
-    background-color: rgba(45, 226, 230, 0.18);
-    color: #d8f3f8;
-    border: 1px solid #2de2e6;
-    border-radius: 2px;
-    padding: 6px 14px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    font-weight: 700;
-}
-.fui-ed-btn-primary:hover {
-    background-color: rgba(45, 226, 230, 0.30);
-}
-.fui-ed-btn-emerald {
-    background-image: none;
-    background-color: rgba(44, 234, 163, 0.14);
-    color: #2ceaa3;
-    border: 1px solid rgba(44, 234, 163, 0.55);
-    border-radius: 2px;
-    padding: 6px 12px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    font-weight: 700;
-}
-.fui-ed-btn-emerald:hover {
-    background-color: rgba(44, 234, 163, 0.25);
-}
-.fui-ed-btn-warn {
-    background-image: none;
-    background-color: rgba(255, 158, 44, 0.12);
-    color: #ff9e2c;
-    border: 1px solid rgba(255, 158, 44, 0.45);
-    border-radius: 2px;
-    padding: 5px 10px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-    font-weight: 600;
-}
-.fui-ed-chip-on {
-    background-image: none;
-    background-color: rgba(45, 226, 230, 0.14);
-    color: #d8f3f8;
-    border: 1px solid rgba(45, 226, 230, 0.50);
-    border-radius: 2px;
-    padding: 3px 8px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
-    font-weight: 700;
-}
-.fui-ed-chip-off {
-    background-image: none;
-    background-color: #0a1620;
-    color: #5c8291;
-    border: 1px solid #1b4254;
-    border-radius: 2px;
-    padding: 3px 8px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12px;
-}
-window.fui-editor-win spinbutton,
-window.fui-editor-win dropdown > button {
-    background-image: none;
-    background-color: #0a1620;
-    color: #d8f3f8;
-    border: 1px solid #1b4254;
-    border-radius: 2px;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 13px;
-}
-window.fui-editor-win switch {
-    background-color: #0a1620;
-    border: 1px solid #1b4254;
-    border-radius: 12px;
-}
-window.fui-editor-win switch:checked {
-    background-color: rgba(45, 226, 230, 0.30);
-    border-color: #2de2e6;
-}
-window.fui-editor-win switch slider {
-    background-color: #98bec9;
-    border-radius: 10px;
-}
-window.fui-editor-win switch:checked slider {
-    background-color: #2de2e6;
-}
-window.fui-editor-win scale trough {
-    background-color: #0a1620;
-    border: 1px solid #1b4254;
-    border-radius: 2px;
-    min-height: 6px;
-}
-window.fui-editor-win scale highlight {
-    background-color: #2de2e6;
-    border-radius: 2px;
-}
-window.fui-editor-win scale slider {
-    background-color: #d8f3f8;
-    border: 1px solid #2de2e6;
-    border-radius: 2px;
-    min-width: 12px;
-    min-height: 16px;
-}
-"""
-
-LIGHT_CSS_STYLES = """
+WIDGET_CSS_TEMPLATE = string.Template("""
 window.desktop-widgets-win,
 window.desktop-widgets-win.background,
 window.desktop-widgets-win > box,
@@ -615,17 +841,17 @@ window.desktop-widgets-win > overlay {
     background-color: transparent;
     border: none;
     box-shadow: none;
-    padding: 0px;
+    padding: $card_pad;
 }
 
 .hud-card-hdr {
-    padding: 6px 16px 5px 12px;
+    padding: $hdr_pad;
     background-color: transparent;
     border: none;
 }
 
 .hud-card-body {
-    padding: 8px 12px 8px 12px;
+    padding: $body_pad;
 }
 
 /* Visor de altura fija: recorta el contenido en vez de estirar la fila Bento. */
@@ -647,15 +873,15 @@ window.desktop-widgets-win > overlay {
 }
 
 .hud-hdr {
-    font-family: "JetBrains Mono", "Inter", monospace;
+    font-family: $hdr_font;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
-.hdr-primary { color: #00768a; }
-.hdr-secondary { color: #0b8057; }
-.hdr-amber { color: #b85600; }
-.hdr-crimson { color: #cc193b; }
+.hdr-primary { color: $primary; }
+.hdr-secondary { color: $secondary; }
+.hdr-amber { color: $amber; }
+.hdr-crimson { color: $crimson; }
 
 .hud-tag-pill {
     font-family: "JetBrains Mono", monospace;
@@ -663,25 +889,25 @@ window.desktop-widgets-win > overlay {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1px 7px;
-    border-radius: 2px;
-    border: 1px solid rgba(0, 118, 138, 0.36);
-    background-color: rgba(0, 118, 138, 0.10);
-    color: #0f212b;
+    border-radius: $tag_radius;
+    border: 1px solid $tag_border;
+    background-color: $tag_bg;
+    color: $tag_fg;
 }
 .hud-tag-pill.pill-amber {
-    border-color: rgba(184, 86, 0, 0.45);
-    background-color: rgba(184, 86, 0, 0.12);
-    color: #8c4100;
+    border-color: $tag_amber_border;
+    background-color: $tag_amber_bg;
+    color: $tag_amber_fg;
 }
 .hud-tag-pill.pill-emerald {
-    border-color: rgba(11, 128, 87, 0.42);
-    background-color: rgba(11, 128, 87, 0.12);
-    color: #0b8057;
+    border-color: $tag_emerald_border;
+    background-color: $tag_emerald_bg;
+    color: $tag_emerald_fg;
 }
 .hud-tag-pill.pill-crimson {
-    border-color: rgba(204, 25, 59, 0.65);
-    background-color: rgba(204, 25, 59, 0.14);
-    color: #9c0f2b;
+    border-color: $tag_crimson_border;
+    background-color: $tag_crimson_bg;
+    color: $tag_crimson_fg;
 }
 
 .hud-badge {
@@ -689,27 +915,27 @@ window.desktop-widgets-win > overlay {
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-sub {
     font-family: "JetBrains Mono", monospace;
     font-size: 10.5px;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-subtle {
     font-family: "JetBrains Mono", monospace;
     font-size: 9.5px;
     font-variant-numeric: tabular-nums;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
 
 .hud-model {
-    font-family: "Inter", "JetBrains Mono", sans-serif;
+    font-family: $model_font;
     font-size: 10.5px;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-big {
@@ -717,7 +943,7 @@ window.desktop-widgets-win > overlay {
     font-size: 23px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-med {
@@ -725,7 +951,7 @@ window.desktop-widgets-win > overlay {
     font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-ruler-lbl {
@@ -733,7 +959,7 @@ window.desktop-widgets-win > overlay {
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-ruler-val {
@@ -741,7 +967,7 @@ window.desktop-widgets-win > overlay {
     font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-donut-val {
@@ -749,14 +975,14 @@ window.desktop-widgets-win > overlay {
     font-size: 13.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-donut-sub {
     font-family: "JetBrains Mono", monospace;
     font-size: 9px;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-donut-lbl {
@@ -764,7 +990,7 @@ window.desktop-widgets-win > overlay {
     font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 1px;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
 
 .hud-therm-lbl {
@@ -772,7 +998,7 @@ window.desktop-widgets-win > overlay {
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
 
 .hud-therm-sub {
@@ -780,7 +1006,7 @@ window.desktop-widgets-win > overlay {
     font-size: 9.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-therm-val {
@@ -788,14 +1014,14 @@ window.desktop-widgets-win > overlay {
     font-size: 17px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-proc-name {
     font-family: "JetBrains Mono", monospace;
     font-size: 10.5px;
     font-weight: 600;
-    color: #0f212b;
+    color: $fg;
 }
 
 .hud-proc-cpu {
@@ -803,165 +1029,166 @@ window.desktop-widgets-win > overlay {
     font-size: 10.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
 
 .hud-proc-mem {
     font-family: "JetBrains Mono", monospace;
     font-size: 9.5px;
     font-variant-numeric: tabular-nums;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
 
 .hud-pill {
-    border-radius: 2px;
+    border-radius: $pill_radius;
     padding: 3px 7px;
-    border: 1px solid rgba(141, 178, 191, 0.72);
-    background-color: rgba(221, 230, 236, 0.90);
+    border: 1px solid $pill_border;
+    background-color: $pill_bg;
 }
 .hud-pill.ok {
-    border-color: rgba(11, 128, 87, 0.40);
-    background-color: rgba(235, 247, 242, 0.94);
+    border-color: $pill_ok_border;
+    background-color: $pill_ok_bg;
 }
 .hud-pill.warn {
-    border-color: rgba(184, 86, 0, 0.45);
-    background-color: rgba(250, 238, 224, 0.94);
+    border-color: $pill_warn_border;
+    background-color: $pill_warn_bg;
 }
 .hud-pill.down {
-    border-color: #cc193b;
-    background-color: #fae0e5;
+    border-color: $pill_down_border;
+    background-color: $pill_down_bg;
 }
 .hud-pill-lbl {
     font-family: "JetBrains Mono", monospace;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.4px;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
-.hud-pill.ok .hud-pill-lbl { color: #0f212b; }
-.hud-pill.warn .hud-pill-lbl { color: #964600; }
-.hud-pill.down .hud-pill-lbl { color: #9c0f2b; font-weight: 700; }
+.hud-pill.ok .hud-pill-lbl { color: $fg; }
+.hud-pill.warn .hud-pill-lbl { color: $pill_warn_fg; }
+.hud-pill.down .hud-pill-lbl { color: $pill_down_fg; font-weight: 700; }
 
 .hud-pill-det {
     font-family: "JetBrains Mono", monospace;
     font-size: 9.5px;
     font-variant-numeric: tabular-nums;
-    color: #355362;
+    color: $fg_muted;
 }
-.hud-pill.warn .hud-pill-det { color: #964600; }
-.hud-pill.down .hud-pill-det { color: #9c0f2b; }
+.hud-pill.warn .hud-pill-det { color: $pill_warn_fg; }
+.hud-pill.down .hud-pill-det { color: $pill_down_fg; }
 
-.text-ok { color: #0b8057; }
-.text-primary { color: #00768a; }
-.text-amber { color: #b85600; }
-.text-crimson { color: #cc193b; }
-.hud-vsep { background-color: rgba(0, 118, 138, 0.22); }
-.hud-hsep { background-color: rgba(0, 118, 138, 0.16); }
+.text-ok { color: $secondary; }
+.text-primary { color: $primary; }
+.text-amber { color: $amber; }
+.text-crimson { color: $crimson; }
+.hud-vsep { background-color: $vsep; }
+.hud-hsep { background-color: $hsep; }
 flowboxchild { padding: 0; margin: 0; background: transparent; }
-"""
+$extra_css
+""")
 
-LIGHT_EDITOR_CSS_STYLES = """
+EDITOR_CSS_TEMPLATE = string.Template("""
 window.fui-editor-win {
-    background-color: #e8eff3;
-    color: #0f212b;
+    background-color: $ed_bg;
+    color: $fg;
 }
 .fui-ed-topbar {
-    background-color: #dde6ec;
-    border-bottom: 1px solid #8db2bf;
+    background-color: $ed_bar_bg;
+    border-bottom: 1px solid $ed_border;
     padding: 10px 14px;
 }
 .fui-ed-footer {
-    background-color: #dde6ec;
-    border-top: 1px solid #8db2bf;
+    background-color: $ed_bar_bg;
+    border-top: 1px solid $ed_border;
     padding: 10px 14px;
 }
 .fui-ed-panel {
-    background-color: rgba(243, 247, 249, 0.96);
-    border: 1px solid #8db2bf;
-    border-radius: 3px;
+    background-color: $ed_panel_bg;
+    border: 1px solid $ed_border;
+    border-radius: $panel_radius;
     padding: 10px 12px;
 }
 .fui-ed-title {
-    font-family: "JetBrains Mono", monospace;
+    font-family: $hdr_font;
     font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.9px;
-    color: #00768a;
+    color: $primary;
 }
 .fui-ed-sec {
-    font-family: "JetBrains Mono", monospace;
+    font-family: $hdr_font;
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.8px;
-    color: #00768a;
+    color: $primary;
 }
 .fui-ed-lbl {
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
-    color: #355362;
+    color: $fg_muted;
 }
 .fui-ed-hint {
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
-    color: #4f6f7e;
+    color: $fg_subtle;
 }
 .fui-ed-status {
     font-family: "JetBrains Mono", monospace;
     font-size: 12.5px;
     font-weight: 600;
-    color: #355362;
+    color: $fg_muted;
 }
-.fui-ed-status.ok { color: #0b8057; }
-.fui-ed-status.warn { color: #b85600; }
+.fui-ed-status.ok { color: $secondary; }
+.fui-ed-status.warn { color: $amber; }
 .fui-ed-btn {
     background-image: none;
-    background-color: #dde6ec;
-    color: #0f212b;
-    border: 1px solid #8db2bf;
-    border-radius: 2px;
+    background-color: $ed_btn_bg;
+    color: $fg;
+    border: 1px solid $ed_border;
+    border-radius: $ctrl_radius;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
     font-weight: 600;
 }
 .fui-ed-btn:hover {
-    background-color: #d2e3ea;
-    border-color: #00768a;
+    background-color: $ed_btn_hover_bg;
+    border-color: $ed_btn_hover_border;
 }
 .fui-ed-btn-primary {
     background-image: none;
-    background-color: #005f70;
-    color: #ffffff;
-    border: 1px solid #005f70;
-    border-radius: 2px;
+    background-color: $ed_primary_bg;
+    color: $ed_primary_fg;
+    border: 1px solid $ed_primary_border;
+    border-radius: $ctrl_radius;
     padding: 6px 14px;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
     font-weight: 700;
 }
 .fui-ed-btn-primary:hover {
-    background-color: #00768a;
+    background-color: $ed_primary_hover_bg;
 }
 .fui-ed-btn-emerald {
     background-image: none;
-    background-color: rgba(11, 128, 87, 0.12);
-    color: #0b8057;
-    border: 1px solid rgba(11, 128, 87, 0.55);
-    border-radius: 2px;
+    background-color: $ed_emerald_bg;
+    color: $ed_emerald_fg;
+    border: 1px solid $ed_emerald_border;
+    border-radius: $ctrl_radius;
     padding: 6px 12px;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
     font-weight: 700;
 }
 .fui-ed-btn-emerald:hover {
-    background-color: rgba(11, 128, 87, 0.22);
+    background-color: $ed_emerald_hover_bg;
 }
 .fui-ed-btn-warn {
     background-image: none;
-    background-color: rgba(184, 86, 0, 0.10);
-    color: #964600;
-    border: 1px solid rgba(184, 86, 0, 0.45);
-    border-radius: 2px;
+    background-color: $ed_warn_bg;
+    color: $ed_warn_fg;
+    border: 1px solid $ed_warn_border;
+    border-radius: $ctrl_radius;
     padding: 5px 10px;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
@@ -969,10 +1196,10 @@ window.fui-editor-win {
 }
 .fui-ed-chip-on {
     background-image: none;
-    background-color: rgba(0, 118, 138, 0.14);
-    color: #0f212b;
-    border: 1px solid rgba(0, 118, 138, 0.55);
-    border-radius: 2px;
+    background-color: $ed_chip_on_bg;
+    color: $ed_chip_on_fg;
+    border: 1px solid $ed_chip_on_border;
+    border-radius: $ctrl_radius;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
@@ -980,10 +1207,10 @@ window.fui-editor-win {
 }
 .fui-ed-chip-off {
     background-image: none;
-    background-color: #dde6ec;
-    color: #4f6f7e;
-    border: 1px solid #b5cdd6;
-    border-radius: 2px;
+    background-color: $ed_chip_off_bg;
+    color: $ed_chip_off_fg;
+    border: 1px solid $ed_chip_off_border;
+    border-radius: $ctrl_radius;
     padding: 3px 8px;
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
@@ -991,55 +1218,66 @@ window.fui-editor-win {
 window.fui-editor-win spinbutton,
 window.fui-editor-win dropdown > button {
     background-image: none;
-    background-color: #f3f7f9;
-    color: #0f212b;
-    border: 1px solid #8db2bf;
-    border-radius: 2px;
+    background-color: $ed_input_bg;
+    color: $fg;
+    border: 1px solid $ed_border;
+    border-radius: $ctrl_radius;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
 }
 window.fui-editor-win switch {
-    background-color: #dde6ec;
-    border: 1px solid #8db2bf;
-    border-radius: 12px;
+    background-color: $ed_input_bg;
+    border: 1px solid $ed_border;
+    border-radius: $switch_radius;
 }
 window.fui-editor-win switch:checked {
-    background-color: rgba(0, 118, 138, 0.28);
-    border-color: #00768a;
+    background-color: $ed_switch_on_bg;
+    border-color: $ed_switch_on_border;
 }
 window.fui-editor-win switch slider {
-    background-color: #4f6f7e;
-    border-radius: 10px;
+    background-color: $ed_switch_knob;
+    border-radius: $switch_slider_radius;
 }
 window.fui-editor-win switch:checked slider {
-    background-color: #00768a;
+    background-color: $ed_switch_on_knob;
 }
 window.fui-editor-win scale trough {
-    background-color: #dde6ec;
-    border: 1px solid #8db2bf;
-    border-radius: 2px;
+    background-color: $ed_input_bg;
+    border: 1px solid $ed_border;
+    border-radius: $ctrl_radius;
     min-height: 6px;
 }
 window.fui-editor-win scale highlight {
-    background-color: #00768a;
-    border-radius: 2px;
+    background-color: $ed_scale_hl;
+    border-radius: $ctrl_radius;
 }
 window.fui-editor-win scale slider {
-    background-color: #005f70;
-    border: 1px solid #005f70;
-    border-radius: 2px;
+    background-color: $ed_scale_slider_bg;
+    border: 1px solid $ed_scale_slider_border;
+    border-radius: $ctrl_radius;
     min-width: 12px;
     min-height: 16px;
 }
-"""
+$extra_editor_css
+""")
 
 
-def build_widget_css(is_light: bool) -> str:
-    return LIGHT_CSS_STYLES if is_light else CSS_STYLES
+def _resolve_palette(palette: dict[str, Any] | bool | None) -> dict[str, Any]:
+    if isinstance(palette, dict) and "css" in palette:
+        return palette
+    if isinstance(palette, bool):
+        return THEME_PALETTES[("hud", "light" if palette else "dark")]
+    return PALETTE
 
 
-def build_editor_css(is_light: bool) -> str:
-    return LIGHT_EDITOR_CSS_STYLES if is_light else EDITOR_CSS_STYLES
+def build_widget_css(palette: dict[str, Any] | bool | None = None) -> str:
+    pal = _resolve_palette(palette)
+    return WIDGET_CSS_TEMPLATE.substitute(pal["css"])
+
+
+def build_editor_css(palette: dict[str, Any] | bool | None = None) -> str:
+    pal = _resolve_palette(palette)
+    return EDITOR_CSS_TEMPLATE.substitute(pal["css"])
 
 
 BENTO_COLS = 40
@@ -1062,6 +1300,14 @@ CARD_META: dict[str, dict[str, Any]] = {
 WIDGET_MARGIN_X_DEFAULT = 14
 WIDGET_MARGIN_Y_DEFAULT = 60
 WIDGET_MARGIN_Y_MIN = 48  # reserva superior de la barra (Waybar)
+
+
+def widget_margin_y_min() -> int:
+    return 12 if PALETTE.get("family") == "retro" else WIDGET_MARGIN_Y_MIN
+
+
+def widget_margin_y_bottom() -> int:
+    return 48 if PALETTE.get("family") == "retro" else 8
 
 
 def card_nominal_height(cid: str, spec: dict[str, Any]) -> int:
@@ -1111,10 +1357,17 @@ def bento_row_heights(
     return row_h
 
 
-def apply_active_palette(polarity: str | None = None) -> str:
+def apply_active_palette(
+    polarity: str | None = None,
+    family: str | None = None,
+) -> tuple[str, str]:
     global C_BG_CARD, C_CYAN, C_EMERALD, C_AMBER, C_CRIMSON, C_OUTLINE, C_FG, C_FG_MUTED, C_FG_SUBTLE
-    pol = polarity if polarity in ("light", "dark") else detect_theme_polarity()
-    src = LIGHT_PALETTE if pol == "light" else DARK_PALETTE
+    det_fam, det_pol = detect_active_theme()
+    fam = family.lower() if isinstance(family, str) and family.lower() in ("hud", "notch", "retro") else det_fam
+    if isinstance(family, str) and family.lower() == "init":
+        fam = "hud"
+    pol = polarity.lower() if isinstance(polarity, str) and polarity.lower() in ("light", "dark") else det_pol
+    src = THEME_PALETTES.get((fam, pol), THEME_PALETTES[("hud", pol)])
     PALETTE.clear()
     PALETTE.update(src)
     C_BG_CARD = PALETTE["bg_card"]
@@ -1128,7 +1381,7 @@ def apply_active_palette(polarity: str | None = None) -> str:
     C_FG_SUBTLE = PALETTE["fg_subtle"]
     for meta in CARD_META.values():
         meta["accent"] = PALETTE[meta["accent_key"]]
-    return pol
+    return (fam, pol)
 
 
 apply_active_palette()
@@ -1319,7 +1572,7 @@ def load_widgets_config() -> dict[str, Any]:
         except (TypeError, ValueError):
             val = default
         if key == "desktopWidgetsMarginY":
-            val = max(WIDGET_MARGIN_Y_MIN, val)
+            val = max(widget_margin_y_min(), val)
         cfg[key] = val
     cfg["widgetOpacity"] = clamp_widget_opacity(cfg.get("widgetOpacity"))
 
@@ -1362,7 +1615,7 @@ def save_widgets_config(updates: dict[str, Any]) -> dict[str, Any]:
             except (TypeError, ValueError):
                 val = default
         if key == "desktopWidgetsMarginY":
-            val = max(WIDGET_MARGIN_Y_MIN, val)
+            val = max(widget_margin_y_min(), val)
         data[key] = val
     if "widgetOpacity" in updates:
         data["widgetOpacity"] = clamp_widget_opacity(updates["widgetOpacity"])
@@ -1650,6 +1903,24 @@ def _trace_chamfer_path(
     cr.close_path()
 
 
+def _trace_rounded_rect_path(
+    cr: cairo.Context,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    radius: float,
+) -> None:
+    """Traza un rectángulo con esquinas redondeadas (Material 3 / Notch)."""
+    r = max(0.0, min(radius, w * 0.5, h * 0.5))
+    cr.new_path()
+    cr.arc(x + w - r, y + r, r, -math.pi * 0.5, 0.0)
+    cr.arc(x + w - r, y + h - r, r, 0.0, math.pi * 0.5)
+    cr.arc(x + r, y + h - r, r, math.pi * 0.5, math.pi)
+    cr.arc(x + r, y + r, r, math.pi, math.pi * 1.5)
+    cr.close_path()
+
+
 class BentoCrosshairBackdrop(Gtk.DrawingArea):
     """Cruces de registro (+) FUI alineadas a las tarjetas visibles del bento."""
 
@@ -1669,6 +1940,8 @@ class BentoCrosshairBackdrop(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, _area: Gtk.DrawingArea, cr: cairo.Context, w: int, h: int) -> None:
+        if PALETTE.get("family", "hud") != "hud":
+            return
         if w < 120 or h < 80 or self.grid is None:
             return
         hg = self.gap * 0.5
@@ -1727,6 +2000,68 @@ class HudChamferBackdrop(Gtk.DrawingArea):
         if w < 24 or h < 24:
             return
 
+        family = PALETTE.get("family", "hud")
+        hh = float(self.header_widget.get_height() if self.header_widget is not None else 0)
+        if hh <= 0.0:
+            hh = 28.0
+
+        if family == "notch":
+            cr.save()
+            _trace_rounded_rect_path(cr, 0.5, 0.5, float(w) - 1.0, float(h) - 1.0, 16.0)
+            cr.clip()
+
+            cr.set_source_rgba(*PALETTE["card_rgb"], self.opacity)
+            cr.paint()
+
+            cr.set_source_rgba(*rgba(self.accent, 0.06 if PALETTE["is_light"] else 0.05))
+            cr.rectangle(0.0, 0.0, float(w), hh)
+            cr.fill()
+
+            cr.set_source_rgba(*rgba(C_OUTLINE, 0.40))
+            cr.set_line_width(1.0)
+            hy = round(hh) - 0.5
+            cr.move_to(0.0, hy)
+            cr.line_to(float(w), hy)
+            cr.stroke()
+
+            cr.restore()
+            return
+
+        if family == "retro":
+            s = 3.0
+            cw = float(w) - s
+            ch = float(h) - s
+            if cw < 16.0 or ch < 16.0:
+                return
+
+            shadow_rgb = PALETTE.get("shadow_rgb") or PALETTE["outline"]
+            cr.set_source_rgba(*shadow_rgb, 1.0)
+            cr.rectangle(cw, s, s, ch)
+            cr.rectangle(s, ch, cw - s, s)
+            cr.fill()
+
+            cr.save()
+            cr.rectangle(0.0, 0.0, cw, ch)
+            cr.clip()
+
+            cr.set_source_rgba(*PALETTE["card_rgb"], self.opacity)
+            cr.paint()
+
+            hdr_bg = PALETTE.get("header_bg_rgb") or self.accent
+            cr.set_source_rgba(*hdr_bg, 1.0)
+            cr.rectangle(0.0, 0.0, cw, hh)
+            cr.fill()
+
+            cr.set_source_rgba(*PALETTE["outline"], 1.0)
+            cr.set_line_width(1.0)
+            hy = round(hh) - 0.5
+            cr.move_to(0.0, hy)
+            cr.line_to(cw, hy)
+            cr.stroke()
+
+            cr.restore()
+            return
+
         cr.save()
         _trace_chamfer_path(cr, float(w), float(h), inset=0.5)
         cr.clip()
@@ -1734,9 +2069,6 @@ class HudChamferBackdrop(Gtk.DrawingArea):
         cr.set_source_rgba(*PALETTE["card_rgb"], self.opacity)
         cr.paint()
 
-        hh = float(self.header_widget.get_height() if self.header_widget is not None else 0)
-        if hh <= 0.0:
-            hh = 28.0
         cr.set_source_rgba(*rgba(self.accent, 0.065))
         cr.rectangle(0.0, 0.0, float(w), hh)
         cr.fill()
@@ -1800,6 +2132,24 @@ class HudBracketOverlay(Gtk.DrawingArea):
 
     def _draw(self, _area: Gtk.DrawingArea, cr: cairo.Context, w: int, h: int) -> None:
         if w < 24 or h < 24:
+            return
+        family = PALETTE.get("family", "hud")
+        if family == "notch":
+            _trace_rounded_rect_path(cr, 0.5, 0.5, float(w) - 1.0, float(h) - 1.0, 16.0)
+            if PALETTE["is_light"]:
+                cr.set_source_rgba(*rgba(C_OUTLINE, 0.55))
+            else:
+                cr.set_source_rgba(*rgba(self.accent, 0.30))
+            cr.set_line_width(1.0)
+            cr.stroke()
+            return
+        if family == "retro":
+            if w < 20 or h < 20:
+                return
+            cr.rectangle(0.5, 0.5, float(w) - 4.0, float(h) - 4.0)
+            cr.set_source_rgba(*PALETTE["outline"], 1.0)
+            cr.set_line_width(1.0)
+            cr.stroke()
             return
         b = 0.5
         ctr = 11.0
@@ -3523,7 +3873,7 @@ class DesktopWidgetsApp(Gtk.Application):
     def _apply_css(self) -> None:
         if self._css_provider is None:
             return
-        css = build_widget_css(bool(PALETTE["is_light"]))
+        css = build_widget_css(PALETTE)
         if hasattr(self._css_provider, "load_from_string"):
             self._css_provider.load_from_string(css)
         else:
@@ -3705,8 +4055,10 @@ class DesktopWidgetsApp(Gtk.Application):
             if layout_mode == "bento":
                 mon_w, mon_h = self._monitor_dims(mon)
                 target_w = self._bento_width_for_monitor(mon)
+                y_min = widget_margin_y_min()
+                y_bot = widget_margin_y_bottom()
                 margin_x = max(0, int(self.cfg.get("desktopWidgetsMarginX") or 0))
-                margin_y = max(WIDGET_MARGIN_Y_MIN, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
+                margin_y = max(y_min, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
                 margin_x = min(margin_x, max(0, mon_w - target_w))
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.TOP, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.BOTTOM, False)
@@ -3724,22 +4076,27 @@ class DesktopWidgetsApp(Gtk.Application):
                 _min_h, panel_nat_h, _mb, _nb = panel.measure(Gtk.Orientation.VERTICAL, target_w)
                 if panel_nat_h > 0:
                     margin_y = max(
-                        WIDGET_MARGIN_Y_MIN,
-                        min(margin_y, max(WIDGET_MARGIN_Y_MIN, mon_h - int(panel_nat_h) - 8)),
+                        y_min,
+                        min(margin_y, max(y_min, mon_h - int(panel_nat_h) - y_bot)),
                     )
                     Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, margin_y)
                 win.set_default_size(target_w, -1)
             else:
                 mon_w, mon_h = self._monitor_dims(mon)
+                y_min = widget_margin_y_min()
                 margin_x = max(0, int(self.cfg.get("desktopWidgetsMarginX") or 0))
-                margin_y = max(WIDGET_MARGIN_Y_MIN, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
+                margin_y = max(y_min, int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
                 win.set_size_request(396, -1)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.TOP, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.BOTTOM, True)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.LEFT, is_left)
                 Gtk4LayerShell.set_anchor(win, Gtk4LayerShell.Edge.RIGHT, not is_left)
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.TOP, min(margin_y, max(0, mon_h - 120)))
-                Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.BOTTOM, 14)
+                Gtk4LayerShell.set_margin(
+                    win,
+                    Gtk4LayerShell.Edge.BOTTOM,
+                    48 if PALETTE.get("family") == "retro" else 14,
+                )
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.LEFT, margin_x if is_left else 0)
                 Gtk4LayerShell.set_margin(win, Gtk4LayerShell.Edge.RIGHT, 0 if is_left else margin_x)
                 panel = TelemetryCardsPanel(layout_mode="strip", cfg=self.cfg)
@@ -3997,13 +4354,15 @@ class BentoCanvasArea(Gtk.DrawingArea):
         # minHeight exacto) y no crece por el texto al angostarse.
         row_h_real = bento_row_heights(cards, gap_px)
         total_bento_h = sum(row_h_real) + gap_px * max(0, len(row_h_real) - 1)
+        y_min = float(widget_margin_y_min())
+        y_bot = float(widget_margin_y_bottom())
         margin_y = max(
-            float(WIDGET_MARGIN_Y_MIN),
-            min(float(margin_y), max(float(WIDGET_MARGIN_Y_MIN), self.mon_h - total_bento_h - 8.0)),
+            y_min,
+            min(float(margin_y), max(y_min, self.mon_h - total_bento_h - y_bot)),
         )
         # Extender la retícula visual del editor hasta el borde inferior útil del monitor.
         grid_row_h_real = list(row_h_real)
-        avail_screen_h = max(0.0, float(self.mon_h) - float(margin_y) - 8.0)
+        avail_screen_h = max(0.0, float(self.mon_h) - float(margin_y) - y_bot)
         while len(grid_row_h_real) < BENTO_MAX_ROWS:
             cur_grid_h = sum(grid_row_h_real) + gap_px * max(0, len(grid_row_h_real) - 1)
             if cur_grid_h + gap_px + BENTO_EMPTY_ROW_H <= avail_screen_h:
@@ -4203,10 +4562,12 @@ class BentoCanvasArea(Gtk.DrawingArea):
             new_x = base_x + ((dx / scale) if self._drag["align_left"] else (-dx / scale))
             new_y = base_y + (dy / scale)
             max_x = max(0, int(self._drag["mon_w"]) - int(self._drag["max_w"]))
-            max_y = max(WIDGET_MARGIN_Y_MIN, int(self._drag["mon_h"]) - int(round(self._drag["block_h"])) - 8)
+            y_min = widget_margin_y_min()
+            y_bot = widget_margin_y_bottom()
+            max_y = max(y_min, int(self._drag["mon_h"]) - int(round(self._drag["block_h"])) - y_bot)
             self.cfg["desktopWidgetsMarginX"] = int(round(max(0.0, min(float(max_x), new_x))))
             self.cfg["desktopWidgetsMarginY"] = int(
-                round(max(float(WIDGET_MARGIN_Y_MIN), min(float(max_y), new_y)))
+                round(max(float(y_min), min(float(max_y), new_y)))
             )
             self.on_change_cb()
             self.queue_draw()
@@ -4803,7 +5164,9 @@ class BentoLayoutEditorWindow(Gtk.ApplicationWindow):
             block_h = sum(row_h) + gap * max(0, len(row_h) - 1)
             self.spin_margin_x.set_range(0, max(0, mw - eff_w))
             self.spin_margin_x.set_value(margin_x)
-            self.spin_margin_y.set_range(WIDGET_MARGIN_Y_MIN, max(WIDGET_MARGIN_Y_MIN, int(mh - block_h - 8)))
+            y_min = widget_margin_y_min()
+            y_bot = widget_margin_y_bottom()
+            self.spin_margin_y.set_range(y_min, max(y_min, int(mh - block_h - y_bot)))
             self.spin_margin_y.set_value(int(self.cfg.get("desktopWidgetsMarginY") or WIDGET_MARGIN_Y_DEFAULT))
             self.spin_maxw.set_value(min(eff_w, max_w_cap))
             self.spin_gap.set_value(gap)
@@ -5000,9 +5363,8 @@ class BentoLayoutEditorApp(Gtk.Application):
             self.win.present()
             return
         apply_active_palette()
-        is_light = bool(PALETTE["is_light"])
         provider = Gtk.CssProvider()
-        css = build_widget_css(is_light) + "\n" + build_editor_css(is_light)
+        css = build_widget_css(PALETTE) + "\n" + build_editor_css(PALETTE)
         if hasattr(provider, "load_from_string"):
             provider.load_from_string(css)
         else:

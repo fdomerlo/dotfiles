@@ -231,7 +231,7 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "hypr-desktop-widgets",
     match        = { namespace = "^(hypr-desktop-widgets)$" },
-    blur         = true,
+    blur         = not is_retro_theme,
     ignore_alpha = 0.25,
     no_anim      = true,
 })
