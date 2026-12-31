@@ -144,6 +144,10 @@ entry { placeholder: \"FILTER // TEMA · SMART GAPS · LOCKSCREEN · WALLPAPER..
 listview { lines: 13; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] APPLY   //   [ ESC ] ABORT\"; }"
         ;;
+    retro-*)
+        mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
+        theme_override="window { location: south east; anchor: south east; x-offset: -14px; y-offset: -4px; width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, lockscreen, gaps o wallpaper...\"; } listview { lines: 13; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"
+        ;;
     *)
         mesg_text="<b>Apariencia</b> · Tema: ${current_theme} · Gaps: ${sg_short} · Luz nocturna: ${nl_short}"
         theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tema, polaridad, lockscreen, gaps o wallpaper...\"; } listview { lines: 13; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter aplicar   ·   Esc cerrar\"; }"

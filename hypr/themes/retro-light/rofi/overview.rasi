@@ -23,17 +23,54 @@
 window {
     location: center;
     anchor: center;
-    width: 960px;
-    height: 450px;
-    background-color: @bg;
-    border: 2px solid;
-    border-color: @ink;
+    width: 963px;
+    height: 453px;
+    background-color: transparent;
+    border: 0px;
     border-radius: 0px;
+    children: [ "frame-row" ];
+}
+
+frame-row {
+    orientation: horizontal;
+    expand: true;
+    padding: 0px;
+    spacing: 0px;
+    children: [ "frame-col", "shadow-right" ];
+}
+
+frame-col {
+    orientation: vertical;
+    expand: true;
+    padding: 0px;
+    spacing: 0px;
+    children: [ "mainbox", "shadow-bottom" ];
+}
+
+shadow-right {
+    expand: false;
+    margin: 3px 0px 0px 0px;
+    padding: 0px 3px 0px 0px;
+    border: 0px;
+    background-color: @ink;
+}
+
+shadow-bottom {
+    expand: false;
+    margin: 0px 0px 0px 3px;
+    padding: 0px 0px 3px 0px;
+    border: 0px;
+    background-color: @ink;
 }
 
 mainbox {
+    expand: true;
     padding: 0px;
     spacing: 0px;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @ink;
+    border-radius: 0px;
     children: [ "inputbar", "message", "listview" ];
 }
 

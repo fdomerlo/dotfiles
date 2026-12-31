@@ -173,6 +173,10 @@ textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"NOTA // TÍTULO O 'PROYECTO: TÍTULO'...\"; }
 textbox-hints { content: \"◈ [ ENTER ] CREAR NOTA   //   [ ESC ] CANCELAR\"; }"
                 ;;
+            retro-*)
+                mesg_text="<b>Nueva nota en ${project_pango}</b> · Podés anteponer <i>PROYECTO: texto</i>"
+                theme_override="window { location: south east; anchor: south east; x-offset: -14px; y-offset: -4px; width: 620px; height: 210px; } mainbox { children: [ \"inputbar\", \"message\", \"textbox-hints\" ]; } entry { placeholder: \"Escribir nueva tarea...\"; } textbox-hints { content: \"Enter crear   ·   Esc cancelar\"; }"
+                ;;
             *)
                 mesg_text="<b>Nueva nota en ${project_pango}</b> · Podés anteponer <i>PROYECTO: texto</i>"
                 theme_override="window { width: 620px; height: 210px; } mainbox { children: [ \"inputbar\", \"message\", \"textbox-hints\" ]; } entry { placeholder: \"Escribir nueva tarea...\"; } textbox-hints { content: \"Enter crear   ·   Esc cancelar\"; }"
@@ -266,6 +270,10 @@ textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"FILTER // CÓDIGO O TÍTULO...\"; }
 listview { lines: ${lines_n}; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] ${action_hint^^}   //   [ ESC ] ABORT\"; }"
+                ;;
+            retro-*)
+                mesg_text="<b>${prompt_label}</b> · ${count} tarea(s) pendiente(s)"
+                theme_override="window { location: south east; anchor: south east; x-offset: -14px; y-offset: -4px; width: 660px; height: 580px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar tarea...\"; } listview { lines: ${lines_n}; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter confirmar   ·   Esc cancelar\"; }"
                 ;;
             *)
                 mesg_text="<b>${prompt_label}</b> · ${count} tarea(s) pendiente(s)"
@@ -404,6 +412,10 @@ textbox-header { content: \"${header_tag}\"; }
 entry { placeholder: \"FILTER // NOTA · AGENDA · TIMER · DONE · TUI...\"; }
 listview { lines: 7; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] EXEC   //   [ ESC ] ABORT\"; }"
+        ;;
+    retro-*)
+        mesg_text="$std_mesg"
+        theme_override="window { location: south east; anchor: south east; x-offset: -14px; y-offset: -4px; width: 620px; height: 520px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar acciones t3...\"; } listview { lines: 7; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter ejecutar   ·   Esc cerrar\"; }"
         ;;
     *)
         mesg_text="$std_mesg"

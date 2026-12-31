@@ -168,12 +168,25 @@ hl.layer_rule({
     animation    = "slide top",
 })
 
+-- En temas retro-* los menús Rofi flotan con sombra dura sólida sin oscurecer el fondo.
+local is_retro_theme = false
+local theme_env_file = io.open(config_home .. "/hypr/themes/active/theme.env", "r")
+if theme_env_file then
+    for line in theme_env_file:lines() do
+        if line == "FAMILY=retro" then
+            is_retro_theme = true
+            break
+        end
+    end
+    theme_env_file:close()
+end
+
 hl.layer_rule({
     name         = "rofi-launcher",
     match        = { namespace = "^(launcher|rofi)$" },
-    blur         = true,
+    blur         = not is_retro_theme,
     ignore_alpha = 0.2,
-    dim_around   = true,
+    dim_around   = not is_retro_theme,
     animation    = "popin 94%",
 })
 

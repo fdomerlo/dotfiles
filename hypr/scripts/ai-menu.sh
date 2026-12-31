@@ -82,6 +82,10 @@ entry { placeholder: \"FILTER // IA · PREGUNTAR · EXPLICAR · RESUMIR · TRADU
 listview { lines: 12; fixed-height: true; dynamic: false; }
 textbox-hints { content: \"◈ [ ↑/↓ ] SELECT   //   [ ENTER ] EXEC   //   [ ESC ] ABORT\"; }"
         ;;
+    retro-*)
+        mesg_text="<b>IA</b> · Motor: OpenCode · TUIs: mini / completa / Antigravity"
+        theme_override="window { location: south east; anchor: south east; x-offset: -14px; y-offset: -4px; width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar acciones IA...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter ejecutar   ·   Esc cerrar\"; }"
+        ;;
     *)
         mesg_text="<b>IA</b> · Motor: OpenCode · TUIs: mini / completa / Antigravity"
         theme_override="window { width: 620px; height: 700px; } mainbox { children: [ \"inputbar\", \"message\", \"listview\", \"textbox-hints\" ]; } entry { placeholder: \"Filtrar acciones IA...\"; } listview { lines: 12; fixed-height: true; dynamic: false; } textbox-hints { content: \"↑ / ↓ elegir   ·   Enter ejecutar   ·   Esc cerrar\"; }"
