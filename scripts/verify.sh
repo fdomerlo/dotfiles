@@ -484,6 +484,8 @@ for cmd in zoxide atuin starship tmux; do
     echo -n "  -> $cmd: "
     if command -v "$cmd" &>/dev/null; then
         check_status 0 "Presente"
+    elif [ "$cmd" = "atuin" ] || [ "$cmd" = "starship" ]; then
+        check_status 1 "No encontrado (ejecuta 'make devtools')"
     else
         check_status 1 "No encontrado (ejecuta 'make host')"
     fi

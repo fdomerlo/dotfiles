@@ -11,6 +11,8 @@ go|devtools|~/.local/bin/go|https://go.dev/dl/|auto
 rustup|devtools|~/.cargo/bin/rustup|https://sh.rustup.rs|auto
 yazi|devtools|~/.local/bin/yazi|https://github.com/sxyazi/yazi/releases/latest|auto
 lazydocker|devtools|~/.local/bin/lazydocker|https://github.com/jesseduffield/lazydocker/releases/latest|auto
+starship|devtools|~/.local/bin/starship|https://github.com/starship/starship/releases/latest|auto
+atuin|devtools|~/.local/bin/atuin|https://github.com/atuinsh/atuin/releases/latest|auto
 t3|devtools|~/.local/bin/t3|https://github.com/fdomerlo/t3|auto
 firefox|tooling|/usr/bin/firefox|https://packages.mozilla.org/apt|apt
 code|tooling|/usr/bin/code|https://packages.microsoft.com/repos/code|apt
