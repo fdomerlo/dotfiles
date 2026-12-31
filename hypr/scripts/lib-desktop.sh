@@ -18,8 +18,8 @@ desktop_active_theme() {
             return 0
         fi
     fi
-    if [ -d "$_LIB_THEMES_DIR/hud" ]; then
-        printf 'hud\n'
+    if [ -d "$_LIB_THEMES_DIR/hud-dark" ]; then
+        printf 'hud-dark\n'
     elif [ -d "$_LIB_THEMES_DIR/notch-dark" ]; then
         printf 'notch-dark\n'
     else

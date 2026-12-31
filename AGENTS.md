@@ -13,9 +13,9 @@ El mismo repositorio se aplica en **varias estaciones**, así que nada debe
 asumir un hardware concreto.
 
 - **Escritorio principal:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre el
-  stack único **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD**, con 5 temas
+  stack único **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD**, con 6 temas
   seleccionables en `hypr/themes/*/theme.env`:
-  - `hud`: barra superior completa FUI táctica, con `hyprbars` en ventanas flotantes.
+  - `hud-dark` / `hud-light`: barra superior completa FUI táctica, con `hyprbars` en ventanas flotantes.
   - `notch-dark` / `notch-light`: Cyber-Teal Material 3, isla central superior
     apenas desplazada del borde (`margin-top: 5`), sin `hyprbars`.
   - `retro-light` (Sage LCD) / `retro-dark` (Olive Phosphor): barra inferior de
@@ -92,7 +92,7 @@ idempotencia.
 │                             # nvim, yazi, mc, btop, lazydocker, zathura
 ├── hypr/                     # hyprland.lua, conf/*.lua, scripts/, lockscreens/,
 │                             # rofi/, waybar/, kitty/, fuzzel/,
-│                             # swaync/, swayosd/, themes/{hud,notch-*,retro-*}
+│                             # swaync/, swayosd/, themes/{hud-*,notch-*,retro-*}
 └── ai/skills/workstation/    # Skill global de la estación (enlazada en OpenCode
                               # y Antigravity mediante scripts/devai.sh)
 ```
@@ -123,7 +123,7 @@ idempotencia.
 9. **Canal APT siempre `testing` para workstations:** nunca fijar un codename
    (`forky`, `trixie`, etc.) en fuentes APT ni en `preseed.cfg`; el perfil de
    servidor (`preseed-server.cfg`) permanece independiente en Debian Stable.
-10. **Paridad entre los 5 temas (`hud`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`):**
+10. **Paridad entre los 6 temas (`hud-dark`, `hud-light`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`):**
     todo tema en `hypr/themes/<id>/` debe proveer el conjunto completo de archivos
     del stack único (`theme.env`, `theme.lua`, `hyprlock.conf`, `editorial.colors.conf`,
     `kitty/kitty.conf`, `fuzzel/fuzzel.ini`, `waybar/{config.jsonc,style.css}`,

@@ -72,7 +72,7 @@ add_row "󰜘  IA: Generar mensaje de commit" "ai-commit"
 
 current_theme="$(desktop_active_theme)"
 case "$current_theme" in
-    hud)
+    hud-dark|hud-light)
         header_tag="◈ HUD // AI_ASSIST  ::  MOTOR [ OPENCODE ]"
         mesg_text="<span size='small'>MOTOR: <b>OpenCode</b>  //  TUIs: <b>mini · completa · Antigravity</b></span>"
         theme_override="window { width: 720px; height: 640px; }

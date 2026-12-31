@@ -123,7 +123,7 @@ fi
 while IFS='|' read -r t _ _ label _; do
     [ -n "$t" ] || continue
     if [ "$t" = "$current_theme" ]; then
-        if [ "$current_theme" = "hud" ]; then
+        if [ "$current_theme" = "hud-dark" ] || [ "$current_theme" = "hud-light" ]; then
             add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${label}]</span>   <span foreground='${active_col}' size='small'>[ACTIVO]</span>" "theme:${t}"
         else
             add_row "󰏘  ● Tema: ${t}   <span alpha='60%' size='small'>[${label}]</span>   <span alpha='65%' size='small'>[activo]</span>" "theme:${t}"
@@ -134,7 +134,7 @@ while IFS='|' read -r t _ _ label _; do
 done < <("$SCRIPT_DIR/theme-switch.sh" list-meta)
 
 case "$current_theme" in
-    hud)
+    hud-dark|hud-light)
         header_tag="◈ HUD // APPEARANCE_CFG  ::  THEME [ ${current_theme^^} ]  ::  GAPS [ ${sg_short^^} ]"
         mesg_text="<span size='small'>SECTOR: <b>VISUAL_SYS</b>  //  GAPS: <b>${sg_short^^}</b>  //  NIGHTLIGHT: <b>${nl_short}</b></span>"
         theme_override="window { width: 640px; height: 660px; }

@@ -29,8 +29,8 @@ estación, no una máquina genérica ni un hardware fijo.
   (`ripgrep-all`), `fd` (`fdfind`), `bat` (`batcat`), `fzf`, `zoxide`, `atuin`,
   `jq`, `btop`, `yazi`, `mc`, `gh`, `direnv` y `devctl`.
 - **Escritorio:** Hyprland 0.57+ (`hyprland.lua`, Wayland) sobre el stack único
-  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd`, con 5 temas
-  (`hud`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`). Usa `kitty`
+  `waybar` + `rofi` 2.0 + `fuzzel` + `swaync` + `swayosd`, con 6 temas
+  (`hud-dark`, `hud-light`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`). Usa `kitty`
   y portapapeles `wl-copy` / `wl-paste`. Widgets de escritorio GTK4
   (`desktop-widgets-gtk.py`) son opcionales bajo demanda. **GNOME estándar
   (`gnome-core` + `gdm3`)** queda como fallback limpio en GDM3.

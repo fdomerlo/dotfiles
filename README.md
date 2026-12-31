@@ -78,7 +78,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 
 | Capa | Herramientas principales |
 | :--- | :--- |
-| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con stack único **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** y 5 temas (`hud`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`), `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, fuentes Debian, cursor `Bibata-Modern-Classic` y **GNOME estándar (`gnome-core` + `gdm3`)** como fallback |
+| **Escritorio (Hyprland + GNOME fallback)** | `hyprland` 0.57+ (`hyprland.lua`) con stack único **Waybar + Rofi 2.0 + Fuzzel + SwayNC + SwayOSD** y 6 temas (`hud-dark`, `hud-light`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`), `kitty`, `hyprlock`/`hypridle`, `grim`+`slurp`+`swappy`, `wf-recorder`, `tesseract-ocr`, fuentes Debian, cursor `Bibata-Modern-Classic` y **GNOME estándar (`gnome-core` + `gdm3`)** como fallback |
 | **Sistema & Contenedores** | Debian Testing (rolling) + `apt-listbugs`, `zRAM` (`zstd`, `min(RAM/2, 4 GiB)`, `pri=100`) + `/swapfile` colchón (`2–4 GiB`, `pri=10`) sobre **ext4**, energía solo suspensión (`host/power.sh`), Podman Rootless (`crun` + `pasta`, socket Docker-compat), `Timeshift` (rsync sobre ext4, opcional), Flatpak + Flathub, AppImage (`~/Aplicaciones` en `$PATH`) |
 | **Shell & CLI** | Zsh + Oh My Zsh, `starship`, `atuin`, `zoxide`, `tmux`, `ripgrep`, `ripgrep-all`, `fd`, `fzf`, `bat`, `btop`, `yazi`, `mc`, `lazydocker`, `direnv`, `devctl`, `t3` (tareas y time-tracking) |
 | **Runtimes (user-space)** | Python ([uv](https://astral.sh/uv)), Node.js ([fnm](https://github.com/Schniz/fnm)), Java ([sdkman](https://sdkman.io)), Go (`~/.local/share/go`, `GOPATH=~/.go`), Rust ([rustup](https://rustup.rs)) |
@@ -101,7 +101,7 @@ Para aprovisionar un servidor **Debian Stable** minimal de **pull-backup desde P
 | `devctl sync [--no-reload]` | `git pull --ff-only` en `~/.dotfiles` + `devctl refresh` |
 | `devctl clean [--deep]` | Limpieza estándar o profunda post-upgrade (`rc`, huérfanos, logs, cachés) |
 | `devctl memory` | Estado de zRAM, swap y sysctls de memoria (sin root) |
-| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`hud`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`) |
+| `devctl theme [tema\|toggle\|menu]` | Consulta o cambia el tema visual (`hud-dark`, `hud-light`, `notch-dark`, `notch-light`, `retro-dark`, `retro-light`) |
 | `devctl webapp <install\|list\|remove\|menu>` | Gestiona Web Apps (PWAs) aisladas en Chrome |
 | `devctl ai [subcomando...]` | Atajos, TUI mini/completa, acciones OpenCode y servicio del asistente IA |
 
@@ -274,10 +274,10 @@ Tras ejecutar `make install` (o `make hyprland`), elige **Hyprland** en GDM3. **
 
 ```bash
 devctl theme menu       # Selector interactivo de temas (Super+Shift+T)
-devctl theme toggle     # Cicla entre los 5 temas disponibles
+devctl theme toggle     # Cicla entre los 6 temas disponibles
 ```
 
-- **`hud`:** tema táctico FUI oscuro con barra superior completa, telemetría HUD y `hyprbars` en ventanas flotantes.
+- **`hud-dark` / `hud-light`:** tema táctico FUI (oscuro / claro) con barra superior completa, telemetría HUD y `hyprbars` en ventanas flotantes.
 - **`notch-dark` / `notch-light`:** estética Cyber-Teal Material 3 en isla central superior apenas desplazada del borde (`margin-top: 5`), píldoras redondeadas y sin `hyprbars`.
 - **`retro-light` (Sage LCD) / `retro-dark` (Olive Phosphor):** barra inferior de 3 islas flotantes, bordes `0px`, sombra dura `3px 3px 0px` e inversión binaria en `JetBrains Mono`, sin `hyprbars`.
 - **Widgets flotantes de escritorio (opcionales):** `desktop-widgets-gtk.py` no se inicia al arrancar sesión (0 MB RAM); se activan/desactivan bajo demanda desde Apariencia, SwayNC o clic derecho en el módulo `sysmon` (requieren el paquete opcional `gir1.2-gtk4layershell-1.0`).

@@ -1,0 +1,158 @@
+/* ==============================================================================
+ * Rofi 2.0 - Matriz táctica de workspaces Init-HUD Light (Tactical Daylight HUD)
+ * ============================================================================== */
+
+* {
+    bg:            #e8eff3ea;
+    msg-bg:        #f3f7f9d9;
+    card-bg:       #ffffffe6;
+    hairline:      #00768a38;
+    card-rim:      #00768a4d;
+    window-rim:    #00768a66;
+    fg:            #0f212bff;
+    teal-text:     #005f70ff;
+    amber:         #b85600ff;
+    amber-text:    #8f4000ff;
+    sel-bg:        #b8560012;
+
+    active-bg:     #00768a12;
+    active-border: #b85600ff;
+    active-fg:     #005f70ff;
+
+    empty-bg:      #dde6ecb8;
+    empty-fg:      #355362ff;
+
+    font: "JetBrains Mono 14px";
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 960px;
+    height: 450px;
+    background-color: @bg;
+    border: 1px;
+    border-color: @window-rim;
+    border-radius: 2px;
+}
+
+mainbox {
+    padding: 16px 18px;
+    spacing: 11px;
+    children: [ "textbox-header", "inputbar", "message", "listview" ];
+}
+
+textbox-header {
+    expand: false;
+    padding: 0px 2px 7px 2px;
+    border: 0px 0px 1px 0px;
+    border-color: @hairline;
+    font: "JetBrains Mono Bold 14px";
+    text-color: @teal-text;
+    content: "◈ INIT // STRATEGY_GRID  ::  WORKSPACE MATRIX  ::  SECTOR SCAN";
+}
+
+inputbar {
+    expand: false;
+    padding: 8px 12px;
+    spacing: 10px;
+    background-color: @msg-bg;
+    border: 0px 0px 0px 2px;
+    border-color: @amber;
+    border-radius: 2px;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    font: "JetBrains Mono Bold 14px";
+    text-color: @teal-text;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Filtrar aplicación, título o workspace...";
+    placeholder-color: @empty-fg;
+    text-color: @fg;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 8px 12px;
+    background-color: @msg-bg;
+    border: 0px;
+    border-radius: 2px;
+}
+
+textbox {
+    text-color: @teal-text;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    lines: 2;
+    columns: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    fixed-height: true;
+    dynamic: false;
+    cycle: true;
+    scrollbar: false;
+    spacing: 10px;
+}
+
+element {
+    padding: 14px 12px;
+    border: 1px;
+    border-color: @card-rim;
+    border-radius: 2px;
+    cursor: pointer;
+    children: [ "element-text" ];
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @card-bg;
+    border: 1px;
+    border-color: @card-rim;
+    text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: @active-bg;
+    border: 1px 1px 2px 1px;
+    border-color: @active-border;
+    text-color: @active-fg;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: @empty-bg;
+    border: 0px;
+    text-color: @empty-fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color: @sel-bg;
+    border: 0px 0px 0px 3px;
+    border-color: @amber;
+    text-color: @amber-text;
+}
+
+element-text {
+    font: "JetBrains Mono 68";
+    background-color: transparent;
+    text-color: inherit;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    cursor: inherit;
+}

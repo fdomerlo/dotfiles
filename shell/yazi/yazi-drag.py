@@ -4,7 +4,7 @@ yazi-drag.py - Ventana flotante Drag & Drop nativa (GTK4 / Wayland) sin compilar
 
 Provee tanto `Gdk.FileList` (apps GTK/Wayland nativas y portal) como
 `text/uri-list` (Firefox, Chrome, Electron, Discord, Slack, Zed, etc.).
-Se adapta automáticamente al tema activo del escritorio (hud, notch-dark, notch-light, retro-dark, retro-light).
+Se adapta automáticamente al tema activo del escritorio (hud-dark, hud-light, notch-dark, notch-light, retro-dark, retro-light).
 """
 
 from __future__ import annotations
@@ -35,11 +35,11 @@ def detect_active_theme() -> str:
                 return link.resolve().name
         except OSError:
             pass
-    return "hud"
+    return "hud-dark"
 
 
 def theme_css(theme: str) -> bytes:
-    if theme == "hud":
+    if theme == "hud-dark":
         bg = "rgba(7, 16, 23, 0.94)"
         panel = "rgba(13, 30, 42, 0.90)"
         border = "rgba(45, 226, 230, 0.45)"
@@ -47,6 +47,15 @@ def theme_css(theme: str) -> bytes:
         amber = "#ff9e2c"
         fg = "#d8f3f8"
         muted = "#5c8291"
+        radius = "2px"
+    elif theme == "hud-light":
+        bg = "rgba(232, 239, 243, 0.96)"
+        panel = "rgba(243, 247, 249, 0.96)"
+        border = "rgba(0, 118, 138, 0.45)"
+        accent = "#00768a"
+        amber = "#b85600"
+        fg = "#0f212b"
+        muted = "#4f6f7e"
         radius = "2px"
     elif theme == "retro-light":
         bg = "rgba(180, 191, 162, 0.98)"
@@ -176,7 +185,7 @@ class DragWindow(Gtk.ApplicationWindow):
         title_box.set_hexpand(True)
         lbl_title = Gtk.Label(
             label="DRAG // ARRASTRAR ARCHIVOS"
-            if detect_active_theme() == "hud"
+            if detect_active_theme() in ("hud-dark", "hud-light")
             else "Arrastrar archivos"
         )
         lbl_title.set_xalign(0)

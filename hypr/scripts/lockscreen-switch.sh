@@ -4,7 +4,7 @@
 #
 # Asigna el symlink ~/.config/hypr/hyprlock.conf según el tema activo:
 #   - retro              -> retro-lock  (hypr/themes/retro/hyprlock.conf)
-#   - hud                -> hud-lock    (terminal HUD central con telemetría)
+#   - hud-dark / hud-light -> hud-lock  (terminal HUD central con telemetría)
 #   - notch-dark / notch-light -> notch-lock (composición editorial adaptada al tema)
 #
 # Uso:
@@ -50,7 +50,7 @@ normalize_preset() {
 preset_for_theme() {
     case "$1" in
         retro|retro-light|retro-dark|sage*|olive*) printf 'retro-lock' ;;
-        hud|init-dark|init*)                       printf 'hud-lock' ;;
+        hud|hud-*|init-dark|init*)                 printf 'hud-lock' ;;
         *)                                         printf 'notch-lock' ;;
     esac
 }
@@ -135,7 +135,7 @@ sync_for_theme() {
     if [ -z "$theme" ] && [ -L "$HYPR_DIR/themes/active" ]; then
         theme="$(basename "$(readlink "$HYPR_DIR/themes/active")")"
     fi
-    [ -n "$theme" ] || theme="hud"
+    [ -n "$theme" ] || theme="hud-dark"
     apply_preset "$(preset_for_theme "$theme")" 1 "$theme"
 }
 

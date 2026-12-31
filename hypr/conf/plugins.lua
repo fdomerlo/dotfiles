@@ -82,7 +82,7 @@ local function active_theme_family()
         end
     end
     if not f then
-        return "hud", "dark"
+        return "hud-dark", "dark"
     end
     local fam, pol = "hud", "dark"
     for line in f:lines() do
@@ -133,7 +133,7 @@ if hyprbars_declared and hl.plugin and hl.plugin.hyprbars then
         inactive_btn = "rgba(0, 0, 0, 0)"
     end
 
-    -- Geometría HUD (30 px, mono 12 semibold) exclusiva del tema hud.
+    -- Geometría HUD (30 px, mono 12 semibold) exclusiva de los temas hud-*.
     -- En temas notch-* y retro-* hyprbars no se carga.
     local bar_height = 30
     local bar_text_size = 12

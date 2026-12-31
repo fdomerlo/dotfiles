@@ -132,9 +132,9 @@ link_file() {
 THEMES_DIR="$HYPR_SRC/themes"
 ACTIVE_THEME_LINK="$THEMES_DIR/active"
 if [ ! -d "$ACTIVE_THEME_LINK" ]; then
-    if [ -d "$THEMES_DIR/hud" ]; then
-        ln -sfn hud "$ACTIVE_THEME_LINK"
-        warn "Tema activo ausente o retirado; se configuró hud por defecto."
+    if [ -d "$THEMES_DIR/hud-dark" ]; then
+        ln -sfn hud-dark "$ACTIVE_THEME_LINK"
+        warn "Tema activo ausente o retirado; se configuró hud-dark por defecto."
     elif [ -d "$THEMES_DIR/notch-dark" ]; then
         ln -sfn notch-dark "$ACTIVE_THEME_LINK"
         warn "Tema activo ausente o retirado; se configuró notch-dark por defecto."

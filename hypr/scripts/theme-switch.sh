@@ -52,7 +52,7 @@ sync_btop_theme() {
     local src="$REPO_DIR/shell/btop/themes/neutral.theme"
     if [ -f "$REPO_DIR/shell/btop/themes/${theme}.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/${theme}.theme"
-    elif [ -f "$REPO_DIR/shell/btop/themes/${fam}.theme" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/btop/themes/${fam}.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/${fam}.theme"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/btop/themes/neutral-light.theme" ]; then
         src="$REPO_DIR/shell/btop/themes/neutral-light.theme"
@@ -70,7 +70,7 @@ sync_mc_theme() {
     local src="$REPO_DIR/shell/mc/skins/nord.ini"
     if [ -f "$REPO_DIR/shell/mc/skins/${theme}.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/${theme}.ini"
-    elif [ -f "$REPO_DIR/shell/mc/skins/${fam}.ini" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/mc/skins/${fam}.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/${fam}.ini"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/mc/skins/cyber-teal-light.ini" ]; then
         src="$REPO_DIR/shell/mc/skins/cyber-teal-light.ini"
@@ -87,7 +87,7 @@ sync_tmux_theme() {
     local src="$REPO_DIR/shell/tmux-theme-dark.conf"
     if [ -f "$REPO_DIR/shell/tmux-theme-${theme}.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-${theme}.conf"
-    elif [ -f "$REPO_DIR/shell/tmux-theme-${fam}.conf" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-${fam}.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-${fam}.conf"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/tmux-theme-light.conf" ]; then
         src="$REPO_DIR/shell/tmux-theme-light.conf"
@@ -108,12 +108,12 @@ sync_yazi_theme() {
     mkdir -p "$yazi_cfg/flavors"
     if [ -d "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" ]; then
         ln -sfn "$REPO_DIR/shell/yazi/flavors/${theme}.yazi" "$yazi_cfg/flavors/${theme}.yazi"
-    elif [ -d "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" ]; then
+    elif [ "$mode" != "light" ] && [ -d "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" ]; then
         ln -sfn "$REPO_DIR/shell/yazi/flavors/${fam}.yazi" "$yazi_cfg/flavors/${fam}.yazi"
     fi
     if [ -f "$REPO_DIR/shell/yazi/theme-${theme}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${theme}.toml"
-    elif [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-${fam}.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-${fam}.toml"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/yazi/theme-retro-light.toml" ]; then
         src="$REPO_DIR/shell/yazi/theme-retro-light.toml"
@@ -131,7 +131,7 @@ sync_micro_theme() {
     local src="$REPO_DIR/shell/micro/colorschemes/hud.micro"
     if [ -f "$REPO_DIR/shell/micro/colorschemes/${theme}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${theme}.micro"
-    elif [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
+    elif [ "$mode" != "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/${fam}.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/${fam}.micro"
     elif [ "$mode" = "light" ] && [ -f "$REPO_DIR/shell/micro/colorschemes/retro-light.micro" ]; then
         src="$REPO_DIR/shell/micro/colorschemes/retro-light.micro"
@@ -325,8 +325,8 @@ apply_polarity() {
             candidate="notch-${target_polarity}"
         elif [ -d "$THEMES_DIR/retro-${target_polarity}" ]; then
             candidate="retro-${target_polarity}"
-        elif [ "$target_polarity" = "dark" ] && [ -d "$THEMES_DIR/hud" ]; then
-            candidate="hud"
+        elif [ -d "$THEMES_DIR/hud-${target_polarity}" ]; then
+            candidate="hud-${target_polarity}"
         else
             if command -v notify-send >/dev/null 2>&1; then
                 notify-send -a "Temas" -t 2500 "Sin variante $target_polarity" "No hay un tema '$target_polarity' disponible" >/dev/null 2>&1 || true
